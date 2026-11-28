@@ -17,7 +17,7 @@ function HeadingLink({
 	return (
 		<CustomLink
 			hash={id}
-			className="group flex w-fit items-center justify-center gap-4 transition-all hover:text-primary"
+			className="group flex w-fit items-center justify-center gap-4 no-underline transition-all hover:text-primary"
 		>
 			<span>{children}</span>
 			<span className="hidden shrink-0 text-primary transition-all group-hover:block">

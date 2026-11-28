@@ -179,7 +179,11 @@ function MainQuestGuide() {
 						</div>
 						<div
 							id="body"
-							className={cn("relative mx-auto w-full max-w-[80ch] px-4", richStyles.body)}
+							className={cn(
+								"typeset relative mx-auto w-full max-w-6xl px-4",
+								richStyles.body,
+								richStyles.guide,
+							)}
 						>
 							<MdxContent Component={component.Component} />
 						</div>

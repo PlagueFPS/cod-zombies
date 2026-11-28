@@ -11,8 +11,10 @@ export default function YoutubeEmbed({ videoLink }: YoutubeEmbedProps) {
 	const videoId = getYouTubeVideoId(videoLink)
 
 	return (
-		<ClientOnly>
-			<LiteYoutubeEmbed id={videoId ?? ""} title="Video Guide" lazyLoad />
-		</ClientOnly>
+		<div data-breakout className="not-typeset">
+			<ClientOnly>
+				<LiteYoutubeEmbed id={videoId ?? ""} title="Video Guide" lazyLoad />
+			</ClientOnly>
+		</div>
 	)
 }

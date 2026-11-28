@@ -1,3 +1,14 @@
+/* Typeset enlarges text 1.125x below 48rem; cancel it so rich text stays 16px outside guides. */
+.body {
+	--typeset-size: calc(1rem / 1.125);
+}
+
+@media (min-width: 48rem) {
+	.body {
+		--typeset-size: 1rem;
+	}
+}
+
 .body * {
 	max-width: 90vw;
 }
@@ -13,7 +24,6 @@
 	position: relative;
 }
 .body p {
-	margin: 1rem 0;
 	letter-spacing: 0.025em;
 	color: color-mix(in oklab, var(--color-foreground) 90%, transparent);
 }
@@ -34,27 +44,39 @@
 	font-style: italic;
 }
 
-.body ul ul,
-.body ol ol {
-	margin-top: 0.5rem;
-	list-style-type: circle;
-}
-
-.body ul li,
-.body ol li {
-	margin: 1rem 2rem;
-}
-
 .body ul li::marker,
 .body ol li::marker {
 	font-weight: 800;
 }
 
-.body ul li p,
-.body ol p {
-	margin: 0;
-}
-
 .body table p {
 	margin: 0.25rem 0;
+}
+
+/* Guide pages: 18px prose capped at the measure, media breaks out to the container. */
+
+/* Registered so `ch` resolves once against the container font, not each child's. */
+@property --guide-measure {
+	syntax: "<length>";
+	inherits: true;
+	initial-value: 0px;
+}
+
+.guide {
+	--guide-measure: 65ch;
+	--typeset-size: 1rem;
+}
+
+@media (min-width: 48rem) {
+	.guide {
+		--typeset-size: 1.125rem;
+	}
+}
+
+.guide > * {
+	margin-inline: auto;
+}
+
+.guide > *:not([data-breakout]) {
+	max-width: min(var(--guide-measure), 90vw);
 }
