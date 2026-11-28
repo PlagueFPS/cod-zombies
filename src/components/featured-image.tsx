@@ -29,8 +29,8 @@ export function FeaturedImage({
 	const [isPending, setIsPending] = useState(false)
 
 	/**
-	 * The image must be visible without JS, so nothing here may hide it. The loader is only added once
-	 * mounted, and only for unfinished images, since it would show through transparent ones.
+	 * The browser can finish loading the server-rendered image before React attaches `onLoad`, so read
+	 * `complete` to find out. Loaded images must skip the loader, which shows through transparent ones.
 	 */
 	useEffect(() => {
 		setIsPending(imageRef.current?.complete === false)
