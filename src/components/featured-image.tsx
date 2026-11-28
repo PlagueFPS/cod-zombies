@@ -1,7 +1,7 @@
 import type { ImagePaths } from "@/types/generated/image-paths.gen"
 import { cn } from "cn"
 import { Predicate } from "effect"
-import { useEffect, useRef, useState } from "react"
+import { useCallback, useState } from "react"
 import { Image, type ImageProps } from "@/components/image"
 import ImageLoader from "@/components/image-loader"
 import { useImageState } from "@/hooks/use-image-state"
@@ -25,15 +25,14 @@ export function FeaturedImage({
 	...rest
 }: FeaturedImageProps) {
 	const { imageLoaded, imageErrored, setImageLoaded, setImageErrored } = useImageState()
-	const imageRef = useRef<HTMLImageElement>(null)
 	const [isPending, setIsPending] = useState(false)
 
 	/**
 	 * The browser can finish loading the server-rendered image before React attaches `onLoad`, so read
 	 * `complete` to find out. Loaded images must skip the loader, which shows through transparent ones.
 	 */
-	useEffect(() => {
-		setIsPending(imageRef.current?.complete === false)
+	const imageRef = useCallback((image: HTMLImageElement | null) => {
+		setIsPending(image?.complete === false)
 	}, [])
 
 	return (
