@@ -245,7 +245,11 @@ const ZOMBIES = uniqueMap([
 			"kowakujo",
 			"rex-infernus",
 		],
-		elementalWeakness: ["cryo-freeze"],
+		elementalWeakness: [],
+		variants: {
+			"black-ops-cold-war": { elementalWeakness: ["cryo-freeze"] },
+			"black-ops-7": { elementalWeakness: ["cryo-freeze"] },
+		},
 		weakPoints: ["head"],
 		attacks: ["bite", "lunge", "explosion"],
 		combatStrategy: "content/zombies/hellhound",
@@ -389,6 +393,9 @@ const ZOMBIES = uniqueMap([
 		speed: "Slow",
 		weakPoints: ["head"],
 		elementalWeakness: ["dead-wire"],
+		variants: {
+			"black-ops-1": { elementalWeakness: [] },
+		},
 		attacks: ["grab", "knockback-explosion"],
 		spawnBehavior:
 			"The Astronaut spawns in shortly after you have teleported to the Moon from Earth, and will always spawn in the Receiving Bay and make their way to the player. After every death, it will return with a different name above its head.",
@@ -800,6 +807,9 @@ const ZOMBIES = uniqueMap([
 		speed: "Fast",
 		weakPoints: ["head"],
 		elementalWeakness: ["cryo-freeze"],
+		variants: {
+			"black-ops-3": { elementalWeakness: [] },
+		},
 		attacks: ["projectile-vomit"],
 		spawnBehavior:
 			"In Shadows of Evil, Parasites spawn during their own special round, out of destroyed heads of Margwas, harvest pods, and during certain Main Quest steps. In Revelations, they behave the same way, but appear red instead of yellow. In Black Ops 6, they spawn during the special round alongside Vermin and can evolve from Vermin that are left alive for too long.",
@@ -972,6 +982,9 @@ const ZOMBIES = uniqueMap([
 		speed: "Slow",
 		weakPoints: ["head", "arm-cannon"],
 		elementalWeakness: ["napalm-burst"],
+		variants: {
+			"black-ops-3": { elementalWeakness: [] },
+		},
 		attacks: ["melee-swing", "cannon-blast"],
 		spawnBehavior:
 			"Manglers spawn out of window barriers just like normal zombies and will spawn through the rounds with normal zombies as well. Up to four manglers can spawn at a time.",
@@ -2398,7 +2411,7 @@ const ZOMBIES = uniqueMap([
 		type: "Special",
 		speed: "Medium",
 		weakPoints: ["head"],
-		elementalWeakness: [],
+		elementalWeakness: ["shadow-rift"],
 		attacks: ["melee-swing", "acid-explosion"],
 		spawnBehavior:
 			'Toxic Zombies spawn during the special round on Shattered Veil, while also periodically spawning outside of these rounds and during specific main quest steps. On Reckoning, Toxic Zombies will only spawn out of the test tubes during one of the main quest steps. Can also spawn on all BO7 maps via the "Dancing Arnie" relic.',
