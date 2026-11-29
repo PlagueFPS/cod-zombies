@@ -1,7 +1,6 @@
 import type { SortOption } from "@/components/grid-sort"
 import type { AmmoModKey } from "@/data/ammo-mods"
 import type { WeakPointKey } from "@/data/weak-points"
-import type { ZombieAttackKey } from "@/data/zombie-attacks"
 import type { ContentState } from "@/types/data"
 import type { ZombiesPaths } from "@/types/generated/content-paths.gen"
 import type { ZombiesImagePath } from "@/types/generated/image-paths.gen"
@@ -9,6 +8,7 @@ import { HashMap, Data, Option, Array as Arr } from "effect"
 import { type GameKey, getGames } from "@/data/games"
 import { getMaps, type MapKey } from "@/data/maps"
 import { type RegistryKeyInput, registryGet, uniqueMap } from "@/data/registry-helpers"
+import { type ZombieAttack, type ZombieAttackUse, resolveZombieAttack } from "@/data/zombie-attacks"
 import { resolveNewContentState } from "@/utils/content-state"
 import { getAdjacentItems, sortDates } from "@/utils/shared-functions"
 import { nowMillis } from "@/utils/system-time"
@@ -21,6 +21,9 @@ export type ZombieSpeed = "Slow" | "Medium" | "Fast"
 
 /** Union type of all zombies */
 export type ZombieKey = Parameters<typeof ZOMBIES.get>[0]
+
+/** Per-game overlay for a zombie. A field set here replaces the default for that game. */
+type ZombieVariant = Partial<Pick<Zombie, "elementalWeakness">>
 
 export interface Zombie {
 	/** Internal tag to discriminate against for type-narrowing */
@@ -50,10 +53,12 @@ export interface Zombie {
 	readonly speed: ZombieSpeed
 	/** Weak points of the zombie */
 	readonly weakPoints: WeakPointKey[]
-	/** Elemental weaknesses of the zombie */
+	/** Elemental weaknesses of the zombie in every game without a `variants` override */
 	readonly elementalWeakness: AmmoModKey[]
+	/** Per-game overrides, resolved with `resolveGameVariantOption` or grouped with `getZombieWeaknessesByGame` */
+	readonly variants: Option.Option<Partial<Record<GameKey, ZombieVariant>>>
 	/** Attacks of the zombie */
-	readonly attacks: ZombieAttackKey[]
+	readonly attacks: ZombieAttack[]
 	/** Spawn behavior of the zombie */
 	readonly spawnBehavior: string
 	/** Combat strategy of the zombie */
@@ -97,6 +102,56 @@ export const getZombies = (): Zombie[] =>
 export const getZombieByKey = (key: RegistryKeyInput<ZombieKey>) =>
 	registryGet(ZOMBIES, key).pipe(Option.map(withResolvedZombieState))
 
+const isSameWeaknessList = Arr.makeEquivalence<AmmoModKey>((a, b) => a === b)
+
+/** Games of one zombie that share the same resolved elemental weaknesses */
+export interface ZombieWeaknessGroup {
+	/** Games in this group, in the zombie's `games` order (most recent last) */
+	readonly games: Arr.NonEmptyArray<GameKey>
+	/** Elemental weaknesses the zombie has in every game of this group */
+	readonly weaknesses: AmmoModKey[]
+}
+
+/**
+ * Groups a zombie's games by their resolved elemental weaknesses.
+ * A zombie without weakness overrides returns one group holding all its games.
+ */
+export const getZombieWeaknessesByGame = (
+	zombie: Pick<Zombie, "games" | "elementalWeakness" | "variants">,
+): ZombieWeaknessGroup[] => {
+	const groups: ZombieWeaknessGroup[] = []
+
+	for (const game of zombie.games) {
+		const weaknesses = zombie.variants.pipe(
+			Option.flatMapNullishOr(variants => variants[game]?.elementalWeakness),
+			Option.getOrElse(() => zombie.elementalWeakness),
+		)
+
+		const group = Arr.findFirst(groups, g => isSameWeaknessList(g.weaknesses, weaknesses))
+
+		if (Option.isSome(group)) group.value.games.push(game)
+		else groups.push({ games: [game], weaknesses })
+	}
+
+	return groups
+}
+
+/**
+ * Whether the zombie has `weakness` in any of `games`, or in any of its games when `games` is empty.
+ * Games the zombie does not appear in never match.
+ */
+export const zombieHasWeakness = (
+	zombie: Pick<Zombie, "games" | "elementalWeakness" | "variants">,
+	weakness: string,
+	games: readonly string[] = [],
+): boolean =>
+	Arr.some(
+		getZombieWeaknessesByGame(zombie),
+		group =>
+			(Arr.isReadonlyArrayEmpty(games) || Arr.some(group.games, game => games.includes(game))) &&
+			Arr.some(group.weaknesses, w => w === weakness),
+	)
+
 /**
  * @returns The previous and next zombies based on the current
  * @param current The key of the current zombie
@@ -118,10 +173,28 @@ export const getZombieSortOptions = (): SortOption[] => [
 
 class ZombieRecord extends Data.TaggedClass("Zombie")<Omit<Zombie, "_tag">> {}
 
-const makeZombie = <T extends string>(
+/** `variants` keys are limited to the zombie's own `games`, so an override for another game fails to compile */
+type ZombieInput<G extends GameKey> = Omit<
+	Zombie,
+	"_tag" | "id" | "games" | "attacks" | "variants"
+> & {
+	readonly games: G[]
+	readonly attacks: ZombieAttackUse[]
+	readonly variants?: Partial<Record<NoInfer<G>, ZombieVariant>>
+}
+
+const makeZombie = <T extends string, G extends GameKey>(
 	identifier: T,
-	zombie: Omit<Zombie, "_tag" | "id">,
-): [T, Zombie] => [identifier, new ZombieRecord({ id: identifier, ...zombie })]
+	{ attacks, variants, ...zombie }: ZombieInput<G>,
+): [T, Zombie] => [
+	identifier,
+	new ZombieRecord({
+		id: identifier,
+		...zombie,
+		attacks: Arr.map(attacks, resolveZombieAttack),
+		variants: Option.fromNullishOr(variants),
+	}),
+]
 
 const ZOMBIES = uniqueMap([
 	makeZombie("zombie", {
@@ -181,7 +254,11 @@ const ZOMBIES = uniqueMap([
 			"kowakujo",
 			"rex-infernus",
 		],
-		elementalWeakness: ["cryo-freeze"],
+		elementalWeakness: [],
+		variants: {
+			"black-ops-cold-war": { elementalWeakness: ["cryo-freeze"] },
+			"black-ops-7": { elementalWeakness: ["cryo-freeze"] },
+		},
 		weakPoints: ["head"],
 		attacks: ["bite", "lunge", "explosion"],
 		combatStrategy: "content/zombies/hellhound",
@@ -325,6 +402,9 @@ const ZOMBIES = uniqueMap([
 		speed: "Slow",
 		weakPoints: ["head"],
 		elementalWeakness: ["dead-wire"],
+		variants: {
+			"black-ops-1": { elementalWeakness: [] },
+		},
 		attacks: ["grab", "knockback-explosion"],
 		spawnBehavior:
 			"The Astronaut spawns in shortly after you have teleported to the Moon from Earth, and will always spawn in the Receiving Bay and make their way to the player. After every death, it will return with a different name above its head.",
@@ -361,7 +441,18 @@ const ZOMBIES = uniqueMap([
 		speed: "Medium",
 		weakPoints: ["head"],
 		elementalWeakness: [],
-		attacks: ["aoe-slam", "lightning-bolt", "charge"],
+		attacks: [
+			{
+				attack: "ground-slam",
+				description:
+					"Slams the ground stunning all players within the radius for around 5 seconds.",
+			},
+			{
+				attack: "lightning-bolts",
+				description: "Fires a lightning bolt at the targeted player dealing significant damage.",
+			},
+			"charge",
+		],
 		spawnBehavior:
 			"In TranZit, the Avogadro spawns in after turning on the power. In Alpha Omega, the Avogadro is the final boss of the Main Quest.",
 		combatStrategy: "content/zombies/avogadro",
@@ -469,7 +560,14 @@ const ZOMBIES = uniqueMap([
 		speed: "Fast",
 		weakPoints: ["head"],
 		elementalWeakness: [],
-		attacks: ["melee-swing", "infection"],
+		attacks: [
+			"melee-swing",
+			{
+				attack: "infection",
+				description:
+					"A hit infects the player instead of a normal down. The timer is 60 seconds, or 75 seconds with Exo tactical armor active. A later zombie hit removes 3 seconds, or 5 seconds when that hit deals more than 50 damage. Other damage takes off a tenth of a second per point.",
+			},
+		],
 		spawnBehavior:
 			"On Outbreak, Hosts spawn on their own rounds and always sprint. Their health does not rise as the rounds go up. An-G warns that contamination has been detected. The last kill of the round drops a Full Reload and cures every infected player. On Infection, wave 8 is a Host round, then wave 14, then every 10 waves. Every fifth spawn in the round is a regular zombie. The round ends with an ammo pickup. A co-op player whose burger infection expires also spawns a Host with four times the health. On Descent, a floating Host blocks the flooded airlock during Reunion. Hosts can also fill the round-13 Oz squad, which is 1, 2, or 3 times the player count and rolls dogs or Hosts. The gas trap in that fight infects you, and a down from Mutated Oz infects you instead of a normal last stand. The arena decontamination station is free during the fight and costs 250 elsewhere.",
 		combatStrategy: "content/zombies/host",
@@ -613,7 +711,29 @@ const ZOMBIES = uniqueMap([
 		speed: "Fast",
 		weakPoints: [],
 		elementalWeakness: [],
-		attacks: ["goliath-melee", "goliath-lunge", "goliath-spin", "emp-stomp", "goliath-rockets"],
+		attacks: [
+			{
+				attack: "melee-swing",
+				description:
+					"Swings a parking meter, stop sign, or axle, or bashes with the riot shield, for 90 damage inside about 120 units.",
+			},
+			{
+				attack: "lunge",
+				description:
+					"Lunges from up to about 250 units. It has to move about 100 units from that spot before it can lunge again.",
+			},
+			{
+				attack: "spin-attack",
+				description:
+					"Spins if you are still near where it last lunged. The cooldown is about 5 seconds solo and 15 seconds in co-op.",
+			},
+			"emp-stomp",
+			{
+				attack: "homing-rockets",
+				description:
+					"Fires homing rockets once you are outside melee reach. A rocket EMPs Exos within about 150 units when it detonates.",
+			},
+		],
 		spawnBehavior:
 			"Wave 10 is a Goliath round. Later Goliath rounds are wave 19 and then every 10 waves. The round spawns about 75% of the usual number of enemies. The first is the Goliath, and the rest are regular zombies. Killing it on that round drops a nuke or an ammo pickup, alternating.",
 		combatStrategy: "content/zombies/goliath",
@@ -649,7 +769,7 @@ const ZOMBIES = uniqueMap([
 		speed: "Slow",
 		weakPoints: ["head"],
 		elementalWeakness: [],
-		attacks: ["exo-emp-lasers", "electricity-field", "host-infection", "turret-trap"],
+		attacks: ["exo-emp-lasers", "electricity-field", "infection", "turret-trap"],
 		spawnBehavior:
 			"Elite rounds are wave 13 and wave 20. A preview at the start of wave 6 pulls the crew into the arena, then sends them back. Wave 13 is this fight. If wave 13 would have been a dog or Host round, that special round is pushed later.",
 		combatStrategy: "content/zombies/oz",
@@ -668,13 +788,17 @@ const ZOMBIES = uniqueMap([
 		weakPoints: ["body"],
 		elementalWeakness: [],
 		attacks: [
-			"crushing-melee",
+			{ attack: "powerful-melee", description: "A melee hit that deals 250 damage." },
 			"spin-attack",
-			"charging-lunge",
-			"bounding-leap",
+			{ attack: "lunge", description: "Lunges at a player from outside melee range." },
+			{ attack: "leap", range: "Long", description: "Leaps toward a player." },
 			"homing-rockets",
-			"exo-emp-stomp",
-			"host-infection",
+			{
+				attack: "emp-stomp",
+				range: "Long",
+				description: "A stomp that EMPs Exo suits within 1000 units.",
+			},
+			"infection",
 		],
 		spawnBehavior:
 			"Mutated Oz is the wave-20 elite, including wave 20 of Double Feature. He takes no damage unless the arena decontamination station has stunned him.",
@@ -736,6 +860,9 @@ const ZOMBIES = uniqueMap([
 		speed: "Fast",
 		weakPoints: ["head"],
 		elementalWeakness: ["cryo-freeze"],
+		variants: {
+			"black-ops-3": { elementalWeakness: [] },
+		},
 		attacks: ["projectile-vomit"],
 		spawnBehavior:
 			"In Shadows of Evil, Parasites spawn during their own special round, out of destroyed heads of Margwas, harvest pods, and during certain Main Quest steps. In Revelations, they behave the same way, but appear red instead of yellow. In Black Ops 6, they spawn during the special round alongside Vermin and can evolve from Vermin that are left alive for too long.",
@@ -908,6 +1035,9 @@ const ZOMBIES = uniqueMap([
 		speed: "Slow",
 		weakPoints: ["head", "arm-cannon"],
 		elementalWeakness: ["napalm-burst"],
+		variants: {
+			"black-ops-3": { elementalWeakness: [] },
+		},
 		attacks: ["melee-swing", "cannon-blast"],
 		spawnBehavior:
 			"Manglers spawn out of window barriers just like normal zombies and will spawn through the rounds with normal zombies as well. Up to four manglers can spawn at a time.",
@@ -1106,7 +1236,15 @@ const ZOMBIES = uniqueMap([
 		speed: "Medium",
 		weakPoints: ["head"],
 		elementalWeakness: [],
-		attacks: ["ground-slam", "shield-throw", "staff-swing", "ninja-summon"],
+		attacks: [
+			"ground-slam",
+			"shield-throw",
+			{
+				attack: "melee-swing",
+				description: "Swings a staff to deal damage to the player in close range.",
+			},
+			"ninja-summon",
+		],
 		spawnBehavior:
 			"The Rat King only spawns during the Pest Control main quest. Three symbol encounters end when he drops an eye, a brain, or a heart, and the quest finishes with a fight in the sewers.",
 		combatStrategy: "content/zombies/rat-king",
@@ -1160,7 +1298,17 @@ const ZOMBIES = uniqueMap([
 		speed: "Slow",
 		weakPoints: ["chest"],
 		elementalWeakness: [],
-		attacks: ["fireball", "laser-beam", "shockwave-slam", "acid-spray", "crog-summon"],
+		attacks: [
+			"fireball",
+			{
+				attack: "laser-beam",
+				description:
+					"Fires a laser beam from the light on its head, dealing heavy damage while a player is caught in the beam.",
+			},
+			"shockwave-slam",
+			"acid-spray",
+			"crog-summon",
+		],
 		spawnBehavior:
 			"Crog-Zilla is in the bay for the whole match and weapons cannot damage it. It only fights during the Soul-Less main quest, after the bomb is teleported to the beach. Outside that fight it launches eggs that hatch into Crogs, and it also sends Crog Brutes after the players.",
 		combatStrategy: "content/zombies/crog-zilla",
@@ -1178,7 +1326,13 @@ const ZOMBIES = uniqueMap([
 		speed: "Fast",
 		weakPoints: ["head"],
 		elementalWeakness: [],
-		attacks: ["leaping-strike"],
+		attacks: [
+			{
+				attack: "leap",
+				description:
+					"Leaps at the player from a distance and hits for the same damage as a normal zombie.",
+			},
+		],
 		spawnBehavior:
 			"Scouts are the only enemies until N31L's head is installed, and they stop spawning as the round enemy on the next round after that. At least three spawn each time a Pack-a-Punch bridge piece is picked up. After round 10 they can appear as a special round, and the last one drops a Max Ammo. They also spawn during The End? boss fight.",
 		combatStrategy: "content/zombies/scout",
@@ -1292,7 +1446,11 @@ const ZOMBIES = uniqueMap([
 		speed: "Medium",
 		weakPoints: ["head"],
 		elementalWeakness: [],
-		attacks: ["forward-charge", "melee-swing", "ground-slam"],
+		attacks: [
+			{ attack: "charge", description: "Charges straight ahead." },
+			"melee-swing",
+			"ground-slam",
+		],
 		spawnBehavior:
 			"A Wüstling may wake from a storage tube during the Laboratory escort. On The Darkest Shore, a charged Wüstling spine starts the perk ritual, and the Ancient Room lockdown spawns an anointed Wüstling plus extra Wüstlings. On The Shadowed Throne, one breaks out of the Smuggler's door when the bat is paid for with a gun that is not Pack-a-Punched. On The Tortured Path, two have to be alive at once so one charge knocks the arm club off the other. On The Frozen Dawn, one rises from the Blood Altar pool with the Thulian Shield on its back, and three spawn in the Deathraven trial.",
 		combatStrategy: "content/zombies/wustling",
@@ -1328,7 +1486,7 @@ const ZOMBIES = uniqueMap([
 		speed: "Slow",
 		weakPoints: [],
 		elementalWeakness: [],
-		attacks: ["forward-charge", "melee-swing"],
+		attacks: [{ attack: "charge", description: "Charges straight ahead." }, "melee-swing"],
 		spawnBehavior:
 			"The Panzermörder spawns in the boss arena about 7 seconds after the hilt is taken.",
 		combatStrategy: "content/zombies/panzermorder",
@@ -1346,7 +1504,12 @@ const ZOMBIES = uniqueMap([
 		speed: "Fast",
 		weakPoints: ["head"],
 		elementalWeakness: [],
-		attacks: ["heavy-swing"],
+		attacks: [
+			{
+				attack: "powerful-melee",
+				description: "Swings for about 75–85% of the player's maximum health.",
+			},
+		],
 		spawnBehavior:
 			"Meuchlers spawn in every fog after the first, and they leave when that fog lifts. The Ancient Room can also push them in, and the quest lockdown spawns one anointed Meuchler. On The Tortured Path, they spawn on the Darkest Shore apparition island and when a cup-game guess is wrong.",
 		combatStrategy: "content/zombies/meuchler",
@@ -1400,7 +1563,11 @@ const ZOMBIES = uniqueMap([
 		speed: "Medium",
 		weakPoints: ["chest-engine"],
 		elementalWeakness: [],
-		attacks: ["forward-charge", "sizzler-pulse", "red-gas-cloud"],
+		attacks: [
+			{ attack: "charge", description: "Charges straight ahead." },
+			"sizzler-pulse",
+			"red-gas-cloud",
+		],
 		spawnBehavior:
 			"On The Shadowed Throne, the Stadtjäger spawns when a player walks back toward the drop pod after Straub is defeated. On The Tortured Path, a weaker variant spawns on Wave 10 of Across the Depths.",
 		combatStrategy: "content/zombies/stadtjager",
@@ -1585,7 +1752,15 @@ const ZOMBIES = uniqueMap([
 		speed: "Medium",
 		weakPoints: ["back-sacs", "elbow-sacs"],
 		elementalWeakness: [],
-		attacks: ["melee-swing", "homing-vomit", "tongue-grab"],
+		attacks: [
+			"melee-swing",
+			{
+				attack: "projectile-vomit",
+				description:
+					"Shoots a homing vomit projectile at the targeted player dealing damage on hit and overtime.",
+			},
+			"tongue-grab",
+		],
 		spawnBehavior:
 			"The Blightfather will not spawn until Round 15 on any map and spawns from a normal zombie by ripping apart the zombie like a parasite and crawling out of the zombie's mouth, quickly growing to full size.",
 		combatStrategy: "content/zombies/blightfather",
@@ -1747,7 +1922,14 @@ const ZOMBIES = uniqueMap([
 		speed: "Medium",
 		weakPoints: ["red-glowing-spots"],
 		elementalWeakness: [],
-		attacks: ["sword-swing", "spear-throw", "shield-blind"],
+		attacks: [
+			{
+				attack: "melee-swing",
+				description: "Swings their sword to deal damage to the player in close range.",
+			},
+			"spear-throw",
+			"shield-blind",
+		],
 		spawnBehavior:
 			"The Gegenees will begin spawning on Round 15, however one will spawn when picking up the Golden Bridle and when shooting down the bird cage within the Omphalos.",
 		combatStrategy: "content/zombies/gegenees",
@@ -1978,7 +2160,14 @@ const ZOMBIES = uniqueMap([
 		speed: "Medium",
 		weakPoints: ["mouth"],
 		elementalWeakness: [],
-		attacks: ["powerful-melee", "fireballs"],
+		attacks: [
+			"powerful-melee",
+			{
+				attack: "fireball",
+				description:
+					"Launches a barrage of fireballs that track the player, dealing damage and spawning a hellhound upon impact.",
+			},
+		],
 		spawnBehavior:
 			"Ordas can spawn during the third Dimensional Tear Assault waves in Firebase Z, and an Orda is also the final boss of the main quest.",
 		combatStrategy: "content/zombies/orda",
@@ -2274,7 +2463,16 @@ const ZOMBIES = uniqueMap([
 		speed: "Slow",
 		weakPoints: ["chest", "shoulders", "forearms", "calves"],
 		elementalWeakness: [],
-		attacks: ["lava-balls", "ground-stomp", "hammer-slam", "leaping-hammer"],
+		attacks: [
+			"lava-balls",
+			{
+				attack: "ground-slam",
+				description:
+					"Stomps the ground with its foot, dealing damage and knocking back players in close proximity.",
+			},
+			"hammer-slam",
+			"leaping-hammer",
+		],
 		spawnBehavior:
 			"The Guardian spawns once you use the Guardian Key on the statue in the Town Square. In Black Ops 7, the Guardian appears during the Boss Rush encounter of the Super Easter Egg.",
 		combatStrategy: "content/zombies/the-guardian",
@@ -2334,7 +2532,7 @@ const ZOMBIES = uniqueMap([
 		type: "Special",
 		speed: "Medium",
 		weakPoints: ["head"],
-		elementalWeakness: [],
+		elementalWeakness: ["shadow-rift"],
 		attacks: ["melee-swing", "acid-explosion"],
 		spawnBehavior:
 			'Toxic Zombies spawn during the special round on Shattered Veil, while also periodically spawning outside of these rounds and during specific main quest steps. On Reckoning, Toxic Zombies will only spawn out of the test tubes during one of the main quest steps. Can also spawn on all BO7 maps via the "Dancing Arnie" relic.',
@@ -2495,7 +2693,7 @@ const ZOMBIES = uniqueMap([
 		speed: "Slow",
 		weakPoints: ["red-glowing-spots", "golden-underbelly"],
 		elementalWeakness: [],
-		attacks: ["missile-barrage", "carpet-bomb", "car-steal", "aether-laser"],
+		attacks: ["missile-barrage", "carpet-bomb", "car-steal", "laser-beam"],
 		spawnBehavior:
 			"Veytharion is the final boss of the Ashes of the Damned main quest Dust To Dust and will spawn during the final encounter.",
 		combatStrategy: "content/zombies/veytharion",
@@ -2536,7 +2734,18 @@ const ZOMBIES = uniqueMap([
 		speed: "Fast",
 		weakPoints: ["blue-glowing-spots"],
 		elementalWeakness: [],
-		attacks: ["orbital-laser", "meteor-shower", "toxic-gas-cloud", "ground-slam", "rock-throw"],
+		attacks: [
+			"laser-beam",
+			"meteor-shower",
+			{
+				attack: "toxic-gas",
+				range: "Long",
+				description:
+					"Produces a toxic gas cloud that covers the lower arena, limiting health to a maximum of 175HP.",
+			},
+			"ground-slam",
+			"rock-throw",
+		],
 		spawnBehavior:
 			"Caltheris is the final boss of the Astra Malorum main quest and will spawn during the final encounter. She also appears as one of the encounter in the Super Easter Egg boss rush.",
 		combatStrategy: "content/zombies/caltheris",
