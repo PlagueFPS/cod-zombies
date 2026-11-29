@@ -1,4 +1,4 @@
-import { Effect, Option, Schema } from "effect"
+import { Effect, Schema } from "effect"
 
 export class OpengraphManifest extends Schema.Class<
 	OpengraphManifest,
@@ -39,7 +39,7 @@ const LastModifiedDataSchema = Schema.Struct({
 const PageParamSchema = Schema.Int.pipe(
 	Schema.check(Schema.isGreaterThan(0)),
 	Schema.optionalKey,
-	Schema.catchDecoding(() => Effect.succeed(Option.some(1))),
+	Schema.catchDecoding(() => Effect.succeedSome(1)),
 )
 
 const MultiValueParamSchema = Schema.ArrayEnsure(Schema.String).pipe(
