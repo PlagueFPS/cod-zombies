@@ -11,6 +11,7 @@ import { GridSection } from "@/components/grid-section"
 import { MapsGrid } from "@/components/maps-grid"
 import { getGameByKey } from "@/data/games"
 import { getInteractiveMaps, type InteractiveMap } from "@/data/interactive-map"
+import { LIST_PAGE_CACHE_HEADERS } from "@/utils/constants"
 import { applyFilters, type FilterSpec } from "@/utils/filter-helpers"
 import { encodeInteractiveMap } from "@/utils/rsc-wire"
 import { createSeoTitle, slugify } from "@/utils/shared-functions"
@@ -56,6 +57,8 @@ export const Route = createFileRoute("/maps/")({
 			gameFilters,
 		}
 	},
+	headers: ({ loaderData }) =>
+		Predicate.isUndefined(loaderData) ? undefined : LIST_PAGE_CACHE_HEADERS,
 	head: ({ loaderData }) => ({
 		meta: [
 			{ title: loaderData?.title },

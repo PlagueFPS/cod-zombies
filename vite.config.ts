@@ -25,6 +25,12 @@ const depsWithBrokenSourcemaps = [
 	"standardwebhooks",
 ]
 
+/**
+ * Packages only reachable through `.mdx`, which Vite's dependency scanner skips.
+ * Without this, the first guide load in dev finds them late, rebundles and reloads.
+ */
+const mdxOnlyDeps = ["@base-ui/react/toggle", "embla-carousel-react", "react-lite-youtube-embed"]
+
 export default defineConfig(({ command }) => ({
 	fmt: {
 		useTabs: true,
@@ -253,7 +259,7 @@ export default defineConfig(({ command }) => ({
 	environments: {
 		ssr: {
 			optimizeDeps: {
-				include: depsWithBrokenSourcemaps,
+				include: [...depsWithBrokenSourcemaps, ...mdxOnlyDeps],
 				// TanStack Devtools is Solid-based; Cloudflare's worker conditions
 				// resolve solid-js/web to server.js, which does not export `use`.
 				exclude: [
@@ -267,6 +273,7 @@ export default defineConfig(({ command }) => ({
 		},
 	},
 	optimizeDeps: {
+		include: mdxOnlyDeps,
 		exclude: ["lucide-react"],
 	},
 	plugins: lazyPlugins(() =>
@@ -280,12 +287,15 @@ export default defineConfig(({ command }) => ({
 						config:
 							// oxlint-disable-next-line effecttsgo/process-env -- Vite reads the Playwright flag before the Effect runtime starts.
 							command === "serve" && process.env.E2E_MOCK_EMAIL === "success"
-								? config => ({ ...config, vars: { ...config.vars, E2E_MOCK_EMAIL: "success" } })
+								? { vars: { E2E_MOCK_EMAIL: "success" } }
 								: undefined,
 					}),
 					tanstackStart({
 						prerender: {
 							enabled: true,
+							// Files are matched by pathname, so a filtered or anchored link would
+							// overwrite the plain page.
+							filter: ({ path }) => !/[?#]/.test(path),
 							// Vite preview binds 127.0.0.1:0 during prerender; forwarded host
 							// headers keep og:image / canonical URLs on the public origin.
 							headers: {
