@@ -286,6 +286,9 @@ export default defineConfig(({ command }) => ({
 					tanstackStart({
 						prerender: {
 							enabled: true,
+							// Files are matched by pathname, so a filtered or anchored link would
+							// overwrite the plain page.
+							filter: ({ path }) => !/[?#]/.test(path),
 							// Vite preview binds 127.0.0.1:0 during prerender; forwarded host
 							// headers keep og:image / canonical URLs on the public origin.
 							headers: {

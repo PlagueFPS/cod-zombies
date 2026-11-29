@@ -23,6 +23,7 @@ import {
 	type MainQuestDifficulty,
 	type MapEntry,
 } from "@/data/maps"
+import { LIST_PAGE_CACHE_HEADERS } from "@/utils/constants"
 import {
 	applyFilters,
 	applySort,
@@ -165,6 +166,8 @@ export const Route = createFileRoute("/main-quests/")({
 			timeFilters,
 		}
 	},
+	headers: ({ loaderData }) =>
+		Predicate.isUndefined(loaderData) ? undefined : LIST_PAGE_CACHE_HEADERS,
 	head: ({ loaderData }) => ({
 		meta: [
 			{ title: loaderData?.title },

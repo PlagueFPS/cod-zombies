@@ -5,6 +5,21 @@
 	"main": "@tanstack/react-start/server-entry",
 	"preview_urls": true,
 	"cache": { "enabled": true },
+	"assets": {
+		// Static files ignore the query string, so list pages need the Worker to filter.
+		"run_worker_first": [
+			"/main-quests",
+			"/main-quests/",
+			"/side-quests",
+			"/side-quests/",
+			"/relics",
+			"/relics/",
+			"/bestiary",
+			"/bestiary/",
+			"/maps",
+			"/maps/",
+		],
+	},
 	"vars": {
 		"LINEAR_TEAM_ID": "22b4c02d-1821-46b8-894c-f16e3e66ba9e",
 	},

@@ -21,6 +21,7 @@ import {
 	type Zombie,
 	zombieHasWeakness,
 } from "@/data/zombies"
+import { LIST_PAGE_CACHE_HEADERS } from "@/utils/constants"
 import {
 	applyFilters,
 	applySort,
@@ -147,6 +148,8 @@ export const Route = createFileRoute("/bestiary/")({
 			weaknessFilters,
 		}
 	},
+	headers: ({ loaderData }) =>
+		Predicate.isUndefined(loaderData) ? undefined : LIST_PAGE_CACHE_HEADERS,
 	head: ({ loaderData }) => ({
 		meta: [
 			{ title: loaderData?.title },
