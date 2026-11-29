@@ -43,4 +43,4 @@ Preconditions:
 - The base enemy link is `View details for Zombie`, which is a different page (`/bestiary/zombie`).
 - An unknown id such as `/bestiary/not-a-zombie` shows the heading `Zombie could not be found`. That is the not-found state, not a successful detail view.
 - Filters use OR within a group and AND between groups. A weakness must apply in one of the selected games: `weakness=["cryo-freeze"]&game=["black-ops-3"]` lists nothing, while `black-ops-cold-war` lists Hellhound. Filter changes reset the page, while sorting preserves it. The base Zombie matches every game and map filter. Other sorts use type and speed.
-- This drive does not exercise home, mobile, search, tooltips, shared URLs, combined filters, pagination, sharing, generated share images, weakness tooltips, or adjacent navigation.
+- This drive opens Hellhound through search. It does not exercise home, mobile, tooltips, shared URLs, combined filters, pagination, sharing, generated share images, weakness tooltips, or adjacent navigation.
