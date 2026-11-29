@@ -2377,6 +2377,72 @@ const ZOMBIES = uniqueMap([
 			"The Forsaken spawns once you have entered the final encounter arena. In Reckoning, the forsaken is the dark entity you must defeat in order to obtain the Gorgofex wonder weapon, in the form of an Uber Klaus.",
 		combatStrategy: "content/zombies/the-forsaken",
 	}),
+	makeZombie("boom-schreier", {
+		title: "Boom Schreier",
+		state: Option.none(),
+		releaseDate: "2021-11-05",
+		image: "/zombies/boom-schreier.webp",
+		description:
+			"Boom Schreiers are a special enemy introduced in Vanguard, appearing as charred zombies with glowing red cracks that run at players and explode.",
+		games: ["vanguard"],
+		maps: ["der-anfang"],
+		type: "Special",
+		speed: "Fast",
+		weakPoints: ["head"],
+		elementalWeakness: [],
+		attacks: [
+			"self-destruct",
+			{
+				attack: "explosion",
+				description: "Explodes on death, damaging nearby players, zombies, and Sturmkriegers.",
+			},
+		],
+		spawnBehavior:
+			"Boom Schreiers can spawn from Round 3 onward. Only two can be alive at once in solo, three with two players, and four with three or more players.",
+		combatStrategy: "content/zombies/boom-schreier",
+	}),
+	makeZombie("sturmkrieger", {
+		title: "Sturmkrieger",
+		state: Option.none(),
+		releaseDate: "2021-11-05",
+		image: "/zombies/sturmkrieger.webp",
+		description:
+			"Sturmkriegers are a special enemy introduced in Vanguard, appearing as large, armored zombies that carry a Deathmachine fed by an ammo backpack.",
+		games: ["vanguard"],
+		maps: ["der-anfang"],
+		type: "Special",
+		speed: "Moderate",
+		weakPoints: ["head", "backpack"],
+		elementalWeakness: [],
+		attacks: [
+			"deathmachine",
+			"melee-swing",
+			{
+				attack: "charge",
+				description: "Sprints at the targeted player to land a melee hit that knocks them back.",
+			},
+		],
+		spawnBehavior:
+			"Sturmkriegers can spawn from Round 5 onward. Only two per player in the match can be alive at once.",
+		combatStrategy: "content/zombies/sturmkrieger",
+	}),
+	makeZombie("zaballa", {
+		title: "Zaballa the Deceiver",
+		state: Option.none(),
+		releaseDate: "2022-02-14",
+		image: "/zombies/zaballa.webp",
+		description:
+			"Zaballa the Deceiver is an elite enemy introduced in Vanguard's Season Two, appearing as a sorceress in service of Kortifex who wears three masks.",
+		games: ["vanguard"],
+		maps: ["der-anfang"],
+		type: "Elite",
+		speed: "Moderate",
+		weakPoints: ["masks"],
+		elementalWeakness: [],
+		attacks: ["eruption"],
+		spawnBehavior: "Zaballa can spawn from Round 6 onward, and only one can be alive at once.",
+		combatStrategy: "content/zombies/zaballa",
+	}),
 	makeZombie("vermin", {
 		title: "Vermin",
 		state: Option.none(),
