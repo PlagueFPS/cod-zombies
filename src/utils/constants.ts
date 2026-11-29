@@ -9,6 +9,15 @@ export const SITE_DESCRIPTION =
 /** Canonical public origin for absolute URLs (Open Graph, sitemap, emails). */
 export const SITE_ORIGIN = "https://www.codzombiesguides.com"
 
+/**
+ * List pages only change on deploy, and Workers Cache keys entries by Worker version, so the edge
+ * can hold them for a year. Browsers revalidate because a deploy replaces the hashed assets.
+ */
+export const LIST_PAGE_CACHE_HEADERS = {
+	"Cache-Control": "public, max-age=0, must-revalidate",
+	"Cloudflare-CDN-Cache-Control": "public, max-age=31536000",
+}
+
 /** From address for newsletter confirmation mail and content broadcasts. */
 export const NEWSLETTER_FROM_ADDRESS = "COD Zombies Guides <support@codzombiesguides.com>"
 

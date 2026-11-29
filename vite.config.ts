@@ -287,12 +287,15 @@ export default defineConfig(({ command }) => ({
 						config:
 							// oxlint-disable-next-line effecttsgo/process-env -- Vite reads the Playwright flag before the Effect runtime starts.
 							command === "serve" && process.env.E2E_MOCK_EMAIL === "success"
-								? config => ({ ...config, vars: { ...config.vars, E2E_MOCK_EMAIL: "success" } })
+								? { vars: { E2E_MOCK_EMAIL: "success" } }
 								: undefined,
 					}),
 					tanstackStart({
 						prerender: {
 							enabled: true,
+							// Files are matched by pathname, so a filtered or anchored link would
+							// overwrite the plain page.
+							filter: ({ path }) => !/[?#]/.test(path),
 							// Vite preview binds 127.0.0.1:0 during prerender; forwarded host
 							// headers keep og:image / canonical URLs on the public origin.
 							headers: {
