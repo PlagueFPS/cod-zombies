@@ -34,9 +34,10 @@ Preconditions:
 
 ## Gotchas
 
-- The home section title and the listing H2 are both `Cursed Relics`. The header link and breadcrumb say `Relics`.
+- The home section title and the listing H2 are both `Cursed Relics`. The header link and breadcrumb say `Relics`. The URL changes before the listing renders, so the drive waits until the home heading is gone.
 - The filter click waits until the combobox input is hydrated. A click on the server-rendered input does not open the list.
 - Lawyer's Pen is on Ashes of the Damned, and the route game id is `black-ops-7`.
+- Adjacent relic controls have `role="button"`, and Playwright finds neither a button nor a link by the relic title. Locate them by `href`, such as `a[href="/relics/black-ops-7/druid-stone"]`.
 - Relic link names include `the` and `relic`: `View Guide for the Lawyer's Pen relic`.
 - Sort options are discovery date, type, and unlock time (`Newest Discovered` is the default trigger text). This drive does not change sort.
 - The Special type option is the relic type label. Mister Peeks Mayhem is the relic that filter lists.

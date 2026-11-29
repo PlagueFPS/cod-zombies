@@ -15,6 +15,7 @@ Main quest guides list available and Coming Soon map guides, narrow that list by
 - `main-quests-carousel` browses enlarged images and retains the selected slide and focus on dismissal.
 - `main-quests-image` enlarges a standalone image independently of the carousel.
 - `main-quests-disk-tool` solves and resets the Beast from Beyond floppy-disk order.
+- `main-quests-pillar-solver` solves and resets the Frozen Dawn lightning pillars.
 
 ## How to get to it (user POV)
 
@@ -45,10 +46,12 @@ Preconditions:
 - **Expanded carousel.** In the first `[data-slot="carousel"]`, wait for `Next slide` to be enabled and click it. `Slide 2 of 4` becomes current. Click the caption button `Dry Dock - behind the boat in the bottom right corner`. In the dialog `Image carousel`, click `Next slide`. `Slide 3 of 4` becomes current and the War Factory image is in the viewport. Press Escape. The inline carousel remains on slide 3 and that image button has focus. Screenshots `07-inline-carousel.png` and `08-expanded-carousel.png`, plus `08-expanded-carousel.aria.txt`.
 - **Standalone image.** Click `Crane Button`. The dialog with that name contains one image and no `Next slide` button. Click `dialog.locator("img")` to close it. Screenshot `09-standalone-image.png`.
 - **Disk tool.** Search for `The Beast from Beyond` and choose that exact option. The URL is `/main-quests/infinite-warfare/the-beast-from-beyond`. In the group `Disk symbols`, choose `Skewed plus`, `Three slashes`, `Wings and diamond`, and `Lambda`, in that order. The result says `Insert the disks from left to right.` and lists `Three slashes`, `Wings and diamond`, `Lambda`, `Skewed plus`. Unselected symbols have `aria-disabled="true"`. Click `Reset`; no symbol remains pressed and the result disappears. Screenshots `10-disk-puzzle-before.png` and `11-disk-puzzle-order.png`, plus `11-disk-puzzle-order.aria.txt`.
+- **Pillar solver.** Search for `The Frozen Dawn` and choose that exact option. The URL is `/main-quests/wwii/the-frozen-dawn`. The group `Pillar blocks` has `Block A, facing front` through `Block D, facing front`, and the card says `Set the blocks to their in-game facings.` Click `Block A, facing front`; it becomes `Block A, facing right`. The solution lists `Shoot B 3×`, `Shoot C 2×`, and `Shoot D 1×`. Click `Reset`; block A faces front again and `Copy shot counts` disappears. Screenshots `12-pillar-solver-before.png` and `13-pillar-solver-shots.png`, plus `13-pillar-solver-shots.aria.txt`.
 - **Proof.** `steps.log` lists each `entry=` line before the matching `url=` line. `01-home.png` shows the home heading before the first navigation.
 
 ## Gotchas
 
+- Home also has the exact heading `Main Quests`, and the URL changes before the listing renders. Neither one alone proves the listing is open. The drive waits until the home heading is gone.
 - Header links with `Go to … page` are `display: none` below 1024px. The mobile labels are `Navigate to … page`.
 - Header buttons can appear before hydration. The drive waits for React to attach before its first navigation; otherwise a mobile-menu click can do nothing.
 - The listing `Next` button is in the server HTML before its click handler attaches. The drive waits until that button is hydrated. A click before then leaves the URL on page 1.
@@ -60,6 +63,9 @@ Preconditions:
 - The sort trigger's visible label is the current value (`Latest` on a fresh listing). After a previous sort, the trigger text changes.
 - Guides whose map state is `Coming Soon` are omitted from search and return not-found on a direct URL.
 - Listings show 12 cards per page. Filters use OR within a group and AND between groups. Filter changes reset the page, while sort changes preserve it.
-- The drive samples shared guide components on Totenreich and the disk tool on The Beast from Beyond. It does not exercise every guide, other puzzle tools, sharing, tooltips, touch swipes, mobile contents, or every entry point. The Final Reich guide is `/main-quests/wwii/the-final-reich` and contains Fireworks and Dark Reunion instructions.
+- The drive samples shared guide components on Totenreich, the disk tool on The Beast from Beyond, and the pillar solver on The Frozen Dawn. It does not exercise every guide, other puzzle tools, sharing, tooltips, touch swipes, mobile contents, or every entry point. The Final Reich guide is `/main-quests/wwii/the-final-reich` and contains Fireworks and Dark Reunion instructions.
+- Puzzle tools on other guides: `Statue Solver` (`/main-quests/wwii/the-shadowed-throne`), radio and chemical codes (`/main-quests/infinite-warfare/attack-of-the-radioactive-thing`), `Valve Pressure Solver` (`/main-quests/black-ops-3/gorod-krovi`), `Scroll Puzzle Solver` (`/main-quests/black-ops-7/kowakujo`), `Dravakar Phrase Solver` (`/main-quests/black-ops-7/rex-infernus`), and keypad or terminal codes in the Terminus, Reckoning, and Shattered Veil guides. A solver's `Reset` can be missing until there is input.
+- `Outbreak (AW)` (Advanced Warfare) and `Outbreak` (Cold War) are separate search options. Match the exact name.
+- The catalog currently has no Coming Soon main quest, so that state cannot be driven live.
 - Standalone image enlargement is disabled below 640px. Expanded carousel images support touch navigation separately. A standalone dialog's image can have empty alt text; locate it inside the named dialog.
 - Dev mode draws React Scan outlines and a toolbar over the page. The drive removes that chrome before screenshots. A picture full of component labels is a failed capture, not a successful guide view.

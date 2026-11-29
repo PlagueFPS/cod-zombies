@@ -34,10 +34,11 @@ Preconditions:
 
 ## Gotchas
 
+- Home also has the exact heading `Side Quests`, and the URL changes before the listing renders. The drive waits until the home heading is gone before `01-listing.png`.
 - Home and mobile entry points are real and are not part of `drive side-quests`. Driving only the header does not verify them.
 - Listings show 12 cards per page. Multiple values within one filter group use OR; game and map groups combine with AND. Filters reset the page, while sorting preserves it. Chips can remove individual values; conflicting filters show an empty result.
 - `Free 500 Points` is the Shadows of Evil quest. Other maps can reuse similar reward names; assert the full URL. The guide MDX also has an `h2` with that title, so `getByRole("heading", { name: "Free 500 Points", exact: true })` matches two nodes.
-- Default sort is Latest, which lists newer Black Ops 3 maps first. Shadows of Evil and The Giant share the earliest Black Ops 3 release date, so Oldest is what puts Free 500 Points on page 1 (alongside The Giant's quests). Do not open a different Black Ops 3 quest on page 1 and call this entry verified.
+- Default sort is Latest, which lists newer Black Ops 3 maps first. Shadows of Evil and The Giant share the earliest Black Ops 3 release date, so Oldest is what puts Free 500 Points on page 1 (alongside The Giant's quests). It is the last of the 12 cards, so one more quest on either map moves it to page 2. Do not open a different Black Ops 3 quest on page 1 and call this entry verified.
 - The filter placeholder is `Filter: Game or Map`. A substring match on `Filter: Game` can hit the wrong field on another page.
 - The filter click waits until the combobox input is hydrated. A click on the server-rendered input does not open the list.
 - `Coming Soon` side quests are left out of search.
