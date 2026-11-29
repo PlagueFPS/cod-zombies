@@ -25,6 +25,12 @@ const depsWithBrokenSourcemaps = [
 	"standardwebhooks",
 ]
 
+/**
+ * Packages only reachable through `.mdx`, which Vite's dependency scanner skips.
+ * Without this, the first guide load in dev finds them late, rebundles and reloads.
+ */
+const mdxOnlyDeps = ["@base-ui/react/toggle", "embla-carousel-react", "react-lite-youtube-embed"]
+
 export default defineConfig(({ command }) => ({
 	fmt: {
 		useTabs: true,
@@ -253,7 +259,7 @@ export default defineConfig(({ command }) => ({
 	environments: {
 		ssr: {
 			optimizeDeps: {
-				include: depsWithBrokenSourcemaps,
+				include: [...depsWithBrokenSourcemaps, ...mdxOnlyDeps],
 				// TanStack Devtools is Solid-based; Cloudflare's worker conditions
 				// resolve solid-js/web to server.js, which does not export `use`.
 				exclude: [
@@ -267,6 +273,7 @@ export default defineConfig(({ command }) => ({
 		},
 	},
 	optimizeDeps: {
+		include: mdxOnlyDeps,
 		exclude: ["lucide-react"],
 	},
 	plugins: lazyPlugins(() =>
