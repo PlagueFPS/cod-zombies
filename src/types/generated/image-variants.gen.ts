@@ -8183,6 +8183,10 @@ export const IMAGE_VARIANTS = {
 		widths: [1200],
 	},
 	"/content/terminus/terminus-zombie-prisoners.webp": { sourceWidth: 1891, widths: [1200] },
+	"/content/terra-maledicta/terra-maledicta-decimator-shield-equipped.webp": {
+		sourceWidth: 1251,
+		widths: [1200],
+	},
 	"/content/the-beast-from-beyond/tbfb-desk-button.webp": { sourceWidth: 1920, widths: [1200] },
 	"/content/the-beast-from-beyond/tbfb-ending.webp": { sourceWidth: 1920, widths: [1200] },
 	"/content/the-beast-from-beyond/tbfb-entangler.webp": { sourceWidth: 1920, widths: [1200] },

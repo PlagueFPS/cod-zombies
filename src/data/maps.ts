@@ -949,10 +949,15 @@ const MAPS = uniqueMap([
 			"A new battleground where universes collide. A vengeful ally from the depths of darkness. And a mission to break an ancient curse. Escaping Stalingrad was only the start...",
 		image: "/maps/terra-maledicta.webp",
 		game: "vanguard",
-		state: Option.some("Coming Soon"),
+		state: Option.none(),
 		mainQuest: Option.some("content/main-quests/terra-maledicta"),
-		difficulty: Option.none(),
-		estimatedTimeMins: Option.none(),
+		difficulty: Option.some("Easy"),
+		estimatedTimeMins: Option.some({
+			min: 25,
+			max: 55,
+			reason:
+				"Solo runs take about 25–40 minutes. Time varies with player knowledge of the steps and how quickly the portal objectives are completed.",
+		}),
 	}),
 	makeMap("liberty-falls", {
 		title: "Liberty Falls",
