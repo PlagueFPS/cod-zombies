@@ -20,8 +20,20 @@ describe("search param validation schemas", () => {
 		expect(bestiaryValue.type).toEqual([])
 	})
 
-	test("rejects invalid pages while accepting known search shape", () => {
-		expect(Exit.isFailure(decodeMainQuestSearchParams({ page: 0 }))).toBe(true)
+	test.each([0, -1, 1.5, "abc", null, true, ["1", "2"]])(
+		"falls back to page 1 for invalid page %j",
+		page => {
+			const search = expectExitSuccess(decodeMainQuestSearchParams({ page, sort: "latest" }))
+			expect(search).toEqual({ page: 1, sort: "latest", game: [], time: [], difficulty: [] })
+		},
+	)
+
+	test("leaves a missing page unset", () => {
+		const search = expectExitSuccess(decodeMainQuestSearchParams({}))
+		expect(search).not.toHaveProperty("page")
+	})
+
+	test("accepts known search shape", () => {
 		expect(
 			Exit.isSuccess(
 				decodeMainQuestSearchParams({

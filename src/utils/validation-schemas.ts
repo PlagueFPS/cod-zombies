@@ -1,4 +1,4 @@
-import { Effect, Schema } from "effect"
+import { Effect, Option, Schema } from "effect"
 
 export class OpengraphManifest extends Schema.Class<
 	OpengraphManifest,
@@ -32,7 +32,15 @@ const LastModifiedDataSchema = Schema.Struct({
 	files: Schema.Record(Schema.String, FileMetadataSchema),
 })
 
-const PageParamSchema = Schema.Int.pipe(Schema.check(Schema.isGreaterThan(0)), Schema.optionalKey)
+/**
+ * An invalid page becomes page 1. It has to be set rather than dropped, because the router merges
+ * validated params over the raw ones.
+ */
+const PageParamSchema = Schema.Int.pipe(
+	Schema.check(Schema.isGreaterThan(0)),
+	Schema.optionalKey,
+	Schema.catchDecoding(() => Effect.succeed(Option.some(1))),
+)
 
 const MultiValueParamSchema = Schema.ArrayEnsure(Schema.String).pipe(
 	Schema.withDecodingDefaultKey(Effect.succeed([]), {
