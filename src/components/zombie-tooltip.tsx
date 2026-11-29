@@ -1,3 +1,4 @@
+import type { GameKey } from "@/data/games"
 import type { RegistryKeyInput } from "@/data/registry-helpers"
 import type { Zombie, ZombieKey, ZombieType } from "@/data/zombies"
 import { cn } from "cn"
@@ -15,14 +16,20 @@ import { getWeakPointByKey } from "@/data/weak-points"
 import { getZombieByKey } from "@/data/zombies"
 import { useIsMobile } from "@/hooks/use-mobile"
 
-export default function ZombieTooltip({ zombieKey }: { zombieKey: RegistryKeyInput<ZombieKey> }) {
-	const isMobile = useIsMobile(640)
+interface ZombieTooltipProps {
+	zombieKey: RegistryKeyInput<ZombieKey>
+	/** Game the tooltip is shown for. Defaults to the zombie's first appearance. */
+	game?: RegistryKeyInput<GameKey>
+}
 
-	const zombie = getZombieByKey(zombieKey).pipe(
-		Option.flatMap(z =>
-			resolveGameVariantOption(Option.some(z), Arr.last(z.games).valueOrUndefined),
-		),
-	)
+export default function ZombieTooltip({ zombieKey, game }: ZombieTooltipProps) {
+	const isMobile = useIsMobile(640)
+	const baseZombie = getZombieByKey(zombieKey)
+
+	const contextGame =
+		game ?? baseZombie.pipe(Option.flatMap(z => Arr.head(z.games))).valueOrUndefined
+
+	const zombie = resolveGameVariantOption(baseZombie, contextGame)
 
 	if (Option.isNone(zombie)) {
 		console.error(`Unable to render tooltip for zombie: ${zombieKey}`)
@@ -40,7 +47,7 @@ export default function ZombieTooltip({ zombieKey }: { zombieKey: RegistryKeyInp
 					side="top"
 					className={cn("w-sm bg-background p-0", getTypeContentClasses(zombie.value.type))}
 				>
-					<ZombieTooltipContent zombie={zombie.value} />
+					<ZombieTooltipContent zombie={zombie.value} game={contextGame} />
 				</HoverCardContent>
 			</HoverCard>
 		)
@@ -55,7 +62,7 @@ export default function ZombieTooltip({ zombieKey }: { zombieKey: RegistryKeyInp
 				side="top"
 				className={cn("w-sm bg-background p-0", getTypeContentClasses(zombie.value.type))}
 			>
-				<ZombieTooltipContent zombie={zombie.value} />
+				<ZombieTooltipContent zombie={zombie.value} game={contextGame} />
 			</PopoverContent>
 		</Popover>
 	)
@@ -72,7 +79,13 @@ const ZombieTrigger = ({ zombie }: { zombie: Zombie }) => (
 	</span>
 )
 
-const ZombieTooltipContent = ({ zombie }: { zombie: Zombie }) => (
+const ZombieTooltipContent = ({
+	zombie,
+	game,
+}: {
+	zombie: Zombie
+	game?: RegistryKeyInput<GameKey>
+}) => (
 	<div className="relative flex w-full max-w-sm flex-col rounded-md">
 		<div className="flex items-center justify-between rounded-t-md bg-accent px-4 py-2 dark:bg-accent/50">
 			<div className="flex w-fit items-center justify-center gap-4">
@@ -144,11 +157,7 @@ const ZombieTooltipContent = ({ zombie }: { zombie: Zombie }) => (
 					<div className="flex flex-wrap items-center gap-2 text-sm">
 						{Arr.isArrayNonEmpty(zombie.elementalWeakness) ? (
 							Arr.map(zombie.elementalWeakness, weakness => (
-								<AmmoModTooltip
-									key={weakness}
-									ammoModKey={weakness}
-									game={Arr.last(zombie.games).valueOrUndefined}
-								/>
+								<AmmoModTooltip key={weakness} ammoModKey={weakness} game={game} />
 							))
 						) : (
 							<span className="text-foreground dark:text-foreground/80">

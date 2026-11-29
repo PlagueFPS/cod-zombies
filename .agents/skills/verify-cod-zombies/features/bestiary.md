@@ -37,7 +37,7 @@ Preconditions:
 ## Gotchas
 
 - Home also has the exact heading `Bestiary`. The drive waits until the home heading is gone before `01-listing.png`.
-- Weaknesses show game labels only when they differ by game. Other zombies show one unlabeled list. A zombie tooltip shows the weaknesses of its last listed game, without labels.
+- Weaknesses show game labels only when they differ by game. Other zombies show one unlabeled list. A zombie tooltip shows the weaknesses for its `game` prop, or for its first listed game when that prop is missing, without labels.
 - Detail titles are card text, not an H1 named with `getByRole("heading")` alone. A not-found page can also print the requested name. Assert populated detail sections and strategy content as well as the URL.
 - Default sort is Latest and the page size is 12. Avogadro is the oldest boss, so that sort places it off the first page. The drive switches to Oldest before the link click. Do not open a newer boss on page 1 and call this entry verified.
 - The base enemy link is `View details for Zombie`, which is a different page (`/bestiary/zombie`).
