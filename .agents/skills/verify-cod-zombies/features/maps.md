@@ -47,5 +47,5 @@ Preconditions:
 - Search leaves out `Coming Soon` maps. The listing does not; a Coming Soon interactive map would render as a disabled card. The current catalog has none.
 - Marker visibility is URL state, not an account preference. A new browser context starts with every marker shown.
 - Settings persist in `localStorage["map-settings"]`. Each drive has an isolated browser context, so its saved settings disappear when that context closes.
-- The sidebar can toggle individual marker types and collapse categories. The per-type switches have no accessible name; find them through their list item's text. Clicking a marker opens its popup. `Zoom In`, `Zoom Out`, and `Reset Zoom` control the map. Settings have Markers, Popups, and General tabs, with Save, Cancel, and per-setting resets.
+- The sidebar can toggle individual marker types and collapse categories. Each per-type switch is named after its marker type, such as `Door Buy`. Clicking a marker opens its popup. `Zoom In`, `Zoom Out`, and `Reset Zoom` control the map. Settings have Markers, Popups, and General tabs, with Save, Cancel, and per-setting resets.
 - Home, mobile, search, shared URLs, individual marker types, popups, zoom, sharing, and every setting are not exercised by this drive. `Mod+B` toggles the sidebar, `?` opens settings, and `Mod+Shift+C` copies the map URL.
