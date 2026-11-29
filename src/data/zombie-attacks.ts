@@ -924,4 +924,16 @@ const ZOMBIE_ATTACKS = uniqueMap([
 		description:
 			"While moving, periodically blinks forward along its path—faster when sprinting—to jump ahead and close the distance.",
 	}),
+	makeZombieAttack("deathmachine", {
+		title: "Deathmachine",
+		range: "Long",
+		description:
+			"Fires a sustained burst from a handheld minigun that quickly strips a player's armor and health.",
+	}),
+	makeZombieAttack("eruption", {
+		title: "Eruption",
+		range: "Medium",
+		description:
+			"Marks the ground beneath nearby players, then detonates each mark in an explosion.",
+	}),
 ])

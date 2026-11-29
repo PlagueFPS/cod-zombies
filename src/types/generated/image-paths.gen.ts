@@ -395,6 +395,7 @@ export type MapsImagePath =
 	| "/maps/shi-no-numa.webp"
 	| "/maps/tag-der-toten.webp"
 	| "/maps/terminus.webp"
+	| "/maps/terra-maledicta.webp"
 	| "/maps/the-beast-from-beyond.webp"
 	| "/maps/the-darkest-shore.webp"
 	| "/maps/the-final-reich.webp"
@@ -543,6 +544,7 @@ export type ZombiesImagePath =
 	| "/zombies/blightfather.webp"
 	| "/zombies/blinker.webp"
 	| "/zombies/bomber.webp"
+	| "/zombies/boom-schreier.webp"
 	| "/zombies/brenner.webp"
 	| "/zombies/brute.webp"
 	| "/zombies/brutus.webp"
@@ -650,6 +652,7 @@ export type ZombiesImagePath =
 	| "/zombies/spiker.webp"
 	| "/zombies/stadtjager.webp"
 	| "/zombies/stoker.webp"
+	| "/zombies/sturmkrieger.webp"
 	| "/zombies/tempest.webp"
 	| "/zombies/the-corrupted-keeper.webp"
 	| "/zombies/the-dark-heart.webp"
@@ -672,6 +675,7 @@ export type ZombiesImagePath =
 	| "/zombies/werewolf.webp"
 	| "/zombies/wustling.webp"
 	| "/zombies/z-rex.webp"
+	| "/zombies/zaballa.webp"
 	| "/zombies/zursa.webp"
 
 /** Union of all generated image path types */
