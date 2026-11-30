@@ -1,8 +1,9 @@
 import type { FileRoutesByTo } from "@/routeTree.gen"
 import { useHotkey } from "@tanstack/react-hotkeys"
+import { queryOptions, useQuery, useQueryClient } from "@tanstack/react-query"
 import { useNavigate } from "@tanstack/react-router"
 import { cn } from "cn"
-import { Predicate } from "effect"
+import { Match, Predicate } from "effect"
 import {
 	ArrowDownIcon,
 	ArrowUpIcon,
@@ -43,7 +44,7 @@ const SEARCH_ICONS = {
 	Map: MapIcon,
 } as const satisfies Record<string, LucideIcon>
 
-interface SearchItem {
+export interface SearchItem {
 	value: string
 	icon?: keyof typeof SEARCH_ICONS
 	items: {
@@ -52,13 +53,41 @@ interface SearchItem {
 	}[]
 }
 
-interface SearchInputProps {
-	searchItems: SearchItem[]
-}
+const searchItemsQueryOptions = queryOptions({
+	queryKey: ["search-items"],
+	queryFn: async (): Promise<SearchItem[]> => {
+		const { getSearchItems } = await import("../utils/search-items")
 
-export function SearchBarInput({ searchItems }: SearchInputProps) {
+		return getSearchItems()
+	},
+	networkMode: "always",
+	staleTime: Infinity,
+	gcTime: Infinity,
+})
+
+const NO_SEARCH_ITEMS: SearchItem[] = []
+
+const getEmptyMessage = Match.type<{ isPending: boolean; isError: boolean }>().pipe(
+	Match.when({ isPending: true }, () => "Loading…"),
+	Match.when({ isError: true }, () => "Search failed to load."),
+	Match.orElse(() => "No results found."),
+)
+
+export function SearchBarInput() {
 	const navigate = useNavigate()
+	const queryClient = useQueryClient()
 	const [open, setOpen] = useState(false)
+
+	const {
+		data: searchItems = NO_SEARCH_ITEMS,
+		isPending,
+		isError,
+	} = useQuery({
+		...searchItemsQueryOptions,
+		enabled: open,
+	})
+
+	const preloadSearchItems = () => void queryClient.prefetchQuery(searchItemsQueryOptions)
 
 	useHotkey("Mod+K", () => setOpen(prev => !prev))
 
@@ -72,6 +101,8 @@ export function SearchBarInput({ searchItems }: SearchInputProps) {
 			<CommandDialogTrigger
 				render={<Button variant="outline" size="sm" />}
 				className={cn("relative gap-x-2 rounded-sm text-xs text-muted-foreground")}
+				onPointerEnter={preloadSearchItems}
+				onFocus={preloadSearchItems}
 			>
 				<Search className="size-5" />
 				<span className="mr-auto text-sm">Search</span>
@@ -80,8 +111,8 @@ export function SearchBarInput({ searchItems }: SearchInputProps) {
 			<CommandDialogPopup>
 				<Command items={searchItems}>
 					<CommandInput placeholder="Search quests, relics, zombies, maps" />
-					<CommandPanel>
-						<CommandEmpty>No results found.</CommandEmpty>
+					<CommandPanel className={cn({ "min-h-81.25": isPending })}>
+						<CommandEmpty>{getEmptyMessage({ isPending, isError })}</CommandEmpty>
 						<CommandList>
 							{(group: SearchItem, index: number) => (
 								<Fragment key={group.value}>

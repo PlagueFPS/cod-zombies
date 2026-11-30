@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router"
+import { Array as Arr } from "effect"
 import { HeroSection } from "@/components/hero-section"
 import {
 	BestiarySection,
@@ -7,10 +8,40 @@ import {
 	RelicsSection,
 	SideQuestsSection,
 } from "@/components/home-sections"
-import { SITE_DESCRIPTION, SITE_TITLE } from "@/utils/constants"
+import { HOME_PREVIEW_LIMIT, SITE_DESCRIPTION, SITE_TITLE } from "@/utils/constants"
+import {
+	encodeInteractiveMap,
+	encodeMap,
+	encodeRelic,
+	encodeSideQuest,
+	encodeZombie,
+} from "@/utils/rsc-wire"
 
 export const Route = createFileRoute("/")({
-	loader: ({ context }) => ({ serverUrl: context.serverUrl }),
+	loader: async ({ context }) => {
+		const [
+			{ getInteractiveMaps },
+			{ getMapsWithMainQuest },
+			{ getRelics },
+			{ getSideQuests },
+			{ getZombies },
+		] = await Promise.all([
+			import("../data/interactive-map"),
+			import("../data/maps"),
+			import("../data/relics"),
+			import("../data/side-quests"),
+			import("../data/zombies"),
+		])
+
+		return {
+			serverUrl: context.serverUrl,
+			mainQuests: Arr.map(Arr.take(getMapsWithMainQuest(), HOME_PREVIEW_LIMIT), encodeMap),
+			sideQuests: Arr.map(Arr.take(getSideQuests(), HOME_PREVIEW_LIMIT), encodeSideQuest),
+			relics: Arr.map(Arr.take(getRelics(), HOME_PREVIEW_LIMIT), encodeRelic),
+			zombies: Arr.map(Arr.take(getZombies(), HOME_PREVIEW_LIMIT), encodeZombie),
+			maps: Arr.map(Arr.take(getInteractiveMaps(), HOME_PREVIEW_LIMIT), encodeInteractiveMap),
+		}
+	},
 	head: ({ loaderData }) => ({
 		meta: [
 			{ property: "og:url", content: loaderData?.serverUrl },
@@ -29,18 +60,21 @@ export const Route = createFileRoute("/")({
 		],
 	}),
 	component: Home,
+	staleTime: Infinity,
 })
 
 function Home() {
+	const { mainQuests, sideQuests, relics, zombies, maps } = Route.useLoaderData()
+
 	return (
 		<div className="container flex flex-col items-center justify-center gap-12">
 			<HeroSection />
 			<section className="my-8 flex w-full max-w-6xl flex-col gap-12">
-				<MainQuestsSection />
-				<SideQuestsSection />
-				<RelicsSection />
-				<BestiarySection />
-				<MapsSection />
+				<MainQuestsSection quests={mainQuests} />
+				<SideQuestsSection quests={sideQuests} />
+				<RelicsSection relics={relics} />
+				<BestiarySection zombies={zombies} />
+				<MapsSection maps={maps} />
 			</section>
 		</div>
 	)

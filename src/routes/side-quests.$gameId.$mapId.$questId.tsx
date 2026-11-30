@@ -19,13 +19,24 @@ import { getGameByKey } from "@/data/games"
 import { getMapByKey } from "@/data/maps"
 import { mdxComponentQueryOptions, mdxMetaQueryOptions } from "@/data/queries"
 import { getOgImgUrl } from "@/data/server-functions/content"
-import { getAdjacentSideQuests, getSideQuestByKey } from "@/data/side-quests"
 import { type EncodedSideQuest, encodeSideQuest } from "@/utils/rsc-wire"
 import { capitalize, createSeoTitle } from "@/utils/shared-functions"
 import richStyles from "@/rich-text.module.css"
 
 export const Route = createFileRoute("/side-quests/$gameId/$mapId/$questId")({
 	loader: async ({ params, context }) => {
+		const [
+			{ getGameByKey },
+			{ getMapByKey },
+			{ mdxComponentQueryOptions, mdxMetaQueryOptions },
+			{ getAdjacentSideQuests, getSideQuestByKey },
+		] = await Promise.all([
+			import("../data/games"),
+			import("../data/maps"),
+			import("../data/queries"),
+			import("../data/side-quests"),
+		])
+
 		const quest = getSideQuestByKey(params.questId).pipe(Option.getOrThrowWith(() => notFound()))
 
 		if (quest.state.valueOrUndefined === "Coming Soon") throw notFound()

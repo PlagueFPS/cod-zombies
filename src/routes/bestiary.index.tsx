@@ -1,3 +1,4 @@
+import type { Zombie } from "@/data/zombies"
 import { createFileRoute } from "@tanstack/react-router"
 import { Predicate, Option, Array as Arr, String as Str } from "effect"
 import { BestiaryGrid } from "@/components/bestiary-grid"
@@ -11,16 +12,6 @@ import {
 import { GridPagination } from "@/components/grid-pagination"
 import { GridSection } from "@/components/grid-section"
 import { GridSort } from "@/components/grid-sort"
-import { getAmmoModByKey } from "@/data/ammo-mods"
-import { getGames } from "@/data/games"
-import { getMaps } from "@/data/maps"
-import {
-	getZombieSortOptions,
-	getZombies,
-	getZombieWeaknessesByGame,
-	type Zombie,
-	zombieHasWeakness,
-} from "@/data/zombies"
 import { LIST_PAGE_CACHE_HEADERS } from "@/utils/constants"
 import {
 	applyFilters,
@@ -49,7 +40,19 @@ export const Route = createFileRoute("/bestiary/")({
 		sort: search.sort,
 		page: search.page ?? 1,
 	}),
-	loader: ({ deps, context }) => {
+	loader: async ({ deps, context }) => {
+		const [
+			{ getAmmoModByKey },
+			{ getGames },
+			{ getMaps },
+			{ getZombieSortOptions, getZombies, getZombieWeaknessesByGame, zombieHasWeakness },
+		] = await Promise.all([
+			import("../data/ammo-mods"),
+			import("../data/games"),
+			import("../data/maps"),
+			import("../data/zombies"),
+		])
+
 		const serverUrl = context.serverUrl
 		const title = createSeoTitle("Bestiary")
 

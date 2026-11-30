@@ -40,13 +40,24 @@ import { getMapByKey } from "@/data/maps"
 import { mdxComponentQueryOptions, mdxMetaQueryOptions } from "@/data/queries"
 import { getOgImgUrl } from "@/data/server-functions/content"
 import { getWeakPointByKey } from "@/data/weak-points"
-import { getAdjacentZombies, getZombieByKey, getZombieWeaknessesByGame } from "@/data/zombies"
 import { type EncodedZombie, encodeZombie } from "@/utils/rsc-wire"
 import { capitalize, createSeoTitle } from "@/utils/shared-functions"
 import richStyles from "@/rich-text.module.css"
 
 export const Route = createFileRoute("/bestiary/$zombieId")({
 	loader: async ({ params, context }) => {
+		const [
+			{ getGameByKey },
+			{ getMapByKey },
+			{ mdxComponentQueryOptions, mdxMetaQueryOptions },
+			{ getAdjacentZombies, getZombieByKey, getZombieWeaknessesByGame },
+		] = await Promise.all([
+			import("../data/games"),
+			import("../data/maps"),
+			import("../data/queries"),
+			import("../data/zombies"),
+		])
+
 		const zombie = getZombieByKey(params.zombieId).pipe(Option.getOrThrowWith(() => notFound()))
 
 		if (zombie.state.valueOrUndefined === "Coming Soon") throw notFound()

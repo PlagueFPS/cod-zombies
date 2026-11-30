@@ -3,31 +3,15 @@ import type { GameKey } from "@/data/games"
 import type { ContentState, TimeRange } from "@/types/data"
 import type { MainQuestsPaths } from "@/types/generated/content-paths.gen"
 import type { MapsImagePath } from "@/types/generated/image-paths.gen"
-import { HashMap, HashSet, Array as Arr, Data, Option, Predicate } from "effect"
+import type { MAIN_QUEST_DIFFICULTIES } from "@/utils/constants"
+import { HashMap, Array as Arr, Data, Option } from "effect"
 import { type RegistryKeyInput, registryGet, uniqueMap } from "@/data/registry-helpers"
 import { resolveNewContentState } from "@/utils/content-state"
-import { filterSearchParam } from "@/utils/filter-helpers"
-import { getAdjacentItems, slugify, sortDates } from "@/utils/shared-functions"
+import { getAdjacentItems, sortDates } from "@/utils/shared-functions"
 import { nowMillis } from "@/utils/system-time"
-/** All possible main quest difficulties */
-
-export const MAIN_QUEST_DIFFICULTIES = ["Easy", "Medium", "Hard", "Very Hard"] as const
 
 /** Union of all main quest difficulties */
 export type MainQuestDifficulty = (typeof MAIN_QUEST_DIFFICULTIES)[number]
-
-/** URL slug for a main quest difficulty. Same value the listing combobox writes into `difficulty`. */
-export const mainQuestDifficultySlug = (difficulty: MainQuestDifficulty) => slugify(difficulty)
-
-/**
- * Difficulty values the main-quest combobox may write into `?difficulty=`.
- * Unknown slugs are dropped. An empty selection is omitted.
- */
-export const mainQuestDifficultySearchParam = (values: Option.Option<readonly string[]>) =>
-	filterSearchParam(
-		HashSet.fromIterable(Arr.map(MAIN_QUEST_DIFFICULTIES, mainQuestDifficultySlug)),
-		values,
-	)
 
 export interface MapEntry {
 	/** The internal tag to discriminate against for type-narrowing */
@@ -115,56 +99,6 @@ export const getMainQuestSortOptions = (): SortOption[] => [
 	{ value: "time-asc", label: "Completion Time: Shortest to Longest" },
 	{ value: "time-desc", label: "Completion Time: Longest to Shortest" },
 ]
-
-export interface MainQuestTimeRangeFilter {
-	readonly id: string
-	readonly slug: string
-	readonly title: string
-	readonly minMins: number
-	readonly maxMins: number
-}
-
-/** Time range options for filtering main quests by completion time (midpoint). */
-export const MAIN_QUEST_TIME_RANGE_FILTERS: MainQuestTimeRangeFilter[] = [
-	{ id: "under-30", slug: "under-30", title: "Under 30 min", minMins: 0, maxMins: 30 },
-	{ id: "30-60", slug: "30-60", title: "30 min–1 hr", minMins: 30, maxMins: 60 },
-	{ id: "60-120", slug: "60-120", title: "1–2 hrs", minMins: 60, maxMins: 120 },
-	{ id: "120-plus", slug: "120-plus", title: "2+ hrs", minMins: 120, maxMins: Infinity },
-]
-
-/** Slug for the open-ended 2+ hour filter (inclusive upper bound). */
-export const MAIN_QUEST_TIME_RANGE_OPEN_END_SLUG = "120-plus" as const
-
-/**
- * Whether a completion-time midpoint (minutes) falls in a filter bucket.
- * Non-open ranges use a half-open interval `[minMins, maxMins)`; `120-plus` is inclusive on both ends.
- */
-export function mainQuestMidpointMatchesTimeRange(
-	midpoint: number,
-	range: Pick<MainQuestTimeRangeFilter, "slug" | "minMins" | "maxMins">,
-): boolean {
-	if (range.slug === MAIN_QUEST_TIME_RANGE_OPEN_END_SLUG) {
-		return midpoint >= range.minMins && midpoint <= range.maxMins
-	}
-
-	return midpoint >= range.minMins && midpoint < range.maxMins
-}
-
-/** True when the midpoint matches any known time-filter slug (unknown slugs are ignored). */
-export function mainQuestMidpointMatchesAnyTimeSlug(
-	midpoint: number,
-	slugs: readonly string[],
-): boolean {
-	return Arr.some(slugs, slug => {
-		const range = Option.getOrUndefined(
-			Arr.findFirst(MAIN_QUEST_TIME_RANGE_FILTERS, r => r.slug === slug),
-		)
-
-		if (!(Predicate.isNotNullish(range) && Predicate.isTruthy(range))) return false
-
-		return mainQuestMidpointMatchesTimeRange(midpoint, range)
-	})
-}
 
 class MapEntryRecord extends Data.TaggedClass("MapEntry")<Omit<MapEntry, "_tag">> {}
 

@@ -1,5 +1,9 @@
-import { Array as Arr, String as Str, Predicate } from "effect"
-import { variantWebPath, type ImageVariantMetadata } from "@/lib/image-variant-paths"
+import { Array as Arr, Predicate, Record as Rec } from "effect"
+import {
+	contentImageVariants,
+	variantWebPath,
+	type ImageVariantMetadata,
+} from "@/lib/image-variant-paths"
 import { IMAGE_VARIANTS } from "@/types/generated/image-variants.gen"
 
 export interface GenImgAttrs {
@@ -9,29 +13,33 @@ export interface GenImgAttrs {
 }
 
 export type ImageVariantTable = {
-	readonly [src: string]: ImageVariantMetadata | undefined
+	readonly [src: string]: ImageVariantMetadata
 }
 
+/** Variants of an image outside `/content`. */
 export function getImageVariants(
 	src: string,
 	imageVariants: ImageVariantTable = IMAGE_VARIANTS,
 ): ImageVariantMetadata | undefined {
-	if (Str.startsWith("http://")(src) || Str.startsWith("https://")(src)) return undefined
+	return Rec.get(imageVariants, src).valueOrUndefined
+}
 
-	return imageVariants[src]
+/** Variants of a guide image, whose source width `remarkContentImageWidth` adds at build time. */
+export function getGuideImageVariants(
+	src: string,
+	sourceWidth: number | undefined,
+): ImageVariantMetadata | undefined {
+	return Predicate.isUndefined(sourceWidth)
+		? getImageVariants(src)
+		: contentImageVariants(sourceWidth)
 }
 
 export function generateImgAttrs(
 	src: string,
 	sizes?: string,
-	imageVariants: ImageVariantTable = IMAGE_VARIANTS,
+	variants: ImageVariantMetadata | undefined = getImageVariants(src),
 ): GenImgAttrs {
-	const variants = getImageVariants(src, imageVariants)
-
-	if (
-		!(Predicate.isNotNullish(variants) && Predicate.isTruthy(variants)) ||
-		variants.widths.length === 0
-	) {
+	if (Predicate.isUndefined(variants) || variants.widths.length === 0) {
 		return { src, srcSet: undefined, sizes }
 	}
 

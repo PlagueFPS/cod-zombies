@@ -1,6 +1,6 @@
 import type { ImagePaths } from "@/types/generated/image-paths.gen"
 import type { ReactNode } from "react"
-import { Predicate } from "effect"
+import { Array as Arr, Predicate } from "effect"
 import { ImageIcon } from "lucide-react"
 import { FeaturedImage, type FeaturedImageProps } from "@/components/featured-image"
 import {
@@ -11,7 +11,7 @@ import {
 	DialogTitle,
 	DialogTrigger,
 } from "@/components/ui/dialog"
-import { getImageVariants } from "@/lib/generate-img-attrs"
+import { getGuideImageVariants } from "@/lib/generate-img-attrs"
 import { variantWebPath } from "@/lib/image-variant-paths"
 
 export interface RichImageBaseProps {
@@ -19,6 +19,8 @@ export interface RichImageBaseProps {
 	image: ImagePaths
 	/** The alt text to provide */
 	alt?: string
+	/** Intrinsic width of a `/content` image. Added by `remarkContentImageWidth`; do not set it by hand. */
+	sourceWidth?: number
 }
 
 export type RichImageProps =
@@ -33,15 +35,17 @@ export type RichImageProps =
 			children: ReactNode
 	  })
 
-export default function RichImage({ image, caption, alt, children }: RichImageProps) {
-	const imageProps: Pick<FeaturedImageProps, "featuredImage" | "sizes"> = {
+export default function RichImage({ image, caption, alt, sourceWidth, children }: RichImageProps) {
+	const variants = getGuideImageVariants(image, sourceWidth)
+
+	const imageProps: Pick<FeaturedImageProps, "featuredImage" | "sizes" | "variants"> = {
 		featuredImage: image,
+		variants,
 		sizes: "(max-width: 828px) 100vw, 1200px",
 	}
 
 	const expandedSources: FeaturedImageProps["sources"] = [
-		...(Predicate.isNotNullish(getImageVariants(image)?.widths.includes(1200)) &&
-		Predicate.isTruthy(getImageVariants(image)?.widths.includes(1200))
+		...(Predicate.isNotUndefined(variants) && Arr.contains(variants.widths, 1200)
 			? [{ media: "(max-width: 1200px)", srcSet: variantWebPath(image, 1200) }]
 			: []),
 		{ srcSet: image },

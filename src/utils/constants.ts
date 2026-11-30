@@ -30,3 +30,9 @@ export const DATE_OPTIONS: Intl.DateTimeFormatOptions = {
 
 /** Limit for the amount of preview cards shown per section on the home page */
 export const HOME_PREVIEW_LIMIT = 3
+
+/** All possible main quest difficulties in ascending sort order. */
+export const MAIN_QUEST_DIFFICULTIES = ["Easy", "Medium", "Hard", "Very Hard"] as const
+
+/** Relic types in ascending sort order. */
+export const RELIC_TYPES = ["Grim", "Sinister", "Wicked", "Special"] as const

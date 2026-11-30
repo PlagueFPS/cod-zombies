@@ -17,7 +17,6 @@ import { ShareButton } from "@/components/share-button"
 import { TableOfContents } from "@/components/table-of-contents"
 import { Badge } from "@/components/ui/badge"
 import { getGameByKey } from "@/data/games"
-import { getAdjacentMaps, getMapByKey } from "@/data/maps"
 import { mdxComponentQueryOptions, mdxMetaQueryOptions } from "@/data/queries"
 import { getOgImgUrl } from "@/data/server-functions/content"
 import { type EncodedMapEntry, encodeMap } from "@/utils/rsc-wire"
@@ -26,6 +25,16 @@ import richStyles from "@/rich-text.module.css"
 
 export const Route = createFileRoute("/main-quests/$gameId/$mapId")({
 	loader: async ({ params, context }) => {
+		const [
+			{ getGameByKey },
+			{ getAdjacentMaps, getMapByKey },
+			{ mdxComponentQueryOptions, mdxMetaQueryOptions },
+		] = await Promise.all([
+			import("../data/games"),
+			import("../data/maps"),
+			import("../data/queries"),
+		])
+
 		const map = getMapByKey(params.mapId).pipe(Option.getOrThrowWith(() => notFound()))
 
 		if (map.state.valueOrUndefined === "Coming Soon") throw notFound()
