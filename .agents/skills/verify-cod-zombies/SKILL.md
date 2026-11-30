@@ -64,7 +64,9 @@ Read [features/README.md](features/README.md) first. A drive of one feature does
 
 The main-quest drive also proves pagination, table-of-contents navigation, expanded carousel selection, standalone image expansion, the Beast from Beyond disk tool, and the Frozen Dawn pillar solver. The bestiary drive also checks weaknesses that differ by game. Shared guide controls use the same components on side quests and relics. The map drive checks loaded images and rendered markers, then saves a setting and checks it after reload. These recipes sample each feature; they do not exercise every filter, guide, tooltip, or entry point.
 
-Desktop header links (`Go to Main Quests page`, and the same pattern for Side Quests, Relics, Bestiary, and Maps) are hidden below the `lg` breakpoint. The mobile path is the `Toggle Nav` button, then `Navigate to <title> page`. The search control's accessible name is `Search Ctrl+K`, so match it with `/^Search/`. After a search result is chosen, the drive waits until the home heading is gone before the next heading assertion. The home Interactive Maps preview includes an `h3` named `Totenreich`, and the URL can change before that page unmounts.
+Desktop header links (`Go to Main Quests page`, and the same pattern for Side Quests, Relics, Bestiary, and Maps) are hidden below the `lg` breakpoint. The mobile path is the `Toggle Nav` button, then `Navigate to <title> page`. The search control's accessible name is `Search Ctrl+K`, so match it with `/^Search/`. The URL changes before the previous page unmounts, so neither the URL nor a heading that both pages share proves the new page. After a search from home, the drive waits until the home heading is gone, because the home Interactive Maps preview includes an `h3` named `Totenreich`. After a search from a guide or detail page, it waits for content that only the result has.
+
+The address bar also changes before a listing's grid does. Filter chips, the sort trigger, and the current page come from search params, so they appear even when the list is unfiltered. The drive checks which cards are listed before it accepts a filter, sort, or page change.
 
 ## Evidence
 
@@ -78,7 +80,7 @@ Standards:
 
 - Use the real click path in the feature file. Do not call loaders, set search params from a unit test, or hit a test-only route.
 - Capture the screen before the action and the screen after the URL, heading, or marker control changes.
-- Listing filters and map marker toggles prove themselves through the address bar (`game`, `type`, `sort`, `exclude`, `layer`) as well as the visible chip or button.
+- Listing filters and map marker toggles prove themselves through the address bar (`game`, `type`, `sort`, `exclude`, `layer`) and the visible chip or button, plus the cards, markers, or layer image that result.
 - Guides are static pages. The side effect to check is the guide URL and its heading, not a database row.
 - `E2E_MOCK_EMAIL=success` skips Resend. Do not claim an email was delivered. Page HTML also requests `pagead2.googlesyndication.com`; that request is the ads script on every page, not the feature under test.
 - There is no dry-run mode. The dev server is the app.
