@@ -64,7 +64,7 @@ Read [features/README.md](features/README.md) first. A drive of one feature does
 
 The main-quest drive also proves pagination, table-of-contents navigation, expanded carousel selection, standalone image expansion, the Beast from Beyond disk tool, and the Frozen Dawn pillar solver. The bestiary drive also checks weaknesses that differ by game. Shared guide controls use the same components on side quests and relics. The map drive checks loaded images and rendered markers, then saves a setting and checks it after reload. These recipes sample each feature; they do not exercise every filter, guide, tooltip, or entry point.
 
-Desktop header links (`Go to Main Quests page`, and the same pattern for Side Quests, Relics, Bestiary, and Maps) are hidden below the `lg` breakpoint. The mobile path is the `Toggle Nav` button, then `Navigate to <title> page`. The search control's accessible name is `Search Ctrl+K`, so match it with `/^Search/`.
+Desktop header links (`Go to Main Quests page`, and the same pattern for Side Quests, Relics, Bestiary, and Maps) are hidden below the `lg` breakpoint. The mobile path is the `Toggle Nav` button, then `Navigate to <title> page`. The search control's accessible name is `Search Ctrl+K`, so match it with `/^Search/`. After a search result is chosen, the drive waits until the home heading is gone before the next heading assertion. The home Interactive Maps preview includes an `h3` named `Totenreich`, and the URL can change before that page unmounts.
 
 ## Evidence
 

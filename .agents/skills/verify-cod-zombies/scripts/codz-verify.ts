@@ -636,6 +636,9 @@ async function searchAndOpen(page: Page, name: string) {
 	await input.fill(name)
 	await page.getByRole("option", { name, exact: true }).click()
 	await input.waitFor({ state: "hidden" })
+	// The URL updates before the previous page unmounts. Home's map cards are
+	// h3s, including Totenreich, so a heading wait would pass on that page.
+	await page.getByRole("heading", { name: /Unlock the Secrets of/ }).waitFor({ state: "detached" })
 }
 
 /**
