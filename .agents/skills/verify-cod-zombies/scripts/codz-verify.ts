@@ -636,6 +636,10 @@ async function searchAndOpen(page: Page, name: string) {
 	await input.fill(name)
 	await page.getByRole("option", { name, exact: true }).click()
 	await input.waitFor({ state: "hidden" })
+	// The URL updates before the previous page unmounts, and home's map preview has
+	// a Totenreich h3 that would pass as the guide heading. A search from any other
+	// page has no home heading, so those callers must assert page-only content.
+	await page.getByRole("heading", { name: /Unlock the Secrets of/ }).waitFor({ state: "detached" })
 }
 
 /**
@@ -698,6 +702,19 @@ async function chooseSelect(page: Page, triggerText: string, optionName: string)
 	await page.keyboard.press("Escape")
 }
 
+function cardLink(page: Page, name: string) {
+	return page.getByRole("link", { name, exact: true })
+}
+
+/**
+ * The address bar changes before the grid. Filter chips, the sort trigger, and the
+ * current page come from search params, so only the cards prove that the list changed.
+ */
+async function expectFirstCard(page: Page, name: string) {
+	const firstCard = page.getByRole("link", { name: /^View (Guide|details) for / }).first()
+	await expect(firstCard).toHaveAccessibleName(name)
+}
+
 function viewAllForHeading(page: Page, heading: string): Locator {
 	return page
 		.getByRole("heading", { name: heading, exact: true })
@@ -742,12 +759,16 @@ async function driveMainQuests(page: Page, dir: string) {
 	await waitForListing(page, "Main Quests")
 	logStep(dir, "entry=pagination")
 	await waitForHydratedButton(page, "Next")
+	const firstCard = page.getByRole("link", { name: /^View Guide for / }).first()
+	const pageOneCard = await firstCard.getAttribute("aria-label")
+	if (!pageOneCard) throw new Error("The first listing card has no aria-label")
 	await page.getByRole("button", { name: "Next", exact: true }).click()
 	await page.waitForURL(url => url.searchParams.get("page") === "2")
 	await expect(page.getByRole("button", { name: "Page 2", exact: true })).toHaveAttribute(
 		"aria-current",
 		"page",
 	)
+	await expect(firstCard).not.toHaveAccessibleName(pageOneCard)
 	logStep(dir, `url=${page.url()}`)
 	logStep(dir, "entry=filter-and-open-guide")
 	await chooseFilter(page, "Filter: Game, Difficulty, Completion Time", "Black Ops 7")
@@ -758,8 +779,11 @@ async function driveMainQuests(page: Page, dir: string) {
 		"aria-current",
 		"page",
 	)
+	await cardLink(page, "View Guide for Totenreich").waitFor()
+	await expect(cardLink(page, "View Guide for Reckoning")).toHaveCount(0)
 	await chooseSelect(page, "Latest", "Oldest")
 	await page.waitForURL(/sort=.*oldest/)
+	await expectFirstCard(page, "View Guide for Ashes of the Damned")
 	await shot(page, dir, "05-filtered.png")
 	logStep(dir, `url=${page.url()}`)
 	await clickLink(page, "View Guide for Totenreich")
@@ -904,6 +928,8 @@ async function driveSideQuests(page: Page, dir: string) {
 	await chooseFilter(page, "Filter: Game or Map", "Black Ops 3")
 	await page.getByLabel("Black Ops 3").waitFor()
 	await page.waitForURL(/game=.*black-ops-3/)
+	await cardLink(page, "View Guide for Hats & Masks").waitFor()
+	await expect(cardLink(page, "View Guide for Better Box")).toHaveCount(0)
 	logStep(dir, "entry=sort-oldest")
 	await chooseSelect(page, "Latest", "Oldest")
 	await page.waitForURL(/sort=.*oldest/)
@@ -949,7 +975,9 @@ async function driveRelics(page: Page, dir: string) {
 	await chooseFilter(page, "Filter: Map, Type", "Special")
 	await page.getByLabel("Special").waitFor()
 	await page.waitForURL(url => typeSearchIncludes(url, ["special"]))
-	await page.getByRole("link", { name: "View Guide for the Mister Peeks Mayhem relic" }).waitFor()
+	const specialCard = cardLink(page, "View Guide for the Mister Peeks Mayhem relic")
+	await specialCard.waitFor()
+	await expect(cardLink(page, "View Guide for the Wrestling Belt relic")).toHaveCount(0)
 	await shot(page, dir, "02-special.png")
 	await snapshot(page, dir, "02-special.aria.txt")
 	logStep(dir, `url=${page.url()}`)
@@ -957,12 +985,15 @@ async function driveRelics(page: Page, dir: string) {
 	await chooseFilter(page, "Filter: Map, Type", "Grim")
 	await page.getByLabel("Grim").waitFor()
 	await page.waitForURL(url => typeSearchIncludes(url, ["grim", "special"]))
+	await specialCard.waitFor()
+	await cardLink(page, "View Guide for the Lawyer's Pen relic").waitFor()
 	await shot(page, dir, "03-combined.png")
 	logStep(dir, `url=${page.url()}`)
 	logStep(dir, "entry=filter-type")
 	await chooseFilter(page, "Filter: Map, Type", "Special")
 	await page.getByLabel("Grim").waitFor()
 	await page.waitForURL(url => typeSearchIncludes(url, ["grim"]))
+	await expect(specialCard).toHaveCount(0)
 	logStep(dir, `url=${page.url()}`)
 	logStep(dir, "entry=open-guide")
 	await clickLink(page, "View Guide for the Lawyer's Pen relic")
@@ -987,6 +1018,8 @@ async function driveBestiary(page: Page, dir: string) {
 	logStep(dir, "entry=sort-oldest")
 	await chooseSelect(page, "Latest", "Oldest")
 	await page.waitForURL(/sort=.*oldest/)
+	await expectFirstCard(page, "View details for Avogadro")
+	await expect(cardLink(page, "View details for Zombie")).toHaveCount(0)
 	await shot(page, dir, "02-filtered.png")
 	logStep(dir, `url=${page.url()}`)
 	logStep(dir, "entry=open-detail")
@@ -1030,6 +1063,7 @@ async function driveMaps(page: Page, dir: string) {
 	await chooseFilter(page, "Filter: Game", "Black Ops 6")
 	await page.getByLabel("Black Ops 6").waitFor()
 	await page.waitForURL(/game=.*black-ops-6/)
+	await expect(cardLink(page, "View Totenreich interactive map")).toHaveCount(0)
 	logStep(dir, `url=${page.url()}`)
 	logStep(dir, "entry=open-terminus")
 	await clickLink(page, "View Terminus interactive map")
@@ -1059,9 +1093,12 @@ async function driveMaps(page: Page, dir: string) {
 	logStep(dir, "entry=current-map-menu")
 	await chooseSelect(page, "Terminus", "Totenreich")
 	await page.waitForURL(/\/maps\/totenreich/)
+	await expect(page.locator(".leaflet-image-layer")).toHaveAttribute(
+		"src",
+		/totenreich-eidskallen-layer\.webp$/,
+	)
 	logStep(dir, `url=${page.url()}`)
 	logStep(dir, "entry=switch-layer")
-	await page.getByRole("button", { name: "Hide All Markers" }).waitFor()
 	await chooseSelect(page, "Eidskallen", "Boss Fight Arena")
 	await page.waitForURL(/layer=.*boss-fight-arena/)
 	await expect(page.locator(".leaflet-image-layer")).toHaveAttribute(
