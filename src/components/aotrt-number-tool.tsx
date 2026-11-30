@@ -1,5 +1,6 @@
-import { Option, Match } from "effect"
-import { useEffect, useState } from "react"
+import type { AotrtTvColorRow } from "@/utils/aotrt-o-number"
+import { Match, Option } from "effect"
+import { useEffect, useReducer } from "react"
 import {
 	SolverCard,
 	SolverHeader,
@@ -10,23 +11,20 @@ import {
 import { CardContent } from "@/components/ui/card"
 import { Label } from "@/components/ui/label"
 import {
-	decodeAotrtONumberInput,
-	solveAotrtONumber,
-	type AotrtTvColorRow,
-} from "@/utils/aotrt-o-number"
+	AotrtNumberMessage,
+	aotrtNumberStatus,
+	AotrtNumberStatus,
+	hasAnyAotrtNumber,
+	initialAotrtNumber,
+	solvedONumber,
+	updateAotrtNumber,
+} from "@/solvers/aotrt-number"
 import { writeAotrtONumber } from "@/utils/aotrt-o-number-storage"
 
 export default function AotrtNumberTool() {
-	const [values, setValues] = useState({ m: "", topTvNumber: "" })
-
-	const solved = decodeAotrtONumberInput(values).pipe(
-		Option.map(value => solveAotrtONumber(value.m, value.topTvNumber)),
-	)
-
-	const hasAnyValue = values.m !== "" || values.topTvNumber !== ""
-	const hasBothValues = values.m !== "" && values.topTvNumber !== ""
-	const isInvalid = hasBothValues && Option.isNone(solved)
-	const oNumber = solved.pipe(Option.map(value => value.oNumber))
+	const [values, dispatch] = useReducer(updateAotrtNumber, initialAotrtNumber)
+	const status = aotrtNumberStatus(values)
+	const oNumber = solvedONumber(status)
 
 	useEffect(() => {
 		if (Option.isNone(oNumber)) return
@@ -53,7 +51,7 @@ export default function AotrtNumberTool() {
 							name="m"
 							label="M number"
 							value={values.m}
-							onValueChange={m => setValues(current => ({ ...current, m }))}
+							onValueChange={value => dispatch(AotrtNumberMessage.MChanged({ value }))}
 							placeholder="7"
 							min={1}
 							step={1}
@@ -71,7 +69,7 @@ export default function AotrtNumberTool() {
 							name="topTvNumber"
 							label="Top TV number"
 							value={values.topTvNumber}
-							onValueChange={topTvNumber => setValues(current => ({ ...current, topTvNumber }))}
+							onValueChange={value => dispatch(AotrtNumberMessage.TopTvNumberChanged({ value }))}
 							placeholder="61"
 							min={1}
 							step={1}
@@ -80,19 +78,23 @@ export default function AotrtNumberTool() {
 				</div>
 
 				<SolverResult
-					tone={Option.isSome(solved) ? "solved" : isInvalid ? "error" : "idle"}
+					tone={AotrtNumberStatus.$match(status, {
+						Incomplete: () => "idle" as const,
+						Invalid: () => "error" as const,
+						Solved: () => "solved" as const,
+					})}
 					label="Result"
 					action={
-						hasAnyValue ? (
+						hasAnyAotrtNumber(values) ? (
 							<SolverResetButton
-								onClick={() => setValues({ m: "", topTvNumber: "" })}
+								onClick={() => dispatch(AotrtNumberMessage.Reset())}
 								className="h-6 px-2 text-xs"
 							/>
 						) : null
 					}
 				>
-					{Option.match(solved, {
-						onSome: result => (
+					{AotrtNumberStatus.$match(status, {
+						Solved: ({ result }) => (
 							<div className="grid grid-cols-2 gap-2.5 text-center">
 								<div className="rounded-lg border border-border/60 bg-background/70 px-3 py-2.5 dark:bg-background/40">
 									<p className="text-xs font-medium text-muted-foreground">
@@ -112,9 +114,14 @@ export default function AotrtNumberTool() {
 								</div>
 							</div>
 						),
-						onNone: () => (
+						Invalid: () => (
 							<p className="text-center text-sm text-muted-foreground">
-								{hasBothValues ? "Enter positive whole numbers" : "Enter your M and top TV numbers"}
+								Enter positive whole numbers
+							</p>
+						),
+						Incomplete: () => (
+							<p className="text-center text-sm text-muted-foreground">
+								Enter your M and top TV numbers
 							</p>
 						),
 					})}
