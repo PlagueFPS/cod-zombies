@@ -2,36 +2,13 @@ import type { MapMarker } from "@/map-configs/markers"
 import { useNavigate, useSearch } from "@tanstack/react-router"
 import { Predicate, Array as Arr, String as Str } from "effect"
 import { useCallback } from "react"
+import { computeIsIncluded, uniqueMarkerIds } from "@/map-state/markers"
+import { mapSearchChanges, MapSearchMessage } from "@/map-state/search"
 
 type MapSearchState = {
 	include: readonly string[]
 	exclude: readonly string[]
 	layer?: string
-}
-
-export function uniqueMarkerIds(markers: MapMarker[]): string[] {
-	const seen = new Set<string>()
-
-	for (const marker of markers) {
-		const id = marker.type || marker.id
-
-		if (!seen.has(id)) {
-			seen.add(id)
-		}
-	}
-
-	return Array.from(seen)
-}
-
-export function computeIsIncluded(
-	type: string,
-	include: readonly string[],
-	exclude: readonly string[],
-): boolean {
-	const inIncludeList = include.length === 0 || include.includes(type)
-	const isExcluded = exclude.includes(type)
-
-	return (include.length === 0 && !isExcluded) || (inIncludeList && !isExcluded)
 }
 
 export function buildShareableMapSearch(
@@ -78,98 +55,35 @@ export function useMapSearch() {
 
 	const isIncluded = (type: string) => computeIsIncluded(type, include, exclude)
 
-	const toggleInclude = (value: string | string[]) => {
-		const valuesToToggle = Arr.ensure(value)
+	const dispatch = (message: MapSearchMessage) => {
+		const changes = mapSearchChanges({ include, exclude }, message)
 
-		const newValues = Arr.some(valuesToToggle, v => include.includes(v))
-			? Arr.filter(include, v => !valuesToToggle.includes(v))
-			: [...include, ...valuesToToggle]
-
-		void navigate({
-			replace: true,
-			search: prev => ({
-				...prev,
-				include: newValues,
-			}),
-		})
+		void navigate({ replace: true, search: prev => ({ ...prev, ...changes }) })
 	}
 
-	const toggleExclude = (value: string | string[]) => {
-		const valuesToToggle = Arr.ensure(value)
+	const toggleInclude = (value: string | string[]) =>
+		dispatch(MapSearchMessage.IncludeToggled({ ids: Arr.ensure(value) }))
 
-		const newValues = Arr.some(valuesToToggle, v => exclude.includes(v))
-			? Arr.filter(exclude, v => !valuesToToggle.includes(v))
-			: [...exclude, ...valuesToToggle]
+	const toggleExclude = (value: string | string[]) =>
+		dispatch(MapSearchMessage.ExcludeToggled({ ids: Arr.ensure(value) }))
 
-		void navigate({
-			replace: true,
-			search: prev => ({
-				...prev,
-				exclude: newValues,
-			}),
-		})
-	}
+	const showAll = () => dispatch(MapSearchMessage.AllShown())
 
-	const showAll = () => {
-		void navigate({
-			replace: true,
-			search: prev => ({
-				...prev,
-				include: undefined,
-				exclude: undefined,
-			}),
-		})
-	}
+	const hideAll = (markers: MapMarker[]) => dispatch(MapSearchMessage.AllHidden({ markers }))
 
-	const hideAll = (markers: MapMarker[]) => {
-		const allMarkerIds = uniqueMarkerIds(markers)
-		void navigate({
-			replace: true,
-			search: prev => ({
-				...prev,
-				include: undefined,
-				exclude: allMarkerIds,
-			}),
-		})
-	}
-
-	const updateLayer = (layerId: string | undefined) => {
-		void navigate({
-			replace: true,
-			search: prev => ({
-				...prev,
-				layer: layerId,
-			}),
-		})
-	}
+	const updateLayer = (layerId: string | undefined) =>
+		dispatch(MapSearchMessage.LayerSelected({ layerId }))
 
 	const convertIncludeToExclude = useCallback(
 		(markers: MapMarker[]) => {
 			if (include.length === 0) return
 
-			const includeArray = Arr.filter(include, v => v.length > 0)
-			const excludedIds = new Set<string>()
+			const changes = mapSearchChanges(
+				{ include, exclude: [] },
+				MapSearchMessage.IncludeConverted({ markers }),
+			)
 
-			const excludedMarkers = Arr.flatMap(markers, marker => {
-				const id = marker.type || marker.id
-
-				if (!includeArray.includes(id) && !excludedIds.has(id)) {
-					excludedIds.add(id)
-
-					return [id]
-				}
-
-				return []
-			})
-
-			void navigate({
-				replace: true,
-				search: prev => ({
-					...prev,
-					include: undefined,
-					exclude: excludedMarkers,
-				}),
-			})
+			void navigate({ replace: true, search: prev => ({ ...prev, ...changes }) })
 		},
 		[include, navigate],
 	)

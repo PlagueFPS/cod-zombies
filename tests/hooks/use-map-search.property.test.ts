@@ -2,7 +2,8 @@ import type { MapMarker } from "@/map-configs/markers"
 import { it } from "@effect/vitest"
 import { Arbitrary, Schema, Option, Array as Arr } from "effect"
 import { describe, expect } from "vite-plus/test"
-import { buildShareableMapSearch, computeIsIncluded, uniqueMarkerIds } from "@/hooks/use-map-search"
+import { buildShareableMapSearch } from "@/hooks/use-map-search"
+import { computeIsIncluded, uniqueMarkerIds } from "@/map-state/markers"
 
 const Id = Schema.String.check(Schema.isPattern(/^[a-z]{1,6}$/))
 

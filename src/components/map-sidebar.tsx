@@ -37,6 +37,13 @@ import {
 import { Switch } from "@/components/ui/switch"
 import { useMapSearch } from "@/hooks/use-map-search"
 import {
+	countLocations,
+	findMarker,
+	hasCategory,
+	hasMarker,
+	layerMarkers,
+} from "@/map-state/markers"
+import {
 	decodeInteractiveMap,
 	decodeMapConfigLayer,
 	type EncodedInteractiveMap,
@@ -72,12 +79,7 @@ export default function MapSidebar({
 	const maps = Arr.map(encodedMaps, decodeInteractiveMap)
 	const mapLayers = Arr.map(encodedMapLayer, decodeMapConfigLayer)
 
-	const mapMarkers = useMemo(() => {
-		if (!(Predicate.isNotNullish(layer) && Predicate.isTruthy(layer)))
-			return mapLayers.at(0)?.markers ?? []
-
-		return Option.getOrUndefined(Arr.findFirst(mapLayers, l => l.id === layer))?.markers ?? []
-	}, [layer, mapLayers])
+	const mapMarkers = useMemo(() => layerMarkers(mapLayers, layer), [layer, mapLayers])
 
 	const currentMap = capitalize(params.mapId)
 
@@ -104,18 +106,11 @@ export default function MapSidebar({
 		return `${window.location.origin}${href}`
 	}
 
-	const existsInLayer = (marker: string) =>
-		Arr.some(mapMarkers, m => m.type === marker || m.id === marker)
+	const existsInLayer = (marker: string) => hasMarker(mapMarkers, marker)
 
-	const isGroupInLayer = (category: MarkerCategory) =>
-		Arr.some(mapMarkers, marker => marker.category === category)
+	const isGroupInLayer = (category: MarkerCategory) => hasCategory(mapMarkers, category)
 
-	const countLocationsInLayer = (markerKey: string) =>
-		Arr.reduce(
-			Arr.filter(mapMarkers, m => m.type === markerKey || m.id === markerKey),
-			0,
-			(sum, m) => sum + m.locations.length,
-		)
+	const countLocationsInLayer = (marker: string) => countLocations(mapMarkers, marker)
 
 	return (
 		<Sidebar side="left" collapsible="offcanvas" className="mt-16">
@@ -419,9 +414,7 @@ interface IMarkerFilterIcon {
 }
 
 function MarkerFilterIcon({ marker, category, mapMarkers }: IMarkerFilterIcon) {
-	const mapMarker = Option.getOrUndefined(
-		Arr.findFirst(mapMarkers, m => m.type === marker || m.id === marker),
-	)
+	const mapMarker = Option.getOrUndefined(findMarker(mapMarkers, marker))
 
 	if (!(Predicate.isNotNullish(mapMarker) && Predicate.isTruthy(mapMarker))) return null
 

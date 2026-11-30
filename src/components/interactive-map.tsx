@@ -3,7 +3,7 @@ import "@/styles/leaflet-overrides.css"
 import type { Location, MapMarker } from "@/map-configs/markers"
 import { cn } from "cn"
 import { Match, Option, Array as Arr, Predicate } from "effect"
-import { CRS, LatLng, LatLngBounds, type LatLngTuple, type LeafletMouseEvent } from "leaflet"
+import { CRS, LatLng, LatLngBounds, type LeafletMouseEvent } from "leaflet"
 import { RotateCcw, ZoomIn, ZoomOut } from "lucide-react"
 import { useEffect, useMemo, useState } from "react"
 import { ImageOverlay, MapContainer, Popup, useMap, useMapEvents } from "react-leaflet"
@@ -17,14 +17,18 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip
 import { useMapSettings } from "@/contexts/interactive-map-settings"
 import { useMapSearch } from "@/hooks/use-map-search"
 import { generateMarkerKey } from "@/map-configs/markers"
+import {
+	imageBounds,
+	imageCenter,
+	initialCenter,
+	toMapPoint,
+	toRelativePosition,
+	type ImageDimensions,
+} from "@/map-state/geometry"
+import { markerFilterId } from "@/map-state/markers"
 import { IN_DEVELOPMENT } from "@/utils/constants"
 import { decodeMapConfigLayer, type EncodedMapConfigLayer } from "@/utils/rsc-wire"
 import { capitalize } from "@/utils/shared-functions"
-
-export interface ImageDimensions {
-	width: number
-	height: number
-}
 
 interface MapController {
 	imageDimensions: Option.Option<ImageDimensions>
@@ -35,7 +39,7 @@ interface InteractiveMapProps {
 }
 
 export function InteractiveMap({ currentLayer }: InteractiveMapProps) {
-	const { include, exclude, isIncluded } = useMapSearch()
+	const { isIncluded } = useMapSearch()
 	const { settings } = useMapSettings()
 
 	const [imageDimensions, setImageDimensions] = useState<Option.Option<ImageDimensions>>(
@@ -63,42 +67,16 @@ export function InteractiveMap({ currentLayer }: InteractiveMapProps) {
 		img.src = layer.image
 	}, [layer.image])
 
-	const shouldRenderMarker = (marker: MapMarker) => {
-		if (include.length === 0 && exclude.length === 0) return true
+	const convertToLeafletCoords = (location: Location): LatLng => {
+		const { lat, lng } = toMapPoint(location, imageDimensions)
 
-		return isIncluded(marker.type || marker.id)
-	}
-
-	const convertToLeafletCoords = ({ x, y }: Location): LatLng => {
-		if (Option.isNone(imageDimensions)) return new LatLng(0, 0)
-
-		return new LatLng(
-			imageDimensions.value.height - y * imageDimensions.value.height,
-			x * imageDimensions.value.width,
-		)
-	}
-
-	const getImageBounds = (): LatLngBounds => {
-		if (Option.isNone(imageDimensions)) {
-			return new LatLngBounds([
-				[0, 0],
-				[1024, 1024],
-			])
-		}
-
-		return new LatLngBounds([
-			[0, 0],
-			[imageDimensions.value.height, imageDimensions.value.width],
-		])
+		return new LatLng(lat, lng)
 	}
 
 	return (
 		<MapContainer
 			key={`${layer.id}-${settings.popups.disableAnimations}-${settings.general.disableZoomAnimation}`}
-			center={Option.match(imageDimensions, {
-				onSome: (dimensions): LatLngTuple => [dimensions.height / 2, dimensions.width / 2],
-				onNone: (): LatLngTuple => [1024, 1024],
-			})}
+			center={initialCenter(imageDimensions)}
 			zoom={0}
 			minZoom={-2}
 			maxZoom={3}
@@ -113,11 +91,15 @@ export function InteractiveMap({ currentLayer }: InteractiveMapProps) {
 		>
 			<MapController imageDimensions={imageDimensions} />
 			{Option.isSome(imageDimensions) && (
-				<ImageOverlay key={currentLayer.id} url={currentLayer.image} bounds={getImageBounds()} />
+				<ImageOverlay
+					key={currentLayer.id}
+					url={currentLayer.image}
+					bounds={new LatLngBounds(imageBounds(imageDimensions))}
+				/>
 			)}
 			{Option.isSome(imageDimensions) &&
 				Arr.map(layer.markers, marker => {
-					if (!shouldRenderMarker(marker)) return null
+					if (!isIncluded(markerFilterId(marker))) return null
 
 					return Arr.map(marker.locations, location => (
 						<CustomMarker
@@ -146,8 +128,7 @@ function MapController({ imageDimensions }: MapController) {
 			)
 				return
 
-			const x = e.latlng.lng / imageDimensions.value.width
-			const y = 1 - e.latlng.lat / imageDimensions.value.height
+			const { x, y } = toRelativePosition(e.latlng, imageDimensions.value)
 			console.log(`Clicked coordinates: x: ${x.toFixed(3)}, y: ${y.toFixed(3)}`)
 		}
 
@@ -156,8 +137,7 @@ function MapController({ imageDimensions }: MapController) {
 	})
 
 	if (Option.isSome(imageDimensions)) {
-		const center: LatLngTuple = [imageDimensions.value.height / 2, imageDimensions.value.width / 2]
-		map.setView(center, 0, { animate: false })
+		map.setView(imageCenter(imageDimensions.value), 0, { animate: false })
 	}
 
 	const handleZoomIn = () => {
@@ -170,8 +150,7 @@ function MapController({ imageDimensions }: MapController) {
 
 	const handleReset = () => {
 		if (Option.isNone(imageDimensions)) return
-		const center: LatLngTuple = [imageDimensions.value.height / 2, imageDimensions.value.width / 2]
-		map.setView(center, 0)
+		map.setView(imageCenter(imageDimensions.value), 0)
 	}
 
 	return (
