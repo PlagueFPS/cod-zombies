@@ -1,6 +1,6 @@
 import { cn } from "cn"
-import { Array as Arr, String as Str, Option, Predicate } from "effect"
-import { useState } from "react"
+import { Array as Arr, Option, Predicate, String as Str } from "effect"
+import { useReducer } from "react"
 import {
 	CopyCodeButton,
 	SolverCard,
@@ -10,125 +10,20 @@ import {
 } from "@/components/solver-primitives"
 import { CardContent } from "@/components/ui/card"
 import { Toggle } from "@/components/ui/toggle"
-import { periodicTable, type Element } from "@/data/reckoning-elements"
-
-const getLetters = () => {
-	const letters = new Set<string>()
-	Arr.forEach(periodicTable, element => {
-		const initialLetters = Str.split(Str.toLowerCase(element.initials), "")
-		Arr.forEach(initialLetters, letter => {
-			letters.add(letter)
-		})
-	})
-
-	return [...letters].sort()
-}
-
-const LETTERS = getLetters()
-
-const findMatchingElement = (letters: string[]): Element | null => {
-	if (letters.length === 0) return null
-
-	if (letters.length === 1) {
-		return (
-			Option.getOrUndefined(
-				Arr.findFirst(periodicTable, el => Str.toLowerCase(el.initials) === letters[0]),
-			) ?? null
-		)
-	}
-
-	if (letters.length === 2) {
-		const [first, second] = letters
-
-		return (
-			Option.getOrUndefined(
-				Arr.findFirst(periodicTable, el => Str.toLowerCase(el.initials) === `${first}${second}`),
-			) ??
-			Option.getOrUndefined(
-				Arr.findFirst(periodicTable, el => Str.toLowerCase(el.initials) === `${second}${first}`),
-			) ??
-			null
-		)
-	}
-
-	return null
-}
-
-const formatElementCode = (element: Element | null): string =>
-	Predicate.isNotNullish(element) ? Str.padStart(3, "0")(element.number.toString()) : ""
+import {
+	ELEMENT_LETTERS,
+	elementCode,
+	ElementSolverMessage,
+	initialElementSolver,
+	isLetterDisabled,
+	matchElement,
+	updateElementSolver,
+} from "@/solvers/reckoning-element"
 
 export default function ReckoningCode() {
-	const [selectedLetters, setSelectedLetters] = useState<string[]>([])
-
-	const matchedElement = findMatchingElement(selectedLetters)
-	const code = formatElementCode(matchedElement)
-
-	const getAvailableLetters = () => {
-		if (selectedLetters.length === 0) {
-			const firstLetters = new Set<string>()
-			Arr.forEach(periodicTable, element => {
-				if (Predicate.isNotNullish(element.initials[0]) && Predicate.isTruthy(element.initials[0]))
-					firstLetters.add(Str.toLowerCase(element.initials[0]))
-
-				if (Predicate.isNotNullish(element.initials[1]) && Predicate.isTruthy(element.initials[1]))
-					firstLetters.add(Str.toLowerCase(element.initials[1]))
-			})
-
-			return firstLetters
-		}
-
-		if (selectedLetters.length === 1) {
-			const selectedLetter = selectedLetters[0]
-			const validLetters = new Set<string>()
-
-			Arr.forEach(periodicTable, element => {
-				const initials = Str.toLowerCase(element.initials)
-
-				if (
-					Predicate.isNotNullish(selectedLetter) &&
-					Predicate.isTruthy(selectedLetter) &&
-					Str.includes(selectedLetter)(initials)
-				) {
-					const otherLetter = initials[0] === selectedLetter ? initials[1] : initials[0]
-
-					if (Predicate.isNotNullish(otherLetter) && Predicate.isTruthy(otherLetter))
-						validLetters.add(otherLetter)
-				}
-			})
-
-			return validLetters
-		}
-
-		return new Set<string>()
-	}
-
-	const handleLetterClick = (letter: string) => {
-		const letterIndex = selectedLetters.indexOf(letter)
-
-		if (letterIndex !== -1) {
-			const newSelection = [...selectedLetters]
-			newSelection.splice(letterIndex, 1)
-			setSelectedLetters(newSelection)
-
-			return
-		}
-
-		if (selectedLetters.length >= 2) return
-
-		const availableLetters = getAvailableLetters()
-
-		if (availableLetters.has(letter)) {
-			setSelectedLetters([...selectedLetters, letter])
-		}
-	}
-
-	const isLetterDisabled = (letter: string) => {
-		if (selectedLetters.length === 0) return false
-
-		if (selectedLetters.includes(letter)) return false
-
-		return !getAvailableLetters().has(letter)
-	}
+	const [selectedLetters, dispatch] = useReducer(updateElementSolver, initialElementSolver)
+	const element = matchElement(selectedLetters)
+	const [firstLetter] = selectedLetters
 
 	return (
 		<SolverCard className="max-w-xl">
@@ -142,9 +37,9 @@ export default function ReckoningCode() {
 					role="group"
 					aria-label="Element initials"
 				>
-					{Arr.map(LETTERS, letter => {
+					{Arr.map(ELEMENT_LETTERS, letter => {
 						const isSelected = selectedLetters.includes(letter)
-						const disabled = isLetterDisabled(letter)
+						const disabled = isLetterDisabled(selectedLetters, letter)
 
 						return (
 							<Toggle
@@ -152,7 +47,7 @@ export default function ReckoningCode() {
 								variant="outline"
 								pressed={isSelected}
 								disabled={disabled}
-								onClick={() => handleLetterClick(letter)}
+								onClick={() => dispatch(ElementSolverMessage.LetterToggled({ letter }))}
 								aria-label={`Select ${letter}`}
 								className={cn(
 									"size-10 rounded-xl border-border/80 bg-background/60 font-mono text-base font-semibold uppercase sm:size-11",
@@ -169,36 +64,41 @@ export default function ReckoningCode() {
 				</div>
 
 				<SolverResult
-					tone={code ? "solved" : "idle"}
+					tone={Option.isSome(element) ? "solved" : "idle"}
 					label="Your Code"
 					action={
 						selectedLetters.length > 0 ? (
 							<div className="flex items-center gap-1">
-								{code ? <CopyCodeButton value={code} /> : null}
+								{Option.isSome(element) ? (
+									<CopyCodeButton value={elementCode(element.value)} />
+								) : null}
 								<SolverResetButton
-									onClick={() => setSelectedLetters([])}
+									onClick={() => dispatch(ElementSolverMessage.Reset())}
 									className="h-6 px-2 text-xs"
 								/>
 							</div>
 						) : null
 					}
 				>
-					{code && matchedElement ? (
-						<div className="flex flex-col items-center gap-1 py-0.5 text-center">
-							<span className="text-xs font-medium tracking-wide text-muted-foreground capitalize">
-								{matchedElement.initials} &middot; {matchedElement.id}
-							</span>
-							<span className="font-mono text-3xl font-bold tracking-[0.22em] text-foreground tabular-nums">
-								{code}
-							</span>
-						</div>
-					) : (
-						<p className="text-center text-sm text-muted-foreground">
-							{selectedLetters[0]
-								? `Selected ${selectedLetters[0].toUpperCase()}. Pick the second letter if your element has two.`
-								: "Pick the letter(s) of the periodic element."}
-						</p>
-					)}
+					{Option.match(element, {
+						onSome: match => (
+							<div className="flex flex-col items-center gap-1 py-0.5 text-center">
+								<span className="text-xs font-medium tracking-wide text-muted-foreground capitalize">
+									{match.initials} &middot; {match.id}
+								</span>
+								<span className="font-mono text-3xl font-bold tracking-[0.22em] text-foreground tabular-nums">
+									{elementCode(match)}
+								</span>
+							</div>
+						),
+						onNone: () => (
+							<p className="text-center text-sm text-muted-foreground">
+								{Predicate.isNotUndefined(firstLetter)
+									? `Selected ${Str.toUpperCase(firstLetter)}. Pick the second letter if your element has two.`
+									: "Pick the letter(s) of the periodic element."}
+							</p>
+						),
+					})}
 				</SolverResult>
 			</CardContent>
 		</SolverCard>
