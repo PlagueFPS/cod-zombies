@@ -87,7 +87,11 @@ function SettingLabel({
 }) {
 	return (
 		<div className="relative flex items-center gap-2">
-			<Label htmlFor={htmlFor} className="text-base after:absolute after:inset-0">
+			<Label
+				id={`${htmlFor}-label`}
+				htmlFor={htmlFor}
+				className="text-base after:absolute after:inset-0"
+			>
 				{label}
 			</Label>
 			{changed && (
@@ -197,6 +201,7 @@ export default function MapSettingsPanel() {
 							</div>
 							<Slider
 								id="icon-size"
+								aria-labelledby="icon-size-label"
 								min={16}
 								max={64}
 								step={4}
@@ -232,6 +237,7 @@ export default function MapSettingsPanel() {
 							</div>
 							<Slider
 								id="icon-opacity"
+								aria-labelledby="icon-opacity-label"
 								min={0}
 								max={1}
 								step={0.05}
