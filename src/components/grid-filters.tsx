@@ -57,7 +57,7 @@ export function GridFilters({ groups, value, onValueChange, placeholder }: GridF
 					{(values: FilterOption[]) => (
 						<Fragment>
 							{Arr.map(values, v => (
-								<ComboboxChip key={v.value} aria-label={v.label}>
+								<ComboboxChip key={v.value} aria-label={v.label} removeLabel={`Remove ${v.label}`}>
 									{v.label}
 								</ComboboxChip>
 							))}

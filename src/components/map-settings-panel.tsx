@@ -74,6 +74,40 @@ function withResetSetting(settings: TMapSettings, defaults: TMapSettings, path: 
 	)
 }
 
+function SettingLabel({
+	htmlFor,
+	label,
+	changed,
+	onReset,
+}: {
+	htmlFor: string
+	label: string
+	changed: boolean
+	onReset: () => void
+}) {
+	return (
+		<div className="relative flex items-center gap-2">
+			<Label htmlFor={htmlFor} className="text-base after:absolute after:inset-0">
+				{label}
+			</Label>
+			{changed && (
+				<Tooltip>
+					<TooltipTrigger
+						aria-label={`Reset ${label} to Default`}
+						className="relative cursor-pointer text-foreground/60 transition-colors hover:text-foreground"
+						onClick={onReset}
+					>
+						<CornerUpLeft className="size-4" />
+					</TooltipTrigger>
+					<TooltipContent className="z-999" side="right" sideOffset={4}>
+						Reset to Default
+					</TooltipContent>
+				</Tooltip>
+			)}
+		</div>
+	)
+}
+
 export default function MapSettingsPanel() {
 	const [open, setOpen] = useState(false)
 	const { defaultSettings, settings, updateSettings } = useMapSettings()
@@ -151,25 +185,12 @@ export default function MapSettingsPanel() {
 					<TabsContent value="markers" className="mt-4 space-y-4">
 						<div className="space-y-2">
 							<div className="flex items-center justify-between">
-								<Label htmlFor="icon-size" className="flex items-center gap-2 text-base">
-									Icon Size
-									{hasSettingChanged("markers.iconSize") && (
-										<Tooltip>
-											<TooltipTrigger
-												className="cursor-pointer text-foreground/60 transition-colors hover:text-foreground"
-												onClick={e => {
-													e.preventDefault()
-													resetSetting("markers.iconSize")
-												}}
-											>
-												<CornerUpLeft className="size-4" />
-											</TooltipTrigger>
-											<TooltipContent className="z-999" side="right" sideOffset={4}>
-												Reset to Default
-											</TooltipContent>
-										</Tooltip>
-									)}
-								</Label>
+								<SettingLabel
+									htmlFor="icon-size"
+									label="Icon Size"
+									changed={hasSettingChanged("markers.iconSize")}
+									onReset={() => resetSetting("markers.iconSize")}
+								/>
 								<span className="text-sm text-muted-foreground">
 									{newSettings.markers.iconSize}px
 								</span>
@@ -199,25 +220,12 @@ export default function MapSettingsPanel() {
 						</div>
 						<div className="space-y-2">
 							<div className="flex items-center justify-between">
-								<Label htmlFor="icon-opacity" className="flex items-center gap-2 text-base">
-									Opacity
-									{hasSettingChanged("markers.opacity") && (
-										<Tooltip>
-											<TooltipTrigger
-												className="cursor-pointer text-foreground/60 transition-colors hover:text-foreground"
-												onClick={e => {
-													e.preventDefault()
-													resetSetting("markers.opacity")
-												}}
-											>
-												<CornerUpLeft className="size-4" />
-											</TooltipTrigger>
-											<TooltipContent className="z-999" side="right" sideOffset={4}>
-												Reset to Default
-											</TooltipContent>
-										</Tooltip>
-									)}
-								</Label>
+								<SettingLabel
+									htmlFor="icon-opacity"
+									label="Opacity"
+									changed={hasSettingChanged("markers.opacity")}
+									onReset={() => resetSetting("markers.opacity")}
+								/>
 								<span className="text-sm text-muted-foreground">
 									{Math.floor(newSettings.markers.opacity * 100)}%
 								</span>
@@ -250,25 +258,12 @@ export default function MapSettingsPanel() {
 					<TabsContent value="popups" className="mt-4 space-y-4">
 						<div className="flex items-center justify-between">
 							<div className="flex flex-col justify-center">
-								<Label htmlFor="disable-gradients" className="flex items-center gap-2 text-base">
-									Disable Gradients
-									{hasSettingChanged("popups.disableGradients") && (
-										<Tooltip>
-											<TooltipTrigger
-												className="cursor-pointer text-foreground/60 transition-colors hover:text-foreground"
-												onClick={e => {
-													e.preventDefault()
-													resetSetting("popups.disableGradients")
-												}}
-											>
-												<CornerUpLeft className="size-4" />
-											</TooltipTrigger>
-											<TooltipContent className="z-999" side="right" sideOffset={4}>
-												Reset to Default
-											</TooltipContent>
-										</Tooltip>
-									)}
-								</Label>
+								<SettingLabel
+									htmlFor="disable-gradients"
+									label="Disable Gradients"
+									changed={hasSettingChanged("popups.disableGradients")}
+									onReset={() => resetSetting("popups.disableGradients")}
+								/>
 								<p className="text-sm text-muted-foreground">
 									Use solid colors instead of gradient backgrounds.
 								</p>
@@ -290,25 +285,12 @@ export default function MapSettingsPanel() {
 						</div>
 						<div className="flex items-center justify-between">
 							<div className="flex flex-col justify-center">
-								<Label htmlFor="disable-animations" className="flex items-center gap-2 text-base">
-									Disable Animations
-									{hasSettingChanged("popups.disableAnimations") && (
-										<Tooltip>
-											<TooltipTrigger
-												className="cursor-pointer text-foreground/60 transition-colors hover:text-foreground"
-												onClick={e => {
-													e.preventDefault()
-													resetSetting("popups.disableAnimations")
-												}}
-											>
-												<CornerUpLeft className="size-4" />
-											</TooltipTrigger>
-											<TooltipContent className="z-999" side="right" sideOffset={4}>
-												Reset to Default
-											</TooltipContent>
-										</Tooltip>
-									)}
-								</Label>
+								<SettingLabel
+									htmlFor="disable-animations"
+									label="Disable Animations"
+									changed={hasSettingChanged("popups.disableAnimations")}
+									onReset={() => resetSetting("popups.disableAnimations")}
+								/>
 								<p className="text-sm text-muted-foreground">
 									Turn off popup entrance and exit animations.
 								</p>
@@ -333,28 +315,12 @@ export default function MapSettingsPanel() {
 					<TabsContent value="general" className="mt-4 space-y-4">
 						<div className="flex items-center justify-between">
 							<div className="flex flex-col justify-center">
-								<Label
+								<SettingLabel
 									htmlFor="disable-zoom-animation"
-									className="flex items-center gap-2 text-base text-foreground"
-								>
-									Disable Zoom Animation
-									{hasSettingChanged("general.disableZoomAnimation") && (
-										<Tooltip>
-											<TooltipTrigger
-												className="cursor-pointer text-foreground/60 transition-colors hover:text-foreground"
-												onClick={e => {
-													e.preventDefault()
-													resetSetting("general.disableZoomAnimation")
-												}}
-											>
-												<CornerUpLeft className="size-4" />
-											</TooltipTrigger>
-											<TooltipContent className="z-999" side="right" sideOffset={4}>
-												Reset to Default
-											</TooltipContent>
-										</Tooltip>
-									)}
-								</Label>
+									label="Disable Zoom Animation"
+									changed={hasSettingChanged("general.disableZoomAnimation")}
+									onReset={() => resetSetting("general.disableZoomAnimation")}
+								/>
 								<p className="text-sm text-muted-foreground">
 									Turn off zoom animation when zooming in or out on the map.
 								</p>
@@ -376,28 +342,12 @@ export default function MapSettingsPanel() {
 						</div>
 						<div className="flex items-center justify-between">
 							<div className="flex flex-col justify-center">
-								<Label
+								<SettingLabel
 									htmlFor="disable-fly-to-animation"
-									className="flex items-center gap-2 text-base"
-								>
-									Disable Flying Animation
-									{hasSettingChanged("general.disableFlyToAnimation") && (
-										<Tooltip>
-											<TooltipTrigger
-												className="cursor-pointer text-foreground/60 transition-colors hover:text-foreground"
-												onClick={e => {
-													e.preventDefault()
-													resetSetting("general.disableFlyToAnimation")
-												}}
-											>
-												<CornerUpLeft className="size-4" />
-											</TooltipTrigger>
-											<TooltipContent className="z-999" side="right" sideOffset={4}>
-												Reset to Default
-											</TooltipContent>
-										</Tooltip>
-									)}
-								</Label>
+									label="Disable Flying Animation"
+									changed={hasSettingChanged("general.disableFlyToAnimation")}
+									onReset={() => resetSetting("general.disableFlyToAnimation")}
+								/>
 								<p className="text-sm text-muted-foreground">
 									Turn off flying animation when clicking on a marker on the map.
 								</p>
