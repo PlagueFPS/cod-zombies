@@ -25,7 +25,9 @@ test.describe("interactive map", () => {
 		await expect(page.getByText("Current Layer")).toBeVisible()
 	})
 
-	test("names each setting and its reset button, which resets only that setting", async ({ page }) => {
+	test("names each setting and its reset button, which resets only that setting", async ({
+		page,
+	}) => {
 		await page.goto("/maps/totenreich")
 		await expectInteractiveMapReady(page)
 		await page.getByRole("button", { name: /^Map Settings/ }).click()
