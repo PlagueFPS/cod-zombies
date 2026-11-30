@@ -128,7 +128,7 @@ export default function MapSidebar({
 								<SelectTrigger className="w-full border border-input bg-input/30 hover:bg-input/50">
 									<SelectValue>{currentMap.valueOrUndefined?.title}</SelectValue>
 								</SelectTrigger>
-								<SelectContent className="z-900">
+								<SelectContent alignItemWithTrigger={false} className="z-900">
 									<SelectGroup>
 										<SelectLabel>Available Maps</SelectLabel>
 										{Arr.flatMap(maps, map => {
