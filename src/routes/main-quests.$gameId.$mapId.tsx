@@ -83,6 +83,9 @@ export const Route = createFileRoute("/main-quests/$gameId/$mapId")({
 			},
 			{ property: "twitter:card", content: "summary_large_image" },
 		],
+		links: Predicate.isUndefined(loaderData)
+			? []
+			: [{ rel: "canonical", href: loaderData.shareUrl }],
 	}),
 	notFoundComponent: MainQuestNotFound,
 	pendingComponent: MainQuestPending,
