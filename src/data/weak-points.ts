@@ -139,4 +139,10 @@ const WEAK_POINTS = uniqueMap([
 	makeWeakPoint("hands", {
 		title: "Hands",
 	}),
+	makeWeakPoint("backpack", {
+		title: "Backpack",
+	}),
+	makeWeakPoint("masks", {
+		title: "Masks",
+	}),
 ])

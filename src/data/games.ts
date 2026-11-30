@@ -74,6 +74,10 @@ const GAMES = uniqueMap([
 		title: "Black Ops Cold War",
 		releaseDate: "2020-11-13",
 	}),
+	makeGame("vanguard", {
+		title: "Vanguard",
+		releaseDate: "2021-11-05",
+	}),
 	makeGame("black-ops-6", {
 		title: "Black Ops 6",
 		releaseDate: "2024-10-25",

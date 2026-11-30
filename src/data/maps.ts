@@ -942,6 +942,18 @@ const MAPS = uniqueMap([
 			reason: "Time varies mainly based on player knowledge of the steps.",
 		}),
 	}),
+	makeMap("terra-maledicta", {
+		title: "Terra Maledicta",
+		releaseDate: "2022-02-14",
+		description:
+			"A new battleground where universes collide. A vengeful ally from the depths of darkness. And a mission to break an ancient curse. Escaping Stalingrad was only the start...",
+		image: "/maps/terra-maledicta.webp",
+		game: "vanguard",
+		state: Option.some("Coming Soon"),
+		mainQuest: Option.some("content/main-quests/terra-maledicta"),
+		difficulty: Option.none(),
+		estimatedTimeMins: Option.none(),
+	}),
 	makeMap("liberty-falls", {
 		title: "Liberty Falls",
 		releaseDate: "2024-10-25",
