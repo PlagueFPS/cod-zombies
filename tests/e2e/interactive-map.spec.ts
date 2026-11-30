@@ -25,7 +25,7 @@ test.describe("interactive map", () => {
 		await expect(page.getByText("Current Layer")).toBeVisible()
 	})
 
-	test("names each setting's reset button and resets only that setting", async ({ page }) => {
+	test("names each setting and its reset button, which resets only that setting", async ({ page }) => {
 		await page.goto("/maps/totenreich")
 		await expectInteractiveMapReady(page)
 		await page.getByRole("button", { name: /^Map Settings/ }).click()
@@ -38,8 +38,8 @@ test.describe("interactive map", () => {
 		const settingSwitch = (setting: string) =>
 			dialog.getByRole("switch", { name: setting, exact: true })
 
-		const iconSize = dialog.getByRole("slider").first()
-		const opacity = dialog.getByRole("slider").last()
+		const iconSize = dialog.getByRole("slider", { name: "Icon Size", exact: true })
+		const opacity = dialog.getByRole("slider", { name: "Opacity", exact: true })
 		await iconSize.press("ArrowLeft")
 		await opacity.press("ArrowLeft")
 		await expect(iconSize).toHaveValue("28")
