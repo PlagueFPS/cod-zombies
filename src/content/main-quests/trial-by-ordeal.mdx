@@ -2,9 +2,7 @@ import ZombieTooltip from "@/components/zombie-tooltip"
 import PerkTooltip from "@/components/perk-tooltip"
 import RichImage from "@/components/rich-image"
 import CustomCarousel from "@/components/custom-carousel"
-import { RichTable, RichBodyRow } from "@/components/rich-table"
-import { TableCell } from "@/components/ui/table"
-import YoutubeEmbed from "@/components/youtube-embed"
+import YouTubeEmbed from "@/components/youtube-embed"
 import ElixirTooltip from "@/components/elixir-tooltip"
 
 ## Trial By Ordeal
@@ -26,87 +24,23 @@ This quest can be completed with any number of players. You'll need to acquire t
 
 ## Recommended Class Setups
 
-<RichTable
-	headerCells={["Special Weapon", "Perks", "Start Weapon", "Equipment"]}
-	bodyRows={[
-		<RichBodyRow alternate>
-			<TableCell>Chakrams of Vengeance</TableCell>
-			<TableCell className="flex flex-col gap-1 items-start justify-center">
-				<PerkTooltip perkKey="dying-wish" />
-				<PerkTooltip perkKey="victorious-tortoise" />
-				<PerkTooltip perkKey="winters-wail" />
-				<PerkTooltip perkKey="stamin-up" game="black-ops-4" />
-			</TableCell>
-			<TableCell>Strife</TableCell>
-			<TableCell>Wraith Fire</TableCell>
-		</RichBodyRow>,
-		<RichBodyRow>
-			<TableCell>Chakrams of Vengeance</TableCell>
-			<TableCell className="flex flex-col gap-1 items-start justify-center">
-				<PerkTooltip perkKey="dying-wish" />
-				<PerkTooltip perkKey="victorious-tortoise" />
-				<PerkTooltip perkKey="quick-revive" game="black-ops-4" />
-				<PerkTooltip perkKey="stamin-up" game="black-ops-4" />
-			</TableCell>
-			<TableCell>Strife</TableCell>
-			<TableCell>Wraith Fire</TableCell>
-		</RichBodyRow>,
-		<RichBodyRow alternate>
-			<TableCell>Hammer of Valhalla</TableCell>
-			<TableCell className="flex flex-col gap-1 items-start justify-center">
-				<PerkTooltip perkKey="dying-wish" />
-				<PerkTooltip perkKey="victorious-tortoise" />
-				<PerkTooltip perkKey="winters-wail" />
-				<PerkTooltip perkKey="stamin-up" game="black-ops-4" />
-			</TableCell>
-			<TableCell>Strife</TableCell>
-			<TableCell>Wraith Fire</TableCell>
-		</RichBodyRow>,
-	]}
-/>
+| Special Weapon        | Perks                                                                                                                                                                                                                                                                  | Start Weapon | Equipment   |
+| --------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------ | ----------- |
+| Chakrams of Vengeance | <div className="flex flex-col gap-1 items-start justify-center"><PerkTooltip perkKey="dying-wish" /><PerkTooltip perkKey="victorious-tortoise" /><PerkTooltip perkKey="winters-wail" /><PerkTooltip perkKey="stamin-up" game="black-ops-4" /></div>                    | Strife       | Wraith Fire |
+| Chakrams of Vengeance | <div className="flex flex-col gap-1 items-start justify-center"><PerkTooltip perkKey="dying-wish" /><PerkTooltip perkKey="victorious-tortoise" /><PerkTooltip perkKey="quick-revive" game="black-ops-4" /><PerkTooltip perkKey="stamin-up" game="black-ops-4" /></div> | Strife       | Wraith Fire |
+| Hammer of Valhalla    | <div className="flex flex-col gap-1 items-start justify-center"><PerkTooltip perkKey="dying-wish" /><PerkTooltip perkKey="victorious-tortoise" /><PerkTooltip perkKey="winters-wail" /><PerkTooltip perkKey="stamin-up" game="black-ops-4" /></div>                    | Strife       | Wraith Fire |
 
 > <PerkTooltip perkKey="winters-wail" /> or <PerkTooltip perkKey="stamin-up" game="black-ops-4" />
 > should be put into the **Modifier** slot depending on which class setup you choose.
 
 ## Recommended Elixirs
 
-<RichTable
-	headerCells={["Classic Elixirs", "Mega Elixirs"]}
-	bodyRows={[
-		<RichBodyRow alternate>
-			<TableCell>
-				<ElixirTooltip elixirKey="anywhere-but-here" />
-			</TableCell>
-			<TableCell>
-				<ElixirTooltip elixirKey="in-plain-sight" />
-			</TableCell>
-		</RichBodyRow>,
-		<RichBodyRow>
-			<TableCell>
-				<ElixirTooltip elixirKey="equip-mint" />
-			</TableCell>
-			<TableCell>
-				<ElixirTooltip elixirKey="perkaholic" />
-			</TableCell>
-		</RichBodyRow>,
-		<RichBodyRow alternate>
-			<TableCell>
-				<ElixirTooltip elixirKey="temporal-gift" />
-			</TableCell>
-			<TableCell>
-				<ElixirTooltip elixirKey="free-fire" />
-			</TableCell>
-		</RichBodyRow>,
-		<RichBodyRow>
-			<TableCell>
-				<ElixirTooltip elixirKey="stock-option" />
-			</TableCell>
-			<TableCell>
-				<ElixirTooltip elixirKey="alchemical-antithesis" />
-			</TableCell>
-		</RichBodyRow>,
-	]}
-/>
+| Classic Elixirs                                 | Mega Elixirs                                        |
+| ----------------------------------------------- | --------------------------------------------------- |
+| <ElixirTooltip elixirKey="anywhere-but-here" /> | <ElixirTooltip elixirKey="in-plain-sight" />        |
+| <ElixirTooltip elixirKey="equip-mint" />        | <ElixirTooltip elixirKey="perkaholic" />            |
+| <ElixirTooltip elixirKey="temporal-gift" />     | <ElixirTooltip elixirKey="free-fire" />             |
+| <ElixirTooltip elixirKey="stock-option" />      | <ElixirTooltip elixirKey="alchemical-antithesis" /> |
 
 ## Step 1: Activate the Sentinel Artifact
 
@@ -1183,11 +1117,11 @@ Congratulations! You have beaten the **Dead of the Night** main quest: **Trial B
 
 ### Solo Guide by Joltz
 
-<YoutubeEmbed videoLink="https://www.youtube.com/watch?v=ra3pJMuDUpg" />
+<YouTubeEmbed videoLink="https://www.youtube.com/watch?v=ra3pJMuDUpg" />
 
 ### Co-op Guide by MrRoflWaffles
 
-<YoutubeEmbed videoLink="https://www.youtube.com/watch?v=C5s5zwOWpls" />
+<YouTubeEmbed videoLink="https://www.youtube.com/watch?v=C5s5zwOWpls" />
 
 ## Credits
 

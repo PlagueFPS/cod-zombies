@@ -1,9 +1,7 @@
 import PerkTooltip from "@/components/perk-tooltip"
-import { RichTable, RichBodyRow } from "@/components/rich-table"
-import { TableCell } from "@/components/ui/table"
 import RichImage from "@/components/rich-image"
 import CustomCarousel from "@/components/custom-carousel"
-import YoutubeEmbed from "@/components/youtube-embed"
+import YouTubeEmbed from "@/components/youtube-embed"
 import ZombieTooltip from "@/components/zombie-tooltip"
 import ElixirTooltip from "@/components/elixir-tooltip"
 
@@ -28,64 +26,20 @@ This quest can be done with any number of players, but you will need to acquire 
 
 ## Recommended Class Setups
 
-<RichTable
-	headerCells={["Special Weapon", "Perks", "Start Weapon", "Equipment"]}
-	bodyRows={[
-		<RichBodyRow alternate>
-			<TableCell>Path of Sorrows</TableCell>
-			<TableCell className="flex flex-col gap-1 items-start justify-center">
-				<PerkTooltip perkKey="dying-wish" />
-				<PerkTooltip perkKey="victorious-tortoise" />
-				<PerkTooltip perkKey="stamin-up" game="black-ops-4" />
-				<PerkTooltip perkKey="winters-wail" />
-			</TableCell>
-			<TableCell>Strife</TableCell>
-			<TableCell>Wraith Fire</TableCell>
-		</RichBodyRow>,
-	]}
-/>
+| Special Weapon  | Perks                                                                                                                                                                                                                                               | Start Weapon | Equipment   |
+| --------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------ | ----------- |
+| Path of Sorrows | <div className="flex flex-col gap-1 items-start justify-center"><PerkTooltip perkKey="dying-wish" /><PerkTooltip perkKey="victorious-tortoise" /><PerkTooltip perkKey="stamin-up" game="black-ops-4" /><PerkTooltip perkKey="winters-wail" /></div> | Strife       | Wraith Fire |
 
 > <PerkTooltip perkKey="winters-wail" /> should be put into the Modifier slot.
 
 ## Recommended Elixirs
 
-<RichTable
-	headerCells={["Classic Elixirs", "Mega Elixirs"]}
-	bodyRows={[
-		<RichBodyRow alternate>
-			<TableCell>
-				<ElixirTooltip elixirKey="anywhere-but-here" />
-			</TableCell>
-			<TableCell>
-				<ElixirTooltip elixirKey="immolation-liquidation" />
-			</TableCell>
-		</RichBodyRow>,
-		<RichBodyRow>
-			<TableCell>
-				<ElixirTooltip elixirKey="temporal-gift" />
-			</TableCell>
-			<TableCell>
-				<ElixirTooltip elixirKey="power-keg" />
-			</TableCell>
-		</RichBodyRow>,
-		<RichBodyRow alternate>
-			<TableCell>
-				<ElixirTooltip elixirKey="arsenal-accelerator" />
-			</TableCell>
-			<TableCell>
-				<ElixirTooltip elixirKey="undead-man-walking" />
-			</TableCell>
-		</RichBodyRow>,
-		<RichBodyRow>
-			<TableCell>
-				<ElixirTooltip elixirKey="aftertaste" />
-			</TableCell>
-			<TableCell>
-				<ElixirTooltip elixirKey="shields-up" />
-			</TableCell>
-		</RichBodyRow>,
-	]}
-/>
+| Classic Elixirs                                   | Mega Elixirs                                         |
+| ------------------------------------------------- | ---------------------------------------------------- |
+| <ElixirTooltip elixirKey="anywhere-but-here" />   | <ElixirTooltip elixirKey="immolation-liquidation" /> |
+| <ElixirTooltip elixirKey="temporal-gift" />       | <ElixirTooltip elixirKey="power-keg" />              |
+| <ElixirTooltip elixirKey="arsenal-accelerator" /> | <ElixirTooltip elixirKey="undead-man-walking" />     |
+| <ElixirTooltip elixirKey="aftertaste" />          | <ElixirTooltip elixirKey="shields-up" />             |
 
 ## Step: 1 Unleash the Spirits
 
@@ -616,11 +570,11 @@ Congratulations! You have beaten the **Blood of the Dead** main quest: **Most Es
 
 ### Solo Guide by Joltz
 
-<YoutubeEmbed videoLink="https://www.youtube.com/watch?v=Co0-O4_I15A" />
+<YouTubeEmbed videoLink="https://www.youtube.com/watch?v=Co0-O4_I15A" />
 
 ### Co-op Guide by MrRoflWaffles
 
-<YoutubeEmbed videoLink="https://www.youtube.com/watch?v=ABPZt30LomU" />
+<YouTubeEmbed videoLink="https://www.youtube.com/watch?v=ABPZt30LomU" />
 
 ### Credits
 

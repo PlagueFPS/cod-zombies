@@ -1,13 +1,11 @@
 import RichImage from "@/components/rich-image"
-import YoutubeEmbed from "@/components/youtube-embed"
+import YouTubeEmbed from "@/components/youtube-embed"
 import PerkTooltip from "@/components/perk-tooltip"
 import AugmentTooltip from "@/components/augment-tooltip"
 import ZombieTooltip from "@/components/zombie-tooltip"
 import AmmoModTooltip from "@/components/ammo-mod-tooltip"
 import WeaponBuildTooltip from "@/components/weapon-build-tooltip"
 import FieldUpgradeTooltip from "@/components/field-upgrade-tooltip"
-import { RichTable, RichBodyRow } from "@/components/rich-table"
-import { TableCell } from "@/components/ui/table"
 
 ## Hardcore Bossfight
 
@@ -37,41 +35,11 @@ to fight the final boss of your choice for an increased challenge.
 
 ## Recommended Loadouts
 
-<RichTable
-	headerCells={["Main Weapon", "Field Upgrade", "Lethal", "Tactical"]}
-	bodyRows={[
-		<RichBodyRow alternate>
-			<TableCell>
-				<WeaponBuildTooltip weaponBuildKey="abr-a1-reckoning" />
-			</TableCell>
-			<TableCell>
-				<FieldUpgradeTooltip fieldUpgradeKey="aether-shroud" game="black-ops-6" />
-			</TableCell>
-			<TableCell>Semtex</TableCell>
-			<TableCell>Combat Stim/Smokes</TableCell>
-		</RichBodyRow>,
-		<RichBodyRow>
-			<TableCell>
-				<WeaponBuildTooltip weaponBuildKey="gpr-91-reckoning" />
-			</TableCell>
-			<TableCell>
-				<FieldUpgradeTooltip fieldUpgradeKey="aether-shroud" game="black-ops-6" />
-			</TableCell>
-			<TableCell>Semtex</TableCell>
-			<TableCell>Combat Stim/Smokes</TableCell>
-		</RichBodyRow>,
-		<RichBodyRow alternate>
-			<TableCell>
-				<WeaponBuildTooltip weaponBuildKey="maelstrom-reckoning" />
-			</TableCell>
-			<TableCell>
-				<FieldUpgradeTooltip fieldUpgradeKey="aether-shroud" game="black-ops-6" />
-			</TableCell>
-			<TableCell>Semtex</TableCell>
-			<TableCell>Combat Stim/Smokes</TableCell>
-		</RichBodyRow>,
-	]}
-/>
+| Main Weapon                                                 | Field Upgrade                                                              | Lethal | Tactical           |
+| ----------------------------------------------------------- | -------------------------------------------------------------------------- | ------ | ------------------ |
+| <WeaponBuildTooltip weaponBuildKey="abr-a1-reckoning" />    | <FieldUpgradeTooltip fieldUpgradeKey="aether-shroud" game="black-ops-6" /> | Semtex | Combat Stim/Smokes |
+| <WeaponBuildTooltip weaponBuildKey="gpr-91-reckoning" />    | <FieldUpgradeTooltip fieldUpgradeKey="aether-shroud" game="black-ops-6" /> | Semtex | Combat Stim/Smokes |
+| <WeaponBuildTooltip weaponBuildKey="maelstrom-reckoning" /> | <FieldUpgradeTooltip fieldUpgradeKey="aether-shroud" game="black-ops-6" /> | Semtex | Combat Stim/Smokes |
 
 > Only run the **Maelstrom** if you are doing the <ZombieTooltip zombieKey="sam" /> boss fight. You can choose to run
 > **Combat Stims** or **Smokes**, smokes can allow you to get a full 10-seconds of damage in on
@@ -233,7 +201,7 @@ with his **Wunderwaffe DG-2**, be constantly moving and only damaging him while 
 
 ### Round 100 Bossfight Guide by MZC
 
-<YoutubeEmbed videoLink="https://youtu.be/g80zOyGEJBI?si=5zmCPZqOLJuPov2B" />
+<YouTubeEmbed videoLink="https://youtu.be/g80zOyGEJBI?si=5zmCPZqOLJuPov2B" />
 
 ## Credits
 

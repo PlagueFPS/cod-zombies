@@ -1,9 +1,7 @@
 import RichImage from "@/components/rich-image"
 import CustomCarousel from "@/components/custom-carousel"
-import { RichTable, RichBodyRow } from "@/components/rich-table"
-import { TableCell } from "@/components/ui/table"
-import YoutubeEmbed from "@/components/youtube-embed"
-import GobbleGumTooltip from "@/components/gobblegum-tooltip"
+import YouTubeEmbed from "@/components/youtube-embed"
+import GobblegumTooltip from "@/components/gobblegum-tooltip"
 import ZombieTooltip from "@/components/zombie-tooltip"
 import PerkTooltip from "@/components/perk-tooltip"
 import FieldUpgradeTooltip from "@/components/field-upgrade-tooltip"
@@ -28,82 +26,23 @@ This quest can be completed with any number of players. You'll need the followin
 
 ## Recommended Loadouts
 
-<RichTable
-	headerCells={["Start Weapon", "Field Upgrade", "Tactical", "Lethal"]}
-	bodyRows={[
-		<RichBodyRow alternate>
-			<TableCell>
-				<WeaponBuildTooltip weaponBuildKey="maelstrom-reckoning" />
-			</TableCell>
-			<TableCell>
-				<FieldUpgradeTooltip fieldUpgradeKey="aether-shroud" game="black-ops-6" />
-			</TableCell>
-			<TableCell>Decoy</TableCell>
-			<TableCell>Molotov</TableCell>
-		</RichBodyRow>,
-		<RichBodyRow>
-			<TableCell>
-				<WeaponBuildTooltip weaponBuildKey="grekhova-akimbo" />
-			</TableCell>
-			<TableCell>
-				<FieldUpgradeTooltip fieldUpgradeKey="aether-shroud" game="black-ops-6" />
-			</TableCell>
-			<TableCell>Decoy</TableCell>
-			<TableCell>Molotov</TableCell>
-		</RichBodyRow>,
-	]}
-/>
+| Start Weapon                                                | Field Upgrade                                                              | Tactical | Lethal  |
+| ----------------------------------------------------------- | -------------------------------------------------------------------------- | -------- | ------- |
+| <WeaponBuildTooltip weaponBuildKey="maelstrom-reckoning" /> | <FieldUpgradeTooltip fieldUpgradeKey="aether-shroud" game="black-ops-6" /> | Decoy    | Molotov |
+| <WeaponBuildTooltip weaponBuildKey="grekhova-akimbo" />     | <FieldUpgradeTooltip fieldUpgradeKey="aether-shroud" game="black-ops-6" /> | Decoy    | Molotov |
 
 > The **Ray Gun MKII** can be your main damage weapon in this main quest, so feel free to spawn in with whatever weapon you like. <FieldUpgradeTooltip fieldUpgradeKey='aether-shroud' game="black-ops-6" />
 > is required for a step so make sure to have that equipped along with the **Combat Axe** if you have them unlocked.
 
 ## Recommended GobbleGums
 
-<RichTable
-	headerCells={["Solo GobbleGums", "Co-op GobbleGums"]}
-	bodyRows={[
-		<RichBodyRow alternate>
-			<TableCell>
-				<GobbleGumTooltip gobblegumKey="shields-up" />
-			</TableCell>
-			<TableCell>
-				<GobbleGumTooltip gobblegumKey="shields-up" />
-			</TableCell>
-		</RichBodyRow>,
-		<RichBodyRow>
-			<TableCell>
-				<GobbleGumTooltip gobblegumKey="arsenal-accelerator" game="black-ops-6" />
-			</TableCell>
-			<TableCell>
-				<GobbleGumTooltip gobblegumKey="wonderbar" />
-			</TableCell>
-		</RichBodyRow>,
-		<RichBodyRow alternate>
-			<TableCell>
-				<GobbleGumTooltip gobblegumKey="perkaholic" game="black-ops-6" />
-			</TableCell>
-			<TableCell>
-				<GobbleGumTooltip gobblegumKey="near-death-experience" game="black-ops-6" />
-			</TableCell>
-		</RichBodyRow>,
-		<RichBodyRow>
-			<TableCell>
-				<GobbleGumTooltip gobblegumKey="kill-joy" />
-			</TableCell>
-			<TableCell>
-				<GobbleGumTooltip gobblegumKey="power-keg" />
-			</TableCell>
-		</RichBodyRow>,
-		<RichBodyRow alternate>
-			<TableCell>
-				<GobbleGumTooltip gobblegumKey="power-keg" />
-			</TableCell>
-			<TableCell>
-				<GobbleGumTooltip gobblegumKey="profit-sharing" />
-			</TableCell>
-		</RichBodyRow>,
-	]}
-/>
+| Solo GobbleGums                                                            | Co-op GobbleGums                                                             |
+| -------------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| <GobblegumTooltip gobblegumKey="shields-up" />                             | <GobblegumTooltip gobblegumKey="shields-up" />                               |
+| <GobblegumTooltip gobblegumKey="arsenal-accelerator" game="black-ops-6" /> | <GobblegumTooltip gobblegumKey="wonderbar" />                                |
+| <GobblegumTooltip gobblegumKey="perkaholic" game="black-ops-6" />          | <GobblegumTooltip gobblegumKey="near-death-experience" game="black-ops-6" /> |
+| <GobblegumTooltip gobblegumKey="kill-joy" />                               | <GobblegumTooltip gobblegumKey="power-keg" />                                |
+| <GobblegumTooltip gobblegumKey="power-keg" />                              | <GobblegumTooltip gobblegumKey="profit-sharing" />                           |
 
 > These **GobbleGums** are not required to complete the main quest, they are only recommended to aid/enhance your experience and survivability.
 
@@ -751,8 +690,8 @@ Congratulations you have completed the **Shattered Veil** main quest!
 
 ### Guide by MZC
 
-<YoutubeEmbed videoLink="https://www.youtube.com/watch?v=aqFFmEL9I2A" />
+<YouTubeEmbed videoLink="https://www.youtube.com/watch?v=aqFFmEL9I2A" />
 
 ### Guide by CodeNamePizza
 
-<YoutubeEmbed videoLink="https://www.youtube.com/watch?v=A9B80aV8XcE" />
+<YouTubeEmbed videoLink="https://www.youtube.com/watch?v=A9B80aV8XcE" />

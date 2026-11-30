@@ -1,7 +1,5 @@
-import YoutubeEmbed from "@/components/youtube-embed"
+import YouTubeEmbed from "@/components/youtube-embed"
 import RichImage from "@/components/rich-image"
-import { RichTable, RichBodyRow } from "@/components/rich-table"
-import { TableCell } from "@/components/ui/table"
 import ZombieTooltip from "@/components/zombie-tooltip"
 import FieldUpgradeTooltip from "@/components/field-upgrade-tooltip"
 import PerkTooltip from "@/components/perk-tooltip"
@@ -22,23 +20,10 @@ This quest can be completed with any number of players. The only requirement is 
 
 ## Recommended Loadouts
 
-<RichTable
-	headerCells={["Start Weapon", "Field Upgrade"]}
-	bodyRows={[
-		<RichBodyRow alternate>
-			<TableCell>Hauer</TableCell>
-			<TableCell>
-				<FieldUpgradeTooltip fieldUpgradeKey="aether-shroud" />
-			</TableCell>
-		</RichBodyRow>,
-		<RichBodyRow>
-			<TableCell>M16</TableCell>
-			<TableCell>
-				<FieldUpgradeTooltip fieldUpgradeKey="aether-shroud" />
-			</TableCell>
-		</RichBodyRow>,
-	]}
-/>
+| Start Weapon | Field Upgrade                                           |
+| ------------ | ------------------------------------------------------- |
+| Hauer        | <FieldUpgradeTooltip fieldUpgradeKey="aether-shroud" /> |
+| M16          | <FieldUpgradeTooltip fieldUpgradeKey="aether-shroud" /> |
 
 ## Step 1: Reveal the Monster
 
@@ -227,8 +212,8 @@ Congratulations! You have beaten the **Forsaken** main quest: **Pyrrhic Victory*
 
 ### Solo Guide by MrRoflWaffles
 
-<YoutubeEmbed videoLink="https://www.youtube.com/watch?v=RtYND6JaLe0" />
+<YouTubeEmbed videoLink="https://www.youtube.com/watch?v=RtYND6JaLe0" />
 
 ### Co-op Guide by MrDalekJD
 
-<YoutubeEmbed videoLink="https://www.youtube.com/watch?v=Dlqnm7k8-b4" />
+<YouTubeEmbed videoLink="https://www.youtube.com/watch?v=Dlqnm7k8-b4" />

@@ -1,9 +1,7 @@
 import RichImage from "@/components/rich-image"
 import CustomCarousel from "@/components/custom-carousel"
-import YoutubeEmbed from "@/components/youtube-embed"
+import YouTubeEmbed from "@/components/youtube-embed"
 import PerkTooltip from "@/components/perk-tooltip"
-import { RichTable, RichBodyRow } from "@/components/rich-table"
-import { TableCell } from "@/components/ui/table"
 import ElixirTooltip from "@/components/elixir-tooltip"
 
 ## Salvation Lies Above
@@ -29,33 +27,10 @@ This quest can be completed with any number of players. You'll need to obtain th
 
 ## Recommended Class Setups
 
-<RichTable
-	headerCells={["Special Weapon", "Perks", "Start Weapon", "Equipment"]}
-	bodyRows={[
-		<RichBodyRow alternate>
-			<TableCell>Path of Sorrows</TableCell>
-			<TableCell className="flex flex-col gap-1 items-start justify-center">
-				<PerkTooltip perkKey="dying-wish" />
-				<PerkTooltip perkKey="victorious-tortoise" />
-				<PerkTooltip perkKey="phd-slider" />
-				<PerkTooltip perkKey="winters-wail" />
-			</TableCell>
-			<TableCell>Strife</TableCell>
-			<TableCell>Wraith Fire</TableCell>
-		</RichBodyRow>,
-		<RichBodyRow>
-			<TableCell>Path of Sorrows</TableCell>
-			<TableCell className="flex flex-col gap-1 items-start justify-center">
-				<PerkTooltip perkKey="dying-wish" />
-				<PerkTooltip perkKey="stamin-up" game="black-ops-4" />
-				<PerkTooltip perkKey="quick-revive" game="black-ops-4" />
-				<PerkTooltip perkKey="winters-wail" />
-			</TableCell>
-			<TableCell>Strife</TableCell>
-			<TableCell>Wraith Fire</TableCell>
-		</RichBodyRow>,
-	]}
-/>
+| Special Weapon  | Perks                                                                                                                                                                                                                                                           | Start Weapon | Equipment   |
+| --------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------ | ----------- |
+| Path of Sorrows | <div className="flex flex-col gap-1 items-start justify-center"><PerkTooltip perkKey="dying-wish" /><PerkTooltip perkKey="victorious-tortoise" /><PerkTooltip perkKey="phd-slider" /><PerkTooltip perkKey="winters-wail" /></div>                               | Strife       | Wraith Fire |
+| Path of Sorrows | <div className="flex flex-col gap-1 items-start justify-center"><PerkTooltip perkKey="dying-wish" /><PerkTooltip perkKey="stamin-up" game="black-ops-4" /><PerkTooltip perkKey="quick-revive" game="black-ops-4" /><PerkTooltip perkKey="winters-wail" /></div> | Strife       | Wraith Fire |
 
 > <PerkTooltip perkKey="winters-wail" /> should be put into the **Modifier** slot. The second setup
 > is a more advanced setup, if you want the easiest time possible choose the
@@ -64,43 +39,12 @@ first setup especially if you want to use the **Hellion Salvo**.
 
 ## Recommended Elixirs
 
-<RichTable
-	headerCells={["Classic Elixirs", "Mega Elixirs"]}
-	bodyRows={[
-		<RichBodyRow alternate>
-			<TableCell>
-				<ElixirTooltip elixirKey="anywhere-but-here" />
-			</TableCell>
-			<TableCell>
-				<ElixirTooltip elixirKey="talkin-bout-regeneration" />
-			</TableCell>
-		</RichBodyRow>,
-		<RichBodyRow>
-			<TableCell>
-				<ElixirTooltip elixirKey="temporal-gift" />
-			</TableCell>
-			<TableCell>
-				<ElixirTooltip elixirKey="shopping-free" />
-			</TableCell>
-		</RichBodyRow>,
-		<RichBodyRow alternate>
-			<TableCell>
-				<ElixirTooltip elixirKey="stock-option" />
-			</TableCell>
-			<TableCell>
-				<ElixirTooltip elixirKey="shields-up" />
-			</TableCell>
-		</RichBodyRow>,
-		<RichBodyRow>
-			<TableCell>
-				<ElixirTooltip elixirKey="arsenal-accelerator" />
-			</TableCell>
-			<TableCell>
-				<ElixirTooltip elixirKey="free-fire" />
-			</TableCell>
-		</RichBodyRow>,
-	]}
-/>
+| Classic Elixirs                                   | Mega Elixirs                                           |
+| ------------------------------------------------- | ------------------------------------------------------ |
+| <ElixirTooltip elixirKey="anywhere-but-here" />   | <ElixirTooltip elixirKey="talkin-bout-regeneration" /> |
+| <ElixirTooltip elixirKey="temporal-gift" />       | <ElixirTooltip elixirKey="shopping-free" />            |
+| <ElixirTooltip elixirKey="stock-option" />        | <ElixirTooltip elixirKey="shields-up" />               |
+| <ElixirTooltip elixirKey="arsenal-accelerator" /> | <ElixirTooltip elixirKey="free-fire" />                |
 
 ## Step 1: Ascend from Darkness
 
@@ -611,11 +555,11 @@ Congratulations! You have beaten the **Tag Der Toten** main quest: Salvation Lie
 
 ### Solo Guide by Joltz
 
-<YoutubeEmbed videoLink="https://www.youtube.com/watch?v=eqyw5Pi5-4c" />
+<YouTubeEmbed videoLink="https://www.youtube.com/watch?v=eqyw5Pi5-4c" />
 
 ### Co-op Guide by MrRoflWaffles
 
-<YoutubeEmbed videoLink="https://www.youtube.com/watch?v=r0lxoMyWAEM" />
+<YouTubeEmbed videoLink="https://www.youtube.com/watch?v=r0lxoMyWAEM" />
 
 ## Credits
 

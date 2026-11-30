@@ -84,3 +84,15 @@ describe("MDX heading formatting", () => {
 		})
 	})
 })
+
+describe("MDX table metadata", () => {
+	test("pipe tables do not count toward reading time", () => {
+		const row = `| ${Str.repeat(50)("word ")}| <PerkTooltip perkKey="juggernog" /> |\n`
+		const source = `## Title\n\n| A | B |\n| - | - |\n${Str.repeat(20)(row)}`
+
+		expect(getMdxDocumentMetaFromSource(source)).toEqual({
+			headings: [{ type: "h2", text: "Title", id: "title" }],
+			timeToRead: 1,
+		})
+	})
+})
