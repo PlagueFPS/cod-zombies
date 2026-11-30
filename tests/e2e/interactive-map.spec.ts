@@ -24,4 +24,16 @@ test.describe("interactive map", () => {
 		await expect(page).toHaveURL(/layer=.*boss-fight-arena/)
 		await expect(page.getByText("Current Layer")).toBeVisible()
 	})
+
+	test("shows the current map's title in the map menu and selects it", async ({ page }) => {
+		await page.goto("/maps/kowakujo")
+
+		await expectInteractiveMapReady(page)
+
+		const currentMap = page.locator('[data-slot="select-value"]').first()
+		await expect(currentMap).toHaveText("Kowakujō")
+
+		await currentMap.click()
+		await expect(page.getByRole("option", { selected: true })).toHaveText("Kowakujō")
+	})
 })
