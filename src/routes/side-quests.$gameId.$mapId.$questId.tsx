@@ -1,5 +1,5 @@
 import { useSuspenseQuery } from "@tanstack/react-query"
-import { createFileRoute, notFound } from "@tanstack/react-router"
+import { createFileRoute, notFound, redirect } from "@tanstack/react-router"
 import { cn } from "cn"
 import { Option, Predicate } from "effect"
 import { Calendar, ChevronLeft, ChevronRight, Clock } from "lucide-react"
@@ -30,6 +30,18 @@ export const Route = createFileRoute("/side-quests/$gameId/$mapId/$questId")({
 
 		if (quest.state.valueOrUndefined === "Coming Soon") throw notFound()
 
+		const map = getMapByKey(quest.map).pipe(Option.getOrThrowWith(() => notFound()))
+
+		if (params.gameId !== map.game || params.mapId !== map.id) {
+			throw redirect({
+				to: "/side-quests/$gameId/$mapId/$questId",
+				params: { gameId: map.game, mapId: map.id, questId: quest.id },
+				search: true,
+				hash: true,
+				statusCode: 308,
+			})
+		}
+
 		const [opengraphUrl] = await Promise.all([
 			getOgImgUrl({ data: { kind: "side-quests", id: quest.id } }),
 			context.queryClient.prefetchQuery(mdxMetaQueryOptions(quest.id, quest.content)),
@@ -39,7 +51,6 @@ export const Route = createFileRoute("/side-quests/$gameId/$mapId/$questId")({
 		if (!(Predicate.isNotNullish(opengraphUrl) && Predicate.isTruthy(opengraphUrl)))
 			throw notFound()
 
-		const map = getMapByKey(quest.map).pipe(Option.getOrThrowWith(() => notFound()))
 		const game = getGameByKey(map.game).pipe(Option.getOrThrowWith(() => notFound()))
 		const { prev, next } = getAdjacentSideQuests(quest.id)
 
