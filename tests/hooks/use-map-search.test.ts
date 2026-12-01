@@ -58,16 +58,24 @@ describe("map search helpers", () => {
 		})
 	})
 
-	test("omits include and exclude when all or no markers are visible", () => {
+	test("omits include and exclude when all markers are visible", () => {
 		expect(buildShareableMapSearch(markers, { include: [], exclude: [] })).toEqual({
 			include: undefined,
 			exclude: undefined,
 		})
+	})
+
+	test("excludes every marker when no markers are visible", () => {
 		expect(
-			buildShareableMapSearch(markers, { include: [], exclude: ["label", "perk", "mystery-box"] }),
+			buildShareableMapSearch(markers, {
+				include: [],
+				exclude: ["label", "perk", "mystery-box"],
+				layer: "boss-fight-arena",
+			}),
 		).toEqual({
 			include: undefined,
-			exclude: undefined,
+			exclude: ["label", "perk", "mystery-box"],
+			layer: "boss-fight-arena",
 		})
 	})
 })

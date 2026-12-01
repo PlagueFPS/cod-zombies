@@ -1,6 +1,6 @@
 import { Option, Array as Arr } from "effect"
 import { describe, expect, test } from "vite-plus/test"
-import { getGameByKey, getGames } from "@/data/games"
+import { getGameByKey, getGames, getGameTitle } from "@/data/games"
 import { assertSortedDescByDate } from "@/tests/helpers"
 
 describe("getGames", () => {
@@ -21,5 +21,15 @@ describe("getGameByKey", () => {
 	test("returns None when the game does not exist", () => {
 		const game = getGameByKey("invalid-game")
 		expect(Option.isNone(game)).toBe(true)
+	})
+})
+
+describe("getGameTitle", () => {
+	test("returns the title of every game", () => {
+		Arr.forEach(getGames(), game => expect(getGameTitle(game.id)).toBe(game.title))
+	})
+
+	test("falls back to the capitalized id for an unknown game", () => {
+		expect(getGameTitle("not-a-game")).toBe("Not A Game")
 	})
 })
