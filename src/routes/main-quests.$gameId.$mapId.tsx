@@ -1,5 +1,5 @@
 import { useSuspenseQuery } from "@tanstack/react-query"
-import { createFileRoute, notFound } from "@tanstack/react-router"
+import { createFileRoute, notFound, redirect } from "@tanstack/react-router"
 import { cn } from "cn"
 import { Option, Predicate } from "effect"
 import { Calendar, ChevronLeft, ChevronRight, Clock } from "lucide-react"
@@ -31,6 +31,16 @@ export const Route = createFileRoute("/main-quests/$gameId/$mapId")({
 		if (map.state.valueOrUndefined === "Coming Soon") throw notFound()
 
 		if (Option.isNone(map.mainQuest)) throw notFound()
+
+		if (params.gameId !== map.game) {
+			throw redirect({
+				to: "/main-quests/$gameId/$mapId",
+				params: { gameId: map.game, mapId: map.id },
+				search: true,
+				hash: true,
+				statusCode: 308,
+			})
+		}
 
 		const [opengraphUrl] = await Promise.all([
 			getOgImgUrl({ data: { kind: "main-quests", id: map.id } }),
