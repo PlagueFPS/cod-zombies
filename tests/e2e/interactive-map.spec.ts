@@ -36,4 +36,52 @@ test.describe("interactive map", () => {
 		await currentMap.click()
 		await expect(page.getByRole("option", { selected: true })).toHaveText("Kowakujō")
 	})
+
+	test("names each setting and its reset button, which resets only that setting", async ({
+		page,
+	}) => {
+		await page.goto("/maps/totenreich")
+		await expectInteractiveMapReady(page)
+		await page.getByRole("button", { name: /^Map Settings/ }).click()
+
+		const dialog = page.getByRole("dialog", { name: "Interactive Map Settings", exact: true })
+
+		const resetButton = (setting: string) =>
+			dialog.getByRole("button", { name: `Reset ${setting} to Default`, exact: true })
+
+		const settingSwitch = (setting: string) =>
+			dialog.getByRole("switch", { name: setting, exact: true })
+
+		const iconSize = dialog.getByRole("slider", { name: "Icon Size", exact: true })
+		const opacity = dialog.getByRole("slider", { name: "Opacity", exact: true })
+		await iconSize.press("ArrowLeft")
+		await opacity.press("ArrowLeft")
+		await expect(iconSize).toHaveValue("28")
+		await expect(opacity).toHaveValue("0.95")
+
+		await resetButton("Icon Size").click()
+		await expect(iconSize).toHaveValue("32")
+		await expect(opacity).toHaveValue("0.95")
+		await expect(resetButton("Icon Size")).toHaveCount(0)
+		await resetButton("Opacity").click()
+		await expect(opacity).toHaveValue("1")
+
+		for (const [tab, first, second] of [
+			["Popups", "Disable Gradients", "Disable Animations"],
+			["General", "Disable Zoom Animation", "Disable Flying Animation"],
+		] as const) {
+			await dialog.getByRole("tab", { name: tab, exact: true }).click()
+			await settingSwitch(first).click()
+			await settingSwitch(second).click()
+			await expect(settingSwitch(first)).toBeChecked()
+			await expect(settingSwitch(second)).toBeChecked()
+
+			await resetButton(first).click()
+			await expect(settingSwitch(first)).not.toBeChecked()
+			await expect(settingSwitch(second)).toBeChecked()
+			await expect(resetButton(first)).toHaveCount(0)
+			await resetButton(second).click()
+			await expect(settingSwitch(second)).not.toBeChecked()
+		}
+	})
 })
