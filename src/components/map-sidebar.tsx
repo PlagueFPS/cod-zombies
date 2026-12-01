@@ -81,7 +81,7 @@ export default function MapSidebar({
 
 	const mapMarkers = useMemo(() => layerMarkers(mapLayers, layer), [layer, mapLayers])
 
-	const currentMap = capitalize(params.mapId)
+	const currentMap = Arr.findFirst(maps, map => map.id === params.mapId)
 
 	useEffect(() => {
 		convertIncludeToExclude(mapMarkers)
@@ -119,11 +119,11 @@ export default function MapSidebar({
 					<SidebarMenuItem className="mt-1 flex items-start gap-2">
 						<div className="flex flex-1 flex-col">
 							<span className="ml-1 text-sm text-muted-foreground">Current Map</span>
-							<Select value={currentMap} onValueChange={handleClick}>
+							<Select value={params.mapId} onValueChange={handleClick}>
 								<SelectTrigger className="w-full border border-input bg-input/30 hover:bg-input/50">
-									<SelectValue>{currentMap}</SelectValue>
+									<SelectValue>{currentMap.valueOrUndefined?.title}</SelectValue>
 								</SelectTrigger>
-								<SelectContent className="z-900">
+								<SelectContent alignItemWithTrigger={false} className="z-900">
 									<SelectGroup>
 										<SelectLabel>Available Maps</SelectLabel>
 										{Arr.flatMap(maps, map => {
