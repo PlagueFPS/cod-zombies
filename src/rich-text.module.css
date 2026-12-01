@@ -27,6 +27,11 @@
 	color: color-mix(in oklab, var(--color-foreground) 90%, transparent);
 }
 
+/* Typeset fades link underlines to 30%. */
+.body a {
+	text-decoration-color: currentColor;
+}
+
 .body b,
 .body strong {
 	font-weight: 800;
