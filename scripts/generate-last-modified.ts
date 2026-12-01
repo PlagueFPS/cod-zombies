@@ -59,6 +59,12 @@ export const populateFilePaths = (
 const normalizeContentPath = (path: string) =>
 	pipe(path, toPosixPath, stripSrcContentPrefix, stripContentPrefix)
 
+/**
+ * Commits with this in their subject don't change the last-modified date of the files they edit.
+ * The PR title needs it too, because a squash merge keeps only the title.
+ */
+export const SKIP_DATES_MARKER = "[skip dates]"
+
 const GitTimestampSchema = Schema.String.pipe(
 	Schema.check(Schema.isPattern(/^\d+$/)),
 	Schema.decodeTo(Schema.FiniteFromString.pipe(Schema.check(Schema.isInt()))),
@@ -103,24 +109,31 @@ export const parseGitBatchOutput = Effect.fn("parseGitBatchOutput")(function* (
 	const lines = pipe(output, Str.trim, Str.split("\n"))
 	const currentDate = yield* DateTime.make(nowDate()).pipe(Effect.fromOption)
 	const currentTimestamp = yield* Ref.make(Option.none<DateTime.Utc>())
+	const skipsDates = yield* Ref.make(false)
 	const gitHistory = MutableHashSet.empty<string>()
 	const filePaths = populateFilePaths(allFiles, repoRoot)
 	const result: Record<string, FileMetadata> = {}
 
 	for (const line of lines) {
-		const timestamp = yield* Schema.decodeEffect(GitTimestampSchema)(line).pipe(
+		const [seconds = "", subject = ""] = Str.split(line, "\t")
+
+		const timestamp = yield* Schema.decodeEffect(GitTimestampSchema)(seconds).pipe(
 			Effect.option,
 			Effect.map(Option.flatMap(seconds => DateTime.make(seconds * 1000))),
 		)
 
 		if (Option.isSome(timestamp)) {
 			yield* Ref.set(currentTimestamp, timestamp)
+			yield* Ref.set(skipsDates, Str.includes(SKIP_DATES_MARKER)(subject))
 			continue
 		}
 
 		const record = yield* Schema.decodeUnknownEffect(GitFileLineSchema)(Str.split(line, "\t")).pipe(
 			Effect.option,
 		)
+
+		// Only edits are skipped. An added or renamed file has no older date under its current path.
+		if (Str.startsWith("M\t")(line) && (yield* Ref.get(skipsDates))) continue
 
 		yield* Option.match(record, {
 			onNone: () => Effect.void,
@@ -213,9 +226,10 @@ export const generateLastModified = (cwd: string = process.cwd()) =>
 
 		const gitOutput = yield* Effect.try({
 			try: () => {
+				// Only this branch's history: other branches may hold edits that aren't merged yet.
 				// Use --name-status to show renames (R lines), --diff-filter=AMR for added/modified/renamed
 				const result = execSync(
-					`git log --all --name-status --format="%ct" --diff-filter=AMR -- "${contentDir}"`,
+					`git log --name-status --format="%ct%x09%s" --diff-filter=AMR -- "${contentDir}"`,
 					{
 						encoding: "utf-8",
 						stdio: ["ignore", "pipe", "ignore"],
