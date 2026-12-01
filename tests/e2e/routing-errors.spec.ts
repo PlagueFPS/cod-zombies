@@ -17,6 +17,58 @@ test.describe("routing and error surfaces", () => {
 		await expect(page.getByText("View Bestiary")).toBeVisible()
 	})
 
+	for (const { name, wrongPath, canonicalPath, heading } of [
+		{
+			name: "main quest",
+			wrongPath: "/main-quests/foo/totenreich",
+			canonicalPath: "/main-quests/black-ops-7/totenreich",
+			heading: "Totenreich",
+		},
+		{
+			name: "relic",
+			wrongPath: "/relics/foo/lawyers-pen",
+			canonicalPath: "/relics/black-ops-7/lawyers-pen",
+			heading: "Lawyer's Pen",
+		},
+		{
+			name: "side quest with the wrong game and map",
+			wrongPath: "/side-quests/x/y/free-500-points",
+			canonicalPath: "/side-quests/black-ops-3/shadows-of-evil/free-500-points",
+			heading: "Free 500 Points",
+		},
+		{
+			name: "side quest with only the wrong map",
+			wrongPath: "/side-quests/black-ops-3/y/free-500-points",
+			canonicalPath: "/side-quests/black-ops-3/shadows-of-evil/free-500-points",
+			heading: "Free 500 Points",
+		},
+	]) {
+		test(`permanently redirects a ${name} URL to its guide`, async ({ page, request }) => {
+			const response = await request.get(`${wrongPath}?ref=share`, { maxRedirects: 0 })
+
+			expect(response.status()).toBe(308)
+
+			await page.goto(`${wrongPath}?ref=share#top`)
+
+			await expect(page).toHaveURL(`${canonicalPath}?ref=share#top`)
+			await expect(page.getByRole("heading", { name: heading, exact: true }).first()).toBeVisible()
+		})
+	}
+
+	for (const { path, heading } of [
+		{ path: "/main-quests/foo/not-a-map", heading: "Main Quest could not be found" },
+		{ path: "/relics/foo/not-a-relic", heading: "Relic could not be found" },
+		{ path: "/side-quests/x/y/not-a-quest", heading: "Side Quest could not be found" },
+	]) {
+		test(`keeps ${path} not found`, async ({ page }) => {
+			const response = await page.goto(path)
+
+			expect(response?.status()).toBe(404)
+			await expect(page).toHaveURL(path)
+			await expect(page.getByRole("heading", { name: heading })).toBeVisible()
+		})
+	}
+
 	test("shows the subscription error route message", async ({ page }) => {
 		await page.goto("/newsletter/subscribe/error?message=Test%20failure")
 

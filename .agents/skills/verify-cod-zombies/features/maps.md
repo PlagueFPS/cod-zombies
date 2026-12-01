@@ -45,7 +45,6 @@ Preconditions:
 - Map pages set `ssr: "data-only"`. Wait for `Hide All Markers`, then wait separately for a loaded Leaflet image and rendered markers. A sidebar button alone does not prove map readiness.
 - `Hide All Markers` and `Show All Markers` are the accessible names. The visible button text is `None` and `All`.
 - The URL changes to `/maps/totenreich` before Terminus unmounts, and both maps have `Hide All Markers`. Wait for the Totenreich layer image.
-- The Current Map trigger is built from the map id, so it can differ from the menu item: `Kowakujo` opens a menu with `Kowakujō`.
 - The layer trigger shows the current layer name. On Totenreich the default used here is `Eidskallen`. A different map does not have that option.
 - Search leaves out `Coming Soon` maps. The listing does not; a Coming Soon interactive map would render as a disabled card. The current catalog has none.
 - Marker visibility is URL state, not an account preference. A new browser context starts with every marker shown.

@@ -49,7 +49,7 @@ export function buildShareableMapSearch(
 		next.layer = layer
 	}
 
-	if (allIds.length === 0 || hidden.length === 0 || visible.length === 0) {
+	if (hidden.length === 0) {
 		return {
 			include: undefined,
 			exclude: undefined,
@@ -57,7 +57,7 @@ export function buildShareableMapSearch(
 		}
 	}
 
-	if (visible.length < hidden.length) {
+	if (visible.length > 0 && visible.length < hidden.length) {
 		return {
 			include: visible,
 			exclude: undefined,
