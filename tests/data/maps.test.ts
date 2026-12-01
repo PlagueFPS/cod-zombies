@@ -5,6 +5,7 @@ import {
 	getAdjacentMaps,
 	getMaps,
 	getMapsWithMainQuest,
+	getMapTitle,
 } from "@/data/maps"
 import { assertSortedDescByDate } from "@/tests/helpers"
 
@@ -83,4 +84,14 @@ test("compareMapReleaseDescending returns None for missing tie-break indexes", (
 			{ id: "unknown-b", releaseDate: "2026-01-01" },
 		),
 	).toEqual(Option.none())
+})
+
+describe("getMapTitle", () => {
+	test("returns the title of every map", () => {
+		Arr.forEach(getMaps(), map => expect(getMapTitle(map.id)).toBe(map.title))
+	})
+
+	test("falls back to the capitalized id for an unknown map", () => {
+		expect(getMapTitle("not-a-map")).toBe("Not A Map")
+	})
 })
