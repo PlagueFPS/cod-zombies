@@ -63,3 +63,11 @@ When a change edits guides without changing what they say, such as formatting or
 2. **The PR title.** Squash merges keep only the title. Without the marker there, every edited guide gets a new date after the merge.
 
 Leave the marker out when a PR changes what any guide says, because it applies to every edit in the commit. Put those changes in a separate PR. Added and renamed files always get the commit's date.
+
+## UI Changes
+
+For any change that alters how the UI looks, provide before and after screenshots. Show them in your reply, and add them to the PR description if you can upload images. If you cannot, list their file paths in your reply.
+
+- Capture "before" from the PR's base commit and "after" from your change. Use the same page, viewport, theme, and state for both.
+- Include desktop and mobile widths, plus each theme or state the change affects.
+- If one shared change affects many pages, capture a representative sample and say which pages you left out.
