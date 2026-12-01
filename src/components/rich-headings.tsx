@@ -60,7 +60,10 @@ export function Heading4({ id, className, children }: HeadingProps) {
 	return (
 		<h4
 			id={id}
-			className={cn("my-4 scroll-m-36 text-lg font-semibold md:text-xl lg:text-2xl", className)}
+			className={cn(
+				"mt-8 mb-4 scroll-m-36 text-lg font-semibold md:text-xl lg:text-2xl",
+				className,
+			)}
 		>
 			<HeadingLink id={id} iconClassName="h-4 w-4">
 				{children}

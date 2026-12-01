@@ -10,7 +10,10 @@ interface RichTableProps {
 
 export function RichTable({ headerCells, bodyRows }: RichTableProps) {
 	return (
-		<div className="my-8 overflow-x-auto rounded-lg border shadow-xl dark:shadow-none">
+		<div
+			data-breakout="fit"
+			className="my-8 overflow-x-auto rounded-lg border shadow-xl dark:shadow-none"
+		>
 			<Table>
 				<TableHeader className="rounded-t-xl dark:border-orange-700">
 					<TableRow>

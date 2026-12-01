@@ -24,7 +24,6 @@
 	position: relative;
 }
 .body p {
-	letter-spacing: 0.025em;
 	color: color-mix(in oklab, var(--color-foreground) 90%, transparent);
 }
 
@@ -53,7 +52,7 @@
 	margin: 0.25rem 0;
 }
 
-/* Guide pages: 18px prose capped at the measure, media breaks out to the container. */
+/* Guide pages: prose capped at the measure, media and wide tables break out to the container. */
 
 /* Registered so `ch` resolves once against the container font, not each child's. */
 @property --guide-measure {
@@ -63,13 +62,21 @@
 }
 
 .guide {
-	--guide-measure: 65ch;
-	--typeset-size: 1rem;
+	/* About 72 characters: `ch` is the width of "0", which is wide in Geist. */
+	--guide-measure: 52ch;
+	--typeset-size: calc(1.0625rem / 1.125);
+	--typeset-leading: 1.65;
 }
 
 @media (min-width: 48rem) {
 	.guide {
 		--typeset-size: 1.125rem;
+		--typeset-leading: 1.75;
+	}
+
+	.guide [data-slot="table"] {
+		font-size: 1rem;
+		line-height: 1.5;
 	}
 }
 
@@ -79,4 +86,15 @@
 
 .guide > *:not([data-breakout]) {
 	max-width: min(var(--guide-measure), 90vw);
+}
+
+.guide > [data-breakout="fit"] {
+	width: fit-content;
+	min-width: min(var(--guide-measure), 90vw, 100%);
+	max-width: min(100%, 90vw);
+}
+
+.guide figcaption {
+	font-size: 0.875em;
+	line-height: 1.5;
 }
