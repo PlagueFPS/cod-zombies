@@ -1,6 +1,6 @@
-import { Data } from "effect"
+import { Data, Option } from "effect"
 import { type RegistryKeyInput, registryGet, uniqueMap } from "@/data/registry-helpers"
-import { sortDates } from "@/utils/shared-functions"
+import { capitalize, sortDates } from "@/utils/shared-functions"
 
 export interface Game {
 	/** The internal tag to discriminate against for type-narrowing */
@@ -29,6 +29,13 @@ export const getGames = (): Game[] =>
  * @returns The game.
  */
 export const getGameByKey = (key: RegistryKeyInput<GameKey>) => registryGet(GAMES, key)
+
+/** @returns The title of the game with the given id, or the capitalized id when no game has it */
+export const getGameTitle = (id: string) =>
+	getGameByKey(id).pipe(
+		Option.map(game => game.title),
+		Option.getOrElse(() => capitalize(id)),
+	)
 
 class GameRecord extends Data.TaggedClass("Game")<Omit<Game, "_tag">> {}
 
