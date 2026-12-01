@@ -17,7 +17,7 @@ import { ShareButton } from "@/components/share-button"
 import { TableOfContents } from "@/components/table-of-contents"
 import { Badge } from "@/components/ui/badge"
 import { getGameByKey } from "@/data/games"
-import { getAdjacentMaps, getMapByKey } from "@/data/maps"
+import { getAdjacentMaps, getMapByKey, getMapTitle } from "@/data/maps"
 import { mdxComponentQueryOptions, mdxMetaQueryOptions } from "@/data/queries"
 import { getOgImgUrl } from "@/data/server-functions/content"
 import { type EncodedMapEntry, encodeMap } from "@/utils/rsc-wire"
@@ -300,7 +300,7 @@ function MainQuestPending() {
 		{ href: "/main-quests", title: capitalize(params.gameId), search: { game: params.gameId } },
 		{
 			href: "/main-quests/$gameId/$mapId",
-			title: capitalize(params.mapId),
+			title: getMapTitle(params.mapId),
 			params: { gameId: params.gameId, mapId: params.mapId },
 		},
 	]

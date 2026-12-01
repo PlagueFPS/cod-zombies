@@ -16,7 +16,7 @@ import { ShareButton } from "@/components/share-button"
 import { TableOfContents } from "@/components/table-of-contents"
 import { Badge } from "@/components/ui/badge"
 import { getGameByKey } from "@/data/games"
-import { getMapByKey } from "@/data/maps"
+import { getMapByKey, getMapTitle } from "@/data/maps"
 import { mdxComponentQueryOptions, mdxMetaQueryOptions } from "@/data/queries"
 import { getOgImgUrl } from "@/data/server-functions/content"
 import { getAdjacentSideQuests, getSideQuestByKey } from "@/data/side-quests"
@@ -314,7 +314,7 @@ function SideQuestPending() {
 		},
 		{
 			href: "/side-quests",
-			title: capitalize(params.mapId),
+			title: getMapTitle(params.mapId),
 			search: { game: params.gameId, map: params.mapId },
 		},
 		{
