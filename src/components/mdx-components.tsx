@@ -68,10 +68,7 @@ export const mdxComponents: MDXComponents = {
 	),
 
 	table: ({ children, ...props }: ComponentPropsWithoutRef<"table">) => (
-		<div
-			data-breakout="fit"
-			className="my-8 overflow-x-auto rounded-lg border shadow-xl dark:shadow-none"
-		>
+		<div className="my-8 overflow-x-auto rounded-lg border shadow-xl dark:shadow-none">
 			<Table {...props}>{children}</Table>
 		</div>
 	),
