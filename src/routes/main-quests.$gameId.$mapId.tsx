@@ -1,5 +1,5 @@
 import { useSuspenseQuery } from "@tanstack/react-query"
-import { createFileRoute, notFound } from "@tanstack/react-router"
+import { createFileRoute, notFound, redirect } from "@tanstack/react-router"
 import { cn } from "cn"
 import { Option, Predicate } from "effect"
 import { Calendar, ChevronLeft, ChevronRight, Clock } from "lucide-react"
@@ -16,7 +16,8 @@ import { QuestPageLoader } from "@/components/quest-page-loader"
 import { ShareButton } from "@/components/share-button"
 import { TableOfContents } from "@/components/table-of-contents"
 import { Badge } from "@/components/ui/badge"
-import { getGameByKey } from "@/data/games"
+import { getGameByKey, getGameTitle } from "@/data/games"
+import { getMapTitle } from "@/data/maps"
 import { mdxComponentQueryOptions, mdxMetaQueryOptions } from "@/data/queries"
 import { getOgImgUrl } from "@/data/server-functions/content"
 import { type EncodedMapEntry, encodeMap } from "@/utils/rsc-wire"
@@ -40,6 +41,16 @@ export const Route = createFileRoute("/main-quests/$gameId/$mapId")({
 		if (map.state.valueOrUndefined === "Coming Soon") throw notFound()
 
 		if (Option.isNone(map.mainQuest)) throw notFound()
+
+		if (params.gameId !== map.game) {
+			throw redirect({
+				to: "/main-quests/$gameId/$mapId",
+				params: { gameId: map.game, mapId: map.id },
+				search: true,
+				hash: true,
+				statusCode: 308,
+			})
+		}
 
 		const [opengraphUrl] = await Promise.all([
 			getOgImgUrl({ data: { kind: "main-quests", id: map.id } }),
@@ -306,10 +317,10 @@ function MainQuestPending() {
 
 	const links: Link[] = [
 		{ href: "/main-quests", title: "Main Quests" },
-		{ href: "/main-quests", title: capitalize(params.gameId), search: { game: params.gameId } },
+		{ href: "/main-quests", title: getGameTitle(params.gameId), search: { game: params.gameId } },
 		{
 			href: "/main-quests/$gameId/$mapId",
-			title: capitalize(params.mapId),
+			title: getMapTitle(params.mapId),
 			params: { gameId: params.gameId, mapId: params.mapId },
 		},
 	]

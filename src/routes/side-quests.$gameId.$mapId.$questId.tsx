@@ -1,5 +1,5 @@
 import { useSuspenseQuery } from "@tanstack/react-query"
-import { createFileRoute, notFound } from "@tanstack/react-router"
+import { createFileRoute, notFound, redirect } from "@tanstack/react-router"
 import { cn } from "cn"
 import { Option, Predicate } from "effect"
 import { Calendar, ChevronLeft, ChevronRight, Clock } from "lucide-react"
@@ -15,8 +15,8 @@ import { QuestPageLoader } from "@/components/quest-page-loader"
 import { ShareButton } from "@/components/share-button"
 import { TableOfContents } from "@/components/table-of-contents"
 import { Badge } from "@/components/ui/badge"
-import { getGameByKey } from "@/data/games"
-import { getMapByKey } from "@/data/maps"
+import { getGameByKey, getGameTitle } from "@/data/games"
+import { getMapByKey, getMapTitle } from "@/data/maps"
 import { mdxComponentQueryOptions, mdxMetaQueryOptions } from "@/data/queries"
 import { getOgImgUrl } from "@/data/server-functions/content"
 import { type EncodedSideQuest, encodeSideQuest } from "@/utils/rsc-wire"
@@ -41,6 +41,18 @@ export const Route = createFileRoute("/side-quests/$gameId/$mapId/$questId")({
 
 		if (quest.state.valueOrUndefined === "Coming Soon") throw notFound()
 
+		const map = getMapByKey(quest.map).pipe(Option.getOrThrowWith(() => notFound()))
+
+		if (params.gameId !== map.game || params.mapId !== map.id) {
+			throw redirect({
+				to: "/side-quests/$gameId/$mapId/$questId",
+				params: { gameId: map.game, mapId: map.id, questId: quest.id },
+				search: true,
+				hash: true,
+				statusCode: 308,
+			})
+		}
+
 		const [opengraphUrl] = await Promise.all([
 			getOgImgUrl({ data: { kind: "side-quests", id: quest.id } }),
 			context.queryClient.prefetchQuery(mdxMetaQueryOptions(quest.id, quest.content)),
@@ -50,7 +62,6 @@ export const Route = createFileRoute("/side-quests/$gameId/$mapId/$questId")({
 		if (!(Predicate.isNotNullish(opengraphUrl) && Predicate.isTruthy(opengraphUrl)))
 			throw notFound()
 
-		const map = getMapByKey(quest.map).pipe(Option.getOrThrowWith(() => notFound()))
 		const game = getGameByKey(map.game).pipe(Option.getOrThrowWith(() => notFound()))
 		const { prev, next } = getAdjacentSideQuests(quest.id)
 
@@ -320,12 +331,12 @@ function SideQuestPending() {
 		{ href: "/side-quests", title: "Side Quests" },
 		{
 			href: "/side-quests",
-			title: capitalize(params.gameId),
+			title: getGameTitle(params.gameId),
 			search: { game: params.gameId },
 		},
 		{
 			href: "/side-quests",
-			title: capitalize(params.mapId),
+			title: getMapTitle(params.mapId),
 			search: { game: params.gameId, map: params.mapId },
 		},
 		{

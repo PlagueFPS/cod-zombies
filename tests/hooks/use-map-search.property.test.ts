@@ -55,14 +55,10 @@ describe("buildShareableMapSearch properties", () => {
 			const sharedInclude = shared.include ?? []
 			const sharedExclude = shared.exclude ?? []
 			const allIds = uniqueMarkerIds(markers)
-			const visible = Arr.filter(allIds, id => computeIsIncluded(id, includeList, excludeList))
-			const showsNothing = allIds.length > 0 && visible.length === 0
 
 			expect(shared.include === undefined || shared.exclude === undefined).toBe(true)
 
-			const idsToCompare = showsNothing ? [] : allIds
-
-			for (const id of idsToCompare) {
+			for (const id of allIds) {
 				expect(computeIsIncluded(id, sharedInclude, sharedExclude)).toBe(
 					computeIsIncluded(id, includeList, excludeList),
 				)
