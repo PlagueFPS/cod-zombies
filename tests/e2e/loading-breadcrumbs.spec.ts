@@ -4,17 +4,22 @@ const guides = [
 	{
 		listing: "/main-quests",
 		guide: "/main-quests/black-ops-7/kowakujo",
-		mapTitle: "Kowakujō",
+		title: "Kowakujō",
+	},
+	{
+		listing: "/main-quests?game=wwii",
+		guide: "/main-quests/wwii/the-final-reich",
+		title: "WWII",
 	},
 	{
 		listing: "/side-quests?map=shadows-of-evil",
 		guide: "/side-quests/black-ops-3/shadows-of-evil/free-500-points",
-		mapTitle: "Shadows of Evil",
+		title: "Shadows of Evil",
 	},
 ]
 
-for (const { listing, guide, mapTitle } of guides) {
-	test(`shows the map title while ${guide} loads`, async ({ page }) => {
+for (const { listing, guide, title } of guides) {
+	test(`shows ${title} while ${guide} loads`, async ({ page }) => {
 		const { promise: released, resolve: release } = Promise.withResolvers<void>()
 
 		await page.route("**/_serverFn/**", async route => {
@@ -30,7 +35,7 @@ for (const { listing, guide, mapTitle } of guides) {
 		await expect(
 			page
 				.getByRole("navigation", { name: "breadcrumb" })
-				.getByRole("link", { name: mapTitle, exact: true }),
+				.getByRole("link", { name: title, exact: true }),
 		).toBeVisible()
 
 		release()

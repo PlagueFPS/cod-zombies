@@ -16,7 +16,7 @@ import { QuestPageLoader } from "@/components/quest-page-loader"
 import { ShareButton } from "@/components/share-button"
 import { TableOfContents } from "@/components/table-of-contents"
 import { Badge } from "@/components/ui/badge"
-import { getGameByKey } from "@/data/games"
+import { getGameByKey, getGameTitle } from "@/data/games"
 import { getAdjacentMaps, getMapByKey, getMapTitle } from "@/data/maps"
 import { mdxComponentQueryOptions, mdxMetaQueryOptions } from "@/data/queries"
 import { getOgImgUrl } from "@/data/server-functions/content"
@@ -297,7 +297,7 @@ function MainQuestPending() {
 
 	const links: Link[] = [
 		{ href: "/main-quests", title: "Main Quests" },
-		{ href: "/main-quests", title: capitalize(params.gameId), search: { game: params.gameId } },
+		{ href: "/main-quests", title: getGameTitle(params.gameId), search: { game: params.gameId } },
 		{
 			href: "/main-quests/$gameId/$mapId",
 			title: getMapTitle(params.mapId),
