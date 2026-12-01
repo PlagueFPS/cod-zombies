@@ -1,4 +1,5 @@
 import YouTubeEmbed from "@/components/youtube-embed"
+import PerkList from "@/components/perk-list"
 import PerkTooltip from "@/components/perk-tooltip"
 import ZombieTooltip from "@/components/zombie-tooltip"
 import RichImage from "@/components/rich-image"
@@ -22,10 +23,10 @@ This quest can be done with any number of players. You'll need to obtain the fol
 
 ## Recommended Class Setups
 
-| Special Weapon  | Perks                                                                                                                                                                                                       | Start Weapon | Equipment   |
-| --------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------ | ----------- |
-| Path of Sorrows | <PerkTooltip perkKey="dying-wish" /><br /><PerkTooltip perkKey="quick-revive" game="black-ops-4" /><br /><PerkTooltip perkKey="winters-wail" /><br /><PerkTooltip perkKey="stamin-up" game="black-ops-4" /> | Strife       | Wraith Fire |
-| Path of Sorrows | <PerkTooltip perkKey="dying-wish" /><br /><PerkTooltip perkKey="victorious-tortoise" /><br /><PerkTooltip perkKey="winters-wail" /><br /><PerkTooltip perkKey="stamin-up" game="black-ops-4" />             | Strife       | Wraith Fire |
+| Special Weapon  | Perks                                                                                                                                                                                                          | Start Weapon | Equipment   |
+| --------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------ | ----------- |
+| Path of Sorrows | <PerkList><PerkTooltip perkKey="dying-wish" /><PerkTooltip perkKey="quick-revive" game="black-ops-4" /><PerkTooltip perkKey="winters-wail" /><PerkTooltip perkKey="stamin-up" game="black-ops-4" /></PerkList> | Strife       | Wraith Fire |
+| Path of Sorrows | <PerkList><PerkTooltip perkKey="dying-wish" /><PerkTooltip perkKey="victorious-tortoise" /><PerkTooltip perkKey="winters-wail" /><PerkTooltip perkKey="stamin-up" game="black-ops-4" /></PerkList>             | Strife       | Wraith Fire |
 
 > <PerkTooltip perkKey="winters-wail" /> should be put into the **Modifier** slot. If you are a less
 > confident zombies player, we recommend running the second class setup for

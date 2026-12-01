@@ -1,5 +1,6 @@
 import RichImage from "@/components/rich-image"
 import CustomCarousel from "@/components/custom-carousel"
+import PerkList from "@/components/perk-list"
 import PerkTooltip from "@/components/perk-tooltip"
 import ZombieTooltip from "@/components/zombie-tooltip"
 import YouTubeEmbed from "@/components/youtube-embed"
@@ -29,10 +30,10 @@ This quest can be completed with any number of players. You will need to obtain 
 
 ## Recommended Class Setups
 
-| Special Weapon        | Perks                                                                                                                                                                       | Start Weapon | Equipment   |
-| --------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------ | ----------- |
-| Scepter of Ra         | <PerkTooltip perkKey="dying-wish" /><br /><PerkTooltip perkKey="victorious-tortoise" /><br /><PerkTooltip perkKey="timeslip" /><br /><PerkTooltip perkKey="winters-wail" /> | Strife       | Wraith Fire |
-| Chakrams of Vengeance | <PerkTooltip perkKey="dying-wish" /><br /><PerkTooltip perkKey="victorious-tortoise" /><br /><PerkTooltip perkKey="timeslip" /><br /><PerkTooltip perkKey="winters-wail" /> | Strife       | Wraith Fire |
+| Special Weapon        | Perks                                                                                                                                                                          | Start Weapon | Equipment   |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------ | ----------- |
+| Scepter of Ra         | <PerkList><PerkTooltip perkKey="dying-wish" /><PerkTooltip perkKey="victorious-tortoise" /><PerkTooltip perkKey="timeslip" /><PerkTooltip perkKey="winters-wail" /></PerkList> | Strife       | Wraith Fire |
+| Chakrams of Vengeance | <PerkList><PerkTooltip perkKey="dying-wish" /><PerkTooltip perkKey="victorious-tortoise" /><PerkTooltip perkKey="timeslip" /><PerkTooltip perkKey="winters-wail" /></PerkList> | Strife       | Wraith Fire |
 
 > <PerkTooltip perkKey="winters-wail" /> should be put into the Modifier slot. If you choose to use
 > the **Scepter of Ra** there is an exploit that can be used to easily kill the
