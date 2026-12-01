@@ -55,7 +55,8 @@
 /* Guide pages: prose and tables share one column, images and carousels break out to the container. */
 .guide {
 	container-type: inline-size;
-	--guide-measure: 53rem;
+	/* About 81 characters per line at 18px. */
+	--guide-measure: 44rem;
 	--typeset-size: calc(1.0625rem / 1.125);
 	--typeset-leading: 1.65;
 }
@@ -67,8 +68,17 @@
 	}
 
 	.guide [data-slot="table"] {
-		font-size: 1rem;
+		font-size: 0.9375rem;
 		line-height: 1.5;
+	}
+
+	/* Wrap rather than scroll when a table is wider than the prose. */
+	.guide [data-slot="table-cell"] {
+		white-space: normal;
+	}
+
+	.guide [data-slot="table-cell"] :is(a, button) {
+		white-space: nowrap;
 	}
 }
 
@@ -78,7 +88,7 @@
 }
 
 /* Below this an image would only overhang the text by a few pixels. */
-@container (width >= 58rem) {
+@container (width >= 52rem) {
 	.guide > [data-breakout] {
 		max-width: 90vw;
 	}
