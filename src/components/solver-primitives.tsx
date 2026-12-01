@@ -1,6 +1,7 @@
 import { cn } from "cn"
 import { CheckIcon, CopyIcon, MinusIcon, PlusIcon, RotateCcwIcon } from "lucide-react"
 import { type ComponentProps, type ReactNode, useEffect, useState } from "react"
+import { toast } from "sonner"
 import { Button, type ButtonProps } from "@/components/ui/button"
 import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 
@@ -134,10 +135,11 @@ export function CopyCodeButton({ value, label = "Copy code", className }: CopyCo
 
 	const handleCopy = async () => {
 		try {
-			await navigator.clipboard?.writeText(value)
+			await navigator.clipboard.writeText(value)
 			setCopied(true)
 		} catch {
 			// Clipboard API unavailable in restricted contexts.
+			toast.error("Failed to copy to clipboard.")
 		}
 	}
 
