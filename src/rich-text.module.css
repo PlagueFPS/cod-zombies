@@ -1,3 +1,14 @@
+/* Typeset enlarges text 1.125x below 48rem; cancel it so rich text stays 16px outside guides. */
+.body {
+	--typeset-size: calc(1rem / 1.125);
+}
+
+@media (min-width: 48rem) {
+	.body {
+		--typeset-size: 1rem;
+	}
+}
+
 .body * {
 	max-width: 90vw;
 }
@@ -13,9 +24,12 @@
 	position: relative;
 }
 .body p {
-	margin: 1rem 0;
-	letter-spacing: 0.025em;
 	color: color-mix(in oklab, var(--color-foreground) 90%, transparent);
+}
+
+/* Typeset fades link underlines to 30%. */
+.body a {
+	text-decoration-color: currentColor;
 }
 
 .body b,
@@ -34,27 +48,58 @@
 	font-style: italic;
 }
 
-.body ul ul,
-.body ol ol {
-	margin-top: 0.5rem;
-	list-style-type: circle;
-}
-
-.body ul li,
-.body ol li {
-	margin: 1rem 2rem;
-}
-
 .body ul li::marker,
 .body ol li::marker {
 	font-weight: 800;
 }
 
-.body ul li p,
-.body ol p {
-	margin: 0;
-}
-
 .body table p {
 	margin: 0.25rem 0;
+}
+
+/* Guide pages: prose and tables share one column, images and carousels break out to the container. */
+.guide {
+	container-type: inline-size;
+	/* About 81 characters per line at 18px. */
+	--guide-measure: 44rem;
+	--typeset-size: calc(1.0625rem / 1.125);
+	--typeset-leading: 1.65;
+}
+
+@media (min-width: 48rem) {
+	.guide {
+		--typeset-size: 1.125rem;
+		--typeset-leading: 1.75;
+	}
+
+	.guide [data-slot="table"] {
+		font-size: 0.9375rem;
+		line-height: 1.5;
+	}
+
+	/* Wrap rather than scroll when a table is wider than the prose. */
+	.guide [data-slot="table-cell"] {
+		white-space: normal;
+	}
+
+	.guide [data-slot="table-cell"] :is(a, button) {
+		white-space: nowrap;
+	}
+}
+
+.guide > * {
+	margin-inline: auto;
+	max-width: min(var(--guide-measure), 90vw);
+}
+
+/* Below this an image would only overhang the text by a few pixels. */
+@container (width >= 52rem) {
+	.guide > [data-breakout] {
+		max-width: 90vw;
+	}
+}
+
+.guide figcaption {
+	font-size: 0.875em;
+	line-height: 1.5;
 }

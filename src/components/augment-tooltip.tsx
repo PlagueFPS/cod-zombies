@@ -69,7 +69,7 @@ const AugmentTrigger = ({ augment }: { augment: Augment }) => (
 			width={64}
 			height={24}
 			sizes="64px"
-			className="my-auto h-6 w-auto"
+			className="my-auto h-[1.35em] w-auto"
 		/>
 		<span
 			className={cn(

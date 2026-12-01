@@ -48,7 +48,7 @@ export const mdxComponents: MDXComponents = {
 		}
 
 		return (
-			<ExternalLink href={href} {...props} className="inline-flex w-fit items-center">
+			<ExternalLink href={href} {...props} className="inline-flex w-fit items-center no-underline">
 				{children}
 				<ExternalLinkIcon className="ml-1 h-4 w-4" />
 			</ExternalLink>
