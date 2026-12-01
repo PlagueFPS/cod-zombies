@@ -7,7 +7,7 @@ import { HashMap, HashSet, Array as Arr, Data, Option, Predicate } from "effect"
 import { type RegistryKeyInput, registryGet, uniqueMap } from "@/data/registry-helpers"
 import { resolveNewContentState } from "@/utils/content-state"
 import { filterSearchParam } from "@/utils/filter-helpers"
-import { getAdjacentItems, slugify, sortDates } from "@/utils/shared-functions"
+import { capitalize, getAdjacentItems, slugify, sortDates } from "@/utils/shared-functions"
 import { nowMillis } from "@/utils/system-time"
 /** All possible main quest difficulties */
 
@@ -99,6 +99,13 @@ export const getMapsWithMainQuest = () => Arr.filter(getMaps(), map => Option.is
 /** @returns The map with the given key */
 export const getMapByKey = (key: RegistryKeyInput<MapKey>) =>
 	registryGet(MAPS, key).pipe(Option.map(withResolvedMapState))
+
+/** @returns The title of the map with the given id, or the capitalized id when no map has it */
+export const getMapTitle = (id: string) =>
+	registryGet(MAPS, id).pipe(
+		Option.map(map => map.title),
+		Option.getOrElse(() => capitalize(id)),
+	)
 
 /** @returns The adjacent maps of the map with the given key */
 export const getAdjacentMaps = (key: string) => getAdjacentItems(getMapsWithMainQuest(), key)

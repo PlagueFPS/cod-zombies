@@ -1,5 +1,5 @@
 import { useSuspenseQuery } from "@tanstack/react-query"
-import { createFileRoute, notFound } from "@tanstack/react-router"
+import { createFileRoute, notFound, redirect } from "@tanstack/react-router"
 import { cn } from "cn"
 import { Option, Predicate } from "effect"
 import { Calendar, ChevronLeft, ChevronRight, Clock } from "lucide-react"
@@ -33,6 +33,18 @@ export const Route = createFileRoute("/relics/$gameId/$relicId")({
 
 		if (relic.state.valueOrUndefined === "Coming Soon") throw notFound()
 
+		const map = getMapByKey(relic.map).pipe(Option.getOrThrowWith(() => notFound()))
+
+		if (params.gameId !== map.game) {
+			throw redirect({
+				to: "/relics/$gameId/$relicId",
+				params: { gameId: map.game, relicId: relic.id },
+				search: true,
+				hash: true,
+				statusCode: 308,
+			})
+		}
+
 		const [opengraphUrl] = await Promise.all([
 			getOgImgUrl({ data: { kind: "relics", id: relic.id } }),
 			context.queryClient.prefetchQuery(mdxMetaQueryOptions(relic.id, relic.content)),
@@ -42,7 +54,6 @@ export const Route = createFileRoute("/relics/$gameId/$relicId")({
 		if (!(Predicate.isNotNullish(opengraphUrl) && Predicate.isTruthy(opengraphUrl)))
 			throw notFound()
 
-		const map = getMapByKey(relic.map).pipe(Option.getOrThrowWith(() => notFound()))
 		const game = getGameByKey(map.game).pipe(Option.getOrThrowWith(() => notFound()))
 		const { prev, next } = getAdjacentRelics(relic.id)
 
