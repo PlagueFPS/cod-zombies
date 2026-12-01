@@ -6,7 +6,7 @@ import { Array as Arr, Match, Option, Predicate, String as Str } from "effect"
 export const markerFilterId = (marker: MapMarker): string => marker.type || marker.id
 
 export const uniqueMarkerIds = (markers: readonly MapMarker[]): string[] =>
-	Array.from(new Set(Arr.map(markers, markerFilterId)))
+	Arr.dedupe(Arr.map(markers, markerFilterId))
 
 export function computeIsIncluded(
 	type: string,
