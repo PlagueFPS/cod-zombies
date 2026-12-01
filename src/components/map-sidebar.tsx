@@ -10,6 +10,7 @@ import { LayerSwitcher } from "@/components/layer-switcher"
 import { ShareButton } from "@/components/share-button"
 import { Socials } from "@/components/socials"
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible"
+import { Label } from "@/components/ui/label"
 import {
 	Select,
 	SelectContent,
@@ -394,7 +395,9 @@ function MarkerSidebarMenuItem({
 		>
 			<div className="flex flex-1 items-center gap-1">
 				<MarkerFilterIcon mapMarkers={mapMarkers} marker={marker} category={category} />
-				<span className="text-sm font-medium">{capitalize(marker)}</span>
+				<Label htmlFor={`${marker}-filter`} className="leading-5">
+					{capitalize(marker)}
+				</Label>
 			</div>
 			<MarkerNumberBadge marker={marker} category={category} isIncluded={isIncluded}>
 				{countLocationsInLayer(marker)}

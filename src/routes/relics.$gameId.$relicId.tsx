@@ -16,7 +16,7 @@ import { RichBlockquote } from "@/components/rich-blockquote"
 import { ShareButton } from "@/components/share-button"
 import { TableOfContents } from "@/components/table-of-contents"
 import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/ui/button"
+import { Button, buttonVariants } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
 import { getGameByKey } from "@/data/games"
 import { getMapByKey } from "@/data/maps"
@@ -195,15 +195,12 @@ function PrevOrNextRelicCard({ relic, prev }: PrevOrNextRelicCardProps) {
 	const game = getGameByKey(map.game).pipe(Option.getOrThrow)
 
 	return (
-		<Button
-			nativeButton={false}
-			variant="outline"
-			render={
-				<CustomLink to="/relics/$gameId/$relicId" params={{ gameId: game.id, relicId: relic.id }} />
-			}
-			className="group w-fit hover:text-primary"
+		<CustomLink
+			to="/relics/$gameId/$relicId"
+			params={{ gameId: game.id, relicId: relic.id }}
+			className={cn(buttonVariants({ variant: "outline" }), "group w-fit hover:text-primary")}
 		>
-			<article className="flex items-center justify-between transition-colors group-focus-visible:text-primary">
+			<span className="flex items-center justify-between transition-colors group-focus-visible:text-primary">
 				{Predicate.isNotNullish(prev) && Predicate.isTruthy(prev) ? (
 					<span className="inline-flex items-center justify-center gap-1">
 						<ChevronLeft className="transition-all group-hover:-translate-x-1 group-focus-visible:-translate-x-1" />
@@ -215,8 +212,8 @@ function PrevOrNextRelicCard({ relic, prev }: PrevOrNextRelicCardProps) {
 						<ChevronRight className="transition-all group-hover:translate-x-1 group-focus-visible:translate-x-1" />
 					</span>
 				)}
-			</article>
-		</Button>
+			</span>
+		</CustomLink>
 	)
 }
 

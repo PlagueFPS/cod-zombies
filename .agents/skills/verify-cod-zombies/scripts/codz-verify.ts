@@ -60,7 +60,6 @@ interface RunMeta {
 const scriptDir = dirname(fileURLToPath(import.meta.url))
 const repoRoot = resolve(scriptDir, "../../../..")
 const stateRoot = "/tmp/codz-verify"
-const latestPath = join(stateRoot, "latest")
 
 const serverEnv = {
 	LINEAR_API_KEY: "playwright-linear-api-key",
@@ -132,28 +131,37 @@ function gitRevision() {
 	}
 }
 
-function liveRuns(): RunMeta[] {
+/** Runs this checkout recorded, newest first. Other worktrees share `stateRoot`. */
+function checkoutRuns(): RunMeta[] {
 	if (!existsSync(stateRoot)) return []
 	const found: RunMeta[] = []
 	for (const entry of readdirSync(stateRoot, { withFileTypes: true })) {
 		if (!entry.isDirectory()) continue
 		const meta = readMetaFile(join(stateRoot, entry.name, "meta.json"))
-		if (meta && isAlive(meta.pid)) found.push(meta)
+		if (meta?.repoRoot === repoRoot) found.push(meta)
 	}
-	return found
+	return found.sort((a, b) => b.startedAt.localeCompare(a.startedAt))
+}
+
+function refuseOtherCheckout(meta: RunMeta) {
+	if (meta.repoRoot !== repoRoot) {
+		fail(`Run ${meta.runId} belongs to ${meta.repoRoot}, not ${repoRoot}.`)
+	}
 }
 
 function resolveRunId(): string {
 	const fromEnv = process.env.VERIFY_RUN_ID
 	if (fromEnv) return fromEnv
-	if (existsSync(latestPath)) return readFileSync(latestPath, "utf8").trim()
-	fail("No verification run is recorded. Launch one, or set VERIFY_RUN_ID.")
+	const latest = checkoutRuns()[0]
+	if (latest) return latest.runId
+	fail("No verification run is recorded for this checkout. Launch one, or set VERIFY_RUN_ID.")
 }
 
 function loadMeta(): RunMeta {
 	const runId = resolveRunId()
 	const meta = readMetaFile(metaPath(runId))
 	if (!meta) fail(`No meta for run ${runId} at ${metaPath(runId)}`)
+	refuseOtherCheckout(meta)
 	return meta
 }
 
@@ -175,6 +183,8 @@ function processCwd(pid: number) {
 
 function foreignDevServers(ourPid: number | null): number[] {
 	const conflicts: number[] = []
+	// The calling shell's command line can mention "vite" or "dev" without being a server.
+	const callers = ancestors(process.pid)
 	let entries: string[] = []
 	try {
 		entries = readdirSync("/proc")
@@ -184,6 +194,7 @@ function foreignDevServers(ourPid: number | null): number[] {
 	for (const entry of entries) {
 		if (!/^\d+$/.test(entry)) continue
 		const pid = Number(entry)
+		if (callers.has(pid)) continue
 		if (ourPid !== null && pid === ourPid) continue
 		const command = cmdline(pid)
 		if (!command.includes("vite") && !command.includes(" dev")) continue
@@ -194,14 +205,36 @@ function foreignDevServers(ourPid: number | null): number[] {
 	return conflicts
 }
 
-function sameGroup(pid: number, leader: number) {
+/** Fields of `/proc/<pid>/stat` after the command name: state, ppid, pgrp, … */
+function procStat(pid: number): string[] {
 	try {
 		const stat = readFileSync(`/proc/${pid}/stat`, "utf8")
-		const rest = stat.slice(stat.lastIndexOf(")") + 2).split(" ")
-		return rest[2] === String(leader)
+		return stat.slice(stat.lastIndexOf(")") + 2).split(" ")
 	} catch {
-		return false
+		return []
 	}
+}
+
+function sameGroup(pid: number, leader: number) {
+	return procStat(pid)[2] === String(leader)
+}
+
+function ancestors(pid: number) {
+	const seen = new Set<number>()
+	let current = pid
+	while (current > 1 && !seen.has(current)) {
+		seen.add(current)
+		current = Number(procStat(current)[1] ?? 0)
+	}
+	return seen
+}
+
+/** Live (not zombie) processes whose group leader is `leader`. */
+function groupMembers(leader: number): number[] {
+	return readdirSync("/proc")
+		.filter(entry => /^\d+$/.test(entry))
+		.map(Number)
+		.filter(pid => sameGroup(pid, leader) && procStat(pid)[0] !== "Z")
 }
 
 async function reservePort() {
@@ -237,7 +270,7 @@ async function waitUntilReady(meta: RunMeta, child: ChildProcess) {
 }
 
 async function launch() {
-	const existing = liveRuns()
+	const existing = checkoutRuns().filter(run => isAlive(run.pid))
 	if (existing.length > 0) {
 		const ids = existing.map(run => run.runId).join(", ")
 		fail(
@@ -252,6 +285,8 @@ async function launch() {
 	}
 
 	const runId = process.env.VERIFY_RUN_ID ?? `${Date.now()}`
+	const recorded = readMetaFile(metaPath(runId))
+	if (recorded) refuseOtherCheckout(recorded)
 	const port = await reservePort()
 	const dir = runDir(runId)
 	mkdirSync(dir, { recursive: true })
@@ -283,7 +318,6 @@ async function launch() {
 	if (!child.pid) fail("Failed to spawn the dev server.")
 	meta.pid = child.pid
 	writeFileSync(metaPath(runId), JSON.stringify(meta, null, 2))
-	writeFileSync(latestPath, runId)
 	await waitUntilReady(meta, child)
 	console.log(`runId=${meta.runId}`)
 	console.log(`baseUrl=${meta.baseUrl}`)
@@ -311,6 +345,10 @@ function listeningInodes(port: number) {
 	return inodes
 }
 
+/**
+ * Descendants of `pid`. A child is recorded on the thread that started it
+ * (`vp` starts Vite from a worker), so every task's children file is read.
+ */
 function processTree(pid: number) {
 	const seen = new Set<number>()
 	const stack = [pid]
@@ -318,10 +356,21 @@ function processTree(pid: number) {
 		const current = stack.pop()
 		if (current === undefined || seen.has(current)) continue
 		seen.add(current)
-		const childrenPath = `/proc/${current}/task/${current}/children`
-		if (!existsSync(childrenPath)) continue
-		const children = readFileSync(childrenPath, "utf8").trim().split(/\s+/).filter(Boolean)
-		for (const child of children) stack.push(Number(child))
+		const taskDir = `/proc/${current}/task`
+		let tids: string[] = []
+		try {
+			tids = readdirSync(taskDir)
+		} catch {
+			continue
+		}
+		for (const tid of tids) {
+			try {
+				const children = readFileSync(join(taskDir, tid, "children"), "utf8")
+				for (const child of children.split(/\s+/).filter(Boolean)) stack.push(Number(child))
+			} catch {
+				// thread exited
+			}
+		}
 	}
 	return seen
 }
@@ -411,7 +460,6 @@ async function doctor() {
 	const meta = loadMeta()
 	const problems: string[] = []
 	if (!isAlive(meta.pid)) problems.push(`pid ${meta.pid} is not running`)
-	if (meta.repoRoot !== repoRoot) problems.push(`meta repo ${meta.repoRoot} is not ${repoRoot}`)
 	if (gitRevision() !== meta.gitRevision) problems.push("git revision changed since launch")
 	if (isAlive(meta.pid) && !ownsListenPort(meta.pid, meta.port)) {
 		problems.push(`pid ${meta.pid} does not listen on ${meta.baseUrl}`)
@@ -437,14 +485,11 @@ async function doctor() {
 	console.log(`git=${meta.gitRevision}`)
 	console.log(`log=${meta.logPath}`)
 	console.log(`emailMock=${serverEnv.E2E_MOCK_EMAIL}`)
-	for (const problem of checkCatalogSchemaInvariants()) {
-		problems.push(problem)
-	}
-	for (const problem of await checkMdxLinkIntegrity()) {
-		problems.push(problem)
-	}
-	console.log(`catalogInvariants=valid`)
-	console.log(`mdxLinks=valid`)
+	const catalogProblems = checkCatalogSchemaInvariants()
+	const linkProblems = await checkMdxLinkIntegrity()
+	problems.push(...catalogProblems, ...linkProblems)
+	console.log(`catalogInvariants=${catalogProblems.length === 0 ? "valid" : "invalid"}`)
+	console.log(`mdxLinks=${linkProblems.length === 0 ? "valid" : "invalid"}`)
 
 	if (problems.length > 0) {
 		for (const problem of problems) console.log(`problem=${problem}`)
@@ -453,41 +498,37 @@ async function doctor() {
 	console.log("healthy=yes")
 }
 
-function killRun(meta: RunMeta) {
-	if (isAlive(meta.pid)) {
-		try {
-			process.kill(-meta.pid, "SIGTERM")
-		} catch {
-			try {
-				process.kill(meta.pid, "SIGTERM")
-			} catch {
-				// already gone
-			}
+async function killRun(meta: RunMeta) {
+	try {
+		process.kill(-meta.pid, "SIGTERM")
+	} catch {
+		// already gone
+	}
+	const deadline = Date.now() + 15_000
+	while (groupMembers(meta.pid).length > 0) {
+		if (Date.now() > deadline) {
+			fail(`Run ${meta.runId} is still stopping: pid(s) ${groupMembers(meta.pid).join(", ")}.`)
 		}
+		await sleep(100)
 	}
 }
 
-function cleanup() {
+async function cleanup() {
 	const runId = process.env.VERIFY_RUN_ID
-	const targets = runId ? [runId] : liveRuns().map(run => run.runId)
-	if (!runId && existsSync(latestPath)) {
-		const latest = readFileSync(latestPath, "utf8").trim()
-		if (!targets.includes(latest)) targets.push(latest)
-	}
+	const targets = runId ? [runId] : checkoutRuns().map(run => run.runId)
 	if (targets.length === 0) {
 		console.log("cleanup=nothing-to-stop")
 		return
 	}
 	for (const id of targets) {
 		const meta = readMetaFile(metaPath(id))
-		if (meta) killRun(meta)
+		if (meta) {
+			refuseOtherCheckout(meta)
+			await killRun(meta)
+		}
 		rmSync(runDir(id), { recursive: true, force: true })
 		console.log(`stopped=${id}`)
 		console.log(`evidenceKept=${evidenceDir(id)}`)
-	}
-	if (existsSync(latestPath)) {
-		const latest = readFileSync(latestPath, "utf8").trim()
-		if (!existsSync(runDir(latest))) rmSync(latestPath, { force: true })
 	}
 }
 
@@ -557,13 +598,16 @@ async function hideDevOverlays(page: Page) {
 		document.querySelectorAll("canvas").forEach(canvas => {
 			if (canvas.style.position === "fixed") canvas.remove()
 		})
+		document.querySelectorAll('button[aria-label="Open TanStack Devtools"]').forEach(node => {
+			if (node instanceof HTMLElement) node.style.display = "none"
+		})
 	})
 }
 
 async function shot(page: Page, dir: string, name: string) {
 	await hideDevOverlays(page)
 	const path = join(dir, name)
-	await page.screenshot({ path, fullPage: false })
+	await page.screenshot({ path, fullPage: false, animations: "disabled" })
 	logStep(dir, `screenshot=${path}`)
 	return path
 }
@@ -584,6 +628,27 @@ async function clickLink(page: Page, name: string | RegExp) {
 async function goHome(page: Page) {
 	await page.getByRole("link", { name: "Go to Home Page" }).first().click()
 	await page.getByRole("heading", { name: /Unlock the Secrets of/ }).waitFor()
+}
+
+async function searchAndOpen(page: Page, name: string) {
+	const input = page.getByPlaceholder("Search quests, relics, zombies, maps")
+	await page.getByRole("button", { name: /^Search/ }).click()
+	await input.fill(name)
+	await page.getByRole("option", { name, exact: true }).click()
+	await input.waitFor({ state: "hidden" })
+	// The URL updates before the previous page unmounts, and home's map preview has
+	// a Totenreich h3 that would pass as the guide heading. A search from any other
+	// page has no home heading, so those callers must assert page-only content.
+	await page.getByRole("heading", { name: /Unlock the Secrets of/ }).waitFor({ state: "detached" })
+}
+
+/**
+ * Home has a heading with the same name as every listing, and the URL changes
+ * before the listing renders. The listing is open once the home heading is gone.
+ */
+async function waitForListing(page: Page, heading: string) {
+	await page.getByRole("heading", { name: /Unlock the Secrets of/ }).waitFor({ state: "detached" })
+	await page.getByRole("heading", { name: heading, exact: true }).waitFor()
 }
 
 /** Server HTML accepts the click, but the handler runs only after React attaches. */
@@ -637,6 +702,19 @@ async function chooseSelect(page: Page, triggerText: string, optionName: string)
 	await page.keyboard.press("Escape")
 }
 
+function cardLink(page: Page, name: string) {
+	return page.getByRole("link", { name, exact: true })
+}
+
+/**
+ * The address bar changes before the grid. Filter chips, the sort trigger, and the
+ * current page come from search params, so only the cards prove that the list changed.
+ */
+async function expectFirstCard(page: Page, name: string) {
+	const firstCard = page.getByRole("link", { name: /^View (Guide|details) for / }).first()
+	await expect(firstCard).toHaveAccessibleName(name)
+}
+
 function viewAllForHeading(page: Page, heading: string): Locator {
 	return page
 		.getByRole("heading", { name: heading, exact: true })
@@ -648,14 +726,14 @@ async function driveMainQuests(page: Page, dir: string) {
 	logStep(dir, "entry=header-nav")
 	await shot(page, dir, "01-home.png")
 	await clickLink(page, "Go to Main Quests page")
-	await page.getByRole("heading", { name: "Main Quests", exact: true }).waitFor()
+	await waitForListing(page, "Main Quests")
 	await shot(page, dir, "02-main-quests-nav.png")
 	logStep(dir, `url=${page.url()}`)
 
 	logStep(dir, "entry=home-view-all")
 	await goHome(page)
 	await viewAllForHeading(page, "Main Quests").click()
-	await page.getByRole("heading", { name: "Main Quests", exact: true }).waitFor()
+	await waitForListing(page, "Main Quests")
 	logStep(dir, `url=${page.url()}`)
 
 	logStep(dir, "entry=mobile-nav")
@@ -663,31 +741,34 @@ async function driveMainQuests(page: Page, dir: string) {
 	await page.setViewportSize({ width: 390, height: 844 })
 	await page.getByRole("button", { name: "Toggle Nav" }).click()
 	await clickLink(page, "Navigate to Main Quests page")
-	await page.getByRole("heading", { name: "Main Quests", exact: true }).waitFor()
+	await waitForListing(page, "Main Quests")
+	await expect(page.getByRole("link", { name: "Navigate to Main Quests page" })).toHaveCount(0)
 	await shot(page, dir, "03-main-quests-mobile.png")
 	logStep(dir, `url=${page.url()}`)
 	await page.setViewportSize({ width: 1280, height: 900 })
 
 	logStep(dir, "entry=search")
 	await goHome(page)
-	await page.getByRole("button", { name: /^Search/ }).click()
-	await page.getByPlaceholder("Search quests, relics, zombies, maps").fill("Totenreich")
-	await page.getByRole("option", { name: "Totenreich", exact: true }).click()
+	await searchAndOpen(page, "Totenreich")
 	await page.waitForURL(/\/main-quests\/black-ops-7\/totenreich/)
 	await page.getByRole("heading", { name: "Totenreich", exact: true }).waitFor()
 	await shot(page, dir, "04-search-totenreich.png")
 	logStep(dir, `url=${page.url()}`)
 
 	await clickLink(page, "Go to Main Quests page")
-	await page.getByRole("heading", { name: "Main Quests", exact: true }).waitFor()
+	await waitForListing(page, "Main Quests")
 	logStep(dir, "entry=pagination")
 	await waitForHydratedButton(page, "Next")
+	const firstCard = page.getByRole("link", { name: /^View Guide for / }).first()
+	const pageOneCard = await firstCard.getAttribute("aria-label")
+	if (!pageOneCard) throw new Error("The first listing card has no aria-label")
 	await page.getByRole("button", { name: "Next", exact: true }).click()
 	await page.waitForURL(url => url.searchParams.get("page") === "2")
 	await expect(page.getByRole("button", { name: "Page 2", exact: true })).toHaveAttribute(
 		"aria-current",
 		"page",
 	)
+	await expect(firstCard).not.toHaveAccessibleName(pageOneCard)
 	logStep(dir, `url=${page.url()}`)
 	logStep(dir, "entry=filter-and-open-guide")
 	await chooseFilter(page, "Filter: Game, Difficulty, Completion Time", "Black Ops 7")
@@ -698,8 +779,11 @@ async function driveMainQuests(page: Page, dir: string) {
 		"aria-current",
 		"page",
 	)
+	await cardLink(page, "View Guide for Totenreich").waitFor()
+	await expect(cardLink(page, "View Guide for Reckoning")).toHaveCount(0)
 	await chooseSelect(page, "Latest", "Oldest")
 	await page.waitForURL(/sort=.*oldest/)
+	await expectFirstCard(page, "View Guide for Ashes of the Damned")
 	await shot(page, dir, "05-filtered.png")
 	logStep(dir, `url=${page.url()}`)
 	await clickLink(page, "View Guide for Totenreich")
@@ -785,9 +869,7 @@ async function driveMainQuests(page: Page, dir: string) {
 	logStep(dir, `url=${page.url()}`)
 
 	logStep(dir, "entry=disk-puzzle-search")
-	await page.getByRole("button", { name: /^Search/ }).click()
-	await page.getByPlaceholder("Search quests, relics, zombies, maps").fill("The Beast from Beyond")
-	await page.getByRole("option", { name: "The Beast from Beyond", exact: true }).click()
+	await searchAndOpen(page, "The Beast from Beyond")
 	await page.waitForURL(/\/main-quests\/infinite-warfare\/the-beast-from-beyond/)
 	await page.getByRole("group", { name: "Disk symbols" }).waitFor()
 	const symbols = page.getByRole("group", { name: "Disk symbols" })
@@ -814,19 +896,40 @@ async function driveMainQuests(page: Page, dir: string) {
 	await expect(symbols.locator('[aria-pressed="true"]')).toHaveCount(0)
 	await expect(result).not.toBeVisible()
 	logStep(dir, `url=${page.url()}`)
+
+	logStep(dir, "entry=pillar-solver-search")
+	await searchAndOpen(page, "The Frozen Dawn")
+	await page.waitForURL(/\/main-quests\/wwii\/the-frozen-dawn/)
+	const blocks = page.getByRole("group", { name: "Pillar blocks" })
+	await blocks.waitFor()
+	const solver = page.locator('[data-slot="card"]').filter({ has: blocks })
+	await expect(solver.getByText("Set the blocks to their in-game facings.")).toBeVisible()
+	await blocks.scrollIntoViewIfNeeded()
+	await shot(page, dir, "12-pillar-solver-before.png")
+	await blocks.getByRole("button", { name: "Block A, facing front" }).click()
+	await expect(blocks.getByRole("button", { name: "Block A, facing right" })).toBeVisible()
+	await expect(solver.getByRole("listitem")).toHaveText(["Shoot B3×", "Shoot C2×", "Shoot D1×"])
+	await shot(page, dir, "13-pillar-solver-shots.png")
+	await snapshot(page, dir, "13-pillar-solver-shots.aria.txt")
+	await solver.getByRole("button", { name: "Reset", exact: true }).click()
+	await expect(blocks.getByRole("button", { name: "Block A, facing front" })).toBeVisible()
+	await expect(solver.getByRole("button", { name: "Copy shot counts" })).toHaveCount(0)
+	logStep(dir, `url=${page.url()}`)
 	logStep(dir, "result=main-quests-ok")
 }
 
 async function driveSideQuests(page: Page, dir: string) {
 	logStep(dir, "entry=header-nav")
 	await clickLink(page, "Go to Side Quests page")
-	await page.getByRole("heading", { name: "Side Quests", exact: true }).waitFor()
+	await waitForListing(page, "Side Quests")
 	await shot(page, dir, "01-listing.png")
 	logStep(dir, `url=${page.url()}`)
 	logStep(dir, "entry=filter")
 	await chooseFilter(page, "Filter: Game or Map", "Black Ops 3")
 	await page.getByLabel("Black Ops 3").waitFor()
 	await page.waitForURL(/game=.*black-ops-3/)
+	await cardLink(page, "View Guide for Hats & Masks").waitFor()
+	await expect(cardLink(page, "View Guide for Better Box")).toHaveCount(0)
 	logStep(dir, "entry=sort-oldest")
 	await chooseSelect(page, "Latest", "Oldest")
 	await page.waitForURL(/sort=.*oldest/)
@@ -865,14 +968,16 @@ function typeSearchIncludes(url: URL, expected: readonly string[]) {
 async function driveRelics(page: Page, dir: string) {
 	logStep(dir, "entry=header-nav")
 	await clickLink(page, "Go to Relics page")
-	await page.getByRole("heading", { name: "Cursed Relics", exact: true }).waitFor()
+	await waitForListing(page, "Cursed Relics")
 	await shot(page, dir, "01-listing.png")
 	logStep(dir, `url=${page.url()}`)
 	logStep(dir, "entry=filter-special")
 	await chooseFilter(page, "Filter: Map, Type", "Special")
 	await page.getByLabel("Special").waitFor()
 	await page.waitForURL(url => typeSearchIncludes(url, ["special"]))
-	await page.getByRole("link", { name: "View Guide for the Mister Peeks Mayhem relic" }).waitFor()
+	const specialCard = cardLink(page, "View Guide for the Mister Peeks Mayhem relic")
+	await specialCard.waitFor()
+	await expect(cardLink(page, "View Guide for the Wrestling Belt relic")).toHaveCount(0)
 	await shot(page, dir, "02-special.png")
 	await snapshot(page, dir, "02-special.aria.txt")
 	logStep(dir, `url=${page.url()}`)
@@ -880,12 +985,15 @@ async function driveRelics(page: Page, dir: string) {
 	await chooseFilter(page, "Filter: Map, Type", "Grim")
 	await page.getByLabel("Grim").waitFor()
 	await page.waitForURL(url => typeSearchIncludes(url, ["grim", "special"]))
+	await specialCard.waitFor()
+	await cardLink(page, "View Guide for the Lawyer's Pen relic").waitFor()
 	await shot(page, dir, "03-combined.png")
 	logStep(dir, `url=${page.url()}`)
 	logStep(dir, "entry=filter-type")
 	await chooseFilter(page, "Filter: Map, Type", "Special")
 	await page.getByLabel("Grim").waitFor()
 	await page.waitForURL(url => typeSearchIncludes(url, ["grim"]))
+	await expect(specialCard).toHaveCount(0)
 	logStep(dir, `url=${page.url()}`)
 	logStep(dir, "entry=open-guide")
 	await clickLink(page, "View Guide for the Lawyer's Pen relic")
@@ -900,7 +1008,7 @@ async function driveRelics(page: Page, dir: string) {
 async function driveBestiary(page: Page, dir: string) {
 	logStep(dir, "entry=header-nav")
 	await clickLink(page, "Go to Bestiary page")
-	await page.getByRole("heading", { name: "Bestiary", exact: true }).waitFor()
+	await waitForListing(page, "Bestiary")
 	await shot(page, dir, "01-listing.png")
 	logStep(dir, `url=${page.url()}`)
 	logStep(dir, "entry=filter-boss")
@@ -910,6 +1018,8 @@ async function driveBestiary(page: Page, dir: string) {
 	logStep(dir, "entry=sort-oldest")
 	await chooseSelect(page, "Latest", "Oldest")
 	await page.waitForURL(/sort=.*oldest/)
+	await expectFirstCard(page, "View details for Avogadro")
+	await expect(cardLink(page, "View details for Zombie")).toHaveCount(0)
 	await shot(page, dir, "02-filtered.png")
 	logStep(dir, `url=${page.url()}`)
 	logStep(dir, "entry=open-detail")
@@ -921,9 +1031,24 @@ async function driveBestiary(page: Page, dir: string) {
 	await expect(page.getByRole("heading", { name: "Spawn Behavior", exact: true })).toBeVisible()
 	await expect(page.getByRole("heading", { name: "Combat Strategy", exact: true })).toBeVisible()
 	await expect(page.getByText("EMP Grenade", { exact: true })).toBeVisible()
+	await expect(page.locator("h4")).toHaveText(["Ground Slam", "Lightning Bolts", "Charge"])
 	await page.evaluate(() => window.scrollTo(0, 0))
 	await shot(page, dir, "03-detail.png")
 	await snapshot(page, dir, "03-detail.aria.txt")
+	logStep(dir, `url=${page.url()}`)
+	logStep(dir, "entry=weaknesses-by-game-search")
+	await searchAndOpen(page, "Hellhound")
+	await page.waitForURL(/\/bestiary\/hellhound/)
+	await expect(
+		page.getByText("World at War, Black Ops 1, Black Ops 2, Black Ops 3, Black Ops 4", {
+			exact: true,
+		}),
+	).toBeVisible()
+	const laterGames = page.getByText("Black Ops Cold War, Black Ops 7", { exact: true })
+	await expect(laterGames.locator("..")).toContainText("Cryo Freeze")
+	await expect(page.getByText("No elemental weaknesses", { exact: true })).toHaveCount(1)
+	await shot(page, dir, "04-weaknesses-by-game.png")
+	await snapshot(page, dir, "04-weaknesses-by-game.aria.txt")
 	logStep(dir, `url=${page.url()}`)
 	logStep(dir, "result=bestiary-ok")
 }
@@ -931,13 +1056,14 @@ async function driveBestiary(page: Page, dir: string) {
 async function driveMaps(page: Page, dir: string) {
 	logStep(dir, "entry=header-nav")
 	await clickLink(page, "Go to Maps page")
-	await page.getByRole("heading", { name: "Interactive Maps", exact: true }).waitFor()
+	await waitForListing(page, "Interactive Maps")
 	await shot(page, dir, "01-listing.png")
 	logStep(dir, `url=${page.url()}`)
 	logStep(dir, "entry=filter-game")
 	await chooseFilter(page, "Filter: Game", "Black Ops 6")
 	await page.getByLabel("Black Ops 6").waitFor()
 	await page.waitForURL(/game=.*black-ops-6/)
+	await expect(cardLink(page, "View Totenreich interactive map")).toHaveCount(0)
 	logStep(dir, `url=${page.url()}`)
 	logStep(dir, "entry=open-terminus")
 	await clickLink(page, "View Terminus interactive map")
@@ -967,9 +1093,12 @@ async function driveMaps(page: Page, dir: string) {
 	logStep(dir, "entry=current-map-menu")
 	await chooseSelect(page, "Terminus", "Totenreich")
 	await page.waitForURL(/\/maps\/totenreich/)
+	await expect(page.locator(".leaflet-image-layer")).toHaveAttribute(
+		"src",
+		/totenreich-eidskallen-layer\.webp$/,
+	)
 	logStep(dir, `url=${page.url()}`)
 	logStep(dir, "entry=switch-layer")
-	await page.getByRole("button", { name: "Hide All Markers" }).waitFor()
 	await chooseSelect(page, "Eidskallen", "Boss Fight Arena")
 	await page.waitForURL(/layer=.*boss-fight-arena/)
 	await expect(page.locator(".leaflet-image-layer")).toHaveAttribute(
@@ -1084,7 +1213,7 @@ switch (command) {
 		await drive(parseFeature(process.argv[3]))
 		break
 	case "cleanup":
-		cleanup()
+		await cleanup()
 		break
 	default: {
 		const unreachable: never = command

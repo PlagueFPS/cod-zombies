@@ -28,18 +28,20 @@ Preconditions:
 - Run `.agents/skills/verify-cod-zombies/scripts/codz-verify drive relics`. The command performs the bullets below in order from the home page at 1280×900.
 
 - **Header nav.** The command runs `page.getByRole("link", { name: "Go to Relics page" }).click()`. The heading `Cursed Relics` is visible. Screenshot `01-listing.png`.
-- **Special type filter.** Click the combobox named `Filter: Map, Type`, then `[data-slot="combobox-item"]` with exact text `Special`. A chip named `Special` is visible, the URL `type` param is `["special"]`, and `View Guide for the Mister Peeks Mayhem relic` is visible. Screenshot `02-special.png` and ARIA snapshot `02-special.aria.txt`.
-- **Grim with Special.** Click `Grim` in the same combobox. The URL `type` param is a JSON array containing `grim` and `special`. Screenshot `03-combined.png`. Click `Special` again to clear it. A chip named `Grim` is visible and the URL `type` param is `["grim"]`.
+- **Special type filter.** Click the combobox named `Filter: Map, Type`, then `[data-slot="combobox-item"]` with exact text `Special`. A chip named `Special` is visible, the URL `type` param is `["special"]`, `View Guide for the Mister Peeks Mayhem relic` is visible, and the Grim card `View Guide for the Wrestling Belt relic` is not listed. Screenshot `02-special.png` and ARIA snapshot `02-special.aria.txt`.
+- **Grim with Special.** Click `Grim` in the same combobox. The URL `type` param is a JSON array containing `grim` and `special`. The Mister Peeks Mayhem and Lawyer's Pen cards are both listed. Screenshot `03-combined.png`. Click `Special` again to clear it. A chip named `Grim` is visible and the URL `type` param is `["grim"]`. The Mister Peeks Mayhem card is gone.
 - **Open the guide.** The command runs `page.getByRole("link", { name: "View Guide for the Lawyer's Pen relic" }).click()`. The URL is `/relics/black-ops-7/lawyers-pen` and the heading is `Lawyer's Pen`. Screenshot `04-guide.png` and ARIA snapshot `04-guide.aria.txt`.
 
 ## Gotchas
 
-- The home section title and the listing H2 are both `Cursed Relics`. The header link and breadcrumb say `Relics`.
+- The home section title and the listing H2 are both `Cursed Relics`. The header link and breadcrumb say `Relics`. The URL changes before the listing renders, so the drive waits until the home heading is gone.
 - The filter click waits until the combobox input is hydrated. A click on the server-rendered input does not open the list.
 - Lawyer's Pen is on Ashes of the Damned, and the route game id is `black-ops-7`.
+- Adjacent relic links are named after the relic title alone, such as `Druid Stone`.
 - Relic link names include `the` and `relic`: `View Guide for the Lawyer's Pen relic`.
 - Sort options are discovery date, type, and unlock time (`Newest Discovered` is the default trigger text). This drive does not change sort.
 - The Special type option is the relic type label. Mister Peeks Mayhem is the relic that filter lists.
+- Mister Peeks Mayhem is also on page 1 of the unfiltered list, so its card alone does not prove the Special filter.
 - Choosing Special again while Grim is also selected removes only Special. The type param stays a JSON array.
 - Listings show 12 cards per page. Values within a group use OR; map and type groups combine with AND. Filter changes reset the page, while sorting preserves it. Chips can remove values; conflicting filters show an empty result.
 - Home, mobile, search, shared URLs, pagination, sorting, and guide controls are not exercised by this drive. Shared contents and image components have a representative drive in [Main quest guides](./main-quests.md).

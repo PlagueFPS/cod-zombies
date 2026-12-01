@@ -19,6 +19,7 @@ import {
 	relicTypeSlug,
 	type Relic,
 } from "@/data/relics"
+import { LIST_PAGE_CACHE_HEADERS } from "@/utils/constants"
 import {
 	applyFilters,
 	applySort,
@@ -113,6 +114,8 @@ export const Route = createFileRoute("/relics/")({
 			typeFilters,
 		}
 	},
+	headers: ({ loaderData }) =>
+		Predicate.isUndefined(loaderData) ? undefined : LIST_PAGE_CACHE_HEADERS,
 	head: ({ loaderData }) => ({
 		meta: [
 			{ title: loaderData?.title },

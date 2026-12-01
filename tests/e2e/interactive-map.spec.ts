@@ -13,6 +13,13 @@ test.describe("interactive map", () => {
 		await page.getByRole("button", { name: "Show All Markers" }).click()
 		await expect(page).not.toHaveURL(/exclude=/)
 
+		const doorBuy = page.getByRole("switch", { name: "Door Buy", exact: true })
+		await doorBuy.click()
+		await expect(page).toHaveURL(/exclude=.*door-buy/)
+		await expect(doorBuy).not.toBeChecked()
+		await page.getByText("Door Buy", { exact: true }).click()
+		await expect(doorBuy).toBeChecked()
+
 		await chooseSelectOption(page, "Eidskallen", "Boss Fight Arena")
 		await expect(page).toHaveURL(/layer=.*boss-fight-arena/)
 		await expect(page.getByText("Current Layer")).toBeVisible()

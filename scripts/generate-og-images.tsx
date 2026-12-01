@@ -28,8 +28,13 @@ import {
 import { getRelicByKey, getRelics, type Relic, type RelicType } from "@/data/relics"
 import { getSideQuestByKey, getSideQuests, type SideQuest } from "@/data/side-quests"
 import { getWeakPointByKey } from "@/data/weak-points"
-import { getZombieAttackByKey } from "@/data/zombie-attacks"
-import { getZombieByKey, getZombies, type Zombie, type ZombieType } from "@/data/zombies"
+import {
+	getZombieByKey,
+	getZombies,
+	getZombieWeaknessesByGame,
+	type Zombie,
+	type ZombieType,
+} from "@/data/zombies"
 import { getMdxDocumentMetaFromSource } from "@/lib/remark-mdx-meta"
 import { DATE_OPTIONS } from "@/utils/constants"
 import { formatEstimatedTimeRange } from "@/utils/shared-functions"
@@ -522,10 +527,14 @@ export const generateZombieImage = Effect.fnUntraced(
 		const weakLabels = Arr.map(zombie.weakPoints, weakPointTitle)
 		const hasWeakPoints = zombie.weakPoints.length > 0
 
-		const hasElemental = zombie.elementalWeakness.length > 0
+		const elementalWeaknesses = Arr.dedupe(
+			Arr.flatMap(getZombieWeaknessesByGame(zombie), group => group.weaknesses),
+		)
+
+		const hasElemental = elementalWeaknesses.length > 0
 
 		const elementalModsOrdered = hasElemental
-			? Arr.flatMap(zombie.elementalWeakness, key => {
+			? Arr.flatMap(elementalWeaknesses, key => {
 					const mod = resolveAmmoModForOg(key, debutGameKey)
 
 					return Predicate.isNull(mod) ? [] : [mod]
@@ -552,13 +561,7 @@ export const generateZombieImage = Effect.fnUntraced(
 			)
 		}
 
-		const attackTitle = (key: (typeof zombie.attacks)[number]) =>
-			getZombieAttackByKey(key).pipe(
-				Option.map(a => a.title),
-				Option.getOrElse(() => key),
-			)
-
-		const attackLabels = Arr.map(zombie.attacks, attackTitle)
+		const attackLabels = Arr.map(zombie.attacks, attack => attack.title)
 
 		const attackStr =
 			Predicate.isNotNullish(attackLabels.length) && Predicate.isTruthy(attackLabels.length)

@@ -1,6 +1,7 @@
 import type { ImagePaths } from "@/types/generated/image-paths.gen"
 import { cn } from "cn"
 import { Predicate } from "effect"
+import { useCallback, useState } from "react"
 import { Image, type ImageProps } from "@/components/image"
 import ImageLoader from "@/components/image-loader"
 import { useImageState } from "@/hooks/use-image-state"
@@ -24,8 +25,15 @@ export function FeaturedImage({
 	...rest
 }: FeaturedImageProps) {
 	const { imageLoaded, imageErrored, setImageLoaded, setImageErrored } = useImageState()
-	/** Eager images are LCP candidates — avoid opacity-0 / fade which delay paint. */
-	const isLcpCandidate = loading === "eager"
+	const [isPending, setIsPending] = useState(false)
+
+	/**
+	 * The browser can finish loading the server-rendered image before React attaches `onLoad`, so read
+	 * `complete` to find out. Loaded images must skip the loader, which shows through transparent ones.
+	 */
+	const imageRef = useCallback((image: HTMLImageElement | null) => {
+		setIsPending(image?.complete === false)
+	}, [])
 
 	return (
 		<figure
@@ -34,24 +42,21 @@ export function FeaturedImage({
 				containerClassName,
 			)}
 		>
-			{!isLcpCandidate && !imageLoaded && !imageErrored ? <ImageLoader className="border" /> : null}
+			{loading === "lazy" && isPending && !imageLoaded && !imageErrored ? (
+				<ImageLoader className="border" />
+			) : null}
 			{!imageErrored ? (
 				<Image
 					{...rest}
+					ref={imageRef}
 					loading={loading}
 					sources={sources}
 					src={featuredImage}
 					onLoad={() => setImageLoaded(true)}
 					onError={() => setImageErrored(true)}
 					className={cn(
-						"flex aspect-video h-full w-full items-center justify-center",
+						"relative flex aspect-video h-full w-full items-center justify-center",
 						className,
-						isLcpCandidate
-							? "opacity-100"
-							: {
-									"opacity-0": !imageLoaded,
-									"animate-fade-in opacity-100": imageLoaded,
-								},
 					)}
 				/>
 			) : null}

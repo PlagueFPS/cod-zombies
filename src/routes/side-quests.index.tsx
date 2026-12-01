@@ -14,6 +14,7 @@ import { QuestGrid } from "@/components/quest-grid"
 import { getGames } from "@/data/games"
 import { getMapByKey, getMaps } from "@/data/maps"
 import { getSideQuestSortOptions, getSideQuests, type SideQuest } from "@/data/side-quests"
+import { LIST_PAGE_CACHE_HEADERS } from "@/utils/constants"
 import {
 	applyFilters,
 	applySort,
@@ -126,6 +127,8 @@ export const Route = createFileRoute("/side-quests/")({
 			mapFilters,
 		}
 	},
+	headers: ({ loaderData }) =>
+		Predicate.isUndefined(loaderData) ? undefined : LIST_PAGE_CACHE_HEADERS,
 	head: ({ loaderData }) => ({
 		meta: [
 			{ title: loaderData?.title },
