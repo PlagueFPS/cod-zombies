@@ -45,8 +45,8 @@ export const updatePillarSolver = (
 export type PillarSolverStatus = Data.TaggedEnum<{
 	Idle: {}
 	Unsolvable: {}
-	AlreadySolved: {}
-	Solved: { readonly shots: PillarState }
+	Solved: {}
+	Solvable: { readonly shots: PillarState }
 }>
 
 export const PillarSolverStatus = Data.taggedEnum<PillarSolverStatus>()
@@ -58,8 +58,8 @@ export function pillarSolverStatus({ directions, hasInput }: PillarSolverModel) 
 		onNone: (): PillarSolverStatus => PillarSolverStatus.Unsolvable(),
 		onSome: shots =>
 			Arr.every(shots, count => count === 0)
-				? PillarSolverStatus.AlreadySolved()
-				: PillarSolverStatus.Solved({ shots }),
+				? PillarSolverStatus.Solved()
+				: PillarSolverStatus.Solvable({ shots }),
 	})
 }
 

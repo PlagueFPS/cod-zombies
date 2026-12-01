@@ -46,9 +46,9 @@ describe("scrollSolverStatus", () => {
 
 			ScrollSolverStatus.$match(status, {
 				Idle: () => expect(hasAnyScrollIn(layout)).toBe(false),
-				AllIn: () => expect(layout).toEqual(allIn),
+				Solved: () => expect(layout).toEqual(allIn),
 				Unsolvable: () => expect(solveScrollPuzzle(layout)).toBeNull(),
-				Solved: ({ presses }) => {
+				Solvable: ({ presses }) => {
 					expect(presses.length).toBeGreaterThan(0)
 					expect(applyScrollPresses(layout, presses)).toEqual(allIn)
 				},

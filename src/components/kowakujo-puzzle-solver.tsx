@@ -82,13 +82,13 @@ export default function KowakujoPuzzleSolver() {
 					<SolverResult
 						tone={ScrollSolverStatus.$match(status, {
 							Idle: () => "idle" as const,
-							AllIn: () => "solved" as const,
-							Unsolvable: () => "warning" as const,
 							Solved: () => "solved" as const,
+							Unsolvable: () => "warning" as const,
+							Solvable: () => "solved" as const,
 						})}
 						label="Solution"
 						action={
-							ScrollSolverStatus.$is("Solved")(status) ? (
+							ScrollSolverStatus.$is("Solvable")(status) ? (
 								<CopyCodeButton
 									value={formatScrollPresses(status.presses)}
 									label="Copy scroll order"
@@ -103,7 +103,7 @@ export default function KowakujoPuzzleSolver() {
 									Toggle the scrolls currently pushed in.
 								</div>
 							),
-							AllIn: () => (
+							Solved: () => (
 								<div className="my-auto flex flex-col items-center gap-1.5 py-2 text-center text-sm text-foreground">
 									<CheckCircle2Icon className="size-5 text-primary" />
 									<span>All scrolls are already pushed in. No presses needed.</span>
@@ -114,7 +114,7 @@ export default function KowakujoPuzzleSolver() {
 									This layout cannot be solved. Double-check which scrolls are pushed in.
 								</div>
 							),
-							Solved: ({ presses }) => (
+							Solvable: ({ presses }) => (
 								<ol className="my-auto list-none space-y-1.5 pl-0">
 									{Arr.map(presses, (scrollIndex, stepIndex) => (
 										<li

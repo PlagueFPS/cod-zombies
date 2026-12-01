@@ -59,8 +59,8 @@ export const canResetStatues = (model: StatueSolverModel) =>
 
 export type StatueSolverStatus = Data.TaggedEnum<{
 	Idle: {}
-	AlreadySolved: {}
-	Solved: { readonly turns: readonly StatueTurn[] }
+	Solved: {}
+	Solvable: { readonly turns: readonly StatueTurn[] }
 	Invalid: { readonly statue: StatueLabel }
 	Unsolved: {}
 }>
@@ -74,9 +74,7 @@ export function statueSolverStatus(model: StatueSolverModel): StatueSolverStatus
 		Match.when({ status: "invalid" }, ({ statue }) => StatueSolverStatus.Invalid({ statue })),
 		Match.when({ status: "unsolved" }, () => StatueSolverStatus.Unsolved()),
 		Match.when({ status: "solved" }, ({ turns }) =>
-			turns.length === 0
-				? StatueSolverStatus.AlreadySolved()
-				: StatueSolverStatus.Solved({ turns }),
+			turns.length === 0 ? StatueSolverStatus.Solved() : StatueSolverStatus.Solvable({ turns }),
 		),
 		Match.exhaustive,
 	)

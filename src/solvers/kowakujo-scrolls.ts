@@ -25,9 +25,9 @@ export const updateScrollSolver = (
 
 export type ScrollSolverStatus = Data.TaggedEnum<{
 	Idle: {}
-	AllIn: {}
+	Solved: {}
 	Unsolvable: {}
-	Solved: { readonly presses: readonly number[] }
+	Solvable: { readonly presses: readonly number[] }
 }>
 
 export const ScrollSolverStatus = Data.taggedEnum<ScrollSolverStatus>()
@@ -37,13 +37,13 @@ export const hasAnyScrollIn = (model: ScrollSolverModel) => Arr.some(model, Bool
 export function scrollSolverStatus(model: ScrollSolverModel): ScrollSolverStatus {
 	if (!hasAnyScrollIn(model)) return ScrollSolverStatus.Idle()
 
-	if (Arr.every(model, Boolean)) return ScrollSolverStatus.AllIn()
+	if (Arr.every(model, Boolean)) return ScrollSolverStatus.Solved()
 
 	const presses = solveScrollPuzzle(model)
 
 	return Predicate.isNull(presses)
 		? ScrollSolverStatus.Unsolvable()
-		: ScrollSolverStatus.Solved({ presses })
+		: ScrollSolverStatus.Solvable({ presses })
 }
 
 export const formatScrollPresses = (presses: readonly number[]) =>

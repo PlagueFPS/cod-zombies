@@ -108,8 +108,8 @@ export default function ShadowedThroneStatueSolver() {
 				<SolverResult
 					tone={StatueSolverStatus.$match(status, {
 						Idle: () => "idle" as const,
-						AlreadySolved: () => "solved" as const,
 						Solved: () => "solved" as const,
+						Solvable: () => "solved" as const,
 						Invalid: () => "warning" as const,
 						Unsolved: () => "warning" as const,
 					})}
@@ -117,7 +117,7 @@ export default function ShadowedThroneStatueSolver() {
 					action={
 						canResetStatues(model) ? (
 							<div className="flex items-center gap-1">
-								{StatueSolverStatus.$is("Solved")(status) ? (
+								{StatueSolverStatus.$is("Solvable")(status) ? (
 									<CopyCodeButton value={formatStatueTurns(status.turns)} label="Copy turn order" />
 								) : null}
 								<SolverResetButton
@@ -134,7 +134,7 @@ export default function ShadowedThroneStatueSolver() {
 								Set the statues to their in-game facings.
 							</p>
 						),
-						AlreadySolved: () => (
+						Solved: () => (
 							<div className="flex items-center justify-center gap-2 text-center text-sm text-foreground">
 								<CheckCircle2Icon className="size-4 shrink-0 text-primary" />
 								<span>Already solved. Every statue faces the center.</span>
@@ -150,7 +150,7 @@ export default function ShadowedThroneStatueSolver() {
 								These facings do not solve. Check the wall and each statue.
 							</p>
 						),
-						Solved: ({ turns }) => (
+						Solvable: ({ turns }) => (
 							<ol className="list-none space-y-1.5 pl-0">
 								{Arr.map(turns, (turn, stepIndex) => (
 									<li

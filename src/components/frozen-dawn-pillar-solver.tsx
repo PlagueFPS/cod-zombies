@@ -87,14 +87,14 @@ export default function FrozenDawnPillarSolver() {
 					tone={PillarSolverStatus.$match(status, {
 						Idle: () => "idle" as const,
 						Unsolvable: () => "warning" as const,
-						AlreadySolved: () => "solved" as const,
 						Solved: () => "solved" as const,
+						Solvable: () => "solved" as const,
 					})}
 					label="Solution"
 					action={
 						hasInput ? (
 							<div className="flex items-center gap-1">
-								{PillarSolverStatus.$is("Solved")(status) ? (
+								{PillarSolverStatus.$is("Solvable")(status) ? (
 									<CopyCodeButton
 										value={formatPillarShots(status.shots)}
 										label="Copy shot counts"
@@ -119,13 +119,13 @@ export default function FrozenDawnPillarSolver() {
 								Check each block’s facing.
 							</p>
 						),
-						AlreadySolved: () => (
+						Solved: () => (
 							<div className="flex items-center justify-center gap-2 text-center text-sm text-foreground">
 								<CheckCircle2Icon className="size-4 shrink-0 text-primary" />
 								<span>Already solved. Every block faces front.</span>
 							</div>
 						),
-						Solved: ({ shots }) => (
+						Solvable: ({ shots }) => (
 							<ul className="list-none space-y-1.5 pl-0">
 								{Arr.map(pillarShotList(shots), shot => (
 									<li

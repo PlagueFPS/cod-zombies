@@ -68,13 +68,13 @@ describe("statueSolverStatus", () => {
 		expect(StatueSolverStatus.$is("Idle")(statueSolverStatus(play(all)))).toBe(all.length === 0)
 	})
 
-	test("separates solved, already solved, and invalid walls", () => {
+	test("separates solvable, solved, and invalid walls", () => {
 		const turnA = StatueSolverMessage.StatueTurned({ index: 0 })
 
 		expect(statueSolverStatus(play([StatueSolverMessage.WallSelected({ wallId: 2 })]))).toEqual(
-			StatueSolverStatus.AlreadySolved(),
+			StatueSolverStatus.Solved(),
 		)
-		expect(StatueSolverStatus.$is("Solved")(statueSolverStatus(play([turnA])))).toBe(true)
+		expect(StatueSolverStatus.$is("Solvable")(statueSolverStatus(play([turnA])))).toBe(true)
 		expect(
 			statueSolverStatus(play([turnA, StatueSolverMessage.WallSelected({ wallId: 3 })])),
 		).toEqual(StatueSolverStatus.Invalid({ statue: "A" }))

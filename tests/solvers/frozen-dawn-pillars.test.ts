@@ -40,16 +40,16 @@ describe("updatePillarSolver", () => {
 })
 
 describe("pillarSolverStatus", () => {
-	test("separates no input from an already solved layout", () => {
+	test("separates no input from a solved layout", () => {
 		expect(pillarSolverStatus(initialPillarSolver)).toEqual(PillarSolverStatus.Idle())
-		expect(pillarSolverStatus(play([1, 1, 1, 1]))).toEqual(PillarSolverStatus.AlreadySolved())
+		expect(pillarSolverStatus(play([1, 1, 1, 1]))).toEqual(PillarSolverStatus.Solved())
 	})
 
 	it.prop("agrees with the solver once there is input", [turnsArb], ([ids]) => {
 		const model = play(ids)
 		const status = pillarSolverStatus(model)
 
-		if (!PillarSolverStatus.$is("Solved")(status)) return
+		if (!PillarSolverStatus.$is("Solvable")(status)) return
 
 		expect(status.shots).toEqual(solvePillars(model.directions).valueOrUndefined)
 		expect(Arr.some(status.shots, count => count > 0)).toBe(true)
