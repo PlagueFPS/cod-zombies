@@ -95,13 +95,64 @@ function Probe() {
 	return null
 }
 
-async function open(search: string) {
+describe("useMapSearch while a change is still loading", () => {
+	test("keeps both of two quick toggles", async () => {
+		const slow = await openSlow("")
+		await run(map => map.toggleExclude("a"))
+		expect(current().exclude).toEqual([])
+		await run(map => map.toggleExclude("b"))
+		await slow.finish()
+		expect(current()).toEqual({ include: [], exclude: ["a", "b"], layer: undefined })
+	})
+
+	test("toggles on top of hiding or showing every marker", async () => {
+		const slow = await openSlow("?exclude=c")
+		await run(map => map.hideAll(markers))
+		await run(map => map.toggleExclude("a"))
+		await run(map => map.updateLayer("boss"))
+		await slow.finish()
+		expect(current()).toEqual({ include: [], exclude: ["b", "c"], layer: "boss" })
+		await run(map => map.showAll())
+		await run(map => map.toggleExclude("b"))
+		expect(current()).toEqual({ include: [], exclude: ["b"], layer: "boss" })
+	})
+
+	test("toggles on top of a converted include list, which converts only once", async () => {
+		const slow = await openSlow("?include=a")
+		await run(map => map.convertIncludeToExclude(markers))
+		await run(map => map.toggleExclude("b"))
+		await run(map => map.convertIncludeToExclude(markers))
+		await slow.finish()
+		expect(current()).toEqual({ include: [], exclude: ["c"], layer: undefined })
+	})
+})
+
+/** Opens the map, then holds every later change in its loader until `finish`. */
+async function openSlow(search: string) {
+	const gate = Promise.withResolvers<void>()
+	let held = false
+	await open(search, () => (held ? gate.promise : undefined))
+	held = true
+
+	return {
+		finish: () =>
+			act(async () => {
+				held = false
+				gate.resolve()
+				await gate.promise
+			}),
+	}
+}
+
+async function open(search: string, loader: () => Promise<void> | undefined = () => undefined) {
 	const rootRoute = createRootRoute()
 
 	const mapRoute = createRoute({
 		getParentRoute: () => rootRoute,
 		path: "/maps/$mapId",
 		validateSearch: StandardInteractiveMapSearchParamsSchema,
+		loaderDeps: ({ search }) => search,
+		loader,
 		component: Probe,
 	})
 

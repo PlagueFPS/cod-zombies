@@ -40,11 +40,8 @@ const getSidebarState = createServerFn().handler(async () => {
 export const Route = createFileRoute("/maps/$mapId")({
 	ssr: "data-only",
 	validateSearch: StandardInteractiveMapSearchParamsSchema,
-	loaderDeps: ({ search }) => ({
-		include: search.include,
-		exclude: search.exclude,
-		layer: search.layer,
-	}),
+	// Only the layer picks the data. Other search params must not make a filter change wait for it.
+	loaderDeps: ({ search }) => ({ layer: search.layer }),
 	loader: async ({ params, deps, context }) => {
 		const metadata = getInteractiveMapByKey(params.mapId).pipe(
 			Option.getOrThrowWith(() => notFound()),
