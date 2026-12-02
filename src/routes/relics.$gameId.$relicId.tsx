@@ -21,7 +21,6 @@ import { Skeleton } from "@/components/ui/skeleton"
 import { getGameByKey } from "@/data/games"
 import { getMapByKey } from "@/data/maps"
 import { mdxComponentQueryOptions, mdxMetaQueryOptions } from "@/data/queries"
-import { getAdjacentRelics, getRelicByKey } from "@/data/relics"
 import { getOgImgUrl } from "@/data/server-functions/content"
 import { type EncodedRelic, encodeRelic } from "@/utils/rsc-wire"
 import { capitalize, createSeoTitle } from "@/utils/shared-functions"
@@ -29,6 +28,18 @@ import richStyles from "@/rich-text.module.css"
 
 export const Route = createFileRoute("/relics/$gameId/$relicId")({
 	loader: async ({ params, context }) => {
+		const [
+			{ getGameByKey },
+			{ getMapByKey },
+			{ mdxComponentQueryOptions, mdxMetaQueryOptions },
+			{ getAdjacentRelics, getRelicByKey },
+		] = await Promise.all([
+			import("../data/games"),
+			import("../data/maps"),
+			import("../data/queries"),
+			import("../data/relics"),
+		])
+
 		const relic = getRelicByKey(params.relicId).pipe(Option.getOrThrowWith(() => notFound()))
 
 		if (relic.state.valueOrUndefined === "Coming Soon") throw notFound()

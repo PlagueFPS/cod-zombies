@@ -131,3 +131,6 @@ export const isSideQuest = <M extends { _tag: "MapEntry" }, S extends { _tag: "S
 export const isMapQuest = <M extends { _tag: "MapEntry" }, S extends { _tag: "SideQuest" }>(
 	quest: M | S,
 ): quest is M => Predicate.isTagged("MapEntry")(quest)
+
+export const decodeQuest = (quest: EncodedMapEntry | EncodedSideQuest) =>
+	isMapQuest(quest) ? decodeMap(quest) : decodeSideQuest(quest)

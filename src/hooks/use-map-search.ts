@@ -55,11 +55,16 @@ export function useMapSearch() {
 
 	const isIncluded = (type: string) => computeIsIncluded(type, include, exclude)
 
-	const dispatch = (message: MapSearchMessage) => {
-		const changes = mapSearchChanges({ include, exclude }, message)
-
-		void navigate({ replace: true, search: prev => ({ ...prev, ...changes }) })
-	}
+	// `include` and `exclude` stay old until a pending change loads, so each change reads `prev`.
+	const dispatch = useCallback(
+		(message: MapSearchMessage) => {
+			void navigate({
+				replace: true,
+				search: prev => ({ ...prev, ...mapSearchChanges(prev, message) }),
+			})
+		},
+		[navigate],
+	)
 
 	const toggleInclude = (value: string | string[]) =>
 		dispatch(MapSearchMessage.IncludeToggled({ ids: Arr.ensure(value) }))
@@ -78,14 +83,9 @@ export function useMapSearch() {
 		(markers: MapMarker[]) => {
 			if (include.length === 0) return
 
-			const changes = mapSearchChanges(
-				{ include, exclude: [] },
-				MapSearchMessage.IncludeConverted({ markers }),
-			)
-
-			void navigate({ replace: true, search: prev => ({ ...prev, ...changes }) })
+			dispatch(MapSearchMessage.IncludeConverted({ markers }))
 		},
-		[include, navigate],
+		[include, dispatch],
 	)
 
 	const buildShareableSearch = (markers: MapMarker[]) =>

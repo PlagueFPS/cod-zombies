@@ -7,6 +7,7 @@ import { tanstackStart } from "@tanstack/react-start/plugin/vite"
 import react from "@vitejs/plugin-react"
 import { String as Str } from "effect"
 import { defineConfig, lazyPlugins } from "vite-plus"
+import { remarkContentImageWidth } from "./src/lib/remark-content-image-width"
 import { remarkGfmTable } from "./src/lib/remark-gfm-table"
 import { remarkMdxMeta } from "./src/lib/remark-mdx-meta"
 import { SITE_ORIGIN } from "./src/utils/constants"
@@ -314,7 +315,7 @@ export default defineConfig(({ command }) => ({
 						enforce: "pre",
 						...mdx({
 							jsxImportSource: "react",
-							remarkPlugins: [remarkGfmTable, remarkMdxMeta],
+							remarkPlugins: [remarkGfmTable, remarkMdxMeta, remarkContentImageWidth],
 						}),
 					},
 				],

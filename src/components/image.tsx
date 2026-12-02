@@ -1,3 +1,4 @@
+import type { ImageVariantMetadata } from "@/lib/image-variant-paths"
 import { Array as Arr, Predicate } from "effect"
 import {
 	forwardRef,
@@ -40,6 +41,8 @@ export interface ImageProps extends Omit<
 	 * @default "100vw"
 	 */
 	sizes?: string
+	/** Responsive variants of `src`. Looked up by `src` when not provided. */
+	variants?: ImageVariantMetadata
 	/** Alternate sources selected by the browser's media queries. */
 	sources?: readonly { media?: string; srcSet: string }[]
 	/** The callback function to call when the image is loaded */
@@ -152,6 +155,7 @@ export const Image = forwardRef<HTMLImageElement | null, ImageProps>(
 			style,
 			sizes,
 			sources,
+			variants,
 			preload,
 			crossOrigin,
 			referrerPolicy,
@@ -197,7 +201,7 @@ export const Image = forwardRef<HTMLImageElement | null, ImageProps>(
 		}, [onLoad])
 
 		const ref = useMergeRef(forwardedRef, ownRef)
-		const imgAttrs = generateImgAttrs(src, sizes)
+		const imgAttrs = generateImgAttrs(src, sizes, variants)
 
 		if (Predicate.isNotNullish(preload) && Predicate.isTruthy(preload)) {
 			ReactDOM.preload(imgAttrs.src, {

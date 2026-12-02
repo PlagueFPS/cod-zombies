@@ -3,6 +3,7 @@ import { createFileRoute, notFound, redirect } from "@tanstack/react-router"
 import { cn } from "cn"
 import { Option, Predicate } from "effect"
 import { Calendar, ChevronLeft, ChevronRight, Clock } from "lucide-react"
+import { lazy, Suspense } from "react"
 import { Breadcrumbs, type Link } from "@/components/breadcrumbs"
 import { CardImageGlow } from "@/components/card-image-glow"
 import { CompletionTimeDisplay } from "@/components/completion-time-display"
@@ -16,16 +17,27 @@ import { QuestPageLoader } from "@/components/quest-page-loader"
 import { ShareButton } from "@/components/share-button"
 import { TableOfContents } from "@/components/table-of-contents"
 import { Badge } from "@/components/ui/badge"
-import { getGameByKey, getGameTitle } from "@/data/games"
-import { getAdjacentMaps, getMapByKey, getMapTitle } from "@/data/maps"
+import { getGameByKey } from "@/data/games"
 import { mdxComponentQueryOptions, mdxMetaQueryOptions } from "@/data/queries"
 import { getOgImgUrl } from "@/data/server-functions/content"
 import { type EncodedMapEntry, encodeMap } from "@/utils/rsc-wire"
 import { capitalize, createSeoTitle } from "@/utils/shared-functions"
 import richStyles from "@/rich-text.module.css"
 
+const LazyPending = lazy(() => import("../components/main-quest-pending"))
+
 export const Route = createFileRoute("/main-quests/$gameId/$mapId")({
 	loader: async ({ params, context }) => {
+		const [
+			{ getGameByKey },
+			{ getAdjacentMaps, getMapByKey },
+			{ mdxComponentQueryOptions, mdxMetaQueryOptions },
+		] = await Promise.all([
+			import("../data/games"),
+			import("../data/maps"),
+			import("../data/queries"),
+		])
+
 		const map = getMapByKey(params.mapId).pipe(Option.getOrThrowWith(() => notFound()))
 
 		if (map.state.valueOrUndefined === "Coming Soon") throw notFound()
@@ -312,17 +324,15 @@ function PrevOrNextMapCard({ map, prev }: PrevOrNextCard) {
 function MainQuestPending() {
 	const params = Route.useParams()
 
-	const links: Link[] = [
-		{ href: "/main-quests", title: "Main Quests" },
-		{ href: "/main-quests", title: getGameTitle(params.gameId), search: { game: params.gameId } },
-		{
-			href: "/main-quests/$gameId/$mapId",
-			title: getMapTitle(params.mapId),
-			params: { gameId: params.gameId, mapId: params.mapId },
-		},
-	]
-
-	return <QuestPageLoader mainQuest links={links} />
+	return (
+		<Suspense
+			fallback={
+				<QuestPageLoader mainQuest links={[{ href: "/main-quests", title: "Main Quests" }]} />
+			}
+		>
+			<LazyPending {...params} />
+		</Suspense>
+	)
 }
 
 function MainQuestNotFound() {

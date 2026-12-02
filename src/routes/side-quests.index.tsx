@@ -1,3 +1,4 @@
+import type { SideQuest } from "@/data/side-quests"
 import { createFileRoute } from "@tanstack/react-router"
 import { Predicate, Option, Array as Arr } from "effect"
 import { Breadcrumbs } from "@/components/breadcrumbs"
@@ -11,9 +12,6 @@ import { GridPagination } from "@/components/grid-pagination"
 import { GridSection } from "@/components/grid-section"
 import { GridSort } from "@/components/grid-sort"
 import { QuestGrid } from "@/components/quest-grid"
-import { getGames } from "@/data/games"
-import { getMapByKey, getMaps } from "@/data/maps"
-import { getSideQuestSortOptions, getSideQuests, type SideQuest } from "@/data/side-quests"
 import { LIST_PAGE_CACHE_HEADERS } from "@/utils/constants"
 import {
 	applyFilters,
@@ -34,7 +32,14 @@ export const Route = createFileRoute("/side-quests/")({
 		sort: search.sort,
 		page: search.page ?? 1,
 	}),
-	loader: ({ deps, context }) => {
+	loader: async ({ deps, context }) => {
+		const [{ getGames }, { getMapByKey, getMaps }, { getSideQuestSortOptions, getSideQuests }] =
+			await Promise.all([
+				import("../data/games"),
+				import("../data/maps"),
+				import("../data/side-quests"),
+			])
+
 		const serverUrl = context.serverUrl
 		const title = createSeoTitle("Side Quests")
 
