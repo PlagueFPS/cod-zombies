@@ -4,6 +4,7 @@ import { type ComponentProps, type ReactNode, useEffect, useState } from "react"
 import { toast } from "sonner"
 import { Button, type ButtonProps } from "@/components/ui/button"
 import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { classTable } from "@/lib/class-table"
 import { numberStepper } from "@/solvers/number-stepper"
 
 /**
@@ -60,21 +61,21 @@ interface SolverResultProps {
 	children: ReactNode
 }
 
-const TONE_STYLES: Record<SolverResultTone, string> = {
+const TONE_STYLES = classTable({
 	idle: "border-dashed border-border/80 bg-muted/30 dark:bg-muted/15",
 	solved:
 		"border-primary/35 bg-primary/[0.06] dark:bg-primary/[0.09] animate-solver-reveal motion-reduce:animate-none",
-	warning: "border-amber-500/35 bg-amber-500/10 dark:border-amber-400/30 dark:bg-amber-400/10",
+	warning: "border-warning/35 bg-warning/10",
 	error:
 		"border-destructive/35 bg-destructive/10 dark:border-destructive/40 dark:bg-destructive/15",
-}
+} satisfies Record<SolverResultTone, string>)
 
-const LABEL_TONE_STYLES: Record<SolverResultTone, string> = {
+const LABEL_TONE_STYLES = classTable({
 	idle: "text-muted-foreground",
 	solved: "text-primary",
-	warning: "text-amber-700 dark:text-amber-300",
+	warning: "text-warning-foreground",
 	error: "text-destructive",
-}
+} satisfies Record<SolverResultTone, string>)
 
 /** Shared live-region container for solver outputs, prompts, and error states. */
 export function SolverResult({

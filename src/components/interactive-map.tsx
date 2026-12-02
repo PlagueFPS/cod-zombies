@@ -16,6 +16,7 @@ import { ButtonGroup } from "@/components/ui/button-group"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
 import { useMapSettings } from "@/contexts/interactive-map-settings"
 import { useMapSearch } from "@/hooks/use-map-search"
+import { classTable } from "@/lib/class-table"
 import { generateMarkerKey } from "@/map-configs/markers"
 import {
 	imageBounds,
@@ -204,14 +205,14 @@ function MapController({ imageDimensions }: MapController) {
 	)
 }
 
-const markerTextTone = {
+const markerTextTone = classTable({
 	general: "text-marker-general-foreground",
 	equipment: "",
 	upgrades: "text-marker-upgrades-foreground",
 	objectives: "text-marker-objectives-foreground",
 	transportation: "text-marker-transportation-foreground",
 	intel: "text-marker-intel-foreground",
-} satisfies Record<MarkerCategory, string>
+} satisfies Record<MarkerCategory, string>)
 
 function CustomPopup({ marker, location }: { marker: MapMarker; location: Location }) {
 	const { settings } = useMapSettings()

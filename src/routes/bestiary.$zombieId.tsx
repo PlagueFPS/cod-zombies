@@ -42,6 +42,7 @@ import { mdxComponentQueryOptions, mdxMetaQueryOptions } from "@/data/queries"
 import { getOgImgUrl } from "@/data/server-functions/content"
 import { getWeakPointByKey } from "@/data/weak-points"
 import { getAdjacentZombies, getZombieByKey, getZombieWeaknessesByGame } from "@/data/zombies"
+import { classTable } from "@/lib/class-table"
 import { type EncodedZombie, encodeZombie } from "@/utils/rsc-wire"
 import { capitalize, createSeoTitle } from "@/utils/shared-functions"
 import richStyles from "@/rich-text.module.css"
@@ -147,17 +148,17 @@ function ElementalWeaknessList({
 	)
 }
 
-const rangeCardTone = {
+const rangeCardTone = classTable({
 	Short: "border-threat-low/30 shadow-threat-low",
 	Medium: "border-threat-medium/30 shadow-threat-medium",
 	Long: "border-threat-extreme/30 shadow-threat-extreme",
-} satisfies Record<ZombieAttack["range"], string>
+} satisfies Record<ZombieAttack["range"], string>)
 
-const rangeTitleTone = {
+const rangeTitleTone = classTable({
 	Short: "text-threat-low-foreground",
 	Medium: "text-threat-medium-foreground",
 	Long: "text-threat-extreme-foreground",
-} satisfies Record<ZombieAttack["range"], string>
+} satisfies Record<ZombieAttack["range"], string>)
 
 function ZombieInfo() {
 	const { zombie, firstAppearIn, weaknessGroups, shareUrl, prev, next } = Route.useLoaderData()

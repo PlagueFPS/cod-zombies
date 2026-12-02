@@ -15,6 +15,7 @@ import { resolveGameVariantOption } from "@/data/registry-helpers"
 import { getWeakPointByKey } from "@/data/weak-points"
 import { getZombieByKey } from "@/data/zombies"
 import { useIsMobile } from "@/hooks/use-mobile"
+import { classTable } from "@/lib/class-table"
 
 interface ZombieTooltipProps {
 	zombieKey: RegistryKeyInput<ZombieKey>
@@ -171,16 +172,16 @@ const ZombieTooltipContent = ({
 	</div>
 )
 
-const typeTextTone = {
+const typeTextTone = classTable({
 	Normal: "text-threat-low-foreground decoration-threat-low",
 	Special: "text-threat-medium-foreground decoration-threat-medium",
 	Elite: "text-threat-high-foreground decoration-threat-high",
 	Boss: "text-threat-extreme-foreground decoration-threat-extreme",
-} satisfies Record<ZombieType, string>
+} satisfies Record<ZombieType, string>)
 
-const typeRingTone = {
+const typeRingTone = classTable({
 	Normal: "ring-threat-low/50",
 	Special: "ring-threat-medium/50",
 	Elite: "ring-threat-high/50",
 	Boss: "ring-threat-extreme/50",
-} satisfies Record<ZombieType, string>
+} satisfies Record<ZombieType, string>)

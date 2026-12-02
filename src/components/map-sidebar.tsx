@@ -36,6 +36,7 @@ import {
 } from "@/components/ui/sidebar"
 import { Switch } from "@/components/ui/switch"
 import { useMapSearch } from "@/hooks/use-map-search"
+import { classTable } from "@/lib/class-table"
 import {
 	countLocations,
 	findMarker,
@@ -453,14 +454,14 @@ function MarkerFilterIcon({ marker, category, mapMarkers }: IMarkerFilterIcon) {
 	)
 }
 
-const markerBadgeTone = {
+const markerBadgeTone = classTable({
 	general: "bg-marker-general/20 text-marker-general-foreground",
 	equipment: "bg-marker-equipment/20 text-marker-equipment-foreground",
 	upgrades: "bg-marker-upgrades/20 text-marker-upgrades-foreground",
 	objectives: "bg-marker-objectives/20 text-marker-objectives-foreground",
 	transportation: "bg-marker-transportation/20 text-marker-transportation-foreground",
 	intel: "bg-marker-intel/20 text-marker-intel-foreground",
-} satisfies Record<MarkerCategory, string>
+} satisfies Record<MarkerCategory, string>)
 
 interface IMarkerNumberBadge {
 	marker: string

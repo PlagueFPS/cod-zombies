@@ -7,6 +7,7 @@ import { HoverCard, HoverCardContent, HoverCardTrigger } from "@/components/ui/h
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 import { type Elixir, type ElixirKey, type ElixirRarity, getElixirByKey } from "@/data/elixirs"
 import { useIsMobile } from "@/hooks/use-mobile"
+import { classTable } from "@/lib/class-table"
 
 interface ElixirTooltipProps {
 	elixirKey: RegistryKeyInput<ElixirKey>
@@ -111,7 +112,7 @@ const ElixirTrigger = ({ elixir }: { elixir: Elixir }) => (
 	</span>
 )
 
-const rarityTone = {
+const rarityTone = classTable({
 	Classic: {
 		surface: "bg-gobblegum-time-based",
 		text: "text-tier-uncommon-foreground decoration-tier-uncommon",
@@ -137,4 +138,4 @@ const rarityTone = {
 		text: "text-tier-legendary-foreground decoration-tier-legendary",
 		frame: "shadow-tier-legendary ring-tier-legendary/30",
 	},
-} satisfies Record<ElixirRarity, { surface: string; text: string; frame: string }>
+} satisfies Record<ElixirRarity, { surface: string; text: string; frame: string }>)

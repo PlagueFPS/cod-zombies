@@ -14,6 +14,7 @@ import {
 	getGobblegumByKey,
 } from "@/data/gobblegum"
 import { useIsMobile } from "@/hooks/use-mobile"
+import { classTable } from "@/lib/class-table"
 
 interface GobblegumTooltipProps {
 	gobblegumKey: RegistryKeyInput<GobblegumKey>
@@ -129,7 +130,7 @@ interface Tone {
 
 const brandTone: Tone = { text: "text-brand-foreground decoration-brand", frame: "shadow-brand" }
 
-const typeTone = {
+const typeTone = classTable({
 	"Time-Based": {
 		surface: "bg-gobblegum-time-based",
 		text: "text-gum-time-based-foreground decoration-gum-time-based",
@@ -152,10 +153,10 @@ const typeTone = {
 	},
 	Instant: brandTone,
 	Conditional: brandTone,
-} satisfies Record<GobblegumType, Tone>
+} satisfies Record<GobblegumType, Tone>)
 
 /** `null` defers to the gum's type tone. */
-const rarityTone = {
+const rarityTone = classTable({
 	Classic: null,
 	Mega: null,
 	"Rare-Mega": null,
@@ -180,7 +181,7 @@ const rarityTone = {
 		text: "text-tier-ultra-foreground decoration-tier-ultra",
 		frame: "shadow-tier-ultra ring-tier-ultra/30",
 	},
-} satisfies Record<GobblegumRarity, Tone | null>
+} satisfies Record<GobblegumRarity, Tone | null>)
 
 const toneOf = (gobblegum: Gobblegum): Tone =>
 	rarityTone[gobblegum.rarity] ?? typeTone[gobblegum.type]

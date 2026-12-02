@@ -216,6 +216,8 @@ export default defineConfig(({ command }) => ({
 			},
 		],
 		settings: {
+			// Lets shadcn lint read the classes inside src/lib/class-table.ts tables.
+			shadcn: { variantFunctions: ["classTable"] },
 			react: {
 				version: "19.3",
 			},

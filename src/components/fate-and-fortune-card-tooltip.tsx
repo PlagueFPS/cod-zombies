@@ -13,6 +13,7 @@ import {
 	getFateAndFortuneCardByKey,
 } from "@/data/fate-and-fortune-cards"
 import { useIsMobile } from "@/hooks/use-mobile"
+import { classTable } from "@/lib/class-table"
 
 interface FateAndFortuneCardTooltipProps {
 	cardKey: RegistryKeyInput<FateAndFortuneCardKey>
@@ -121,16 +122,16 @@ interface Tone {
 }
 
 /** Fate cards have no rarity, so their type picks the tone. */
-const typeTone = {
+const typeTone = classTable({
 	Fate: {
 		surface: "bg-gobblegum-time-based",
 		text: "text-tier-uncommon-foreground decoration-tier-uncommon",
 		frame: "shadow-tier-uncommon ring-tier-uncommon/30",
 	},
 	Fortune: { text: "text-brand-foreground decoration-brand", frame: "shadow-brand ring-brand/30" },
-} satisfies Record<FateAndFortuneCardType, Tone>
+} satisfies Record<FateAndFortuneCardType, Tone>)
 
-const rarityTone = {
+const rarityTone = classTable({
 	Common: {
 		surface: "bg-equipment",
 		text: "text-tier-common-foreground decoration-tier-common",
@@ -151,7 +152,7 @@ const rarityTone = {
 		text: "text-tier-legendary-foreground decoration-tier-legendary",
 		frame: "shadow-tier-legendary ring-tier-legendary/30",
 	},
-} satisfies Record<FateAndFortuneCardRarity, Tone>
+} satisfies Record<FateAndFortuneCardRarity, Tone>)
 
 const toneOf = (card: FateAndFortuneCard): Tone =>
 	Option.match(card.rarity, {
