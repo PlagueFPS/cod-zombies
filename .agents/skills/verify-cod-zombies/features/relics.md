@@ -37,7 +37,7 @@ Preconditions:
 - The home section title and the listing H2 are both `Cursed Relics`. The header link and breadcrumb say `Relics`. The URL changes before the listing renders, so the drive waits until the home heading is gone.
 - The filter click waits until the combobox input is hydrated. A click on the server-rendered input does not open the list.
 - Lawyer's Pen is on Ashes of the Damned, and the route game id is `black-ops-7`.
-- Adjacent relic links are named after the relic title alone, such as `Druid Stone`.
+- Adjacent relic links are named after the relic title alone. Lawyer's Pen sorts last, so its guide has one: `Dragon Wings`.
 - Relic link names include `the` and `relic`: `View Guide for the Lawyer's Pen relic`.
 - Sort options are discovery date, type, and unlock time (`Newest Discovered` is the default trigger text). This drive does not change sort.
 - The Special type option is the relic type label. Mister Peeks Mayhem is the relic that filter lists.
@@ -46,3 +46,4 @@ Preconditions:
 - Listings show 12 cards per page. Values within a group use OR; map and type groups combine with AND. Filter changes reset the page, while sorting preserves it. Chips can remove values; conflicting filters show an empty result.
 - Home, mobile, search, shared URLs, pagination, sorting, and guide controls are not exercised by this drive. Shared contents and image components have a representative drive in [Main quest guides](./main-quests.md).
 - Mister Peeks Mayhem at `/relics/black-ops-7/mister-peeks-mayhem` uses image carousels with the `Image carousel` dialog. The relic drive checks its listing link; it does not open that guide.
+- A guide URL with the wrong game id answers 308 and redirects to the right one. `/relics/black-ops-6/lawyers-pen` lands on `/relics/black-ops-7/lawyers-pen`.
