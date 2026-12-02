@@ -1,3 +1,4 @@
+import type { InteractiveMap } from "@/data/interactive-map"
 import { createFileRoute } from "@tanstack/react-router"
 import { Predicate, Option, Array as Arr } from "effect"
 import { Breadcrumbs } from "@/components/breadcrumbs"
@@ -9,8 +10,6 @@ import {
 } from "@/components/grid-filters"
 import { GridSection } from "@/components/grid-section"
 import { MapsGrid } from "@/components/maps-grid"
-import { getGameByKey } from "@/data/games"
-import { getInteractiveMaps, type InteractiveMap } from "@/data/interactive-map"
 import { LIST_PAGE_CACHE_HEADERS } from "@/utils/constants"
 import { applyFilters, type FilterSpec } from "@/utils/filter-helpers"
 import { encodeInteractiveMap } from "@/utils/rsc-wire"
@@ -22,7 +21,12 @@ export const Route = createFileRoute("/maps/")({
 	loaderDeps: ({ search }) => ({
 		game: search.game,
 	}),
-	loader: ({ deps, context }) => {
+	loader: async ({ deps, context }) => {
+		const [{ getGameByKey }, { getInteractiveMaps }] = await Promise.all([
+			import("../data/games"),
+			import("../data/interactive-map"),
+		])
+
 		const serverUrl = context.serverUrl
 		const title = createSeoTitle("Interactive Maps")
 

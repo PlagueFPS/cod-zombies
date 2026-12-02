@@ -5,7 +5,7 @@ import {
 	MAIN_QUEST_TIME_RANGE_OPEN_END_SLUG,
 	mainQuestMidpointMatchesAnyTimeSlug,
 	mainQuestMidpointMatchesTimeRange,
-} from "@/data/maps"
+} from "@/data/main-quest-filters"
 
 const rangeBySlug = (slug: string) =>
 	Option.getOrUndefined(Arr.findFirst(MAIN_QUEST_TIME_RANGE_FILTERS, r => r.slug === slug))!

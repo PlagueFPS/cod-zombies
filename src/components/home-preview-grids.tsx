@@ -1,17 +1,23 @@
-import type { InteractiveMap } from "@/data/interactive-map"
-import type { MapEntry } from "@/data/maps"
-import type { Relic } from "@/data/relics"
-import type { SideQuest } from "@/data/side-quests"
-import type { Zombie } from "@/data/zombies"
 import { Array as Arr } from "effect"
 import { BestiaryCard } from "@/components/bestiary-card"
 import { MapPreviewCard } from "@/components/map-preview-card"
 import { QuestPreviewCard } from "@/components/quest-preview-card"
 import { RelicCard } from "@/components/relic-card"
-import { isMapQuest } from "@/utils/rsc-wire"
+import {
+	decodeInteractiveMap,
+	decodeQuest,
+	decodeRelic,
+	decodeZombie,
+	isMapQuest,
+	type EncodedInteractiveMap,
+	type EncodedMapEntry,
+	type EncodedRelic,
+	type EncodedSideQuest,
+	type EncodedZombie,
+} from "@/utils/rsc-wire"
 
 interface HomeQuestPreviewGridProps {
-	quests: MapEntry[] | SideQuest[]
+	quests: EncodedMapEntry[] | EncodedSideQuest[]
 }
 
 export function HomeQuestPreviewGrid({ quests }: HomeQuestPreviewGridProps) {
@@ -20,7 +26,7 @@ export function HomeQuestPreviewGrid({ quests }: HomeQuestPreviewGridProps) {
 			{Arr.map(quests, (quest, index) => (
 				<QuestPreviewCard
 					key={quest.id}
-					quest={quest}
+					quest={decodeQuest(quest)}
 					/* React 19 SSR auto-preloads every `loading="eager"` image ahead of CSS.
 					 * Only the first above-the-fold card should compete on the critical path. */
 					priority={index === 0 && isMapQuest(quest)}
@@ -32,42 +38,42 @@ export function HomeQuestPreviewGrid({ quests }: HomeQuestPreviewGridProps) {
 }
 
 interface HomeRelicsPreviewGridProps {
-	relics: Relic[]
+	relics: EncodedRelic[]
 }
 
 export function HomeRelicsPreviewGrid({ relics }: HomeRelicsPreviewGridProps) {
 	return (
 		<div className="grid grid-cols-1 items-center gap-4 sm:grid-cols-2 lg:grid-cols-3">
 			{Arr.map(relics, relic => (
-				<RelicCard key={relic.id} relic={relic} />
+				<RelicCard key={relic.id} relic={decodeRelic(relic)} />
 			))}
 		</div>
 	)
 }
 
 interface HomeBestiaryPreviewGridProps {
-	zombies: Zombie[]
+	zombies: EncodedZombie[]
 }
 
 export function HomeBestiaryPreviewGrid({ zombies }: HomeBestiaryPreviewGridProps) {
 	return (
 		<div className="grid grid-cols-1 items-center gap-4 sm:grid-cols-2 lg:grid-cols-3">
 			{Arr.map(zombies, zombie => (
-				<BestiaryCard key={zombie.id} zombie={zombie} />
+				<BestiaryCard key={zombie.id} zombie={decodeZombie(zombie)} />
 			))}
 		</div>
 	)
 }
 
 interface HomeMapsPreviewGridProps {
-	maps: InteractiveMap[]
+	maps: EncodedInteractiveMap[]
 }
 
 export function HomeMapsPreviewGrid({ maps }: HomeMapsPreviewGridProps) {
 	return (
 		<div className="grid grid-cols-1 items-center gap-10 sm:grid-cols-2 lg:grid-cols-3">
 			{Arr.map(maps, map => (
-				<MapPreviewCard key={map.id} map={map} />
+				<MapPreviewCard key={map.id} map={decodeInteractiveMap(map)} />
 			))}
 		</div>
 	)

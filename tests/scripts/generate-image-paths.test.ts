@@ -127,7 +127,15 @@ describe("generateImagePaths", () => {
 		)
 
 		expect(variantsOut).toContain("'/maps/big.webp': { sourceWidth: 1917, widths: [384, 1200] }")
-		expect(variantsOut).toContain("'/content/map/shot.webp': { sourceWidth: 1773, widths: [1200] }")
+		expect(variantsOut).not.toContain("/content/")
+
+		const contentWidthsOut = readFileSync(
+			join(root, "src", "types", "generated", "content-image-widths.gen.ts"),
+			"utf-8",
+		)
+
+		expect(contentWidthsOut).toContain("'/content/map/shot.webp': 1773")
+		expect(contentWidthsOut).not.toContain("/maps/")
 
 		process.chdir(prevCwd)
 		rmSync(root, { recursive: true, force: true })

@@ -3,6 +3,7 @@ import { createFileRoute, notFound, redirect } from "@tanstack/react-router"
 import { cn } from "cn"
 import { Option, Predicate } from "effect"
 import { Calendar, ChevronLeft, ChevronRight, Clock } from "lucide-react"
+import { lazy, Suspense } from "react"
 import { Breadcrumbs, type Link } from "@/components/breadcrumbs"
 import { CardImageGlow } from "@/components/card-image-glow"
 import { ComingSoonBadge, NewBadge } from "@/components/custom-badges"
@@ -15,17 +16,30 @@ import { QuestPageLoader } from "@/components/quest-page-loader"
 import { ShareButton } from "@/components/share-button"
 import { TableOfContents } from "@/components/table-of-contents"
 import { Badge } from "@/components/ui/badge"
-import { getGameByKey, getGameTitle } from "@/data/games"
-import { getMapByKey, getMapTitle } from "@/data/maps"
+import { getGameByKey } from "@/data/games"
+import { getMapByKey } from "@/data/maps"
 import { mdxComponentQueryOptions, mdxMetaQueryOptions } from "@/data/queries"
 import { getOgImgUrl } from "@/data/server-functions/content"
-import { getAdjacentSideQuests, getSideQuestByKey } from "@/data/side-quests"
 import { type EncodedSideQuest, encodeSideQuest } from "@/utils/rsc-wire"
 import { capitalize, createSeoTitle } from "@/utils/shared-functions"
 import richStyles from "@/rich-text.module.css"
 
+const LazyPending = lazy(() => import("../components/side-quest-pending"))
+
 export const Route = createFileRoute("/side-quests/$gameId/$mapId/$questId")({
 	loader: async ({ params, context }) => {
+		const [
+			{ getGameByKey },
+			{ getMapByKey },
+			{ mdxComponentQueryOptions, mdxMetaQueryOptions },
+			{ getAdjacentSideQuests, getSideQuestByKey },
+		] = await Promise.all([
+			import("../data/games"),
+			import("../data/maps"),
+			import("../data/queries"),
+			import("../data/side-quests"),
+		])
+
 		const quest = getSideQuestByKey(params.questId).pipe(Option.getOrThrowWith(() => notFound()))
 
 		if (quest.state.valueOrUndefined === "Coming Soon") throw notFound()
@@ -323,26 +337,13 @@ function PrevOrNextQuestCard({ quest, prev }: PrevOrNextCard) {
 function SideQuestPending() {
 	const params = Route.useParams()
 
-	const links: Link[] = [
-		{ href: "/side-quests", title: "Side Quests" },
-		{
-			href: "/side-quests",
-			title: getGameTitle(params.gameId),
-			search: { game: params.gameId },
-		},
-		{
-			href: "/side-quests",
-			title: getMapTitle(params.mapId),
-			search: { game: params.gameId, map: params.mapId },
-		},
-		{
-			href: "/side-quests/$gameId/$mapId/$questId",
-			title: capitalize(params.questId),
-			params: { gameId: params.gameId, mapId: params.mapId, questId: params.questId },
-		},
-	]
-
-	return <QuestPageLoader links={links} />
+	return (
+		<Suspense
+			fallback={<QuestPageLoader links={[{ href: "/side-quests", title: "Side Quests" }]} />}
+		>
+			<LazyPending {...params} />
+		</Suspense>
+	)
 }
 
 function SideQuestNotFound() {

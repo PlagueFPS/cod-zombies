@@ -1,8 +1,8 @@
+import type { MainQuestDifficulty } from "@/data/maps"
+import type { RelicType } from "@/data/relics"
 import type { ZombieSpeed, ZombieType } from "@/data/zombies"
 import { pipe, Option, Array as Arr, String as Str, Predicate } from "effect"
-import { MAIN_QUEST_DIFFICULTIES, type MainQuestDifficulty } from "@/data/maps"
-import { RELIC_TYPES, type RelicType } from "@/data/relics"
-import { SITE_TITLE } from "@/utils/constants"
+import { MAIN_QUEST_DIFFICULTIES, RELIC_TYPES, SITE_TITLE } from "@/utils/constants"
 import { dateFrom } from "@/utils/system-time"
 /** Returns true if the href is an internal link (starts with "/") or a fragment link (starts with "#"). */
 
