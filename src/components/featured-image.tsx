@@ -10,9 +10,9 @@ export interface FeaturedImageProps extends Omit<ImageProps, "src"> {
 	/** The featured image source url */
 	featuredImage: ImagePaths
 	/** Optional description to display as a caption below the image */
-	description?: string
+	description?: string | undefined
 	/** Classes to apply to the figure element containing the image */
-	containerClassName?: string
+	containerClassName?: string | undefined
 }
 
 export function FeaturedImage({

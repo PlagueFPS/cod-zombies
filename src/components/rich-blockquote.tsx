@@ -3,7 +3,7 @@ import { Info } from "lucide-react"
 
 interface BlockquoteProps {
 	children: React.ReactNode
-	className?: string
+	className?: string | undefined
 }
 
 export function RichBlockquote({ children, className }: BlockquoteProps) {
