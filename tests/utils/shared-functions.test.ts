@@ -1,6 +1,6 @@
 import { Option, String as Str } from "effect"
 import { afterEach, describe, expect, test, vi } from "vite-plus/test"
-import { MAIN_QUEST_DIFFICULTIES } from "@/data/maps"
+import { MAIN_QUEST_DIFFICULTIES } from "@/utils/constants"
 import {
 	capitalize,
 	compareByOptionalSome,

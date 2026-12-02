@@ -1,3 +1,4 @@
+import type { Relic } from "@/data/relics"
 import { createFileRoute } from "@tanstack/react-router"
 import { Option, Predicate, Array as Arr } from "effect"
 import { Breadcrumbs } from "@/components/breadcrumbs"
@@ -11,14 +12,7 @@ import { GridPagination } from "@/components/grid-pagination"
 import { GridSection } from "@/components/grid-section"
 import { GridSort } from "@/components/grid-sort"
 import { RelicGrid } from "@/components/relic-grid"
-import { getMaps } from "@/data/maps"
-import {
-	getRelics,
-	getRelicSortOptions,
-	relicTypeSearchParam,
-	relicTypeSlug,
-	type Relic,
-} from "@/data/relics"
+import { relicTypeSearchParam, relicTypeSlug } from "@/data/relic-filters"
 import { LIST_PAGE_CACHE_HEADERS } from "@/utils/constants"
 import {
 	applyFilters,
@@ -45,7 +39,12 @@ export const Route = createFileRoute("/relics/")({
 		sort: search.sort,
 		page: search.page ?? 1,
 	}),
-	loader: ({ deps, context }) => {
+	loader: async ({ deps, context }) => {
+		const [{ getMaps }, { getRelics, getRelicSortOptions }] = await Promise.all([
+			import("../data/maps"),
+			import("../data/relics"),
+		])
+
 		const serverUrl = context.serverUrl
 		const title = createSeoTitle("Cursed Relics")
 		const description = "Learn how to unlock the most desired relics in Black Ops 7's Cursed mode."

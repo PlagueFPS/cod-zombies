@@ -1,3 +1,10 @@
+import type {
+	EncodedInteractiveMap,
+	EncodedMapEntry,
+	EncodedRelic,
+	EncodedSideQuest,
+	EncodedZombie,
+} from "@/utils/rsc-wire"
 import { GridSection } from "@/components/grid-section"
 import {
 	HomeBestiaryPreviewGrid,
@@ -5,16 +12,8 @@ import {
 	HomeQuestPreviewGrid,
 	HomeRelicsPreviewGrid,
 } from "@/components/home-preview-grids"
-import { getInteractiveMaps } from "@/data/interactive-map"
-import { getMapsWithMainQuest } from "@/data/maps"
-import { getRelics } from "@/data/relics"
-import { getSideQuests } from "@/data/side-quests"
-import { getZombies } from "@/data/zombies"
-import { HOME_PREVIEW_LIMIT } from "@/utils/constants"
 
-export function MainQuestsSection() {
-	const quests = getMapsWithMainQuest().slice(0, HOME_PREVIEW_LIMIT)
-
+export function MainQuestsSection({ quests }: { quests: EncodedMapEntry[] }) {
 	return (
 		<GridSection title="Main Quests" className="gap-6" viewAllHref="/main-quests">
 			<div className="flex flex-col gap-6">
@@ -27,9 +26,7 @@ export function MainQuestsSection() {
 	)
 }
 
-export function SideQuestsSection() {
-	const quests = getSideQuests().slice(0, HOME_PREVIEW_LIMIT)
-
+export function SideQuestsSection({ quests }: { quests: EncodedSideQuest[] }) {
 	return (
 		<GridSection title="Side Quests" className="gap-6" viewAllHref="/side-quests">
 			<div className="flex flex-col gap-6">
@@ -42,9 +39,7 @@ export function SideQuestsSection() {
 	)
 }
 
-export function RelicsSection() {
-	const relics = getRelics().slice(0, HOME_PREVIEW_LIMIT)
-
+export function RelicsSection({ relics }: { relics: EncodedRelic[] }) {
 	return (
 		<GridSection title="Cursed Relics" className="gap-6" viewAllHref="/relics">
 			<div className="flex flex-col gap-6">
@@ -57,9 +52,7 @@ export function RelicsSection() {
 	)
 }
 
-export function BestiarySection() {
-	const zombies = getZombies().slice(0, HOME_PREVIEW_LIMIT)
-
+export function BestiarySection({ zombies }: { zombies: EncodedZombie[] }) {
 	return (
 		<GridSection title="Bestiary" className="gap-6" viewAllHref="/bestiary">
 			<div className="flex flex-col gap-6">
@@ -73,9 +66,7 @@ export function BestiarySection() {
 	)
 }
 
-export function MapsSection() {
-	const maps = getInteractiveMaps().slice(0, HOME_PREVIEW_LIMIT)
-
+export function MapsSection({ maps }: { maps: EncodedInteractiveMap[] }) {
 	return (
 		<GridSection
 			title="Interactive Maps"

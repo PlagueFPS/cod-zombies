@@ -22,6 +22,7 @@ export function FeaturedImage({
 	containerClassName,
 	loading = "lazy",
 	sources,
+	variants,
 	...rest
 }: FeaturedImageProps) {
 	const { imageLoaded, imageErrored, setImageLoaded, setImageErrored } = useImageState()
@@ -51,6 +52,7 @@ export function FeaturedImage({
 					ref={imageRef}
 					loading={loading}
 					sources={sources}
+					variants={variants}
 					src={featuredImage}
 					onLoad={() => setImageLoaded(true)}
 					onError={() => setImageErrored(true)}

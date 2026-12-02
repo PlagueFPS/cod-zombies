@@ -1,4 +1,5 @@
 import type { Link } from "@/components/breadcrumbs"
+import type { MarkerCategory } from "@/map-configs/markers"
 import { createFileRoute, notFound } from "@tanstack/react-router"
 import { createServerFn } from "@tanstack/react-start"
 import { getCookie, setResponseHeader } from "@tanstack/react-start/server"
@@ -13,12 +14,6 @@ import { RemoveScroll } from "@/components/remove-scroll"
 import SidebarLoader from "@/components/sidebar-loader"
 import { SidebarProvider } from "@/components/ui/sidebar"
 import { MapSettingsProvider } from "@/contexts/interactive-map-settings"
-import {
-	getInteractiveMapByKey,
-	getInteractiveMapConfig,
-	getInteractiveMaps,
-} from "@/data/interactive-map"
-import { categoryHandlers, type MarkerCategory } from "@/map-configs/markers"
 import { encodeInteractiveMap, encodeMapConfig, encodeMapConfigLayer } from "@/utils/rsc-wire"
 import { capitalize, createSeoTitle } from "@/utils/shared-functions"
 import { StandardInteractiveMapSearchParamsSchema } from "@/utils/validation-schemas"
@@ -43,6 +38,11 @@ export const Route = createFileRoute("/maps/$mapId")({
 	// Only the layer picks the data. Other search params must not make a filter change wait for it.
 	loaderDeps: ({ search }) => ({ layer: search.layer }),
 	loader: async ({ params, deps, context }) => {
+		const [
+			{ getInteractiveMapByKey, getInteractiveMapConfig, getInteractiveMaps },
+			{ categoryHandlers },
+		] = await Promise.all([import("../data/interactive-map"), import("../map-configs/markers")])
+
 		const metadata = getInteractiveMapByKey(params.mapId).pipe(
 			Option.getOrThrowWith(() => notFound()),
 		)

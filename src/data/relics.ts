@@ -3,28 +3,15 @@ import type { MapKey } from "@/data/maps"
 import type { ContentState, TimeRange } from "@/types/data"
 import type { RelicsPaths } from "@/types/generated/content-paths.gen"
 import type { RelicsImagePath } from "@/types/generated/image-paths.gen"
-import { HashMap, HashSet, Data, Option, Array as Arr } from "effect"
+import type { RELIC_TYPES } from "@/utils/constants"
+import { HashMap, Data, Option, Array as Arr } from "effect"
 import { type RegistryKeyInput, registryGet, uniqueMap } from "@/data/registry-helpers"
 import { resolveNewContentState } from "@/utils/content-state"
-import { filterSearchParam } from "@/utils/filter-helpers"
-import { getAdjacentItems, slugify, sortDates } from "@/utils/shared-functions"
+import { getAdjacentItems, sortDates } from "@/utils/shared-functions"
 import { nowMillis } from "@/utils/system-time"
-/** Relic types in ascending sort order. */
-
-export const RELIC_TYPES = ["Grim", "Sinister", "Wicked", "Special"] as const
 
 /** Union of all relic types */
 export type RelicType = (typeof RELIC_TYPES)[number]
-
-/** URL slug for a relic type. Same value the listing combobox writes into `type`. */
-export const relicTypeSlug = (type: RelicType) => slugify(type)
-
-/**
- * Type values the relics combobox may write into `?type=`.
- * Unknown slugs are dropped. An empty selection is omitted.
- */
-export const relicTypeSearchParam = (values: Option.Option<readonly string[]>) =>
-	filterSearchParam(HashSet.fromIterable(Arr.map(RELIC_TYPES, relicTypeSlug)), values)
 
 /** The unique identifier for each relic */
 export type RelicKey = Parameters<typeof RELICS.get>[0]
