@@ -1,9 +1,10 @@
 import { Link, type LinkProps, type NavigateOptions, useNavigate } from "@tanstack/react-router"
 import { Predicate } from "effect"
+import { omitUndefined } from "@/utils/omit-undefined"
 
 interface ICustomLink extends LinkProps {
-	className?: string
-	tabIndex?: number
+	className?: string | undefined
+	tabIndex?: number | undefined
 	"aria-disabled"?: React.AriaAttributes["aria-disabled"]
 }
 
@@ -29,7 +30,7 @@ export function CustomLink({
 	const navigate = useNavigate()
 	const isDisabled = isDisabledCustomLink(disabled, ariaDisabled)
 
-	const navigatePayload: NavigateOptions = {
+	const navigatePayload: NavigateOptions = omitUndefined({
 		from: linkProps.from,
 		to: linkProps.to,
 		params: linkProps.params,
@@ -45,7 +46,7 @@ export function CustomLink({
 		ignoreBlocker: linkProps.ignoreBlocker,
 		reloadDocument: linkProps.reloadDocument,
 		hashScrollIntoView: linkProps.hashScrollIntoView,
-	}
+	})
 
 	const handleNavigation = (
 		e: React.MouseEvent<HTMLAnchorElement> | React.KeyboardEvent<HTMLAnchorElement>,

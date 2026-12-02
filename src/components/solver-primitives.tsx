@@ -190,7 +190,7 @@ interface SolverNumberInputProps {
 	onValueChange: (value: string) => void
 	placeholder?: string
 	min?: number
-	max?: number
+	max?: number | undefined
 	step?: number
 	className?: string
 }

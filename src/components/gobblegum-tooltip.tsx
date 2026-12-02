@@ -17,7 +17,7 @@ import { useIsMobile } from "@/hooks/use-mobile"
 
 interface GobblegumTooltipProps {
 	gobblegumKey: RegistryKeyInput<GobblegumKey>
-	game?: RegistryKeyInput<GameKey>
+	game?: RegistryKeyInput<GameKey> | undefined
 }
 
 export default function GobblegumTooltip({ gobblegumKey, game }: GobblegumTooltipProps) {
