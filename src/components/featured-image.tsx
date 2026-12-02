@@ -15,6 +15,9 @@ export interface FeaturedImageProps extends Omit<ImageProps, "src"> {
 	containerClassName?: string
 }
 
+/** Images that finished loading this session. They are in the browser cache, so they appear without a fade. */
+const loadedImages = new Set<string>()
+
 export function FeaturedImage({
 	featuredImage,
 	description,
@@ -30,10 +33,17 @@ export function FeaturedImage({
 	/**
 	 * The browser can finish loading the server-rendered image before React attaches `onLoad`, so read
 	 * `complete` to find out. Loaded images must skip the loader, which shows through transparent ones.
+	 * Only pending images are hidden and faded in, so an image the browser already painted never blinks.
+	 * `Image` reattaches this ref on rerenders, so only set the flag. Clearing it would cut the fade short.
 	 */
-	const imageRef = useCallback((image: HTMLImageElement | null) => {
-		setIsPending(image?.complete === false)
-	}, [])
+	const imageRef = useCallback(
+		(image: HTMLImageElement | null) => {
+			if (image?.complete === false && !loadedImages.has(featuredImage)) setIsPending(true)
+		},
+		[featuredImage],
+	)
+
+	const fadesIn = loading === "lazy" && isPending
 
 	return (
 		<figure
@@ -42,9 +52,7 @@ export function FeaturedImage({
 				containerClassName,
 			)}
 		>
-			{loading === "lazy" && isPending && !imageLoaded && !imageErrored ? (
-				<ImageLoader className="border" />
-			) : null}
+			{fadesIn && !imageLoaded && !imageErrored ? <ImageLoader className="border" /> : null}
 			{!imageErrored ? (
 				<Image
 					{...rest}
@@ -52,10 +60,14 @@ export function FeaturedImage({
 					loading={loading}
 					sources={sources}
 					src={featuredImage}
-					onLoad={() => setImageLoaded(true)}
+					onLoad={() => {
+						loadedImages.add(featuredImage)
+						setImageLoaded(true)
+					}}
 					onError={() => setImageErrored(true)}
 					className={cn(
 						"relative flex aspect-video h-full w-full items-center justify-center",
+						fadesIn && (imageLoaded ? "animate-fade-in" : "opacity-0"),
 						className,
 					)}
 				/>
