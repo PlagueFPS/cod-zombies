@@ -82,7 +82,7 @@ export const mdxComponents: MDXComponents = {
 	),
 	tr: ({ children, ...props }: ComponentPropsWithoutRef<"tr">) => (
 		<TableRow
-			className="text-orange-800 odd:bg-orange-50 hover:bg-orange-100 dark:text-orange-200 dark:odd:bg-muted/10 dark:hover:bg-muted/50"
+			className="in-[tbody]:text-orange-800 in-[tbody]:odd:bg-orange-50 in-[tbody]:hover:bg-orange-100 dark:in-[tbody]:text-orange-200 dark:in-[tbody]:odd:bg-muted/10 dark:in-[tbody]:hover:bg-muted/50"
 			{...props}
 		>
 			{children}

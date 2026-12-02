@@ -4,8 +4,6 @@ import AmmoModTooltip from "@/components/ammo-mod-tooltip"
 import RichImage from "@/components/rich-image"
 import CustomCarousel from "@/components/custom-carousel"
 import YouTubeEmbed from "@/components/youtube-embed"
-import { TableCell } from "@/components/ui/table"
-import { RichTable, RichBodyRow } from "@/components/rich-table"
 
 ## Ravenov Implications
 
@@ -23,17 +21,9 @@ missile silos and take down the **Legion**.
 
 ### Ravenov Implications Recommended Loadouts
 
-<RichTable
-	headerCells={["Start Weapon", "Field Upgrade"]}
-	bodyRows={[
-		<RichBodyRow alternate>
-			<TableCell>M16</TableCell>
-			<TableCell>
-				<FieldUpgradeTooltip fieldUpgradeKey="aether-shroud" />
-			</TableCell>
-		</RichBodyRow>,
-	]}
-/>
+| Start Weapon | Field Upgrade                                           |
+| ------------ | ------------------------------------------------------- |
+| M16          | <FieldUpgradeTooltip fieldUpgradeKey="aether-shroud" /> |
 
 ### Step 1: Tune the Radio
 
@@ -304,17 +294,9 @@ This is the second **Outbreak** main quest where requiem attempts to locate defe
 
 ### Operation Excision Recommended Loadouts
 
-<RichTable
-	headerCells={["Start Weapon", "Field Upgrade"]}
-	bodyRows={[
-		<RichBodyRow alternate>
-			<TableCell>Hauer</TableCell>
-			<TableCell>
-				<FieldUpgradeTooltip fieldUpgradeKey="aether-shroud" />
-			</TableCell>
-		</RichBodyRow>,
-	]}
-/>
+| Start Weapon | Field Upgrade                                           |
+| ------------ | ------------------------------------------------------- |
+| Hauer        | <FieldUpgradeTooltip fieldUpgradeKey="aether-shroud" /> |
 
 ### Step 1: Chain the Red Rifts
 

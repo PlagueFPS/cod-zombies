@@ -1,12 +1,10 @@
 import RichImage from "@/components/rich-image"
 import CustomCarousel from "@/components/custom-carousel"
-import GobbleGumTooltip from "@/components/gobblegum-tooltip"
-import YoutubeEmbed from "@/components/youtube-embed"
+import GobblegumTooltip from "@/components/gobblegum-tooltip"
+import YouTubeEmbed from "@/components/youtube-embed"
 import AmmoModTooltip from "@/components/ammo-mod-tooltip"
 import FieldUpgradeTooltip from "@/components/field-upgrade-tooltip"
 import ZombieTooltip from "@/components/zombie-tooltip"
-import { TableCell } from "@/components/ui/table"
-import { RichTable, RichBodyRow } from "@/components/rich-table"
 import WeaponBuildTooltip from "@/components/weapon-build-tooltip"
 import PerkTooltip from "@/components/perk-tooltip"
 import TerminusCode from "@/components/terminus-code"
@@ -18,83 +16,24 @@ The main quest for **Terminus** is **No Mo' Modi**. The goal of our **Requiem Cr
 ## Requirements
 
 This main quest can be done with any number of players. The only requirement is to obtain or build the [DRI-11 Beamsmasher](#building-the-dri-11-beamsmasher). If you don't want
-to build the weapon, you can obtain it from the box normally or with the <GobbleGumTooltip gobblegumKey='wonderbar' /> GobbleGum.
+to build the weapon, you can obtain it from the box normally or with the <GobblegumTooltip gobblegumKey='wonderbar' /> GobbleGum.
 
 ## Recommended Loadouts
 
-<RichTable
-	headerCells={["Start Weapon", "Field Upgrade", "Tactical", "Lethal"]}
-	bodyRows={[
-		<RichBodyRow alternate>
-			<TableCell>
-				<WeaponBuildTooltip weaponBuildKey="maelstrom-reckoning" />
-			</TableCell>
-			<TableCell>
-				<FieldUpgradeTooltip fieldUpgradeKey="aether-shroud" game="black-ops-6" />
-			</TableCell>
-			<TableCell>Decoy</TableCell>
-			<TableCell>Molotov</TableCell>
-		</RichBodyRow>,
-		<RichBodyRow>
-			<TableCell>
-				<WeaponBuildTooltip weaponBuildKey="grekhova-akimbo" />
-			</TableCell>
-			<TableCell>
-				<FieldUpgradeTooltip fieldUpgradeKey="aether-shroud" game="black-ops-6" />
-			</TableCell>
-			<TableCell>Decoy</TableCell>
-			<TableCell>Molotov</TableCell>
-		</RichBodyRow>,
-	]}
-/>
+| Start Weapon                                                | Field Upgrade                                                              | Tactical | Lethal  |
+| ----------------------------------------------------------- | -------------------------------------------------------------------------- | -------- | ------- |
+| <WeaponBuildTooltip weaponBuildKey="maelstrom-reckoning" /> | <FieldUpgradeTooltip fieldUpgradeKey="aether-shroud" game="black-ops-6" /> | Decoy    | Molotov |
+| <WeaponBuildTooltip weaponBuildKey="grekhova-akimbo" />     | <FieldUpgradeTooltip fieldUpgradeKey="aether-shroud" game="black-ops-6" /> | Decoy    | Molotov |
 
 ## Recommended GobbleGums
 
-<RichTable
-	headerCells={["Solo GobbleGums", "Co-op GobbleGums"]}
-	bodyRows={[
-		<RichBodyRow alternate>
-			<TableCell>
-				<GobbleGumTooltip gobblegumKey="shields-up" />
-			</TableCell>
-			<TableCell>
-				<GobbleGumTooltip gobblegumKey="shields-up" />
-			</TableCell>
-		</RichBodyRow>,
-		<RichBodyRow>
-			<TableCell>
-				<GobbleGumTooltip gobblegumKey="wonderbar" />
-			</TableCell>
-			<TableCell>
-				<GobbleGumTooltip gobblegumKey="wonderbar" />
-			</TableCell>
-		</RichBodyRow>,
-		<RichBodyRow alternate>
-			<TableCell>
-				<GobbleGumTooltip gobblegumKey="anywhere-but-here" game="black-ops-6" />
-			</TableCell>
-			<TableCell>
-				<GobbleGumTooltip gobblegumKey="near-death-experience" game="black-ops-6" />
-			</TableCell>
-		</RichBodyRow>,
-		<RichBodyRow>
-			<TableCell>
-				<GobbleGumTooltip gobblegumKey="idle-eyes" game="black-ops-6" />
-			</TableCell>
-			<TableCell>
-				<GobbleGumTooltip gobblegumKey="idle-eyes" game="black-ops-6" />
-			</TableCell>
-		</RichBodyRow>,
-		<RichBodyRow alternate>
-			<TableCell>
-				<GobbleGumTooltip gobblegumKey="kill-joy" />
-			</TableCell>
-			<TableCell>
-				<GobbleGumTooltip gobblegumKey="profit-sharing" />
-			</TableCell>
-		</RichBodyRow>,
-	]}
-/>
+| Solo GobbleGums                                                          | Co-op GobbleGums                                                             |
+| ------------------------------------------------------------------------ | ---------------------------------------------------------------------------- |
+| <GobblegumTooltip gobblegumKey="shields-up" />                           | <GobblegumTooltip gobblegumKey="shields-up" />                               |
+| <GobblegumTooltip gobblegumKey="wonderbar" />                            | <GobblegumTooltip gobblegumKey="wonderbar" />                                |
+| <GobblegumTooltip gobblegumKey="anywhere-but-here" game="black-ops-6" /> | <GobblegumTooltip gobblegumKey="near-death-experience" game="black-ops-6" /> |
+| <GobblegumTooltip gobblegumKey="idle-eyes" game="black-ops-6" />         | <GobblegumTooltip gobblegumKey="idle-eyes" game="black-ops-6" />             |
+| <GobblegumTooltip gobblegumKey="kill-joy" />                             | <GobblegumTooltip gobblegumKey="profit-sharing" />                           |
 
 > This main quest can be done without any **GobbleGums** so do not feel like these are required in any way to complete the quest, these are only recommended to help quicken the
 > experience and/or help you survive during critical steps.
@@ -363,7 +302,7 @@ Once all bombs have been defused, you have completed this step and are highly re
 all perks, max rarity, **Mutant Injection**, **Chopper Gunners**, and **Tier III Armor** are all recommended for this boss fight, especially if you are solo.
 
 > There is an ammo crate in the boss arena which is why we do not recommend the **Ray Gun** as your main damage weapon as ammo for that weapon is 10k points.
-> Armor is also very important so the <GobbleGumTooltip gobblegumKey='shields-up' /> GobbleGum is also recommended.
+> Armor is also very important so the <GobblegumTooltip gobblegumKey='shields-up' /> GobbleGum is also recommended.
 
 ## Step 4: Defeat Patient 13
 
@@ -437,8 +376,8 @@ Congratulations! You have beaten the **Terminus** main quest: **No Mo' Modi**.
 
 ### Solo Guide by CodeNamePizza
 
-<YoutubeEmbed videoLink="https://www.youtube.com/watch?v=oKylKtfLMmM" />
+<YouTubeEmbed videoLink="https://www.youtube.com/watch?v=oKylKtfLMmM" />
 
 ### Co-op Guide by MrRoflWaffles
 
-<YoutubeEmbed videoLink="https://www.youtube.com/watch?v=tI9dwinLua0" />
+<YouTubeEmbed videoLink="https://www.youtube.com/watch?v=tI9dwinLua0" />
