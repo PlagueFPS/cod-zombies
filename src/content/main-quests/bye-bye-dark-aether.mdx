@@ -1,12 +1,10 @@
 import WeaponBuildTooltip from "@/components/weapon-build-tooltip"
 import FieldUpgradeTooltip from "@/components/field-upgrade-tooltip"
 import ZombieTooltip from "@/components/zombie-tooltip"
-import YoutubeEmbed from "@/components/youtube-embed"
+import YouTubeEmbed from "@/components/youtube-embed"
 import RichImage from "@/components/rich-image"
 import CustomCarousel from "@/components/custom-carousel"
-import { TableCell } from "@/components/ui/table"
-import { RichTable, RichBodyRow } from "@/components/rich-table"
-import GobbleGumTooltip from "@/components/gobblegum-tooltip"
+import GobblegumTooltip from "@/components/gobblegum-tooltip"
 
 ## Bye-Bye, Dark Aether
 
@@ -21,82 +19,23 @@ This main quest can be done with any number of players. The only requirement is 
 
 ## Recommended Loadouts
 
-<RichTable
-	headerCells={["Start Weapon", "Field Upgrade", "Tactical", "Lethal"]}
-	bodyRows={[
-		<RichBodyRow alternate>
-			<TableCell>
-				<WeaponBuildTooltip weaponBuildKey="maelstrom-reckoning" />
-			</TableCell>
-			<TableCell>
-				<FieldUpgradeTooltip fieldUpgradeKey="aether-shroud" game="black-ops-6" />
-			</TableCell>
-			<TableCell>Decoy</TableCell>
-			<TableCell>Molotov</TableCell>
-		</RichBodyRow>,
-		<RichBodyRow>
-			<TableCell>
-				<WeaponBuildTooltip weaponBuildKey="grekhova-akimbo" />
-			</TableCell>
-			<TableCell>
-				<FieldUpgradeTooltip fieldUpgradeKey="aether-shroud" game="black-ops-6" />
-			</TableCell>
-			<TableCell>Decoy</TableCell>
-			<TableCell>Molotov</TableCell>
-		</RichBodyRow>,
-	]}
-/>
+| Start Weapon                                                | Field Upgrade                                                              | Tactical | Lethal  |
+| ----------------------------------------------------------- | -------------------------------------------------------------------------- | -------- | ------- |
+| <WeaponBuildTooltip weaponBuildKey="maelstrom-reckoning" /> | <FieldUpgradeTooltip fieldUpgradeKey="aether-shroud" game="black-ops-6" /> | Decoy    | Molotov |
+| <WeaponBuildTooltip weaponBuildKey="grekhova-akimbo" />     | <FieldUpgradeTooltip fieldUpgradeKey="aether-shroud" game="black-ops-6" /> | Decoy    | Molotov |
 
 > <FieldUpgradeTooltip fieldUpgradeKey="frenzied-guard" game="black-ops-6" /> is also just as fine
 > for this main quest, so choose which ever you like more.
 
 ## Recommended GobbleGums
 
-<RichTable
-	headerCells={["Solo GobbleGums", "Co-op GobbleGums"]}
-	bodyRows={[
-		<RichBodyRow alternate>
-			<TableCell>
-				<GobbleGumTooltip gobblegumKey="shields-up" />
-			</TableCell>
-			<TableCell>
-				<GobbleGumTooltip gobblegumKey="shields-up" />
-			</TableCell>
-		</RichBodyRow>,
-		<RichBodyRow>
-			<TableCell>
-				<GobbleGumTooltip gobblegumKey="power-keg" />
-			</TableCell>
-			<TableCell>
-				<GobbleGumTooltip gobblegumKey="wonderbar" />
-			</TableCell>
-		</RichBodyRow>,
-		<RichBodyRow alternate>
-			<TableCell>
-				<GobbleGumTooltip gobblegumKey="anywhere-but-here" game="black-ops-6" />
-			</TableCell>
-			<TableCell>
-				<GobbleGumTooltip gobblegumKey="near-death-experience" game="black-ops-6" />
-			</TableCell>
-		</RichBodyRow>,
-		<RichBodyRow>
-			<TableCell>
-				<GobbleGumTooltip gobblegumKey="arsenal-accelerator" game="black-ops-6" />
-			</TableCell>
-			<TableCell>
-				<GobbleGumTooltip gobblegumKey="profit-sharing" />
-			</TableCell>
-		</RichBodyRow>,
-		<RichBodyRow alternate>
-			<TableCell>
-				<GobbleGumTooltip gobblegumKey="kill-joy" />
-			</TableCell>
-			<TableCell>
-				<GobbleGumTooltip gobblegumKey="kill-joy" />
-			</TableCell>
-		</RichBodyRow>,
-	]}
-/>
+| Solo GobbleGums                                                            | Co-op GobbleGums                                                             |
+| -------------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| <GobblegumTooltip gobblegumKey="shields-up" />                             | <GobblegumTooltip gobblegumKey="shields-up" />                               |
+| <GobblegumTooltip gobblegumKey="power-keg" />                              | <GobblegumTooltip gobblegumKey="wonderbar" />                                |
+| <GobblegumTooltip gobblegumKey="anywhere-but-here" game="black-ops-6" />   | <GobblegumTooltip gobblegumKey="near-death-experience" game="black-ops-6" /> |
+| <GobblegumTooltip gobblegumKey="arsenal-accelerator" game="black-ops-6" /> | <GobblegumTooltip gobblegumKey="profit-sharing" />                           |
+| <GobblegumTooltip gobblegumKey="kill-joy" />                               | <GobblegumTooltip gobblegumKey="kill-joy" />                                 |
 
 > This main quest can be done without any **GobbleGums** so do not feel like these are required in any way to complete the quest, these are only recommended to help
 > quicken the experience and/or help you survive during critical steps.
@@ -347,8 +286,8 @@ Congratulations! You have beaten the **Liberty Falls** main quest: **Bye-Bye, Da
 
 ### Solo Guide by CodeNamePizza
 
-<YoutubeEmbed videoLink="https://www.youtube.com/watch?v=tI7WboB4hUo" />
+<YouTubeEmbed videoLink="https://www.youtube.com/watch?v=tI7WboB4hUo" />
 
 ### Co-op Guide by MrRoflWaffles
 
-<YoutubeEmbed videoLink="https://www.youtube.com/watch?v=iNSPFb5AIz8" />
+<YouTubeEmbed videoLink="https://www.youtube.com/watch?v=iNSPFb5AIz8" />

@@ -52,3 +52,22 @@ release. Add a tool name to select part of the graph. For example, run
 ## Imports
 
 Use the `@/*` alias from `tsconfig.json` for imports inside the repo. The alias points at `./src/*`. Import `cn` from the `cn` package. In `import.meta.glob` and in dynamic `import()`, use `./` or `../`. Vite resolves those strings itself. An `@/` path in them breaks the build.
+
+## Guide Dates
+
+A guide's "last updated" date is the time of the newest commit that edited its `.mdx` file. `scripts/generate-last-modified.ts` writes these dates to `src/data/last-modified.json`. The `update-last-modified.yml` workflow runs it on PRs that touch guides. Do not edit the JSON by hand.
+
+When a change edits guides without changing what they say, such as formatting or renaming a component, put `[skip dates]` in two places:
+
+1. **The subject of each commit** that edits guides. The marker has no effect in the commit body.
+2. **The PR title.** Squash merges keep only the title. Without the marker there, every edited guide gets a new date after the merge.
+
+Leave the marker out when a PR changes what any guide says, because it applies to every edit in the commit. Put those changes in a separate PR. Added and renamed files always get the commit's date.
+
+## UI Changes
+
+For any change that alters how the UI looks, provide before and after screenshots. Show them in your reply, and add them to the PR description if you can upload images. If you cannot, list their file paths in your reply.
+
+- Capture "before" from the PR's base commit and "after" from your change. Use the same page, viewport, theme, and state for both.
+- Include desktop and mobile widths, plus each theme or state the change affects.
+- If one shared change affects many pages, capture a representative sample and say which pages you left out.

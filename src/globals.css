@@ -1,5 +1,6 @@
 @import "tailwindcss";
 @import "tw-animate-css";
+@import "./typeset.css";
 
 /*
  * English-first site: ship only the Latin variable face on the critical path.

@@ -2,11 +2,9 @@ import FieldUpgradeTooltip from "@/components/field-upgrade-tooltip"
 import ZombieTooltip from "@/components/zombie-tooltip"
 import PerkTooltip from "@/components/perk-tooltip"
 import AmmoModTooltip from "@/components/ammo-mod-tooltip"
-import YoutubeEmbed from "@/components/youtube-embed"
+import YouTubeEmbed from "@/components/youtube-embed"
 import RichImage from "@/components/rich-image"
 import CustomCarousel from "@/components/custom-carousel"
-import { TableCell } from "@/components/ui/table"
-import { RichTable, RichBodyRow } from "@/components/rich-table"
 
 ## Tin Man Heart
 
@@ -27,17 +25,9 @@ This quest can be completed with any number of players, but requires players to 
 
 ## Recommended Loadouts
 
-<RichTable
-	headerCells={["Start Weapon", "Field Upgrade"]}
-	bodyRows={[
-		<RichBodyRow alternate>
-			<TableCell>Hauer</TableCell>
-			<TableCell>
-				<FieldUpgradeTooltip fieldUpgradeKey="ring-of-fire" />
-			</TableCell>
-		</RichBodyRow>,
-	]}
-/>
+| Start Weapon | Field Upgrade                                          |
+| ------------ | ------------------------------------------------------ |
+| Hauer        | <FieldUpgradeTooltip fieldUpgradeKey="ring-of-fire" /> |
 
 ## Step 1: Access the Lab
 
@@ -313,10 +303,7 @@ the sides of the zipline, quickly repeat this for the other **Corrupted Uranium*
 	caption="Korber Rooftop to Destroyed Penthouse Zipline"
 />
 
-> Keep in mind you have **5-minutes** to do all of this, which should be more than enough time if you have
-
-<PerkTooltip perkKey="stamin-up" game="black-ops-cold-war" /> and are always using the **Military
-Tent** workbench.
+> Keep in mind you have **5-minutes** to do all of this, which should be more than enough time if you have <PerkTooltip perkKey="stamin-up" game="black-ops-cold-war" /> and are always using the **Military Tent** workbench.
 
 Once both **Uranium Devices** have been placed on each side of the zipline, they should propel toward each other and collide, dropping a **Cleansed Rock** on the ground below their collision.
 Pick up this rock and insert it into the Warhead at the **Conversion Unit** inside the **Endstation Lab**.
@@ -398,10 +385,7 @@ that she cannot see you by hiding behind something.
 	caption="Wipe Attack Screen Effect"
 />
 
-> This is a wipe mechanic, if you do not break line of sight with her, this attack will instantly down you, unless you have **Tier V**
-
-<PerkTooltip perkKey="juggernog" game="black-ops-cold-war" /> with armor. Not a game ender unless
-you do not have self revives or teammates to revive you.
+> This is a wipe mechanic, if you do not break line of sight with her, this attack will instantly down you, unless you have **Tier V** <PerkTooltip perkKey="juggernog" game="black-ops-cold-war" /> with armor. Not a game ender unless you do not have self revives or teammates to revive you.
 
 ### Phase 1
 
@@ -457,8 +441,8 @@ Congratulations! You have beaten the **Mauer der Toten** main quest: **Tin Man H
 
 ### Solo Guide by NoahJ456
 
-<YoutubeEmbed videoLink="https://www.youtube.com/watch?v=TMdYt0RjveU" />
+<YouTubeEmbed videoLink="https://www.youtube.com/watch?v=TMdYt0RjveU" />
 
 ### Co-op Guide by MrRoflWaffles
 
-<YoutubeEmbed videoLink="https://www.youtube.com/watch?v=KLHziC8D428" />
+<YouTubeEmbed videoLink="https://www.youtube.com/watch?v=KLHziC8D428" />

@@ -17,7 +17,7 @@ function HeadingLink({
 	return (
 		<CustomLink
 			hash={id}
-			className="group flex w-fit items-center justify-center gap-4 transition-all hover:text-primary"
+			className="group flex w-fit items-center justify-center gap-4 no-underline transition-all hover:text-primary"
 		>
 			<span>{children}</span>
 			<span className="hidden shrink-0 text-primary transition-all group-hover:block">
@@ -60,7 +60,10 @@ export function Heading4({ id, className, children }: HeadingProps) {
 	return (
 		<h4
 			id={id}
-			className={cn("my-4 scroll-m-36 text-lg font-semibold md:text-xl lg:text-2xl", className)}
+			className={cn(
+				"mt-8 mb-4 scroll-m-36 text-lg font-semibold md:text-xl lg:text-2xl",
+				className,
+			)}
 		>
 			<HeadingLink id={id} iconClassName="h-4 w-4">
 				{children}

@@ -1,11 +1,9 @@
 import FieldUpgradeTooltip from "@/components/field-upgrade-tooltip"
 import PerkTooltip from "@/components/perk-tooltip"
 import ZombieTooltip from "@/components/zombie-tooltip"
-import YoutubeEmbed from "@/components/youtube-embed"
+import YouTubeEmbed from "@/components/youtube-embed"
 import RichImage from "@/components/rich-image"
 import CustomCarousel from "@/components/custom-carousel"
-import { TableCell } from "@/components/ui/table"
-import { RichTable, RichBodyRow } from "@/components/rich-table"
 
 ## Maxis Potential
 
@@ -20,23 +18,10 @@ This main quest can be completed with any number of players but requires you to 
 
 ## Recommended Loadouts
 
-<RichTable
-	headerCells={["Start Weapon", "Field Upgrade"]}
-	bodyRows={[
-		<RichBodyRow alternate>
-			<TableCell>Hauer</TableCell>
-			<TableCell>
-				<FieldUpgradeTooltip fieldUpgradeKey="ring-of-fire" />
-			</TableCell>
-		</RichBodyRow>,
-		<RichBodyRow>
-			<TableCell>Gallo</TableCell>
-			<TableCell>
-				<FieldUpgradeTooltip fieldUpgradeKey="aether-shroud" />
-			</TableCell>
-		</RichBodyRow>,
-	]}
-/>
+| Start Weapon | Field Upgrade                                           |
+| ------------ | ------------------------------------------------------- |
+| Hauer        | <FieldUpgradeTooltip fieldUpgradeKey="ring-of-fire" />  |
+| Gallo        | <FieldUpgradeTooltip fieldUpgradeKey="aether-shroud" /> |
 
 > <FieldUpgradeTooltip fieldUpgradeKey="ring-of-fire" /> is recommended only for the boss fight to
 > help you do maximum damage to the boss. If you want a safer approach, I recommend taking
@@ -111,11 +96,7 @@ the round once you have successfully extracted a memory.
 	caption="Correct Memory (Brahm, Sokolov, or Zhabin)"
 />
 
-> If you accidentally killed a <ZombieTooltip zombieKey='mimic' /> while trying to get it to low health, you'll need to end the current round to try again. If you captured the correct
-
-<ZombieTooltip zombieKey="mimic" />, the dialogue should be from either **Sokolov**, **Brahm**, or
-**Zhabin**, if your subtitles don't show any of these names when the dialogue is playing you
-captured the wrong <ZombieTooltip zombieKey="mimic" />.
+> If you accidentally killed a <ZombieTooltip zombieKey='mimic' /> while trying to get it to low health, you'll need to end the current round to try again. If you captured the correct <ZombieTooltip zombieKey="mimic" />, the dialogue should be from either **Sokolov**, **Brahm**, or **Zhabin**, if your subtitles don't show any of these names when the dialogue is playing you captured the wrong <ZombieTooltip zombieKey="mimic" />.
 
 ## Step 3: Create the Breach
 
@@ -229,11 +210,7 @@ you just train the zombies around, wait for the <ZombieTooltip zombieKey='orda' 
 
 <ZombieTooltip zombieKey="orda" /> has been defeated.
 
-> If you are using <FieldUpgradeTooltip fieldUpgradeKey='ring-of-fire' />, throw a **Monkey Bomb** or a **Decoy Grenade** while doing damage and activate the
-
-<FieldUpgradeTooltip fieldUpgradeKey="ring-of-fire" /> to unleash maximum damage on the boss. There
-is no time limit and you have the **Pack-a-Punch**, **Armor Station** and **Wunderfizz** machines in
-the area for you to use.
+> If you are using <FieldUpgradeTooltip fieldUpgradeKey='ring-of-fire' />, throw a **Monkey Bomb** or a **Decoy Grenade** while doing damage and activate the <FieldUpgradeTooltip fieldUpgradeKey="ring-of-fire" /> to unleash maximum damage on the boss. There is no time limit and you have the **Pack-a-Punch**, **Armor Station** and **Wunderfizz** machines in the area for you to use.
 
 <RichImage image="/content/firebase-z/firebase-z-ending.webp" caption="Ending Cutscene" />
 
@@ -243,8 +220,8 @@ Congratulations! You have beaten the **Firebase Z** main quest: **Maxis Potentia
 
 ### Solo Guide by CodeNamePizza
 
-<YoutubeEmbed videoLink="https://www.youtube.com/watch?v=otHvlOhRd-I" />
+<YouTubeEmbed videoLink="https://www.youtube.com/watch?v=otHvlOhRd-I" />
 
 ### Co-op Guide by NoahJ456
 
-<YoutubeEmbed videoLink="https://www.youtube.com/watch?v=HgN6lRcp-rA" />
+<YouTubeEmbed videoLink="https://www.youtube.com/watch?v=HgN6lRcp-rA" />

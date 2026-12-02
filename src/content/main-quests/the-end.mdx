@@ -1,8 +1,6 @@
 import PerkTooltip from "@/components/perk-tooltip"
 import ZombieTooltip from "@/components/zombie-tooltip"
 import FateAndFortuneCardTooltip from "@/components/fate-and-fortune-card-tooltip"
-import { RichTable, RichBodyRow } from "@/components/rich-table"
-import { TableCell } from "@/components/ui/table"
 import RichImage from "@/components/rich-image"
 import CustomCarousel from "@/components/custom-carousel"
 import TbfbDiskPuzzle from "@/components/tbfb-disk-puzzle"
@@ -25,43 +23,12 @@ setup.
 
 ## Recommended Fate & Fortune Cards
 
-<RichTable
-	headerCells={["Fate", "Fortune"]}
-	bodyRows={[
-		<RichBodyRow alternate>
-			<TableCell>
-				<FateAndFortuneCardTooltip cardKey="five-second-muscle" />
-			</TableCell>
-			<TableCell>
-				<FateAndFortuneCardTooltip cardKey="perk-insured" />
-			</TableCell>
-		</RichBodyRow>,
-		<RichBodyRow>
-			<TableCell>
-				<FateAndFortuneCardTooltip cardKey="best-for-last" />
-			</TableCell>
-			<TableCell>
-				<FateAndFortuneCardTooltip cardKey="raining-bullets" />
-			</TableCell>
-		</RichBodyRow>,
-		<RichBodyRow alternate>
-			<TableCell>
-				<FateAndFortuneCardTooltip cardKey="nade-party" />
-			</TableCell>
-			<TableCell>
-				<FateAndFortuneCardTooltip cardKey="explosive-touch" />
-			</TableCell>
-		</RichBodyRow>,
-		<RichBodyRow>
-			<TableCell>
-				<FateAndFortuneCardTooltip cardKey="scoped-dollars" />
-			</TableCell>
-			<TableCell>
-				<FateAndFortuneCardTooltip cardKey="all-the-ammos" />
-			</TableCell>
-		</RichBodyRow>,
-	]}
-/>
+| Fate                                                       | Fortune                                                 |
+| ---------------------------------------------------------- | ------------------------------------------------------- |
+| <FateAndFortuneCardTooltip cardKey="five-second-muscle" /> | <FateAndFortuneCardTooltip cardKey="perk-insured" />    |
+| <FateAndFortuneCardTooltip cardKey="best-for-last" />      | <FateAndFortuneCardTooltip cardKey="raining-bullets" /> |
+| <FateAndFortuneCardTooltip cardKey="nade-party" />         | <FateAndFortuneCardTooltip cardKey="explosive-touch" /> |
+| <FateAndFortuneCardTooltip cardKey="scoped-dollars" />     | <FateAndFortuneCardTooltip cardKey="all-the-ammos" />   |
 
 > These **Fate and Fortune Cards** are just a recommendation and not required to complete this main quest, only to make things quicker and/or easier throughout the quest.
 >

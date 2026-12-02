@@ -54,6 +54,46 @@ R100\tsrc/content/maps/old.mdx\tsrc/content/maps/new.mdx
 		expect(result["maps/new.mdx"]?.lastModified).toBe(1600000000000)
 	})
 
+	test("keeps the previous date when the newest commit is marked to skip dates", async () => {
+		const all = MutableHashSet.empty<string>()
+		MutableHashSet.add(all, "/repo/src/content/maps/foo.mdx")
+		MutableHashSet.add(all, "/repo/src/content/maps/bar.mdx")
+
+		const git = `1700000000\trefactor: format guides [skip dates] (#1)
+
+M\tsrc/content/maps/foo.mdx
+1650000000\tfix: correct a step in bar
+
+M\tsrc/content/maps/bar.mdx
+1600000000\tfeat: add foo and bar
+
+A\tsrc/content/maps/foo.mdx
+A\tsrc/content/maps/bar.mdx
+`
+
+		const program = parseGitBatchOutput(git, all, "/repo").pipe(Effect.provide(testLayer))
+		const result = expectExitSuccess(await Effect.runPromiseExit(program))
+		expect(result["maps/foo.mdx"]?.lastModified).toBe(1600000000000)
+		expect(result["maps/bar.mdx"]?.lastModified).toBe(1650000000000)
+	})
+
+	test("dates added and renamed files from a commit marked to skip dates", async () => {
+		const all = MutableHashSet.empty<string>()
+		MutableHashSet.add(all, "/repo/src/content/maps/added.mdx")
+		MutableHashSet.add(all, "/repo/src/content/maps/new.mdx")
+
+		const git = `1700000000\trefactor: move guides [skip dates]
+
+A\tsrc/content/maps/added.mdx
+R100\tsrc/content/maps/old.mdx\tsrc/content/maps/new.mdx
+`
+
+		const program = parseGitBatchOutput(git, all, "/repo").pipe(Effect.provide(testLayer))
+		const result = expectExitSuccess(await Effect.runPromiseExit(program))
+		expect(result["maps/added.mdx"]?.lastModified).toBe(1700000000000)
+		expect(result["maps/new.mdx"]?.lastModified).toBe(1700000000000)
+	})
+
 	test("uses current date for files missing from git history", async () => {
 		vi.useFakeTimers()
 		const fixed = dateFrom("2025-03-15T10:00:00.000Z")

@@ -114,7 +114,7 @@ function SideQuestGuide() {
 			<div className="mx-auto flex w-svw flex-col items-center justify-start xl:mx-4">
 				<div className="flex w-full flex-col xl:flex-row-reverse">
 					<TableOfContents headings={meta.headings} />
-					<article className="flex w-full flex-col items-center justify-center">
+					<article className="flex w-full min-w-0 flex-col items-center justify-center">
 						<div className="relative mt-16 w-full xl:mt-8">
 							<div className="pointer-events-none absolute top-4 right-0 left-0 mx-auto hidden aspect-video w-full max-w-7xl sm:dark:block">
 								<CardImageGlow src={map.image} className="opacity-35 blur-3xl" />
@@ -197,7 +197,11 @@ function SideQuestGuide() {
 						</div>
 						<div
 							id="body"
-							className={cn("relative mx-auto w-full max-w-[80ch] px-4", richStyles.body)}
+							className={cn(
+								"typeset relative mx-auto w-full max-w-6xl px-4",
+								richStyles.body,
+								richStyles.guide,
+							)}
 						>
 							<MdxContent Component={component.Component} />
 						</div>
