@@ -180,12 +180,8 @@ function SideQuestGuide() {
 								</h2>
 								<div className="flex w-fit items-center justify-center gap-4">
 									{quest.state === "New" ? <NewBadge /> : null}
-									<Badge className="badge-primary-gradient dark:dark-badge-primary-gradient">
-										{map.title}
-									</Badge>
-									<Badge className="badge-primary-gradient dark:dark-badge-primary-gradient">
-										{game.title}
-									</Badge>
+									<Badge tone="map">{map.title}</Badge>
+									<Badge tone="brand">{game.title}</Badge>
 								</div>
 							</div>
 							<div className="flex items-center justify-between text-sm text-muted-foreground">
@@ -277,12 +273,8 @@ function PrevOrNextQuestCard({ quest, prev }: PrevOrNextCard) {
 					className={cn("absolute top-2 right-2 z-50 flex w-fit items-center justify-center gap-1")}
 				>
 					{isComingSoon ? <ComingSoonBadge /> : quest.state === "New" ? <NewBadge /> : null}
-					<Badge className="badge-primary-gradient dark:dark-badge-primary-gradient">
-						{map.title}
-					</Badge>
-					<Badge className="badge-primary-gradient dark:dark-badge-primary-gradient">
-						{game.title}
-					</Badge>
+					<Badge tone="map">{map.title}</Badge>
+					<Badge tone="brand">{game.title}</Badge>
 				</div>
 				<CardImageGlow src={map.image} className="scale-110 opacity-35" />
 				<div className="relative z-20 flex h-full w-full max-w-sm items-center justify-center overflow-hidden rounded-lg">

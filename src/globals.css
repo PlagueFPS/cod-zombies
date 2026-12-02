@@ -56,8 +56,6 @@
 		--sidebar-ring: oklch(0.708 0 0);
 
 		--tooltip-foreground: var(--brand-700);
-		--major-augment: var(--color-sky-600);
-		--major-augment-foreground: var(--color-sky-700);
 		--blockquote-foreground: var(--brand-700);
 	}
 
@@ -95,12 +93,10 @@
 		--sidebar-ring: oklch(0.556 0 0);
 
 		--tooltip-foreground: var(--brand-200);
-		--major-augment: var(--color-sky-300);
-		--major-augment-foreground: var(--color-sky-200);
 		--blockquote-foreground: var(--brand-300);
 	}
 
-	/* Game, status, and title tones. `--<tone>` is the accent for borders, rings, glows, and icons; `--<tone>-foreground` is for text. Brand also has `surface` and `border` for callouts. */
+	/* Game, status, and title tones. `--<tone>` is the accent for borders, rings, glows, and icons; `--<tone>-foreground` is for text. Brand also has `surface` and `border` for callouts. Tones that badges use also have `badge-from`, `badge-to`, and `badge-border` for the `badge-<tone>` utility. */
 	:root {
 		/* The current title's palette. Swap these to retheme the site. */
 		--brand-50: var(--color-orange-50);
@@ -119,52 +115,131 @@
 		--brand-foreground: var(--brand-700);
 		--brand-surface: color-mix(in oklab, var(--brand-100) 20%, transparent);
 		--brand-border: var(--brand-200);
+		--brand-badge-from: var(--brand-100);
+		--brand-badge-to: var(--brand-200);
+		--brand-badge-border: var(--brand-400);
+		--map: var(--color-blue-600);
+		--map-foreground: var(--color-blue-700);
+		--map-badge-from: var(--color-blue-100);
+		--map-badge-to: var(--color-blue-200);
+		--map-badge-border: var(--color-blue-400);
 		--tier-common: var(--color-gray-600);
 		--tier-common-foreground: var(--color-gray-700);
+		--tier-common-badge-from: var(--color-gray-100);
+		--tier-common-badge-to: var(--color-gray-200);
+		--tier-common-badge-border: var(--color-gray-400);
 		--tier-uncommon: var(--color-green-600);
 		--tier-uncommon-foreground: var(--color-green-700);
+		--tier-uncommon-badge-from: var(--color-green-100);
+		--tier-uncommon-badge-to: var(--color-green-200);
+		--tier-uncommon-badge-border: var(--color-green-400);
 		--tier-rare: var(--color-blue-600);
 		--tier-rare-foreground: var(--color-blue-700);
+		--tier-rare-badge-from: var(--color-blue-100);
+		--tier-rare-badge-to: var(--color-blue-200);
+		--tier-rare-badge-border: var(--color-blue-400);
 		--tier-epic: var(--color-purple-600);
 		--tier-epic-foreground: var(--color-purple-700);
+		--tier-epic-badge-from: var(--color-purple-100);
+		--tier-epic-badge-to: var(--color-purple-200);
+		--tier-epic-badge-border: var(--color-purple-400);
 		--tier-legendary: var(--color-orange-600);
 		--tier-legendary-foreground: var(--color-orange-700);
+		--tier-legendary-badge-from: var(--color-orange-100);
+		--tier-legendary-badge-to: var(--color-orange-200);
+		--tier-legendary-badge-border: var(--color-orange-400);
 		--tier-ultra: var(--color-red-600);
 		--tier-ultra-foreground: var(--color-red-700);
+		--tier-ultra-badge-from: var(--color-red-100);
+		--tier-ultra-badge-to: var(--color-red-200);
+		--tier-ultra-badge-border: var(--color-red-400);
 		--gum-time-based: var(--color-green-600);
 		--gum-time-based-foreground: var(--color-green-700);
+		--gum-time-based-badge-from: var(--color-green-100);
+		--gum-time-based-badge-to: var(--color-green-200);
+		--gum-time-based-badge-border: var(--color-green-400);
 		--gum-round-based: var(--color-blue-600);
 		--gum-round-based-foreground: var(--color-blue-700);
+		--gum-round-based-badge-from: var(--color-blue-100);
+		--gum-round-based-badge-to: var(--color-blue-200);
+		--gum-round-based-badge-border: var(--color-blue-400);
 		--gum-immediate: var(--color-orange-600);
 		--gum-immediate-foreground: var(--color-orange-700);
+		--gum-immediate-badge-from: var(--color-orange-100);
+		--gum-immediate-badge-to: var(--color-orange-200);
+		--gum-immediate-badge-border: var(--color-orange-400);
 		--gum-player-activated: var(--color-purple-600);
 		--gum-player-activated-foreground: var(--color-purple-700);
+		--gum-player-activated-badge-from: var(--color-purple-100);
+		--gum-player-activated-badge-to: var(--color-purple-200);
+		--gum-player-activated-badge-border: var(--color-purple-400);
 		--threat-low: var(--color-teal-600);
 		--threat-low-foreground: var(--color-teal-700);
+		--threat-low-badge-from: var(--color-teal-100);
+		--threat-low-badge-to: var(--color-teal-200);
+		--threat-low-badge-border: var(--color-teal-400);
 		--threat-medium: var(--color-yellow-600);
 		--threat-medium-foreground: var(--color-yellow-700);
+		--threat-medium-badge-from: var(--color-yellow-100);
+		--threat-medium-badge-to: var(--color-yellow-200);
+		--threat-medium-badge-border: var(--color-yellow-400);
 		--threat-high: var(--color-rose-600);
 		--threat-high-foreground: var(--color-rose-700);
+		--threat-high-badge-from: var(--color-rose-100);
+		--threat-high-badge-to: var(--color-rose-200);
+		--threat-high-badge-border: var(--color-rose-400);
 		--threat-extreme: var(--color-red-600);
 		--threat-extreme-foreground: var(--color-red-700);
+		--threat-extreme-badge-from: var(--color-red-100);
+		--threat-extreme-badge-to: var(--color-red-200);
+		--threat-extreme-badge-border: var(--color-red-400);
 		--marker-general: var(--color-blue-600);
 		--marker-general-foreground: var(--color-blue-700);
+		--marker-general-badge-from: var(--color-blue-100);
+		--marker-general-badge-to: var(--color-blue-200);
+		--marker-general-badge-border: var(--color-blue-400);
 		--marker-equipment: var(--color-gray-600);
 		--marker-equipment-foreground: var(--color-gray-700);
+		--marker-equipment-badge-from: var(--color-gray-100);
+		--marker-equipment-badge-to: var(--color-gray-200);
+		--marker-equipment-badge-border: var(--color-gray-400);
 		--marker-upgrades: var(--color-yellow-600);
 		--marker-upgrades-foreground: var(--color-yellow-700);
+		--marker-upgrades-badge-from: var(--color-yellow-100);
+		--marker-upgrades-badge-to: var(--color-yellow-200);
+		--marker-upgrades-badge-border: var(--color-yellow-400);
 		--marker-objectives: var(--color-orange-600);
 		--marker-objectives-foreground: var(--color-orange-700);
+		--marker-objectives-badge-from: var(--color-orange-100);
+		--marker-objectives-badge-to: var(--color-orange-200);
+		--marker-objectives-badge-border: var(--color-orange-400);
 		--marker-transportation: var(--color-green-600);
 		--marker-transportation-foreground: var(--color-green-700);
+		--marker-transportation-badge-from: var(--color-green-100);
+		--marker-transportation-badge-to: var(--color-green-200);
+		--marker-transportation-badge-border: var(--color-green-400);
 		--marker-intel: var(--color-purple-600);
 		--marker-intel-foreground: var(--color-purple-700);
+		--marker-intel-badge-from: var(--color-purple-100);
+		--marker-intel-badge-to: var(--color-purple-200);
+		--marker-intel-badge-border: var(--color-purple-400);
+		--major-augment: var(--color-sky-600);
+		--major-augment-foreground: var(--color-sky-700);
+		--major-augment-badge-from: var(--color-sky-100);
+		--major-augment-badge-to: var(--color-sky-200);
+		--major-augment-badge-border: var(--color-sky-400);
 		--success: var(--color-green-600);
 		--success-foreground: var(--color-green-700);
+		--success-badge-from: var(--color-green-100);
+		--success-badge-to: var(--color-green-200);
+		--success-badge-border: var(--color-green-400);
 		--warning: var(--color-amber-600);
 		--warning-foreground: var(--color-amber-700);
 		--info: var(--color-blue-600);
 		--info-foreground: var(--color-blue-700);
+		--info-badge-from: var(--color-blue-100);
+		--info-badge-to: var(--color-blue-200);
+		--info-badge-border: var(--color-blue-400);
 		--valve-green: var(--color-emerald-600);
 		--valve-green-foreground: var(--color-emerald-700);
 		--valve-pink: var(--color-pink-600);
@@ -181,52 +256,131 @@
 		--brand-foreground: var(--brand-200);
 		--brand-surface: color-mix(in oklab, var(--brand-900) 20%, transparent);
 		--brand-border: var(--brand-800);
+		--brand-badge-from: var(--brand-800);
+		--brand-badge-to: var(--brand-900);
+		--brand-badge-border: var(--brand-600);
+		--map: var(--color-blue-300);
+		--map-foreground: var(--color-blue-200);
+		--map-badge-from: var(--color-blue-800);
+		--map-badge-to: var(--color-blue-900);
+		--map-badge-border: var(--color-blue-600);
 		--tier-common: var(--color-gray-300);
 		--tier-common-foreground: var(--color-gray-200);
+		--tier-common-badge-from: var(--color-gray-800);
+		--tier-common-badge-to: var(--color-gray-900);
+		--tier-common-badge-border: var(--color-gray-600);
 		--tier-uncommon: var(--color-green-300);
 		--tier-uncommon-foreground: var(--color-green-200);
+		--tier-uncommon-badge-from: var(--color-green-800);
+		--tier-uncommon-badge-to: var(--color-green-900);
+		--tier-uncommon-badge-border: var(--color-green-600);
 		--tier-rare: var(--color-blue-300);
 		--tier-rare-foreground: var(--color-blue-200);
+		--tier-rare-badge-from: var(--color-blue-800);
+		--tier-rare-badge-to: var(--color-blue-900);
+		--tier-rare-badge-border: var(--color-blue-600);
 		--tier-epic: var(--color-purple-300);
 		--tier-epic-foreground: var(--color-purple-200);
+		--tier-epic-badge-from: var(--color-purple-800);
+		--tier-epic-badge-to: var(--color-purple-900);
+		--tier-epic-badge-border: var(--color-purple-600);
 		--tier-legendary: var(--color-orange-300);
 		--tier-legendary-foreground: var(--color-orange-200);
+		--tier-legendary-badge-from: var(--color-orange-800);
+		--tier-legendary-badge-to: var(--color-orange-900);
+		--tier-legendary-badge-border: var(--color-orange-600);
 		--tier-ultra: var(--color-red-300);
 		--tier-ultra-foreground: var(--color-red-200);
+		--tier-ultra-badge-from: var(--color-red-800);
+		--tier-ultra-badge-to: var(--color-red-900);
+		--tier-ultra-badge-border: var(--color-red-600);
 		--gum-time-based: var(--color-green-300);
 		--gum-time-based-foreground: var(--color-green-200);
+		--gum-time-based-badge-from: var(--color-green-800);
+		--gum-time-based-badge-to: var(--color-green-900);
+		--gum-time-based-badge-border: var(--color-green-600);
 		--gum-round-based: var(--color-blue-300);
 		--gum-round-based-foreground: var(--color-blue-200);
+		--gum-round-based-badge-from: var(--color-blue-800);
+		--gum-round-based-badge-to: var(--color-blue-900);
+		--gum-round-based-badge-border: var(--color-blue-600);
 		--gum-immediate: var(--color-orange-300);
 		--gum-immediate-foreground: var(--color-orange-200);
+		--gum-immediate-badge-from: var(--color-orange-800);
+		--gum-immediate-badge-to: var(--color-orange-900);
+		--gum-immediate-badge-border: var(--color-orange-600);
 		--gum-player-activated: var(--color-purple-300);
 		--gum-player-activated-foreground: var(--color-purple-200);
+		--gum-player-activated-badge-from: var(--color-purple-800);
+		--gum-player-activated-badge-to: var(--color-purple-900);
+		--gum-player-activated-badge-border: var(--color-purple-600);
 		--threat-low: var(--color-teal-300);
 		--threat-low-foreground: var(--color-teal-200);
+		--threat-low-badge-from: var(--color-teal-800);
+		--threat-low-badge-to: var(--color-teal-900);
+		--threat-low-badge-border: var(--color-teal-600);
 		--threat-medium: var(--color-yellow-300);
 		--threat-medium-foreground: var(--color-yellow-200);
+		--threat-medium-badge-from: var(--color-yellow-800);
+		--threat-medium-badge-to: var(--color-yellow-900);
+		--threat-medium-badge-border: var(--color-yellow-600);
 		--threat-high: var(--color-rose-300);
 		--threat-high-foreground: var(--color-rose-200);
+		--threat-high-badge-from: var(--color-rose-800);
+		--threat-high-badge-to: var(--color-rose-900);
+		--threat-high-badge-border: var(--color-rose-600);
 		--threat-extreme: var(--color-red-300);
 		--threat-extreme-foreground: var(--color-red-200);
+		--threat-extreme-badge-from: var(--color-red-800);
+		--threat-extreme-badge-to: var(--color-red-900);
+		--threat-extreme-badge-border: var(--color-red-600);
 		--marker-general: var(--color-blue-300);
 		--marker-general-foreground: var(--color-blue-200);
+		--marker-general-badge-from: var(--color-blue-800);
+		--marker-general-badge-to: var(--color-blue-900);
+		--marker-general-badge-border: var(--color-blue-600);
 		--marker-equipment: var(--color-gray-300);
 		--marker-equipment-foreground: var(--color-gray-200);
+		--marker-equipment-badge-from: var(--color-gray-800);
+		--marker-equipment-badge-to: var(--color-gray-900);
+		--marker-equipment-badge-border: var(--color-gray-600);
 		--marker-upgrades: var(--color-yellow-300);
 		--marker-upgrades-foreground: var(--color-yellow-200);
+		--marker-upgrades-badge-from: var(--color-yellow-800);
+		--marker-upgrades-badge-to: var(--color-yellow-900);
+		--marker-upgrades-badge-border: var(--color-yellow-600);
 		--marker-objectives: var(--color-orange-300);
 		--marker-objectives-foreground: var(--color-orange-200);
+		--marker-objectives-badge-from: var(--color-orange-800);
+		--marker-objectives-badge-to: var(--color-orange-900);
+		--marker-objectives-badge-border: var(--color-orange-600);
 		--marker-transportation: var(--color-green-300);
 		--marker-transportation-foreground: var(--color-green-200);
+		--marker-transportation-badge-from: var(--color-green-800);
+		--marker-transportation-badge-to: var(--color-green-900);
+		--marker-transportation-badge-border: var(--color-green-600);
 		--marker-intel: var(--color-purple-300);
 		--marker-intel-foreground: var(--color-purple-200);
+		--marker-intel-badge-from: var(--color-purple-800);
+		--marker-intel-badge-to: var(--color-purple-900);
+		--marker-intel-badge-border: var(--color-purple-600);
+		--major-augment: var(--color-sky-300);
+		--major-augment-foreground: var(--color-sky-200);
+		--major-augment-badge-from: var(--color-sky-800);
+		--major-augment-badge-to: var(--color-sky-900);
+		--major-augment-badge-border: var(--color-sky-600);
 		--success: var(--color-green-300);
 		--success-foreground: var(--color-green-200);
+		--success-badge-from: var(--color-green-800);
+		--success-badge-to: var(--color-green-900);
+		--success-badge-border: var(--color-green-600);
 		--warning: var(--color-amber-300);
 		--warning-foreground: var(--color-amber-200);
 		--info: var(--color-blue-300);
 		--info-foreground: var(--color-blue-200);
+		--info-badge-from: var(--color-blue-800);
+		--info-badge-to: var(--color-blue-900);
+		--info-badge-border: var(--color-blue-600);
 		--valve-green: var(--color-emerald-300);
 		--valve-green-foreground: var(--color-emerald-200);
 		--valve-pink: var(--color-pink-300);
@@ -292,52 +446,131 @@
 	--color-brand-foreground: var(--brand-foreground);
 	--color-brand-surface: var(--brand-surface);
 	--color-brand-border: var(--brand-border);
+	--color-brand-badge-from: var(--brand-badge-from);
+	--color-brand-badge-to: var(--brand-badge-to);
+	--color-brand-badge-border: var(--brand-badge-border);
+	--color-map: var(--map);
+	--color-map-foreground: var(--map-foreground);
+	--color-map-badge-from: var(--map-badge-from);
+	--color-map-badge-to: var(--map-badge-to);
+	--color-map-badge-border: var(--map-badge-border);
 	--color-tier-common: var(--tier-common);
 	--color-tier-common-foreground: var(--tier-common-foreground);
+	--color-tier-common-badge-from: var(--tier-common-badge-from);
+	--color-tier-common-badge-to: var(--tier-common-badge-to);
+	--color-tier-common-badge-border: var(--tier-common-badge-border);
 	--color-tier-uncommon: var(--tier-uncommon);
 	--color-tier-uncommon-foreground: var(--tier-uncommon-foreground);
+	--color-tier-uncommon-badge-from: var(--tier-uncommon-badge-from);
+	--color-tier-uncommon-badge-to: var(--tier-uncommon-badge-to);
+	--color-tier-uncommon-badge-border: var(--tier-uncommon-badge-border);
 	--color-tier-rare: var(--tier-rare);
 	--color-tier-rare-foreground: var(--tier-rare-foreground);
+	--color-tier-rare-badge-from: var(--tier-rare-badge-from);
+	--color-tier-rare-badge-to: var(--tier-rare-badge-to);
+	--color-tier-rare-badge-border: var(--tier-rare-badge-border);
 	--color-tier-epic: var(--tier-epic);
 	--color-tier-epic-foreground: var(--tier-epic-foreground);
+	--color-tier-epic-badge-from: var(--tier-epic-badge-from);
+	--color-tier-epic-badge-to: var(--tier-epic-badge-to);
+	--color-tier-epic-badge-border: var(--tier-epic-badge-border);
 	--color-tier-legendary: var(--tier-legendary);
 	--color-tier-legendary-foreground: var(--tier-legendary-foreground);
+	--color-tier-legendary-badge-from: var(--tier-legendary-badge-from);
+	--color-tier-legendary-badge-to: var(--tier-legendary-badge-to);
+	--color-tier-legendary-badge-border: var(--tier-legendary-badge-border);
 	--color-tier-ultra: var(--tier-ultra);
 	--color-tier-ultra-foreground: var(--tier-ultra-foreground);
+	--color-tier-ultra-badge-from: var(--tier-ultra-badge-from);
+	--color-tier-ultra-badge-to: var(--tier-ultra-badge-to);
+	--color-tier-ultra-badge-border: var(--tier-ultra-badge-border);
 	--color-gum-time-based: var(--gum-time-based);
 	--color-gum-time-based-foreground: var(--gum-time-based-foreground);
+	--color-gum-time-based-badge-from: var(--gum-time-based-badge-from);
+	--color-gum-time-based-badge-to: var(--gum-time-based-badge-to);
+	--color-gum-time-based-badge-border: var(--gum-time-based-badge-border);
 	--color-gum-round-based: var(--gum-round-based);
 	--color-gum-round-based-foreground: var(--gum-round-based-foreground);
+	--color-gum-round-based-badge-from: var(--gum-round-based-badge-from);
+	--color-gum-round-based-badge-to: var(--gum-round-based-badge-to);
+	--color-gum-round-based-badge-border: var(--gum-round-based-badge-border);
 	--color-gum-immediate: var(--gum-immediate);
 	--color-gum-immediate-foreground: var(--gum-immediate-foreground);
+	--color-gum-immediate-badge-from: var(--gum-immediate-badge-from);
+	--color-gum-immediate-badge-to: var(--gum-immediate-badge-to);
+	--color-gum-immediate-badge-border: var(--gum-immediate-badge-border);
 	--color-gum-player-activated: var(--gum-player-activated);
 	--color-gum-player-activated-foreground: var(--gum-player-activated-foreground);
+	--color-gum-player-activated-badge-from: var(--gum-player-activated-badge-from);
+	--color-gum-player-activated-badge-to: var(--gum-player-activated-badge-to);
+	--color-gum-player-activated-badge-border: var(--gum-player-activated-badge-border);
 	--color-threat-low: var(--threat-low);
 	--color-threat-low-foreground: var(--threat-low-foreground);
+	--color-threat-low-badge-from: var(--threat-low-badge-from);
+	--color-threat-low-badge-to: var(--threat-low-badge-to);
+	--color-threat-low-badge-border: var(--threat-low-badge-border);
 	--color-threat-medium: var(--threat-medium);
 	--color-threat-medium-foreground: var(--threat-medium-foreground);
+	--color-threat-medium-badge-from: var(--threat-medium-badge-from);
+	--color-threat-medium-badge-to: var(--threat-medium-badge-to);
+	--color-threat-medium-badge-border: var(--threat-medium-badge-border);
 	--color-threat-high: var(--threat-high);
 	--color-threat-high-foreground: var(--threat-high-foreground);
+	--color-threat-high-badge-from: var(--threat-high-badge-from);
+	--color-threat-high-badge-to: var(--threat-high-badge-to);
+	--color-threat-high-badge-border: var(--threat-high-badge-border);
 	--color-threat-extreme: var(--threat-extreme);
 	--color-threat-extreme-foreground: var(--threat-extreme-foreground);
+	--color-threat-extreme-badge-from: var(--threat-extreme-badge-from);
+	--color-threat-extreme-badge-to: var(--threat-extreme-badge-to);
+	--color-threat-extreme-badge-border: var(--threat-extreme-badge-border);
 	--color-marker-general: var(--marker-general);
 	--color-marker-general-foreground: var(--marker-general-foreground);
+	--color-marker-general-badge-from: var(--marker-general-badge-from);
+	--color-marker-general-badge-to: var(--marker-general-badge-to);
+	--color-marker-general-badge-border: var(--marker-general-badge-border);
 	--color-marker-equipment: var(--marker-equipment);
 	--color-marker-equipment-foreground: var(--marker-equipment-foreground);
+	--color-marker-equipment-badge-from: var(--marker-equipment-badge-from);
+	--color-marker-equipment-badge-to: var(--marker-equipment-badge-to);
+	--color-marker-equipment-badge-border: var(--marker-equipment-badge-border);
 	--color-marker-upgrades: var(--marker-upgrades);
 	--color-marker-upgrades-foreground: var(--marker-upgrades-foreground);
+	--color-marker-upgrades-badge-from: var(--marker-upgrades-badge-from);
+	--color-marker-upgrades-badge-to: var(--marker-upgrades-badge-to);
+	--color-marker-upgrades-badge-border: var(--marker-upgrades-badge-border);
 	--color-marker-objectives: var(--marker-objectives);
 	--color-marker-objectives-foreground: var(--marker-objectives-foreground);
+	--color-marker-objectives-badge-from: var(--marker-objectives-badge-from);
+	--color-marker-objectives-badge-to: var(--marker-objectives-badge-to);
+	--color-marker-objectives-badge-border: var(--marker-objectives-badge-border);
 	--color-marker-transportation: var(--marker-transportation);
 	--color-marker-transportation-foreground: var(--marker-transportation-foreground);
+	--color-marker-transportation-badge-from: var(--marker-transportation-badge-from);
+	--color-marker-transportation-badge-to: var(--marker-transportation-badge-to);
+	--color-marker-transportation-badge-border: var(--marker-transportation-badge-border);
 	--color-marker-intel: var(--marker-intel);
 	--color-marker-intel-foreground: var(--marker-intel-foreground);
+	--color-marker-intel-badge-from: var(--marker-intel-badge-from);
+	--color-marker-intel-badge-to: var(--marker-intel-badge-to);
+	--color-marker-intel-badge-border: var(--marker-intel-badge-border);
+	--color-major-augment: var(--major-augment);
+	--color-major-augment-foreground: var(--major-augment-foreground);
+	--color-major-augment-badge-from: var(--major-augment-badge-from);
+	--color-major-augment-badge-to: var(--major-augment-badge-to);
+	--color-major-augment-badge-border: var(--major-augment-badge-border);
 	--color-success: var(--success);
 	--color-success-foreground: var(--success-foreground);
+	--color-success-badge-from: var(--success-badge-from);
+	--color-success-badge-to: var(--success-badge-to);
+	--color-success-badge-border: var(--success-badge-border);
 	--color-warning: var(--warning);
 	--color-warning-foreground: var(--warning-foreground);
 	--color-info: var(--info);
 	--color-info-foreground: var(--info-foreground);
+	--color-info-badge-from: var(--info-badge-from);
+	--color-info-badge-to: var(--info-badge-to);
+	--color-info-badge-border: var(--info-badge-border);
 	--color-valve-green: var(--valve-green);
 	--color-valve-green-foreground: var(--valve-green-foreground);
 	--color-valve-pink: var(--valve-pink);
@@ -385,8 +618,6 @@
 	--color-sidebar-ring: var(--sidebar-ring);
 
 	--color-tooltip-foreground: var(--tooltip-foreground);
-	--color-major-augment: var(--major-augment);
-	--color-major-augment-foreground: var(--major-augment-foreground);
 	--color-blockquote-foreground: var(--blockquote-foreground);
 
 	--font-sans: "Geist Variable", sans-serif;
@@ -568,146 +799,10 @@
 	);
 }
 
-@utility badge-primary-gradient {
-	color: var(--color-orange-800) !important;
-	background-image: radial-gradient(
-		circle at top,
-		var(--color-orange-100),
-		var(--color-orange-200)
-	);
-	border-color: var(--color-orange-400) !important;
-}
-
-@utility dark-badge-primary-gradient {
-	color: var(--color-orange-200) !important;
-	background-image: radial-gradient(
-		circle at top,
-		var(--color-orange-800),
-		var(--color-orange-900)
-	);
-	border-color: var(--color-primary) !important;
-}
-
-@utility badge-changed-gradient {
-	color: var(--color-blue-800) !important;
-	background-image: radial-gradient(circle at top, var(--color-blue-100), var(--color-blue-200));
-	border-color: var(--color-blue-400) !important;
-}
-
-@utility dark-badge-changed-gradient {
-	color: var(--color-blue-200) !important;
-	background-image: radial-gradient(circle at top, var(--color-blue-800), var(--color-blue-900));
-	border-color: var(--color-blue-600) !important;
-}
-
-@utility badge-draft-gradient {
-	color: var(--color-purple-800) !important;
-	background-image: radial-gradient(
-		circle at top,
-		var(--color-purple-100),
-		var(--color-purple-200)
-	);
-	border-color: var(--color-purple-400) !important;
-}
-
-@utility dark-badge-draft-gradient {
-	color: var(--color-purple-200) !important;
-	background-image: radial-gradient(
-		circle at top,
-		var(--color-purple-800),
-		var(--color-purple-900)
-	);
-	border-color: var(--color-purple-600) !important;
-}
-
-@utility badge-new-gradient {
-	color: var(--color-green-800) !important;
-	background-image: radial-gradient(circle at top, var(--color-green-100), var(--color-green-200));
-	border-color: var(--color-green-400) !important;
-}
-
-@utility dark-badge-new-gradient {
-	color: var(--color-green-200) !important;
-	background-image: radial-gradient(circle at top, var(--color-green-800), var(--color-green-900));
-	border-color: var(--color-green-600) !important;
-}
-
-@utility badge-easy-gradient {
-	color: var(--color-teal-800) !important;
-	background-image: radial-gradient(circle at top, var(--color-teal-100), var(--color-teal-200));
-	border-color: var(--color-teal-400) !important;
-}
-
-@utility dark-badge-easy-gradient {
-	color: var(--color-teal-200) !important;
-	background-image: radial-gradient(circle at top, var(--color-teal-800), var(--color-teal-900));
-	border-color: var(--color-teal-600) !important;
-}
-
-@utility badge-medium-gradient {
-	color: var(--color-yellow-800) !important;
-	background-image: radial-gradient(
-		circle at top,
-		var(--color-yellow-100),
-		var(--color-yellow-200)
-	);
-	border-color: var(--color-yellow-400) !important;
-}
-
-@utility dark-badge-medium-gradient {
-	color: var(--color-yellow-200) !important;
-	background-image: radial-gradient(
-		circle at top,
-		var(--color-yellow-800),
-		var(--color-yellow-900)
-	);
-	border-color: var(--color-yellow-600) !important;
-}
-
-@utility badge-hard-gradient {
-	color: var(--color-red-800) !important;
-	background-image: radial-gradient(circle at top, var(--color-red-100), var(--color-red-200));
-	border-color: var(--color-red-400) !important;
-}
-
-@utility dark-badge-hard-gradient {
-	color: var(--color-red-200) !important;
-	background-image: radial-gradient(circle at top, var(--color-red-800), var(--color-red-900));
-	border-color: var(--color-red-600) !important;
-}
-
-@utility badge-very-hard-gradient {
-	color: var(--color-red-900) !important;
-	background-image: radial-gradient(circle at top, var(--color-red-200), var(--color-red-300));
-	border-color: var(--color-red-500) !important;
-}
-
-@utility dark-badge-very-hard-gradient {
-	color: var(--color-red-300) !important;
-	background-image: radial-gradient(circle at top, var(--color-red-900), var(--color-red-950));
-	border-color: var(--color-red-700) !important;
-}
-
-@utility badge-equipment-gradient {
-	color: var(--color-gray-800) !important;
-	background-image: radial-gradient(circle at top, var(--color-gray-100), var(--color-gray-200));
-	border-color: var(--color-gray-400) !important;
-}
-
-@utility dark-badge-equipment-gradient {
-	color: var(--color-gray-200) !important;
-	background-image: radial-gradient(circle at top, var(--color-gray-800), var(--color-gray-900));
-	border-color: var(--color-gray-600) !important;
-}
-
-@utility badge-major-augment-gradient {
-	color: var(--color-major-augment-foreground) !important;
-	background-image: radial-gradient(circle at top, var(--color-sky-100), var(--color-sky-200));
-	border-color: var(--color-sky-400) !important;
-}
-
-@utility dark-badge-major-augment-gradient {
-	color: var(--color-major-augment-foreground) !important;
-	background-image: radial-gradient(circle at top, var(--color-sky-800), var(--color-sky-900));
-	border-color: var(--color-sky-600) !important;
+/* `badge-<tone>` paints a badge in a tone's colors. Its text mixes the tone's foreground with the page text so it reads on the badge surface in both modes. Formatting is off because the formatter splits the `--color-*-<role>` patterns. */
+/* prettier-ignore */
+@utility badge-* {
+	color: color-mix(in oklab, --value(--color-*-foreground) 85%, var(--color-foreground));
+	background-image: radial-gradient(circle at top, --value(--color-*-badge-from), --value(--color-*-badge-to));
+	border-color: --value(--color-*-badge-border);
 }

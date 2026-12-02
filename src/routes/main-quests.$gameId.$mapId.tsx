@@ -171,9 +171,7 @@ function MainQuestGuide() {
 									{Predicate.isNotNullish(map.difficulty) && Predicate.isTruthy(map.difficulty) ? (
 										<DifficultyBadge difficulty={map.difficulty} />
 									) : null}
-									<Badge className="badge-primary-gradient dark:dark-badge-primary-gradient">
-										{game.title}
-									</Badge>
+									<Badge tone="brand">{game.title}</Badge>
 								</div>
 							</div>
 							<div className="flex items-center justify-between text-sm text-muted-foreground">
@@ -267,9 +265,7 @@ function PrevOrNextMapCard({ map, prev }: PrevOrNextCard) {
 					{Predicate.isNotNullish(map.difficulty) && Predicate.isTruthy(map.difficulty) ? (
 						<DifficultyBadge difficulty={map.difficulty} />
 					) : null}
-					<Badge className="badge-primary-gradient dark:dark-badge-primary-gradient">
-						{game.title}
-					</Badge>
+					<Badge tone="brand">{game.title}</Badge>
 				</div>
 				<CardImageGlow src={map.image} className="scale-110 opacity-35" />
 				<div className="relative z-20 flex h-full w-full max-w-sm items-center justify-center overflow-hidden rounded-lg">

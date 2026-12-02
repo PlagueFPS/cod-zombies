@@ -296,16 +296,13 @@ function ZombieInfo() {
 										if (Option.isNone(map)) return null
 
 										return (
-											<Badge
-												key={mapKey}
-												className="mt-1 badge-changed-gradient dark:dark-badge-changed-gradient"
-											>
+											<Badge key={mapKey} tone="map" className="mt-1">
 												{map.value.title}
 											</Badge>
 										)
 									})}
 									{zombie.maps.length > 16 && (
-										<Badge className="mt-1 badge-changed-gradient dark:dark-badge-changed-gradient">
+										<Badge tone="map" className="mt-1">
 											{`+${zombie.maps.length - 16} more`}
 										</Badge>
 									)}
@@ -323,10 +320,7 @@ function ZombieInfo() {
 										if (Option.isNone(game)) return null
 
 										return (
-											<Badge
-												key={gameKey}
-												className="mt-1 badge-primary-gradient dark:dark-badge-primary-gradient"
-											>
+											<Badge key={gameKey} tone="brand" className="mt-1">
 												{game.value.title}
 											</Badge>
 										)
@@ -346,16 +340,13 @@ function ZombieInfo() {
 											if (Option.isNone(weakPoint)) return null
 
 											return (
-												<Badge
-													key={weakPointKey}
-													className="w-fit badge-hard-gradient dark:dark-badge-hard-gradient"
-												>
+												<Badge key={weakPointKey} tone="threat-extreme" className="w-fit">
 													{weakPoint.value.title}
 												</Badge>
 											)
 										})
 									) : (
-										<Badge className="w-fit badge-hard-gradient dark:dark-badge-hard-gradient">
+										<Badge tone="threat-extreme" className="w-fit">
 											None
 										</Badge>
 									)}
@@ -510,9 +501,7 @@ function PrevOrNextZombieCard({ zombie, prev }: PrevOrNextZombieCardProps) {
 				>
 					{isComingSoon ? <ComingSoonBadge /> : zombie.state === "New" ? <NewBadge /> : null}
 					<TypeBadge type={zombie.type} />
-					<Badge className="badge-primary-gradient dark:dark-badge-primary-gradient">
-						{firstAppearedIn.title}
-					</Badge>
+					<Badge tone="map">{firstAppearedIn.title}</Badge>
 				</div>
 				<CardImageGlow src={zombie.image} className="scale-110 opacity-35" />
 				<div className="relative z-20 flex h-full w-full max-w-sm items-center justify-center overflow-hidden rounded-lg">
@@ -579,7 +568,7 @@ function ZombiePending() {
 			</div>
 			<Card className="mb-6 overflow-hidden border-2 bg-background pt-0">
 				<div className="flex items-center justify-between bg-accent px-4 py-2 dark:bg-accent/50">
-					<Skeleton className="h-5.5 w-16 badge-medium-gradient dark:dark-badge-medium-gradient" />
+					<Skeleton className="h-5.5 w-16 badge-threat-medium" />
 					<Button
 						variant={"ghost"}
 						size={"icon"}
@@ -635,7 +624,7 @@ function ZombiePending() {
 									Map Appearances
 								</h3>
 								<div className="flex flex-wrap items-center gap-2">
-									<Skeleton className="h-6 w-24 badge-changed-gradient dark:dark-badge-changed-gradient" />
+									<Skeleton className="h-6 w-24 badge-map" />
 								</div>
 							</div>
 							<div>
@@ -644,7 +633,7 @@ function ZombiePending() {
 									Game Appearances
 								</h3>
 								<div className="flex flex-wrap items-center gap-2">
-									<Skeleton className="h-6 w-24 badge-primary-gradient dark:dark-badge-primary-gradient" />
+									<Skeleton className="h-6 w-24 badge-brand" />
 								</div>
 							</div>
 							<div>
@@ -653,7 +642,7 @@ function ZombiePending() {
 									Weak Points
 								</h3>
 								<div className="flex flex-wrap items-center gap-2">
-									<Skeleton className="h-6 w-24 badge-hard-gradient dark:dark-badge-hard-gradient" />
+									<Skeleton className="h-6 w-24 badge-threat-extreme" />
 								</div>
 							</div>
 							<div>

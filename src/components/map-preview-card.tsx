@@ -62,9 +62,7 @@ export function MapPreviewCard({ map, priority }: IMapPreviewCard) {
 				<div className="flex flex-col items-start justify-center">
 					<div className="flex items-center gap-2">
 						{stateBadge}
-						<Badge className="badge-primary-gradient dark:dark-badge-primary-gradient">
-							{game.title}
-						</Badge>
+						<Badge tone="brand">{game.title}</Badge>
 					</div>
 					<h3 className="text-xl font-bold transition-colors group-hover:text-primary group-focus-visible:text-primary">
 						{map.title}

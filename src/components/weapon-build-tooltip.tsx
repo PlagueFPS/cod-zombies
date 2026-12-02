@@ -135,9 +135,7 @@ const WeaponBuildTooltipContent = ({ weaponBuild }: { weaponBuild: WeaponBuild }
 										className="flex items-center justify-between rounded-md px-2 py-1.5 transition-colors hover:bg-muted/20"
 									>
 										<span className="text-sm font-medium text-foreground">{attachment.title}</span>
-										<Badge className="badge-primary-gradient dark:dark-badge-primary-gradient">
-											{attachment.type}
-										</Badge>
+										<Badge tone="brand">{attachment.type}</Badge>
 									</div>
 								))}
 							</div>

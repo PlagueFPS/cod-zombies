@@ -12,9 +12,8 @@ import type { Zombie } from "@/data/zombies"
 import type { MarkerCategory } from "@/map-configs/markers"
 import type { TimeRange } from "@/types/data"
 import { cn } from "cn"
-import { String as Str } from "effect"
 import { ClockIcon } from "lucide-react"
-import { Badge } from "@/components/ui/badge"
+import { Badge, type BadgeTone } from "@/components/ui/badge"
 import { formatEstimatedTimeMidpoint } from "@/utils/shared-functions"
 
 interface CustomBadgeProps {
@@ -23,30 +22,29 @@ interface CustomBadgeProps {
 }
 
 export const NewBadge = ({ className }: CustomBadgeProps) => (
-	<Badge className={cn("badge-new-gradient dark:dark-badge-new-gradient", className)}>New</Badge>
+	<Badge tone="success" className={className}>
+		New
+	</Badge>
 )
 
 export const ComingSoonBadge = ({ className }: CustomBadgeProps) => (
-	<Badge className={cn("badge-changed-gradient dark:dark-badge-changed-gradient", className)}>
+	<Badge tone="info" className={className}>
 		Coming Soon
 	</Badge>
 )
+
+const difficultyTone = {
+	Easy: "threat-low",
+	Medium: "threat-medium",
+	Hard: "threat-high",
+	"Very Hard": "threat-extreme",
+} satisfies Record<MainQuestDifficulty, BadgeTone>
 
 export const DifficultyBadge = ({
 	className,
 	difficulty,
 }: CustomBadgeProps & { difficulty: MainQuestDifficulty }) => (
-	<Badge
-		className={cn(
-			{
-				"badge-easy-gradient dark:dark-badge-easy-gradient": difficulty === "Easy",
-				"badge-medium-gradient dark:dark-badge-medium-gradient": difficulty === "Medium",
-				"badge-hard-gradient dark:dark-badge-hard-gradient": difficulty === "Hard",
-				"badge-very-hard-gradient dark:dark-badge-very-hard-gradient": difficulty === "Very Hard",
-			},
-			className,
-		)}
-	>
+	<Badge tone={difficultyTone[difficulty]} className={className}>
 		{difficulty}
 	</Badge>
 )
@@ -55,144 +53,131 @@ export const EstimatedTimeBadge = ({
 	className,
 	timeRange,
 }: CustomBadgeProps & { timeRange: TimeRange }) => (
-	<Badge
-		className={cn("gap-0.5 badge-primary-gradient dark:dark-badge-primary-gradient", className)}
-	>
+	<Badge tone="brand" className={cn("gap-0.5", className)}>
 		<ClockIcon className="size-3.5" />
 		{formatEstimatedTimeMidpoint(timeRange)}
 	</Badge>
 )
 
+const typeTone = {
+	Normal: "threat-low",
+	Grim: "threat-low",
+	Special: "threat-medium",
+	Sinister: "threat-medium",
+	Elite: "threat-high",
+	Wicked: "threat-high",
+	Boss: "threat-extreme",
+	Major: "major-augment",
+	Minor: "brand",
+} satisfies Record<Zombie["type"] | Augment["type"] | RelicType, BadgeTone>
+
 export const TypeBadge = ({
 	className,
 	type,
 }: CustomBadgeProps & { type: Zombie["type"] | Augment["type"] | RelicType }) => (
-	<Badge
-		className={cn(
-			{
-				"badge-easy-gradient dark:dark-badge-easy-gradient": type === "Normal" || type === "Grim",
-				"badge-medium-gradient dark:dark-badge-medium-gradient":
-					type === "Special" || type === "Sinister",
-				"badge-hard-gradient dark:dark-badge-hard-gradient": type === "Elite" || type === "Wicked",
-				"badge-very-hard-gradient dark:dark-badge-very-hard-gradient": type === "Boss",
-				"badge-major-augment-gradient dark:dark-badge-major-augment-gradient": type === "Major",
-				"badge-primary-gradient dark:dark-badge-primary-gradient": type === "Minor",
-			},
-			className,
-		)}
-	>
+	<Badge tone={typeTone[type]} className={className}>
 		{type}
 	</Badge>
 )
+
+const markerTone = {
+	general: "marker-general",
+	equipment: "marker-equipment",
+	upgrades: "marker-upgrades",
+	objectives: "marker-objectives",
+	transportation: "marker-transportation",
+	intel: "marker-intel",
+} satisfies Record<MarkerCategory, BadgeTone>
 
 export const MarkerBadge = ({
 	className,
 	category,
 	children,
 }: CustomBadgeProps & { category: MarkerCategory }) => (
-	<Badge
-		className={cn(
-			{
-				"badge-new-gradient dark:dark-badge-new-gradient": category === "transportation",
-				"badge-changed-gradient dark:dark-badge-changed-gradient": category === "general",
-				"badge-medium-gradient dark:dark-badge-medium-gradient": category === "upgrades",
-				"badge-primary-gradient dark:dark-badge-primary-gradient": category === "objectives",
-				"badge-draft-gradient dark:dark-badge-draft-gradient": category === "intel",
-				"badge-equipment-gradient dark:dark-badge-equipment-gradient": category === "equipment",
-			},
-			className,
-		)}
-	>
+	<Badge tone={markerTone[category]} className={className}>
 		{children}
 	</Badge>
 )
+
+const gumTypeTone = {
+	"Time-Based": "gum-time-based",
+	"Round-Based": "gum-round-based",
+	Immediate: "gum-immediate",
+	"Player-Activated": "gum-player-activated",
+	Instant: "brand",
+	Conditional: "brand",
+} satisfies Record<GobblegumType, BadgeTone>
+
+/** `null` defers to the gum's type tone. */
+const gumRarityTone = {
+	Classic: null,
+	Mega: null,
+	"Rare-Mega": null,
+	"Ultra-Rare Mega": null,
+	Rare: "tier-rare",
+	Epic: "tier-epic",
+	Legendary: "tier-legendary",
+	Ultra: "tier-ultra",
+} satisfies Record<GobblegumRarity, BadgeTone | null>
 
 export const RarityBadge = ({
 	className,
 	rarity,
 	type,
 	children,
-}: CustomBadgeProps & { rarity: GobblegumRarity; type: GobblegumType }) => {
-	const shouldUseType = () => Str.includes("Mega")(rarity) || rarity === "Classic"
+}: CustomBadgeProps & { rarity: GobblegumRarity; type: GobblegumType }) => (
+	<Badge tone={gumRarityTone[rarity] ?? gumTypeTone[type]} className={className}>
+		{children}
+	</Badge>
+)
 
-	return (
-		<Badge
-			className={cn(
-				{
-					"badge-new-gradient dark:dark-badge-new-gradient":
-						shouldUseType() && type === "Time-Based",
-					"badge-changed-gradient dark:dark-badge-changed-gradient":
-						shouldUseType() && type === "Round-Based",
-					"badge-medium-gradient dark:dark-badge-medium-gradient":
-						shouldUseType() && type === "Immediate",
-					"badge-draft-gradient dark:dark-badge-draft-gradient":
-						shouldUseType() && type === "Player-Activated",
-				},
-				{
-					"badge-hard-gradient dark:dark-badge-hard-gradient": rarity === "Ultra",
-					"badge-primary-gradient dark:dark-badge-primary-gradient": rarity === "Legendary",
-					"badge-draft-gradient dark:dark-badge-draft-gradient": rarity === "Epic",
-					"badge-changed-gradient dark:dark-badge-changed-gradient": rarity === "Rare",
-				},
-				className,
-			)}
-		>
-			{children}
-		</Badge>
-	)
-}
+const rangeTone = {
+	Short: "threat-low",
+	Medium: "threat-medium",
+	Long: "threat-extreme",
+} satisfies Record<ZombieAttack["range"], BadgeTone>
 
 export const RangeBadge = ({
 	className,
 	range,
 }: CustomBadgeProps & { range: ZombieAttack["range"] }) => (
-	<Badge
-		className={cn(
-			{
-				"badge-easy-gradient dark:dark-badge-easy-gradient": range === "Short",
-				"badge-medium-gradient dark:dark-badge-medium-gradient": range === "Medium",
-				"badge-hard-gradient dark:dark-badge-hard-gradient": range === "Long",
-			},
-			className,
-		)}
-	>
+	<Badge tone={rangeTone[range]} className={className}>
 		Range: {range}
 	</Badge>
 )
+
+/** The games color these rarities out of name order: Legendary is purple and Epic is orange. */
+const cardRarityTone = {
+	Common: "tier-common",
+	Rare: "tier-rare",
+	Legendary: "tier-epic",
+	Epic: "tier-legendary",
+} satisfies Record<FateAndFortuneCardRarity, BadgeTone>
+
+const elixirRarityTone = {
+	Classic: "tier-uncommon",
+	...cardRarityTone,
+} satisfies Record<ElixirRarity, BadgeTone>
 
 export const ElixirRarityBadge = ({
 	className,
 	rarity,
 }: CustomBadgeProps & { rarity: ElixirRarity }) => (
-	<Badge
-		className={cn(
-			{
-				"badge-new-gradient dark:dark-badge-new-gradient": rarity === "Classic",
-				"badge-equipment-gradient dark:dark-badge-equipment-gradient": rarity === "Common",
-				"badge-changed-gradient dark:dark-badge-changed-gradient": rarity === "Rare",
-				"badge-draft-gradient dark:dark-badge-draft-gradient": rarity === "Legendary",
-				"badge-primary-gradient dark:dark-badge-primary-gradient": rarity === "Epic",
-			},
-			className,
-		)}
-	>
+	<Badge tone={elixirRarityTone[rarity]} className={className}>
 		{rarity}
 	</Badge>
 )
+
+const cardTypeTone = {
+	Fate: "tier-uncommon",
+	Fortune: "brand",
+} satisfies Record<FateAndFortuneCardType, BadgeTone>
 
 export const FateAndFortuneTypeBadge = ({
 	className,
 	type,
 }: CustomBadgeProps & { type: FateAndFortuneCardType }) => (
-	<Badge
-		className={cn(
-			{
-				"badge-new-gradient dark:dark-badge-new-gradient": type === "Fate",
-				"badge-primary-gradient dark:dark-badge-primary-gradient": type === "Fortune",
-			},
-			className,
-		)}
-	>
+	<Badge tone={cardTypeTone[type]} className={className}>
 		{type}
 	</Badge>
 )
@@ -201,17 +186,7 @@ export const FateAndFortuneRarityBadge = ({
 	className,
 	rarity,
 }: CustomBadgeProps & { rarity: FateAndFortuneCardRarity }) => (
-	<Badge
-		className={cn(
-			{
-				"badge-equipment-gradient dark:dark-badge-equipment-gradient": rarity === "Common",
-				"badge-changed-gradient dark:dark-badge-changed-gradient": rarity === "Rare",
-				"badge-draft-gradient dark:dark-badge-draft-gradient": rarity === "Legendary",
-				"badge-primary-gradient dark:dark-badge-primary-gradient": rarity === "Epic",
-			},
-			className,
-		)}
-	>
+	<Badge tone={cardRarityTone[rarity]} className={className}>
 		{rarity}
 	</Badge>
 )

@@ -128,7 +128,7 @@ const ZombieTooltipContent = ({
 					</h3>
 					<div className="flex flex-wrap items-center gap-2">
 						{Arr.isArrayEmpty(zombie.weakPoints) ? (
-							<Badge className="w-fit badge-hard-gradient dark:dark-badge-hard-gradient">
+							<Badge tone="threat-extreme" className="w-fit">
 								None
 							</Badge>
 						) : (
@@ -138,10 +138,7 @@ const ZombieTooltipContent = ({
 								return Option.match(weakpoint, {
 									onNone: () => null,
 									onSome: weakpoint => (
-										<Badge
-											key={weakpoint.id}
-											className="w-fit badge-hard-gradient dark:dark-badge-hard-gradient"
-										>
+										<Badge key={weakpoint.id} tone="threat-extreme" className="w-fit">
 											{weakpoint.title}
 										</Badge>
 									),

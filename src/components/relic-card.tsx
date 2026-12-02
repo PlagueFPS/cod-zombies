@@ -69,9 +69,7 @@ export function RelicCard({ relic, priority, fetchPriority }: RelicCardProps) {
 						{stateBadge}
 						<TypeBadge type={relic.type} />
 						<EstimatedTimeBadge timeRange={relic.estimatedTimeMins} />
-						<Badge className="badge-primary-gradient dark:dark-badge-primary-gradient">
-							{map.title}
-						</Badge>
+						<Badge tone="map">{map.title}</Badge>
 					</div>
 					<CardImageGlow src={relic.image} className="scale-150 blur-3xl" />
 					<CardHeader className="flex flex-col gap-4">

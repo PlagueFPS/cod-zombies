@@ -79,11 +79,7 @@ export function QuestPreviewCard({ quest, priority, fetchPriority }: IQuestPrevi
 
 	const renderSpecificBadge = () => {
 		if (isSideQuest(quest)) {
-			return (
-				<Badge className="badge-primary-gradient dark:dark-badge-primary-gradient">
-					{map?.title}
-				</Badge>
-			)
+			return <Badge tone="map">{map?.title}</Badge>
 		}
 
 		if (Option.isSome(quest.difficulty) && Option.isSome(quest.estimatedTimeMins)) {
@@ -128,9 +124,7 @@ export function QuestPreviewCard({ quest, priority, fetchPriority }: IQuestPrevi
 					<div className="absolute top-2 right-2 z-20 flex w-fit flex-wrap items-center justify-end-safe gap-1">
 						{stateBadge}
 						{renderSpecificBadge()}
-						<Badge className="badge-primary-gradient dark:dark-badge-primary-gradient">
-							{game.title}
-						</Badge>
+						<Badge tone="brand">{game.title}</Badge>
 					</div>
 					<CardImageGlow src={image} className="scale-150" />
 					<CardHeader className="flex flex-col gap-2">
