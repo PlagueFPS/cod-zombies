@@ -3,12 +3,10 @@ import ZombieTooltip from "@/components/zombie-tooltip"
 import PerkTooltip from "@/components/perk-tooltip"
 import WeaponBuildTooltip from "@/components/weapon-build-tooltip"
 import FieldUpgradeTooltip from "@/components/field-upgrade-tooltip"
-import GobbleGumTooltip from "@/components/gobblegum-tooltip"
+import GobblegumTooltip from "@/components/gobblegum-tooltip"
 import AmmoModTooltip from "@/components/ammo-mod-tooltip"
 import AugmentTooltip from "@/components/augment-tooltip"
 import CustomCarousel from "@/components/custom-carousel"
-import { RichTable, RichBodyRow } from "@/components/rich-table"
-import { TableCell } from "@/components/ui/table"
 import YouTubeEmbed from "@/components/youtube-embed"
 
 ## Main Quest
@@ -27,79 +25,20 @@ This main quest has our crew attempt to break out of the **Warden's** temporal p
 
 ## Recommended Loadouts
 
-<RichTable
-	headerCells={["Start Weapon", "Field Upgrade", "Lethal", "Tactical"]}
-	bodyRows={[
-		<RichBodyRow alternate>
-			<TableCell>
-				<WeaponBuildTooltip weaponBuildKey="m34-novaline" />
-			</TableCell>
-			<TableCell>
-				<FieldUpgradeTooltip fieldUpgradeKey="aether-shroud" game="black-ops-7" />
-			</TableCell>
-			<TableCell>Semtex/Molotov/Combat Axe</TableCell>
-			<TableCell>Decoy</TableCell>
-		</RichBodyRow>,
-		<RichBodyRow>
-			<TableCell>
-				<WeaponBuildTooltip weaponBuildKey="mxr-17" />
-			</TableCell>
-			<TableCell>
-				<FieldUpgradeTooltip fieldUpgradeKey="aether-shroud" game="black-ops-7" />
-			</TableCell>
-			<TableCell>Semtex/Molotov/Combat Axe</TableCell>
-			<TableCell>Decoy</TableCell>
-		</RichBodyRow>,
-	]}
-/>
+| Start Weapon                                         | Field Upgrade                                                              | Lethal                    | Tactical |
+| ---------------------------------------------------- | -------------------------------------------------------------------------- | ------------------------- | -------- |
+| <WeaponBuildTooltip weaponBuildKey="m34-novaline" /> | <FieldUpgradeTooltip fieldUpgradeKey="aether-shroud" game="black-ops-7" /> | Semtex/Molotov/Combat Axe | Decoy    |
+| <WeaponBuildTooltip weaponBuildKey="mxr-17" />       | <FieldUpgradeTooltip fieldUpgradeKey="aether-shroud" game="black-ops-7" /> | Semtex/Molotov/Combat Axe | Decoy    |
 
 ## Recommended GobbleGums
 
-<RichTable
-	headerCells={["Solo GobbleGums", "Co-op GobbleGums"]}
-	bodyRows={[
-		<RichBodyRow alternate>
-			<TableCell>
-				<GobbleGumTooltip gobblegumKey="shields-up" />
-			</TableCell>
-			<TableCell>
-				<GobbleGumTooltip gobblegumKey="shields-up" />
-			</TableCell>
-		</RichBodyRow>,
-		<RichBodyRow>
-			<TableCell>
-				<GobbleGumTooltip gobblegumKey="power-keg" />
-			</TableCell>
-			<TableCell>
-				<GobbleGumTooltip gobblegumKey="phoenix-up" />
-			</TableCell>
-		</RichBodyRow>,
-		<RichBodyRow alternate>
-			<TableCell>
-				<GobbleGumTooltip gobblegumKey="kill-joy" game="black-ops-6" />
-			</TableCell>
-			<TableCell>
-				<GobbleGumTooltip gobblegumKey="near-death-experience" game="black-ops-6" />
-			</TableCell>
-		</RichBodyRow>,
-		<RichBodyRow>
-			<TableCell>
-				<GobbleGumTooltip gobblegumKey="aftertaste" />
-			</TableCell>
-			<TableCell>
-				<GobbleGumTooltip gobblegumKey="power-keg" game="black-ops-6" />
-			</TableCell>
-		</RichBodyRow>,
-		<RichBodyRow alternate>
-			<TableCell>
-				<GobbleGumTooltip gobblegumKey="reign-drops" game="black-ops-7" />
-			</TableCell>
-			<TableCell>
-				<GobbleGumTooltip gobblegumKey="reign-drops" game="black-ops-7" />
-			</TableCell>
-		</RichBodyRow>,
-	]}
-/>
+| Solo GobbleGums                                                    | Co-op GobbleGums                                                             |
+| ------------------------------------------------------------------ | ---------------------------------------------------------------------------- |
+| <GobblegumTooltip gobblegumKey="shields-up" />                     | <GobblegumTooltip gobblegumKey="shields-up" />                               |
+| <GobblegumTooltip gobblegumKey="power-keg" />                      | <GobblegumTooltip gobblegumKey="phoenix-up" />                               |
+| <GobblegumTooltip gobblegumKey="kill-joy" game="black-ops-6" />    | <GobblegumTooltip gobblegumKey="near-death-experience" game="black-ops-6" /> |
+| <GobblegumTooltip gobblegumKey="aftertaste" />                     | <GobblegumTooltip gobblegumKey="power-keg" game="black-ops-6" />             |
+| <GobblegumTooltip gobblegumKey="reign-drops" game="black-ops-7" /> | <GobblegumTooltip gobblegumKey="reign-drops" game="black-ops-7" />           |
 
 > A lot of these steps can be done in any order, and everytime you complete a **Dog Round**, you will be transported to the alternate version of the map, so keep that in mind.
 

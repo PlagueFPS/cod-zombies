@@ -1,9 +1,7 @@
 import ZombieTooltip from "@/components/zombie-tooltip"
-import { RichTable, RichBodyRow } from "@/components/rich-table"
-import { TableCell } from "@/components/ui/table"
 import RichImage from "@/components/rich-image"
 import CustomCarousel from "@/components/custom-carousel"
-import YoutubeEmbed from "@/components/youtube-embed"
+import YouTubeEmbed from "@/components/youtube-embed"
 
 ## Making History
 
@@ -531,35 +529,12 @@ Four <ZombieTooltip zombieKey="meistermeuchler" />s spawn. Each copies a special
 In phases 1–3 you cannot kill them. Damage one until the hit markers stop and it runs off, knocking it out of the fight. If you are too slow, it leaves anyway and comes back later.
 Their health scales with player count and round.
 
-<RichTable
-	headerCells={["Phase", "Active at once", "Knockouts Needed", "Can die"]}
-	bodyRows={[
-		<RichBodyRow alternate>
-			<TableCell>1</TableCell>
-			<TableCell>1</TableCell>
-			<TableCell>4</TableCell>
-			<TableCell>No</TableCell>
-		</RichBodyRow>,
-		<RichBodyRow>
-			<TableCell>2</TableCell>
-			<TableCell>2</TableCell>
-			<TableCell>4</TableCell>
-			<TableCell>No</TableCell>
-		</RichBodyRow>,
-		<RichBodyRow alternate>
-			<TableCell>3</TableCell>
-			<TableCell>4</TableCell>
-			<TableCell>4</TableCell>
-			<TableCell>No</TableCell>
-		</RichBodyRow>,
-		<RichBodyRow>
-			<TableCell>4</TableCell>
-			<TableCell>4</TableCell>
-			<TableCell>4</TableCell>
-			<TableCell>Yes</TableCell>
-		</RichBodyRow>,
-	]}
-/>
+| Phase | Active at once | Knockouts Needed | Can die |
+| ----- | -------------- | ---------------- | ------- |
+| 1     | 1              | 4                | No      |
+| 2     | 2              | 4                | No      |
+| 3     | 4              | 4                | No      |
+| 4     | 4              | 4                | Yes     |
 
 ### Phase 1
 
@@ -599,11 +574,11 @@ Congratulations! You have beaten **The Darkest Shore** main quest: **Making Hist
 
 ### Guide by NoahJ456
 
-<YoutubeEmbed videoLink="https://youtu.be/MVmIYux_OxI?si=gITEDMAeak9gnrK9" />
+<YouTubeEmbed videoLink="https://youtu.be/MVmIYux_OxI?si=gITEDMAeak9gnrK9" />
 
 ### Guide by MrRoflWaffles
 
-<YoutubeEmbed videoLink="https://youtu.be/QUfl3uQ9rQw?si=W9ukGIFYhgol5o7r" />
+<YouTubeEmbed videoLink="https://youtu.be/QUfl3uQ9rQw?si=W9ukGIFYhgol5o7r" />
 
 ## Credits
 

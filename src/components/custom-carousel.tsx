@@ -249,7 +249,7 @@ export default function CustomCarousel({ children, className }: CustomCarouselPr
 					if (!open) setExpandedIndex(null)
 				}}
 			>
-				<Carousel ref={rootRef} setApi={setApi} className="w-full min-w-0">
+				<Carousel ref={rootRef} setApi={setApi} data-breakout className="w-full min-w-0">
 					<CarouselContent className="min-w-0">
 						{Children.map(children, (child, index) => (
 							<CarouselItem key={index} className={cn(className)}>

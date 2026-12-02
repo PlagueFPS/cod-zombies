@@ -58,6 +58,7 @@ export const Route = createFileRoute("/privacy-policy")({
 				content: loaderData?.description,
 			},
 		],
+		links: [{ rel: "canonical", href: `${loaderData?.serverUrl}/privacy-policy` }],
 	}),
 	pendingComponent: PrivacyPolicyPending,
 	component: PrivacyPolicy,
@@ -93,7 +94,7 @@ function PrivacyPolicy() {
 								className="text-sm text-muted-foreground"
 							/>
 						</div>
-						<div className={cn("relative mx-auto max-w-[80ch] px-4", richStyles.body)}>
+						<div className={cn("typeset relative mx-auto max-w-[80ch] px-4", richStyles.body)}>
 							<MdxContent Component={component.Component} />
 						</div>
 					</section>

@@ -72,7 +72,7 @@ export default function FrozenDawnPillarSolver() {
 								<span className="text-xs font-semibold text-foreground">{PILLAR_LABELS[id]}</span>
 								<span
 									className={cn(
-										"text-[11px] capitalize",
+										"text-xs capitalize",
 										isFront ? "font-medium text-primary" : "text-muted-foreground",
 									)}
 								>

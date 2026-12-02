@@ -1,9 +1,8 @@
 import RichImage from "@/components/rich-image"
 import CustomCarousel from "@/components/custom-carousel"
+import PerkList from "@/components/perk-list"
 import PerkTooltip from "@/components/perk-tooltip"
-import YoutubeEmbed from "@/components/youtube-embed"
-import { RichTable, RichBodyRow } from "@/components/rich-table"
-import { TableCell } from "@/components/ui/table"
+import YouTubeEmbed from "@/components/youtube-embed"
 import ElixirTooltip from "@/components/elixir-tooltip"
 
 ## Main Quest
@@ -20,76 +19,22 @@ also requires the [Shield](#obtaining-the-shield).
 
 ## Recommended Class Setups
 
-<RichTable
-	headerCells={["Special Weapon", "Perks", "Start Weapon", "Equipment"]}
-	bodyRows={[
-		<RichBodyRow alternate>
-			<TableCell>Ragnarok DG-5</TableCell>
-			<TableCell className="flex flex-col gap-1 items-start justify-center">
-				<PerkTooltip perkKey="dying-wish" />
-				<PerkTooltip perkKey="victorious-tortoise" />
-				<PerkTooltip perkKey="winters-wail" />
-				<PerkTooltip perkKey="stone-cold-stronghold" />
-			</TableCell>
-			<TableCell>Strife</TableCell>
-			<TableCell>Wraith Fire</TableCell>
-		</RichBodyRow>,
-		<RichBodyRow>
-			<TableCell>Ragnarok DG-5</TableCell>
-			<TableCell className="flex flex-col gap-1 items-start justify-center">
-				<PerkTooltip perkKey="dying-wish" />
-				<PerkTooltip perkKey="victorious-tortoise" />
-				<PerkTooltip perkKey="winters-wail" />
-				<PerkTooltip perkKey="timeslip" />
-			</TableCell>
-			<TableCell>Strife</TableCell>
-			<TableCell>Wraith Fire</TableCell>
-		</RichBodyRow>,
-	]}
-/>
+| Special Weapon | Perks                                                                                                                                                                                       | Start Weapon | Equipment   |
+| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------ | ----------- |
+| Ragnarok DG-5  | <PerkList><PerkTooltip perkKey="dying-wish" /><PerkTooltip perkKey="victorious-tortoise" /><PerkTooltip perkKey="winters-wail" /><PerkTooltip perkKey="stone-cold-stronghold" /></PerkList> | Strife       | Wraith Fire |
+| Ragnarok DG-5  | <PerkList><PerkTooltip perkKey="dying-wish" /><PerkTooltip perkKey="victorious-tortoise" /><PerkTooltip perkKey="winters-wail" /><PerkTooltip perkKey="timeslip" /></PerkList>              | Strife       | Wraith Fire |
 
 > <PerkTooltip perkKey="stone-cold-stronghold" /> or <PerkTooltip perkKey="timeslip" /> should be
 > put into the **Modifier** slot, depending on which setup you choose.
 
 ## Recommended Elixirs
 
-<RichTable
-	headerCells={["Classic Elixirs", "Mega Elixirs"]}
-	bodyRows={[
-		<RichBodyRow alternate>
-			<TableCell>
-				<ElixirTooltip elixirKey="anywhere-but-here" />
-			</TableCell>
-			<TableCell>
-				<ElixirTooltip elixirKey="licensed-contractor" />
-			</TableCell>
-		</RichBodyRow>,
-		<RichBodyRow>
-			<TableCell>
-				<ElixirTooltip elixirKey="equip-mint" />
-			</TableCell>
-			<TableCell>
-				<ElixirTooltip elixirKey="shields-up" />
-			</TableCell>
-		</RichBodyRow>,
-		<RichBodyRow alternate>
-			<TableCell>
-				<ElixirTooltip elixirKey="temporal-gift" />
-			</TableCell>
-			<TableCell>
-				<ElixirTooltip elixirKey="dead-of-nuclear-winter" />
-			</TableCell>
-		</RichBodyRow>,
-		<RichBodyRow>
-			<TableCell>
-				<ElixirTooltip elixirKey="arsenal-accelerator" />
-			</TableCell>
-			<TableCell>
-				<ElixirTooltip elixirKey="power-keg" />
-			</TableCell>
-		</RichBodyRow>,
-	]}
-/>
+| Classic Elixirs                                   | Mega Elixirs                                         |
+| ------------------------------------------------- | ---------------------------------------------------- |
+| <ElixirTooltip elixirKey="anywhere-but-here" />   | <ElixirTooltip elixirKey="licensed-contractor" />    |
+| <ElixirTooltip elixirKey="equip-mint" />          | <ElixirTooltip elixirKey="shields-up" />             |
+| <ElixirTooltip elixirKey="temporal-gift" />       | <ElixirTooltip elixirKey="dead-of-nuclear-winter" /> |
+| <ElixirTooltip elixirKey="arsenal-accelerator" /> | <ElixirTooltip elixirKey="power-keg" />              |
 
 > It is strongly recommened to also either equip the **Minor Reinforced Charm**, **Major Reinforced Charm**, or **Frugal Fetish** talismans. Although this isn't required.
 
@@ -173,11 +118,11 @@ Congratulations! You have beaten the **Classified** main quest.
 
 ### Round 150 Guide by Joltz
 
-<YoutubeEmbed videoLink="https://www.youtube.com/watch?v=Eolw8uOySA8" />
+<YouTubeEmbed videoLink="https://www.youtube.com/watch?v=Eolw8uOySA8" />
 
 ### Round 150 Guide by MrRoflWaffles
 
-<YoutubeEmbed videoLink="https://www.youtube.com/watch?v=5SFBOLpaLXU" />
+<YouTubeEmbed videoLink="https://www.youtube.com/watch?v=5SFBOLpaLXU" />
 
 ## Credits
 

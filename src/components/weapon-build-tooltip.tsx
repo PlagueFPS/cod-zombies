@@ -10,6 +10,7 @@ import { HoverCard, HoverCardContent, HoverCardTrigger } from "@/components/ui/h
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 import { getWeaponBuildByKey, type WeaponBuild, type WeaponBuildKey } from "@/data/weapon-builds"
 import { useIsMobile } from "@/hooks/use-mobile"
+import { copyTextToClipboard } from "@/utils/shared-functions"
 
 export default function WeaponBuildTooltip({
 	weaponBuildKey,
@@ -58,7 +59,14 @@ const WeaponBuildTooltipContent = ({ weaponBuild }: { weaponBuild: WeaponBuild }
 
 	const handleCopy = async () => {
 		if (Option.isNone(weaponBuild.buildCode)) return
-		await navigator.clipboard.writeText(weaponBuild.buildCode.value)
+		const success = await copyTextToClipboard(weaponBuild.buildCode.value)
+
+		if (!success) {
+			toast.error("Failed to copy build code.", { duration: 1500, position: "top-center" })
+
+			return
+		}
+
 		toast.success("Build Code Copied to Clipboard!", { duration: 1500, position: "top-center" })
 		setCopied(true)
 	}
