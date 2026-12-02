@@ -93,6 +93,7 @@ export default defineConfig(({ command }) => ({
 				specifier: "./tools/oxlint/anti-slop/effect/index.ts",
 			},
 			{ name: "vite-plus", specifier: "vite-plus/oxlint-plugin" },
+			{ name: "shadcn", specifier: "@shadcn/lint" },
 		],
 		rules: {
 			"vitest/no-standalone-expect": [
@@ -137,6 +138,8 @@ export default defineConfig(({ command }) => ({
 			"anti-slop-effect/no-service-constructor-imports": "error",
 			"anti-slop-effect/prefer-effect-match": "error",
 			"vite-plus/prefer-vite-plus-imports": "error",
+			"shadcn/no-unknown-classes": "error",
+			"shadcn/require-static-classes": "warn",
 			"effecttsgo/unstable-api-usage": "off",
 			"effecttsgo/experimental-api-usage": "off",
 			// TanStack routes, server functions, React handlers, and Vitest/Playwright must return Promises.
