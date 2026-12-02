@@ -143,7 +143,7 @@ export default function ShadowedThroneStatueSolver() {
 								<span className="text-xs font-semibold text-foreground">{label}</span>
 								<span
 									className={cn(
-										"text-[11px] capitalize",
+										"text-xs capitalize",
 										isFront ? "font-medium text-primary" : "text-muted-foreground",
 									)}
 								>

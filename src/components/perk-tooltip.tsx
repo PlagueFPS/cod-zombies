@@ -54,7 +54,7 @@ const PerkTrigger = ({ perk }: { perk: Perk }) => (
 			width={64}
 			height={24}
 			sizes="64px"
-			className="my-auto h-6 w-auto"
+			className="my-auto h-[1.35em] w-auto"
 		/>
 		<span className="text-center text-tooltip-foreground underline decoration-tooltip-foreground decoration-dotted underline-offset-4 group-hover:no-underline">
 			{perk.title}

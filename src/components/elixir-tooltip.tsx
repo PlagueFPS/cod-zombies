@@ -105,7 +105,7 @@ const ElixirTrigger = ({ elixir }: { elixir: Elixir }) => (
 			width={28}
 			height={28}
 			sizes="96px"
-			className="my-auto h-7 w-auto"
+			className="my-auto h-[1.45em] w-auto"
 		/>
 		<span
 			className={cn(
