@@ -63,7 +63,9 @@ const collectContentFiles = Effect.fn("collectContentFiles")(function* (
 		fs.stat(path.join(dir, file)).pipe(Effect.map(stat => stat.type === "File")),
 	)
 
-	return yield* Effect.forEach(files, file => formatContentPath(contentDir, path.join(dir, file)))
+	return yield* Effect.forEach(files, file => formatContentPath(contentDir, path.join(dir, file)), {
+		concurrency: 1,
+	})
 })
 
 function generateTypeForDir(typeName: string, contentPaths: string[]) {

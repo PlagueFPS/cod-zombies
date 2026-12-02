@@ -9,7 +9,7 @@ import {
 	RouterProvider,
 } from "@tanstack/react-router"
 import { Option, Predicate } from "effect"
-import { act } from "react"
+import { act, useEffect } from "react"
 import { createRoot, type Root } from "react-dom/client"
 import { afterEach, describe, expect, test } from "vite-plus/test"
 import { useMapSearch } from "@/hooks/use-map-search"
@@ -90,7 +90,9 @@ describe("useMapSearch navigation", () => {
 
 function Probe() {
 	const value = useMapSearch()
-	api = value
+	useEffect(() => {
+		api = value
+	})
 
 	return null
 }

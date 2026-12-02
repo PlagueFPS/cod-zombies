@@ -100,6 +100,7 @@ export default defineConfig(({ command }) => ({
 				"warn",
 				{ additionalTestBlockFunctions: ["it.prop", "it.effect.prop"] },
 			],
+			"vitest/expect-expect": ["warn", { assertFunctionNames: ["expect", "expect*", "assert*"] }],
 			"react/self-closing-comp": ["warn", { component: true, html: true }],
 			"react/jsx-key": "warn",
 			"react/exhaustive-deps": "warn",
