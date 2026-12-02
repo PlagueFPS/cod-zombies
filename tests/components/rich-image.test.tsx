@@ -30,7 +30,7 @@ describe("RichImage", () => {
 		expect(container.querySelector("button")?.getAttribute("class")).toContain("w-full")
 	})
 
-	test("renders inline dotted blue text without a figure when children are provided and opens the image dialog on click", async () => {
+	test("renders inline dotted link text without a figure when children are provided and opens the image dialog on click", async () => {
 		container = document.createElement("div")
 		document.body.appendChild(container)
 		root = createRoot(container)
@@ -53,8 +53,7 @@ describe("RichImage", () => {
 		expect(paragraph?.querySelector("figure")).toBeNull()
 		expect(trigger?.textContent).toBe("Floppy Disk")
 		expect(trigger?.className).toContain("inline")
-		expect(trigger?.className).toContain("text-blue-700")
-		expect(trigger?.className).toContain("dark:text-blue-300")
+		expect(trigger?.className).toContain("text-info-foreground")
 		expect(label?.className).toContain("decoration-dotted")
 		expect(icon?.getAttribute("aria-hidden")).toBe("true")
 		expect(trigger?.firstElementChild).toBe(icon)

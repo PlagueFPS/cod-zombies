@@ -96,12 +96,10 @@ const PerkTooltipContent = ({ perk, game }: { perk: Perk; game?: RegistryKeyInpu
 				</div>
 				{Option.match(perk.modifier, {
 					onSome: modifier => (
-						<blockquote className="mt-6 rounded-lg border border-orange-200 bg-orange-100/20 p-4 shadow-lg dark:border-orange-800 dark:bg-orange-900/20">
-							<div className="flex items-start text-orange-700 dark:text-orange-300">
-								<p className="text-sm text-orange-800 dark:text-orange-200">
-									<span className="mr-1 font-bold text-orange-800 dark:text-orange-400">
-										MODIFIER:
-									</span>
+						<blockquote className="mt-6 rounded-lg border border-brand-border bg-brand-surface p-4 shadow-lg">
+							<div className="flex items-start">
+								<p className="text-sm text-brand-foreground">
+									<span className="mr-1 font-bold text-brand">MODIFIER:</span>
 									{modifier}
 								</p>
 							</div>
@@ -130,7 +128,7 @@ const PerkTooltipContent = ({ perk, game }: { perk: Perk; game?: RegistryKeyInpu
 									</div>
 									<Separator className="my-4" />
 									<div className="flex w-full flex-col gap-3">
-										<h4 className="text-start text-sm font-semibold tracking-wide text-orange-700 dark:text-orange-300">
+										<h4 className="text-start text-sm font-semibold tracking-wide text-brand-foreground">
 											MINOR AUGMENTS
 										</h4>
 										<div className="flex flex-wrap gap-3">

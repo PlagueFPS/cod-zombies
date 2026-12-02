@@ -19,7 +19,7 @@ function UnsubscribeError() {
 	return (
 		<div className="mx-auto max-w-md px-4 py-12 text-center">
 			<div className="mb-4 flex justify-center">
-				<AlertCircle className="h-16 w-16 text-red-500" />
+				<AlertCircle className="h-16 w-16 text-destructive" />
 			</div>
 			<h1 className="mb-4 text-2xl font-bold">Unsubscribe Failed</h1>
 			<p className="mb-6 text-muted-foreground">{message}</p>

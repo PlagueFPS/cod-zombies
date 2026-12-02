@@ -1,4 +1,5 @@
 import type { AmmoModKey } from "@/data/ammo-mods"
+import type { ZombieAttack } from "@/data/zombie-attacks"
 import { useSuspenseQuery } from "@tanstack/react-query"
 import { createFileRoute, notFound } from "@tanstack/react-router"
 import { cn } from "cn"
@@ -142,9 +143,21 @@ function ElementalWeaknessList({
 			<AmmoModTooltip key={weakness} ammoModKey={weakness} game={game} />
 		))
 	) : (
-		<span className="text-orange-800 dark:text-orange-200">No elemental weaknesses</span>
+		<span className="text-brand-foreground">No elemental weaknesses</span>
 	)
 }
+
+const rangeCardTone = {
+	Short: "border-threat-low/30 shadow-threat-low",
+	Medium: "border-threat-medium/30 shadow-threat-medium",
+	Long: "border-threat-extreme/30 shadow-threat-extreme",
+} satisfies Record<ZombieAttack["range"], string>
+
+const rangeTitleTone = {
+	Short: "text-threat-low-foreground",
+	Medium: "text-threat-medium-foreground",
+	Long: "text-threat-extreme-foreground",
+} satisfies Record<ZombieAttack["range"], string>
 
 function ZombieInfo() {
 	const { zombie, firstAppearIn, weaknessGroups, shareUrl, prev, next } = Route.useLoaderData()
@@ -226,7 +239,7 @@ function ZombieInfo() {
 									<div>
 										<div className="flex flex-wrap items-center justify-between">
 											<div className="flex items-center gap-2">
-												<Eye className="size-5 text-orange-500" />
+												<Eye className="size-5 text-brand" />
 												<span className="text-foreground dark:text-foreground/80">
 													First Appeared In
 												</span>
@@ -239,7 +252,7 @@ function ZombieInfo() {
 									<div>
 										<div className="flex items-center justify-between">
 											<div className="flex items-center gap-2">
-												<Zap className="size-5 text-yellow-500" />
+												<Zap className="size-5 text-warning" />
 												<span className="text-foreground dark:text-foreground/80">Speed</span>
 											</div>
 											<span className="text-foreground dark:text-foreground/80">
@@ -261,7 +274,7 @@ function ZombieInfo() {
 							</div>
 							<div>
 								<h3 className="mb-2 flex items-center gap-2 text-lg font-semibold">
-									<MapIcon className="size-5 text-blue-500" />
+									<MapIcon className="size-5 text-info" />
 									Map Appearances
 								</h3>
 								<div className="flex flex-wrap items-center gap-2">
@@ -288,7 +301,7 @@ function ZombieInfo() {
 							</div>
 							<div>
 								<h3 className="mb-2 flex items-center gap-2 text-lg font-semibold">
-									<Gamepad2 className="size-5 text-orange-500" />
+									<Gamepad2 className="size-5 text-brand" />
 									Game Appearances
 								</h3>
 								<div className="flex flex-wrap items-center gap-2">
@@ -310,7 +323,7 @@ function ZombieInfo() {
 							</div>
 							<div>
 								<h3 className="mb-2 flex items-center gap-2 text-lg font-semibold">
-									<Target className="size-5 text-red-500" />
+									<Target className="size-5 text-destructive" />
 									Weak Points
 								</h3>
 								<div className="flex flex-wrap items-center gap-2">
@@ -338,7 +351,7 @@ function ZombieInfo() {
 							</div>
 							<div>
 								<h3 className="mb-2 flex items-center gap-2 text-lg font-semibold">
-									<AlertTriangle className="size-5 text-orange-800 dark:text-orange-200" />
+									<AlertTriangle className="size-5 text-brand" />
 									Elemental Weaknesses
 								</h3>
 								{Option.match(onlyWeaknessGroup, {
@@ -380,23 +393,10 @@ function ZombieInfo() {
 								Arr.map(zombie.attacks, attack => (
 									<div
 										key={attack.id}
-										className={cn("rounded-lg border-2 p-3", {
-											"border-teal-600/30 shadow-teal-600 dark:border-teal-300/30 dark:shadow-teal-300":
-												attack.range === "Short",
-											"border-yellow-600/30 shadow-yellow-600 dark:border-yellow-300/30 dark:shadow-yellow-300":
-												attack.range === "Medium",
-											"border-red-600/30 shadow-red-600 dark:border-red-300/30 dark:shadow-red-300":
-												attack.range === "Long",
-										})}
+										className={cn("rounded-lg border-2 p-3", rangeCardTone[attack.range])}
 									>
 										<div className="mb-2 flex flex-wrap items-start justify-between gap-2">
-											<h4
-												className={cn("font-semibold", {
-													"text-teal-600 dark:text-teal-300": attack.range === "Short",
-													"text-yellow-700 dark:text-yellow-200": attack.range === "Medium",
-													"text-red-600 dark:text-red-300": attack.range === "Long",
-												})}
-											>
+											<h4 className={cn("font-semibold", rangeTitleTone[attack.range])}>
 												{attack.title}
 											</h4>
 											<div className="flex flex-wrap gap-1">
@@ -419,7 +419,7 @@ function ZombieInfo() {
 				<Card className="bg-background pt-0 lg:order-first lg:col-span-3">
 					<CardContent className="pt-6">
 						<div className="mb-3 flex items-center gap-2 border-b pb-2">
-							<Footprints className="size-6 text-purple-600 dark:text-purple-300" />
+							<Footprints className="size-6 text-info" />
 							<h3 className="text-xl font-bold">Spawn Behavior</h3>
 						</div>
 						<CardDescription className="text-foreground dark:text-foreground/80">
@@ -430,7 +430,7 @@ function ZombieInfo() {
 				<Card className="bg-background pt-0 lg:col-span-2">
 					<CardContent className="pt-6">
 						<div className="mb-3 flex items-center gap-2 border-b pb-2">
-							<Info className="size-6 text-green-600 dark:text-green-300" />
+							<Info className="size-6 text-success" />
 							<h3 className="text-xl font-bold">Combat Strategy</h3>
 						</div>
 						<div
@@ -590,7 +590,7 @@ function ZombiePending() {
 								<div>
 									<div className="flex items-center justify-between">
 										<div className="flex items-center gap-2">
-											<Eye className="size-5 text-orange-500" />
+											<Eye className="size-5 text-brand" />
 											<span className="text-muted-foreground">First Appeared In</span>
 										</div>
 										<Skeleton className="h-5 w-28" />
@@ -599,7 +599,7 @@ function ZombiePending() {
 								<div>
 									<div className="flex items-center justify-between">
 										<div className="flex items-center gap-2">
-											<Zap className="size-5 text-yellow-500" />
+											<Zap className="size-5 text-warning" />
 											<span className="text-muted-foreground">Speed</span>
 										</div>
 										<Skeleton className="h-5 w-20" />
@@ -619,7 +619,7 @@ function ZombiePending() {
 							</div>
 							<div>
 								<h3 className="mb-2 flex items-center gap-2 text-lg font-semibold">
-									<MapIcon className="size-5 text-blue-500" />
+									<MapIcon className="size-5 text-info" />
 									Map Appearances
 								</h3>
 								<div className="flex flex-wrap items-center gap-2">
@@ -628,7 +628,7 @@ function ZombiePending() {
 							</div>
 							<div>
 								<h3 className="mb-2 flex items-center gap-2 text-lg font-semibold">
-									<Gamepad2 className="size-5 text-orange-500" />
+									<Gamepad2 className="size-5 text-brand" />
 									Game Appearances
 								</h3>
 								<div className="flex flex-wrap items-center gap-2">
@@ -637,7 +637,7 @@ function ZombiePending() {
 							</div>
 							<div>
 								<h3 className="mb-2 flex items-center gap-2 text-lg font-semibold">
-									<Target className="size-5 text-red-500" />
+									<Target className="size-5 text-destructive" />
 									Weak Points
 								</h3>
 								<div className="flex flex-wrap items-center gap-2">
@@ -646,7 +646,7 @@ function ZombiePending() {
 							</div>
 							<div>
 								<h3 className="mb-2 flex items-center gap-2 text-lg font-semibold">
-									<AlertTriangle className="size-5 text-orange-800 dark:text-orange-300" />
+									<AlertTriangle className="size-5 text-brand" />
 									Elemental Weaknesses
 								</h3>
 								<div className="flex flex-wrap items-center gap-2">
@@ -686,7 +686,7 @@ function ZombiePending() {
 				<Card className="bg-background lg:order-first lg:col-span-3">
 					<CardContent className="pt-6">
 						<div className="mb-3 flex items-center gap-2 border-b pb-2">
-							<Footprints className="size-6 text-purple-600 dark:text-purple-300" />
+							<Footprints className="size-6 text-info" />
 							<h3 className="text-xl font-bold">Spawn Behavior</h3>
 						</div>
 						<CardDescription className="space-y-2">
@@ -699,7 +699,7 @@ function ZombiePending() {
 				<Card className="bg-background lg:col-span-2">
 					<CardContent className="pt-6">
 						<div className="mb-3 flex items-center gap-2 border-b pb-2">
-							<Info className="size-6 text-green-600 dark:text-green-300" />
+							<Info className="size-6 text-success" />
 							<h3 className="text-xl font-bold">Combat Strategy</h3>
 						</div>
 						<div className="space-y-2 text-sm text-muted-foreground">

@@ -133,7 +133,7 @@ export default function ContactForm({ className }: ContactFormProps) {
 											<FieldDescription>Name you want to be addressed by.</FieldDescription>
 											{isInvalid && (
 												<div className="flex items-center gap-2">
-													<CircleAlert className="size-4 text-red-500" />
+													<CircleAlert className="size-4 text-destructive" />
 													<FieldError errors={field.state.meta.errors} />
 												</div>
 											)}
@@ -162,7 +162,7 @@ export default function ContactForm({ className }: ContactFormProps) {
 											<FieldDescription>Email you want to be contacted at.</FieldDescription>
 											{isInvalid && (
 												<div className="flex items-center gap-2">
-													<CircleAlert className="size-4 text-red-500" />
+													<CircleAlert className="size-4 text-destructive" />
 													<FieldError errors={field.state.meta.errors} />
 												</div>
 											)}
@@ -190,7 +190,7 @@ export default function ContactForm({ className }: ContactFormProps) {
 											<FieldDescription>Message you want to send.</FieldDescription>
 											{isInvalid && (
 												<div className="flex items-center gap-2">
-													<CircleAlert className="size-4 text-red-500" />
+													<CircleAlert className="size-4 text-destructive" />
 													<FieldError errors={field.state.meta.errors} />
 												</div>
 											)}

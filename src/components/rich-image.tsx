@@ -54,9 +54,9 @@ export default function RichImage({ image, caption, alt, children }: RichImagePr
 	const dialog = (
 		<Dialog>
 			{isInline ? (
-				<DialogTrigger className="group inline cursor-pointer text-left text-blue-700 focus-visible:rounded-xs focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring dark:text-blue-300">
+				<DialogTrigger className="group inline cursor-pointer text-left text-info-foreground focus-visible:rounded-xs focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">
 					<ImageIcon aria-hidden="true" className="mr-1 inline-block size-4 align-[-0.16em]" />
-					<span className="underline decoration-blue-700 decoration-dotted underline-offset-4 group-hover:no-underline dark:decoration-blue-300">
+					<span className="underline decoration-info decoration-dotted underline-offset-4 group-hover:no-underline">
 						{children}
 					</span>
 				</DialogTrigger>

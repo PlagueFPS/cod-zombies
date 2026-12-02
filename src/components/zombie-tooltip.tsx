@@ -45,7 +45,7 @@ export default function ZombieTooltip({ zombieKey, game }: ZombieTooltipProps) {
 				</HoverCardTrigger>
 				<HoverCardContent
 					side="top"
-					className={cn("w-sm bg-background p-0", getTypeContentClasses(zombie.value.type))}
+					className={cn("w-sm bg-background p-0", typeRingTone[zombie.value.type])}
 				>
 					<ZombieTooltipContent zombie={zombie.value} game={contextGame} />
 				</HoverCardContent>
@@ -60,7 +60,7 @@ export default function ZombieTooltip({ zombieKey, game }: ZombieTooltipProps) {
 			</PopoverTrigger>
 			<PopoverContent
 				side="top"
-				className={cn("w-sm bg-background p-0", getTypeContentClasses(zombie.value.type))}
+				className={cn("w-sm bg-background p-0", typeRingTone[zombie.value.type])}
 			>
 				<ZombieTooltipContent zombie={zombie.value} game={contextGame} />
 			</PopoverContent>
@@ -72,7 +72,7 @@ const ZombieTrigger = ({ zombie }: { zombie: Zombie }) => (
 	<span
 		className={cn(
 			"text-center underline decoration-dotted underline-offset-4 hover:no-underline",
-			getTypeTextClasses(zombie.type),
+			typeTextTone[zombie.type],
 		)}
 	>
 		{zombie.title}
@@ -100,14 +100,14 @@ const ZombieTooltipContent = ({
 				<ExternalLinkIcon
 					className={cn(
 						"size-4.5 transition-colors hover:text-primary dark:hover:text-primary",
-						getTypeTextClasses(zombie.type),
+						typeTextTone[zombie.type],
 					)}
 				/>
 			</CustomLink>
 		</div>
 		<div className="mt-2 grid grid-cols-2">
 			<div className="flex h-full flex-col">
-				<div className={cn("pl-3 text-lg font-bold", getTypeTextClasses(zombie.type))}>
+				<div className={cn("pl-3 text-lg font-bold", typeTextTone[zombie.type])}>
 					{zombie.title}
 				</div>
 				<IconImage
@@ -122,7 +122,7 @@ const ZombieTooltipContent = ({
 			<div className="mt-2 flex flex-col gap-4">
 				<div>
 					<h3 className="mb-2 flex items-center gap-1 text-sm font-semibold text-foreground">
-						<Target className="size-4 text-red-500" />
+						<Target className="size-4 text-destructive" />
 						Weak Points
 					</h3>
 					<div className="flex flex-wrap items-center gap-2">
@@ -151,7 +151,7 @@ const ZombieTooltipContent = ({
 				</div>
 				<div>
 					<h3 className="mb-2 flex items-center gap-1 text-sm font-semibold text-foreground">
-						<AlertTriangle className="size-4 text-orange-800 dark:text-orange-300" />
+						<AlertTriangle className="size-4 text-brand" />
 						Elemental Weaknesses
 					</h3>
 					<div className="flex flex-wrap items-center gap-2 text-sm">
@@ -171,21 +171,16 @@ const ZombieTooltipContent = ({
 	</div>
 )
 
-const getTypeTextClasses = (type: ZombieType) =>
-	cn({
-		"text-teal-600 decoration-teal-600 dark:text-teal-300 dark:decoration-teal-300":
-			type === "Normal",
-		"text-yellow-700 decoration-yellow-700 dark:text-yellow-200 dark:decoration-yellow-200":
-			type === "Special",
-		"text-rose-600 decoration-rose-600 dark:text-rose-300 dark:decoration-rose-300":
-			type === "Elite",
-		"text-red-600 decoration-red-600 dark:text-red-400 dark:decoration-red-400": type === "Boss",
-	})
+const typeTextTone = {
+	Normal: "text-threat-low-foreground decoration-threat-low",
+	Special: "text-threat-medium-foreground decoration-threat-medium",
+	Elite: "text-threat-high-foreground decoration-threat-high",
+	Boss: "text-threat-extreme-foreground decoration-threat-extreme",
+} satisfies Record<ZombieType, string>
 
-const getTypeContentClasses = (type: ZombieType) =>
-	cn({
-		"ring-teal-600/50 dark:ring-teal-300/50": type === "Normal",
-		"ring-yellow-600/50 dark:ring-yellow-300/50": type === "Special",
-		"ring-rose-600/50 dark:ring-rose-300/50": type === "Elite",
-		"ring-red-600/50 dark:ring-red-300/50": type === "Boss",
-	})
+const typeRingTone = {
+	Normal: "ring-threat-low/50",
+	Special: "ring-threat-medium/50",
+	Elite: "ring-threat-high/50",
+	Boss: "ring-threat-extreme/50",
+} satisfies Record<ZombieType, string>

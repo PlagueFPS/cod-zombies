@@ -56,7 +56,7 @@ export default function GKValve() {
 							htmlFor="gk-green-valve"
 							className="inline-flex items-center gap-1.5 text-xs font-medium text-muted-foreground"
 						>
-							<span className="size-2 rounded-full bg-emerald-500" aria-hidden="true" />
+							<span className="size-2 rounded-full bg-valve-green" aria-hidden="true" />
 							Green Light (Start)
 						</Label>
 						<Select value={values.green} onValueChange={handleGreenValueChange}>
@@ -80,7 +80,7 @@ export default function GKValve() {
 							htmlFor="gk-pink-valve"
 							className="inline-flex items-center gap-1.5 text-xs font-medium text-muted-foreground"
 						>
-							<span className="size-2 rounded-full bg-pink-500" aria-hidden="true" />
+							<span className="size-2 rounded-full bg-valve-pink" aria-hidden="true" />
 							Pink Cylinder (End)
 						</Label>
 						<Select value={values.pink} onValueChange={handlePinkValueChange}>
@@ -134,25 +134,25 @@ export default function GKValve() {
 											"flex items-center justify-between gap-2 rounded-lg border px-3 py-2 text-sm",
 											hasNumber
 												? "border-border/70 bg-background/70 dark:bg-background/40"
-												: "border-pink-500/35 bg-pink-500/10",
+												: "border-valve-pink/35 bg-valve-pink/10",
 										)}
 									>
 										<span className="flex items-center gap-2 font-medium text-foreground">
 											{isGreen ? (
 												<span
-													className="size-2 shrink-0 rounded-full bg-emerald-500"
+													className="size-2 shrink-0 rounded-full bg-valve-green"
 													aria-hidden="true"
 												/>
 											) : !hasNumber ? (
 												<span
-													className="size-2 shrink-0 rounded-full bg-pink-500"
+													className="size-2 shrink-0 rounded-full bg-valve-pink"
 													aria-hidden="true"
 												/>
 											) : null}
 											<span
 												className={cn(
-													isGreen && "text-emerald-700 dark:text-emerald-400",
-													!hasNumber && "text-pink-700 dark:text-pink-400",
+													isGreen && "text-valve-green-foreground",
+													!hasNumber && "text-valve-pink-foreground",
 												)}
 											>
 												{location.name}
@@ -163,7 +163,7 @@ export default function GKValve() {
 												{location.pressure.value}
 											</span>
 										) : (
-											<span className="inline-flex items-center rounded-md bg-pink-500/15 px-2 py-0.5 text-xs font-semibold text-pink-700 dark:text-pink-300">
+											<span className="inline-flex items-center rounded-md bg-valve-pink/15 px-2 py-0.5 text-xs font-semibold text-valve-pink-foreground">
 												Cylinder
 											</span>
 										)}

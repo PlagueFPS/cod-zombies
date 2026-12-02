@@ -110,7 +110,7 @@ export default function KowakujoPuzzleSolver() {
 								</div>
 							),
 							Unsolvable: () => (
-								<div className="my-auto py-2 text-center text-sm text-amber-800 dark:text-amber-200">
+								<div className="my-auto py-2 text-center text-sm text-warning-foreground">
 									This layout cannot be solved. Double-check which scrolls are pushed in.
 								</div>
 							),

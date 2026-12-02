@@ -8,6 +8,8 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import {
 	type FateAndFortuneCard,
 	type FateAndFortuneCardKey,
+	type FateAndFortuneCardRarity,
+	type FateAndFortuneCardType,
 	getFateAndFortuneCardByKey,
 } from "@/data/fate-and-fortune-cards"
 import { useIsMobile } from "@/hooks/use-mobile"
@@ -32,7 +34,10 @@ export default function FateAndFortuneCardTooltip({ cardKey }: FateAndFortuneCar
 				<HoverCardTrigger className="group relative inline-flex cursor-default items-baseline justify-center align-baseline">
 					<FateAndFortuneCardTrigger card={card.value} />
 				</HoverCardTrigger>
-				<HoverCardContent side="top" className={getRarityContentClasses(card.value)}>
+				<HoverCardContent
+					side="top"
+					className={cn("w-sm p-0 text-brand-foreground shadow-xs", toneOf(card.value).frame)}
+				>
 					<FateAndFortuneCardTooltipContent card={card.value} />
 				</HoverCardContent>
 			</HoverCard>
@@ -43,7 +48,10 @@ export default function FateAndFortuneCardTooltip({ cardKey }: FateAndFortuneCar
 			<PopoverTrigger className="group relative inline-flex cursor-default items-baseline justify-center align-baseline">
 				<FateAndFortuneCardTrigger card={card.value} />
 			</PopoverTrigger>
-			<PopoverContent side="top" className={getRarityContentClasses(card.value)}>
+			<PopoverContent
+				side="top"
+				className={cn("w-sm p-0 text-brand-foreground shadow-xs", toneOf(card.value).frame)}
+			>
 				<FateAndFortuneCardTooltipContent card={card.value} />
 			</PopoverContent>
 		</Popover>
@@ -52,17 +60,10 @@ export default function FateAndFortuneCardTooltip({ cardKey }: FateAndFortuneCar
 
 const FateAndFortuneCardTooltipContent = ({ card }: { card: FateAndFortuneCard }) => {
 	const rarity = Option.getOrUndefined(card.rarity)
+	const tone = toneOf(card)
 
 	return (
-		<div
-			className={cn("relative flex w-full flex-col rounded-lg px-4 py-2", {
-				"bg-gobblegum-time-based": card.type === "Fate",
-				"bg-equipment": rarity === "Common",
-				"bg-gobblegum-rare": rarity === "Rare",
-				"bg-gobblegum-epic": rarity === "Legendary",
-				"bg-gobblegum-legendary": rarity === "Epic",
-			})}
-		>
+		<div className={cn("relative flex w-full flex-col rounded-lg px-4 py-2", tone.surface)}>
 			{Predicate.isNotNullish(rarity) && Predicate.isTruthy(rarity) ? (
 				<FateAndFortuneRarityBadge rarity={rarity} className="absolute top-4 left-4" />
 			) : (
@@ -83,23 +84,9 @@ const FateAndFortuneCardTooltipContent = ({ card }: { card: FateAndFortuneCard }
 				/>
 			</div>
 			<div className="relative z-10 -mt-3">
-				<div
-					className={cn(
-						"px-4 text-center text-lg font-bold text-orange-700 dark:text-orange-200",
-						getRarityTextClasses(card),
-					)}
-				>
-					{card.title}
-				</div>
+				<div className={cn("px-4 text-center text-lg font-bold", tone.text)}>{card.title}</div>
 				<div className="mt-6 pb-8">
-					<div
-						className={cn(
-							"text-center text-sm text-orange-800 dark:text-orange-200",
-							getRarityTextClasses(card),
-						)}
-					>
-						{card.description}
-					</div>
+					<div className={cn("text-center text-sm", tone.text)}>{card.description}</div>
 				</div>
 			</div>
 		</div>
@@ -118,8 +105,8 @@ const FateAndFortuneCardTrigger = ({ card }: { card: FateAndFortuneCard }) => (
 		/>
 		<span
 			className={cn(
-				"text-center text-orange-700 underline decoration-orange-700 decoration-dotted underline-offset-4 group-hover:no-underline dark:text-orange-200 dark:decoration-orange-200",
-				getRarityTextClasses(card),
+				"text-center underline decoration-dotted underline-offset-4 group-hover:no-underline",
+				toneOf(card).text,
 			)}
 		>
 			{card.title}
@@ -127,39 +114,47 @@ const FateAndFortuneCardTrigger = ({ card }: { card: FateAndFortuneCard }) => (
 	</span>
 )
 
-const getRarityTextClasses = (card: FateAndFortuneCard) => {
-	const rarity = Option.getOrUndefined(card.rarity)
+interface Tone {
+	readonly surface?: string
+	readonly text: string
+	readonly frame: string
+}
 
-	return cn({
-		"text-green-700 decoration-green-700 dark:text-green-300 dark:decoration-green-300":
-			card.type === "Fate",
-		"text-gray-700 decoration-gray-700 dark:text-gray-300 dark:decoration-gray-300":
-			rarity === "Common",
-		"text-blue-700 decoration-blue-700 dark:text-blue-300 dark:decoration-blue-300":
-			rarity === "Rare",
-		"text-purple-700 decoration-purple-700 dark:text-purple-300 dark:decoration-purple-300":
-			rarity === "Legendary",
-		"text-orange-700 decoration-orange-700 dark:text-orange-300 dark:decoration-orange-300":
-			rarity === "Epic",
+/** Fate cards have no rarity, so their type picks the tone. */
+const typeTone = {
+	Fate: {
+		surface: "bg-gobblegum-time-based",
+		text: "text-tier-uncommon-foreground decoration-tier-uncommon",
+		frame: "shadow-tier-uncommon ring-tier-uncommon/30",
+	},
+	Fortune: { text: "text-brand-foreground decoration-brand", frame: "shadow-brand ring-brand/30" },
+} satisfies Record<FateAndFortuneCardType, Tone>
+
+const rarityTone = {
+	Common: {
+		surface: "bg-equipment",
+		text: "text-tier-common-foreground decoration-tier-common",
+		frame: "shadow-tier-common ring-tier-common/30",
+	},
+	Rare: {
+		surface: "bg-gobblegum-rare",
+		text: "text-tier-rare-foreground decoration-tier-rare",
+		frame: "shadow-tier-rare ring-tier-rare/30",
+	},
+	Legendary: {
+		surface: "bg-gobblegum-epic",
+		text: "text-tier-epic-foreground decoration-tier-epic",
+		frame: "shadow-tier-epic ring-tier-epic/30",
+	},
+	Epic: {
+		surface: "bg-gobblegum-legendary",
+		text: "text-tier-legendary-foreground decoration-tier-legendary",
+		frame: "shadow-tier-legendary ring-tier-legendary/30",
+	},
+} satisfies Record<FateAndFortuneCardRarity, Tone>
+
+const toneOf = (card: FateAndFortuneCard): Tone =>
+	Option.match(card.rarity, {
+		onNone: () => typeTone[card.type],
+		onSome: rarity => rarityTone[rarity],
 	})
-}
-
-const getRarityContentClasses = (card: FateAndFortuneCard) => {
-	const rarity = Option.getOrUndefined(card.rarity)
-
-	return cn(
-		"w-sm p-0 text-orange-600 shadow-xs shadow-orange-600 ring-orange-600/30 dark:text-orange-200 dark:shadow-orange-200 dark:ring-orange-200/30",
-		{
-			"shadow-green-600 ring-green-600/25 dark:shadow-green-300 dark:ring-green-300/30":
-				card.type === "Fate",
-			"shadow-gray-600 ring-gray-600/25 dark:shadow-gray-300 dark:ring-gray-300/30":
-				rarity === "Common",
-			"shadow-blue-600 ring-blue-600/30 dark:shadow-blue-300 dark:ring-blue-300/30":
-				rarity === "Rare",
-			"shadow-purple-600 ring-purple-600/25 dark:shadow-purple-300 dark:ring-purple-300/30":
-				rarity === "Legendary",
-			"shadow-orange-600 ring-orange-600/25 dark:shadow-orange-300 dark:ring-orange-300/30":
-				rarity === "Epic",
-		},
-	)
-}

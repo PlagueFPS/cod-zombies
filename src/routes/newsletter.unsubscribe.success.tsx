@@ -14,7 +14,7 @@ function NewsletterUnsubscribeSuccess() {
 	return (
 		<div className="mx-auto max-w-md px-4 py-12 text-center">
 			<div className="mb-4 flex justify-center">
-				<CheckCircle2 className="h-16 w-16 text-green-500" />
+				<CheckCircle2 className="h-16 w-16 text-success" />
 			</div>
 			<h1 className="mb-4 text-2xl font-bold">Successfully Unsubscribed</h1>
 			<p className="mb-6 text-muted-foreground">

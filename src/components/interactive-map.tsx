@@ -1,6 +1,6 @@
 import "leaflet/dist/leaflet.css"
 import "@/styles/leaflet-overrides.css"
-import type { Location, MapMarker } from "@/map-configs/markers"
+import type { Location, MapMarker, MarkerCategory } from "@/map-configs/markers"
 import { cn } from "cn"
 import { Match, Option, Array as Arr, Predicate } from "effect"
 import { CRS, LatLng, LatLngBounds, type LeafletMouseEvent } from "leaflet"
@@ -204,6 +204,15 @@ function MapController({ imageDimensions }: MapController) {
 	)
 }
 
+const markerTextTone = {
+	general: "text-marker-general-foreground",
+	equipment: "",
+	upgrades: "text-marker-upgrades-foreground",
+	objectives: "text-marker-objectives-foreground",
+	transportation: "text-marker-transportation-foreground",
+	intel: "text-marker-intel-foreground",
+} satisfies Record<MarkerCategory, string>
+
 function CustomPopup({ marker, location }: { marker: MapMarker; location: Location }) {
 	const { settings } = useMapSettings()
 
@@ -246,25 +255,17 @@ function CustomPopup({ marker, location }: { marker: MapMarker; location: Locati
 				</div>
 			)}
 			<h3
-				className={cn("text-center text-lg font-extrabold", {
-					"text-orange-700 dark:text-orange-200": marker.category === "objectives",
-					"text-blue-600 dark:text-blue-200": marker.category === "general",
-					"text-green-600 dark:text-green-200": marker.category === "transportation",
-					"text-yellow-700 dark:text-yellow-200": marker.category === "upgrades",
+				className={cn("text-center text-lg font-extrabold", markerTextTone[marker.category], {
 					"text-gradient dark:dark-text-gradient": marker.category === "equipment",
-					"text-purple-600 dark:text-purple-200": marker.category === "intel",
 				})}
 			>
 				{location.title || marker.title}
 			</h3>
 			<p
-				className={cn("px-2 text-center text-sm text-foreground/90", {
-					"text-orange-800 dark:text-orange-200": marker.category === "objectives",
-					"text-blue-600 dark:text-blue-200": marker.category === "general",
-					"text-green-600 dark:text-green-200": marker.category === "transportation",
-					"text-yellow-700 dark:text-yellow-200": marker.category === "upgrades",
-					"text-purple-600 dark:text-purple-200": marker.category === "intel",
-				})}
+				className={cn(
+					"px-2 text-center text-sm text-foreground/90",
+					markerTextTone[marker.category],
+				)}
 			>
 				{location.description || marker.description}
 			</p>

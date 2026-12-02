@@ -157,7 +157,7 @@ function chemicalToolStatus(status: AotrtChemicalStatus) {
 			<p className="text-center text-sm text-muted-foreground">Enter positive whole numbers</p>
 		),
 		WrongTvColor: () => (
-			<p className="text-center text-sm text-amber-800 dark:text-amber-200">
+			<p className="text-center text-sm text-warning-foreground">
 				Those numbers are not on the Acetaldehyde diamond. View the board in your TV color.
 			</p>
 		),

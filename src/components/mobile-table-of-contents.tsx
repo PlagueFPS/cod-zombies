@@ -52,7 +52,7 @@ export function MobileTableOfContents({
 						<ScrollArea
 							className={cn(
 								"h-full max-h-[90dvh] min-h-0 overflow-y-auto border-t bg-background px-4 py-4",
-								"**:data-[slot=scroll-area-thumb]:bg-neutral-400!0 **:data-[slot=scroll-area-thumb]:hover:bg-neutral-500! dark:**:data-[slot=scroll-area-thumb]:bg-neutral-700! dark:**:data-[slot=scroll-area-thumb]:hover:bg-neutral-600! [&_[data-slot=scroll-area-scrollbar][data-orientation=vertical]]:w-2!",
+								"**:data-[slot=scroll-area-thumb]:bg-scrollbar! **:data-[slot=scroll-area-thumb]:hover:bg-scrollbar-hover! [&_[data-slot=scroll-area-scrollbar][data-orientation=vertical]]:w-2!",
 							)}
 						>
 							<nav className="flex flex-col gap-4 pb-12">

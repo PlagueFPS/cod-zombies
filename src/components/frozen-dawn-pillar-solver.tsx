@@ -115,7 +115,7 @@ export default function FrozenDawnPillarSolver() {
 							</p>
 						),
 						Unsolvable: () => (
-							<p className="text-center text-sm text-amber-800 dark:text-amber-200">
+							<p className="text-center text-sm text-warning-foreground">
 								Check each block’s facing.
 							</p>
 						),
