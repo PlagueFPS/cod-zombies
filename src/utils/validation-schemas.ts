@@ -38,19 +38,19 @@ const LastModifiedDataSchema = Schema.Struct({
  */
 const PageParamSchema = Schema.Int.pipe(
 	Schema.check(Schema.isGreaterThan(0)),
-	Schema.optionalKey,
+	Schema.optional,
 	Schema.catchDecoding(() => Effect.succeedSome(1)),
 )
 
 const MultiValueParamSchema = Schema.ArrayEnsure(Schema.String).pipe(
-	Schema.withDecodingDefaultKey(Effect.succeed([]), {
+	Schema.withDecodingDefault(Effect.succeed([]), {
 		encodingStrategy: "omit",
 	}),
 )
 
 const MainQuestSearchParamsSchema = Schema.Struct({
 	page: PageParamSchema,
-	sort: Schema.optionalKey(Schema.String),
+	sort: Schema.optional(Schema.String),
 	game: MultiValueParamSchema,
 	time: MultiValueParamSchema,
 	difficulty: MultiValueParamSchema,
@@ -58,14 +58,14 @@ const MainQuestSearchParamsSchema = Schema.Struct({
 
 const SideQuestSearchParamsSchema = Schema.Struct({
 	page: PageParamSchema,
-	sort: Schema.optionalKey(Schema.String),
+	sort: Schema.optional(Schema.String),
 	game: MultiValueParamSchema,
 	map: MultiValueParamSchema,
 })
 
 const BestiarySearchParamsSchema = Schema.Struct({
 	page: PageParamSchema,
-	sort: Schema.optionalKey(Schema.String),
+	sort: Schema.optional(Schema.String),
 	game: MultiValueParamSchema,
 	map: MultiValueParamSchema,
 	type: MultiValueParamSchema,
@@ -74,7 +74,7 @@ const BestiarySearchParamsSchema = Schema.Struct({
 
 const RelicSearchParamsSchema = Schema.Struct({
 	page: PageParamSchema,
-	sort: Schema.optionalKey(Schema.String),
+	sort: Schema.optional(Schema.String),
 	map: MultiValueParamSchema,
 	type: MultiValueParamSchema,
 })
@@ -86,7 +86,7 @@ const MapsSearchParamsSchema = Schema.Struct({
 const InteractiveMapSearchParamsSchema = Schema.Struct({
 	include: MultiValueParamSchema,
 	exclude: MultiValueParamSchema,
-	layer: Schema.optionalKey(Schema.String),
+	layer: Schema.optional(Schema.String),
 })
 
 const emailGroup = Schema.makeFilterGroup(

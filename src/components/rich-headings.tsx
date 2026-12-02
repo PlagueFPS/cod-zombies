@@ -2,6 +2,7 @@ import type { DetailedHTMLProps, HTMLAttributes, ReactNode } from "react"
 import { cn } from "cn"
 import { CustomLink } from "@/components/custom-link"
 import LinkSVG from "@/components/link-svg"
+import { omitUndefined } from "@/utils/omit-undefined"
 
 type HeadingProps = DetailedHTMLProps<HTMLAttributes<HTMLHeadingElement>, HTMLHeadingElement>
 
@@ -16,7 +17,7 @@ function HeadingLink({
 }) {
 	return (
 		<CustomLink
-			hash={id}
+			{...omitUndefined({ hash: id })}
 			className="group flex w-fit items-center justify-center gap-4 no-underline transition-all hover:text-primary"
 		>
 			<span>{children}</span>

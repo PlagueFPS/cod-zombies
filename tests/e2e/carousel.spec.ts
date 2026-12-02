@@ -6,7 +6,7 @@ const captions = [
 	"Dry Dock - behind the boat in the bottom right corner",
 	"War Factory - in the corner just before heading into the admin room",
 	"Fjord Road - at the end of the road",
-]
+] as const
 
 test.beforeEach(async ({ page }) => {
 	await page.addInitScript(() => {

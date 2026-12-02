@@ -42,9 +42,9 @@ export interface ImageProps extends Omit<
 	 */
 	sizes?: string
 	/** Responsive variants of `src`. Looked up by `src` when not provided. */
-	variants?: ImageVariantMetadata
+	variants?: ImageVariantMetadata | undefined
 	/** Alternate sources selected by the browser's media queries. */
-	sources?: readonly { media?: string; srcSet: string }[]
+	sources?: readonly { media?: string; srcSet: string }[] | undefined
 	/** The callback function to call when the image is loaded */
 	onLoad?: ReactEventHandler<HTMLImageElement>
 	/** The callback function to call when the image fails to load */

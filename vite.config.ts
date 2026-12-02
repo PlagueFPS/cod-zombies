@@ -33,6 +33,9 @@ const depsWithBrokenSourcemaps = [
  */
 const mdxOnlyDeps = ["@base-ui/react/toggle", "embla-carousel-react", "react-lite-youtube-embed"]
 
+// oxlint-disable-next-line effecttsgo/process-env -- Vite reads the Playwright flag before the Effect runtime starts.
+const mocksEmail = process.env.E2E_MOCK_EMAIL === "success"
+
 export default defineConfig(({ command }) => ({
 	fmt: {
 		useTabs: true,
@@ -279,43 +282,42 @@ export default defineConfig(({ command }) => ({
 		include: mdxOnlyDeps,
 		exclude: ["lucide-react"],
 	},
-	plugins: lazyPlugins(() =>
-		// oxlint-disable-next-line effecttsgo/process-env -- Vite checks Vitest's env flag before the Effect runtime starts.
-		process.env.VITEST === "true"
-			? []
-			: [
-					devtools(),
-					cloudflare({
-						viteEnvironment: { name: "ssr" },
-						config:
-							// oxlint-disable-next-line effecttsgo/process-env -- Vite reads the Playwright flag before the Effect runtime starts.
-							command === "serve" && process.env.E2E_MOCK_EMAIL === "success"
-								? { vars: { E2E_MOCK_EMAIL: "success" } }
-								: undefined,
-					}),
-					tanstackStart({
-						prerender: {
-							enabled: true,
-							// Files are matched by pathname, so a filtered or anchored link would
-							// overwrite the plain page.
-							filter: ({ path }) => !/[?#]/.test(path),
-							// Vite preview binds 127.0.0.1:0 during prerender; forwarded host
-							// headers keep og:image / canonical URLs on the public origin.
-							headers: {
-								"x-forwarded-host": siteOrigin.host,
-								"x-forwarded-proto": Str.replace(":", "")(siteOrigin.protocol),
-							},
-						},
-					}),
-					react({ compiler: true }),
-					tailwindcss(),
-					{
-						enforce: "pre",
-						...mdx({
-							jsxImportSource: "react",
-							remarkPlugins: [remarkGfmTable, remarkMdxMeta, remarkContentImageWidth],
+	// `lazyPlugins` returns `undefined` while Vite+ reads config metadata, where no plugins run.
+	plugins:
+		lazyPlugins(() =>
+			// oxlint-disable-next-line effecttsgo/process-env -- Vite checks Vitest's env flag before the Effect runtime starts.
+			process.env.VITEST === "true"
+				? []
+				: [
+						devtools(),
+						cloudflare({
+							viteEnvironment: { name: "ssr" },
+							...(command === "serve" &&
+								mocksEmail && { config: { vars: { E2E_MOCK_EMAIL: "success" } } }),
 						}),
-					},
-				],
-	),
+						tanstackStart({
+							prerender: {
+								enabled: true,
+								// Files are matched by pathname, so a filtered or anchored link would
+								// overwrite the plain page.
+								filter: ({ path }) => !/[?#]/.test(path),
+								// Vite preview binds 127.0.0.1:0 during prerender; forwarded host
+								// headers keep og:image / canonical URLs on the public origin.
+								headers: {
+									"x-forwarded-host": siteOrigin.host,
+									"x-forwarded-proto": Str.replace(":", "")(siteOrigin.protocol),
+								},
+							},
+						}),
+						react({ compiler: true }),
+						tailwindcss(),
+						{
+							enforce: "pre",
+							...mdx({
+								jsxImportSource: "react",
+								remarkPlugins: [remarkGfmTable, remarkMdxMeta, remarkContentImageWidth],
+							}),
+						},
+					],
+		) ?? [],
 }))

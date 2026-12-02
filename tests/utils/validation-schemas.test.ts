@@ -8,6 +8,17 @@ import {
 } from "@/utils/validation-schemas"
 
 describe("search param validation schemas", () => {
+	test("reads an undefined param as a missing one", () => {
+		expect(
+			expectExitSuccess(
+				decodeMainQuestSearchParams({ page: undefined, sort: undefined, game: undefined }),
+			),
+		).toEqual({ game: [], time: [], difficulty: [] })
+		expect(
+			expectExitSuccess(decodeInteractiveMapSearchParams({ include: undefined, layer: undefined })),
+		).toEqual({ include: [], exclude: [] })
+	})
+
 	test("coerces multi-value params and omits defaults", () => {
 		const bestiary = decodeBestiarySearchParams({
 			game: "black-ops-6",
