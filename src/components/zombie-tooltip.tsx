@@ -20,7 +20,7 @@ import { classTable } from "@/lib/class-table"
 interface ZombieTooltipProps {
 	zombieKey: RegistryKeyInput<ZombieKey>
 	/** Game the tooltip is shown for. Defaults to the zombie's first appearance. */
-	game?: RegistryKeyInput<GameKey>
+	game?: RegistryKeyInput<GameKey> | undefined
 }
 
 export default function ZombieTooltip({ zombieKey, game }: ZombieTooltipProps) {
@@ -85,7 +85,7 @@ const ZombieTooltipContent = ({
 	game,
 }: {
 	zombie: Zombie
-	game?: RegistryKeyInput<GameKey>
+	game?: RegistryKeyInput<GameKey> | undefined
 }) => (
 	<div className="relative flex w-full max-w-sm flex-col rounded-md">
 		<div className="flex items-center justify-between rounded-t-md bg-accent px-4 py-2 dark:bg-accent/50">

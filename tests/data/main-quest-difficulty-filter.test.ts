@@ -1,10 +1,7 @@
 import { Option } from "effect"
 import { describe, expect, test } from "vite-plus/test"
-import {
-	MAIN_QUEST_DIFFICULTIES,
-	mainQuestDifficultySearchParam,
-	mainQuestDifficultySlug,
-} from "@/data/maps"
+import { mainQuestDifficultySearchParam, mainQuestDifficultySlug } from "@/data/main-quest-filters"
+import { MAIN_QUEST_DIFFICULTIES } from "@/utils/constants"
 
 describe("mainQuestDifficultySearchParam", () => {
 	test("keeps the slug written for every difficulty option", () => {

@@ -12,7 +12,7 @@ import { useIsMobile } from "@/hooks/use-mobile"
 
 interface PerkTooltipProps {
 	perkKey: RegistryKeyInput<PerkKey>
-	game?: RegistryKeyInput<GameKey>
+	game?: RegistryKeyInput<GameKey> | undefined
 }
 
 export default function PerkTooltip({ perkKey, game }: PerkTooltipProps) {
@@ -62,7 +62,13 @@ const PerkTrigger = ({ perk }: { perk: Perk }) => (
 	</span>
 )
 
-const PerkTooltipContent = ({ perk, game }: { perk: Perk; game?: RegistryKeyInput<GameKey> }) => {
+const PerkTooltipContent = ({
+	perk,
+	game,
+}: {
+	perk: Perk
+	game?: RegistryKeyInput<GameKey> | undefined
+}) => {
 	const perkAugments: Augment[] = Option.match(perk.augments, {
 		onNone: () => [],
 		onSome: tuple =>

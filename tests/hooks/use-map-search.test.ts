@@ -8,7 +8,7 @@ const marker = (id: string, type?: MapMarker["type"]): MapMarker => ({
 	id,
 	title: id,
 	description: "",
-	type,
+	...(type !== undefined && { type }),
 	category: "general",
 	icon: Option.none(),
 	locations: [{ x: 0, y: 0 }],

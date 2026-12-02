@@ -18,7 +18,7 @@ export const NO_VARIANT_CATEGORIES = HashSet.make(
 
 /**
  * Top-level `public/` dirs omitted from `image-paths.gen.ts` union types.
- * `content` still gets variants and `IMAGE_VARIANTS` entries — paths are typed via `content-paths.gen.ts`.
+ * `content` still gets variants: their widths go to `content-image-widths.gen.ts` and paths are typed via `content-paths.gen.ts`.
  */
 export const EXCLUDED_FROM_IMAGE_PATH_TYPES = HashSet.make("content", "opengraph-images")
 

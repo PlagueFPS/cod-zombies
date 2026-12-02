@@ -20,6 +20,7 @@ import {
 	DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import { useIsMobile } from "@/hooks/use-mobile"
+import { omitUndefined } from "@/utils/omit-undefined"
 
 export interface Link {
 	href: keyof FileRoutesByTo
@@ -107,7 +108,7 @@ export function Breadcrumbs({ links, className }: BreadcrumbsProps) {
 									render={
 										<CustomLink
 											to={entry.link.href}
-											search={entry.link.search}
+											{...omitUndefined({ search: entry.link.search })}
 											activeOptions={{ exact: true, includeSearch: false }}
 											activeProps={{ className: "text-primary" }}
 										>
@@ -139,8 +140,7 @@ const CustomEllipsis = ({ menuLinks }: { menuLinks: Link[] }) => (
 					render={
 						<CustomLink
 							to={link.href}
-							params={link.params}
-							search={link.search}
+							{...omitUndefined({ params: link.params, search: link.search })}
 							activeOptions={{ exact: true, includeHash: true }}
 							activeProps={{ className: "text-primary" }}
 						>

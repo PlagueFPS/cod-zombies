@@ -130,7 +130,7 @@ describe("IssueTracker.createIssue", () => {
 
 interface CapturedCall {
 	url: string
-	init?: RequestInit
+	init?: RequestInit | undefined
 }
 
 const LinearIssueCreateBody = Schema.Struct({

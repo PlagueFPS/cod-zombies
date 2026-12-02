@@ -21,7 +21,7 @@ interface AugmentTooltipPropsWithAugment {
 }
 
 type AugmentTooltipProps = (AugmentTooltipPropsWithKey | AugmentTooltipPropsWithAugment) & {
-	game?: RegistryKeyInput<GameKey>
+	game?: RegistryKeyInput<GameKey> | undefined
 }
 
 export default function AugmentTooltip(props: AugmentTooltipProps) {

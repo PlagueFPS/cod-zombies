@@ -2,13 +2,7 @@ import { Array as Arr } from "effect"
 import { EmptyGrid } from "@/components/empty-grid"
 import { QuestPreviewCard } from "@/components/quest-preview-card"
 import { useIsMobile } from "@/hooks/use-mobile"
-import {
-	decodeMap,
-	decodeSideQuest,
-	isMapQuest,
-	type EncodedMapEntry,
-	type EncodedSideQuest,
-} from "@/utils/rsc-wire"
+import { decodeQuest, type EncodedMapEntry, type EncodedSideQuest } from "@/utils/rsc-wire"
 
 interface IQuestGrid {
 	quests: EncodedMapEntry[] | EncodedSideQuest[]
@@ -16,9 +10,6 @@ interface IQuestGrid {
 
 export function QuestGrid({ quests }: IQuestGrid) {
 	const isMobile = useIsMobile()
-
-	const decodeQuest = (quest: EncodedMapEntry | EncodedSideQuest) =>
-		isMapQuest(quest) ? decodeMap(quest) : decodeSideQuest(quest)
 
 	return (
 		<div className="grid grid-cols-1 items-center gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">

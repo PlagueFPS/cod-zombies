@@ -14,6 +14,7 @@ import {
 	TableHeader,
 	TableRow,
 } from "@/components/ui/table"
+import { omitUndefined } from "@/utils/omit-undefined"
 import { isInternalHref, slugify } from "@/utils/shared-functions"
 import { CustomLink } from "./custom-link"
 
@@ -39,7 +40,7 @@ export const mdxComponents: MDXComponents = {
 			return (
 				<CustomLink
 					href={href}
-					{...props}
+					{...omitUndefined(props)}
 					className="text-primary underline underline-offset-4 hover:no-underline"
 				>
 					{children}

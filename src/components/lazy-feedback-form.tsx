@@ -13,7 +13,7 @@ interface LazyFeedbackFormProps extends ComponentProps<"button"> {
 }
 
 /** Mirrors `FeedbackForm`'s trigger so Suspense does not shift the header. */
-function FeedbackFormFallback({ className }: { className?: string }) {
+function FeedbackFormFallback({ className }: { className?: string | undefined }) {
 	return (
 		<div className="flex items-center justify-center">
 			<Button

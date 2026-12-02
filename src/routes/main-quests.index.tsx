@@ -1,3 +1,4 @@
+import type { MainQuestDifficulty, MapEntry } from "@/data/maps"
 import { createFileRoute } from "@tanstack/react-router"
 import { Option, Array as Arr, Predicate } from "effect"
 import { Breadcrumbs } from "@/components/breadcrumbs"
@@ -11,18 +12,12 @@ import { GridPagination } from "@/components/grid-pagination"
 import { GridSection } from "@/components/grid-section"
 import { GridSort } from "@/components/grid-sort"
 import { QuestGrid } from "@/components/quest-grid"
-import { getGames } from "@/data/games"
 import {
-	compareMapReleaseDescending,
-	getMainQuestSortOptions,
-	getMapsWithMainQuest,
 	MAIN_QUEST_TIME_RANGE_FILTERS,
 	mainQuestDifficultySearchParam,
 	mainQuestDifficultySlug,
 	mainQuestMidpointMatchesAnyTimeSlug,
-	type MainQuestDifficulty,
-	type MapEntry,
-} from "@/data/maps"
+} from "@/data/main-quest-filters"
 import { LIST_PAGE_CACHE_HEADERS } from "@/utils/constants"
 import {
 	applyFilters,
@@ -63,7 +58,12 @@ export const Route = createFileRoute("/main-quests/")({
 		sort: search.sort,
 		page: search.page ?? 1,
 	}),
-	loader: ({ deps, context }) => {
+	loader: async ({ deps, context }) => {
+		const [
+			{ getGames },
+			{ compareMapReleaseDescending, getMainQuestSortOptions, getMapsWithMainQuest },
+		] = await Promise.all([import("../data/games"), import("../data/maps")])
+
 		const serverUrl = context.serverUrl
 		const title = createSeoTitle("Main Quests")
 

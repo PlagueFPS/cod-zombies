@@ -21,8 +21,8 @@ export default defineConfig({
 	fullyParallel: true,
 	forbidOnly: !!(Predicate.isNotNullish(process.env.CI) && Predicate.isTruthy(process.env.CI)),
 	retries: Predicate.isNotNullish(process.env.CI) && Predicate.isTruthy(process.env.CI) ? 2 : 0,
-	workers:
-		Predicate.isNotNullish(process.env.CI) && Predicate.isTruthy(process.env.CI) ? 1 : undefined,
+	...(Predicate.isNotNullish(process.env.CI) &&
+		Predicate.isTruthy(process.env.CI) && { workers: 1 }),
 	reporter:
 		Predicate.isNotNullish(process.env.CI) && Predicate.isTruthy(process.env.CI)
 			? "github"

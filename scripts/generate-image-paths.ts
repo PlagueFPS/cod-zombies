@@ -108,6 +108,18 @@ function generateTypeForDir(typeName: string, imagePaths: string[]) {
 	return `export type ${typeName} =\n  ${Arr.join(literals, " |\n  ")};\n`
 }
 
+/** Content images take their widths from the MDX build, which needs only the source width. */
+function generateContentImageWidthsObject(variantMap: Record<string, ImageVariantMetadata>) {
+	const entries = Rec.toEntries(variantMap).sort(([a], [b]) => Str.localeCompare(b)(a))
+
+	const lines = Arr.map(
+		entries,
+		([basePath, { sourceWidth }]) => `  '${Str.replace(/'/g, "\\'")(basePath)}': ${sourceWidth},`,
+	)
+
+	return `export const CONTENT_IMAGE_WIDTHS = {\n${Arr.join(lines, "\n")}\n} as const satisfies Record<string, number>\n`
+}
+
 function generateImageVariantsObject(variantMap: Record<string, ImageVariantMetadata>) {
 	const entries = Rec.toEntries(variantMap).sort(([a], [b]) => Str.localeCompare(b)(a))
 
@@ -137,6 +149,14 @@ export const generateImagePaths = Effect.fn("generateImagePaths")(function* (
 	const publicDir = path.join(cwd, "public")
 	const outFile = path.join(cwd, "src/types", "generated", "image-paths.gen.ts")
 	const variantsOutFile = path.join(cwd, "src/types", "generated", "image-variants.gen.ts")
+
+	const contentWidthsOutFile = path.join(
+		cwd,
+		"src/types",
+		"generated",
+		"content-image-widths.gen.ts",
+	)
+
 	const exists = yield* fs.exists(publicDir)
 
 	if (!exists) return yield* Effect.fail(`Public directory does not exist: ${publicDir}`)
@@ -174,6 +194,16 @@ export const generateImagePaths = Effect.fn("generateImagePaths")(function* (
 
 	const variantMap = yield* buildImageVariants(basePaths, existingPaths, publicDir)
 
+	const isContentImage = (_: ImageVariantMetadata, basePath: string) =>
+		Str.startsWith("/content/")(basePath)
+
+	const contentVariantMap = Rec.filter(variantMap, isContentImage)
+
+	const siteVariantMap = Rec.filter(
+		variantMap,
+		(variants, basePath) => !isContentImage(variants, basePath),
+	)
+
 	const durationMs = yield* Clock.currentTimeMillis.pipe(
 		Effect.map(now => (now - startTime).toFixed(0)),
 	)
@@ -207,7 +237,16 @@ export const generateImagePaths = Effect.fn("generateImagePaths")(function* (
 	variantLines.push(
 		"/** Base image widths and available variants. Absent key = no variants (use base src only). */\n",
 	)
-	variantLines.push(generateImageVariantsObject(variantMap))
+	variantLines.push(generateImageVariantsObject(siteVariantMap))
+
+	const contentWidthLines = [
+		`/**
+ * THIS FILE IS AUTO-GENERATED.
+ * Run 'generate:image:paths' to regenerate.
+ */\n`,
+		"/** Widths of the `/content` images with responsive variants. Build only: do not import it in client code. */\n",
+		generateContentImageWidthsObject(contentVariantMap),
+	]
 
 	const outDir = path.dirname(outFile)
 	const outDirExists = yield* fs.exists(outDir)
@@ -218,8 +257,10 @@ export const generateImagePaths = Effect.fn("generateImagePaths")(function* (
 
 	yield* fs.writeFileString(outFile, generated)
 	yield* fs.writeFileString(variantsOutFile, Arr.join(variantLines, "\n"))
+	yield* fs.writeFileString(contentWidthsOutFile, Arr.join(contentWidthLines, "\n"))
 	yield* Effect.log(`Wrote generated types to: ${outFile}`)
 	yield* Effect.log(`Wrote variant manifest to: ${variantsOutFile}`)
+	yield* Effect.log(`Wrote content image widths to: ${contentWidthsOutFile}`)
 	yield* Effect.log(
 		`directories_scanned=${topDirs.length}, total_images=${yield* SynchronizedRef.get(totalImages)}, variant_entries=${Rec.keys(variantMap).length}, duration=${durationMs}ms`,
 	)

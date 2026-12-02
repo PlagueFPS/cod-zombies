@@ -13,6 +13,8 @@ const PRIVACY_POLICY_PATH = "content/legal/privacy-policy" as const
 
 export const Route = createFileRoute("/privacy-policy")({
 	loader: async ({ context }) => {
+		const { mdxComponentQueryOptions, mdxMetaQueryOptions } = await import("../data/queries")
+
 		await Promise.all([
 			context.queryClient.prefetchQuery(mdxMetaQueryOptions("privacy-policy", PRIVACY_POLICY_PATH)),
 			context.queryClient.prefetchQuery(

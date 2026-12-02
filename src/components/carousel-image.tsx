@@ -2,8 +2,15 @@ import type { RichImageProps } from "@/components/rich-image"
 import { FeaturedImage } from "@/components/featured-image"
 import { DialogTrigger } from "@/components/ui/dialog"
 import { useCarousel } from "@/contexts/carousel-provider"
+import { getGuideImageVariants } from "@/lib/generate-img-attrs"
 
-export function CarouselImage({ image, caption, alt, index }: RichImageProps & { index: number }) {
+export function CarouselImage({
+	image,
+	caption,
+	alt,
+	sourceWidth,
+	index,
+}: RichImageProps & { index: number }) {
 	const { expand } = useCarousel()
 
 	return (
@@ -11,6 +18,7 @@ export function CarouselImage({ image, caption, alt, index }: RichImageProps & {
 			<DialogTrigger className="relative z-20 w-full" onClick={() => expand(index)}>
 				<FeaturedImage
 					featuredImage={image}
+					variants={getGuideImageVariants(image, sourceWidth)}
 					width={776}
 					height={436}
 					description={caption}
@@ -23,10 +31,11 @@ export function CarouselImage({ image, caption, alt, index }: RichImageProps & {
 	)
 }
 
-export function ExpandedCarouselImage({ image, caption, alt }: RichImageProps) {
+export function ExpandedCarouselImage({ image, caption, alt, sourceWidth }: RichImageProps) {
 	return (
 		<FeaturedImage
 			featuredImage={image}
+			variants={getGuideImageVariants(image, sourceWidth)}
 			width={1920}
 			height={1080}
 			description={caption}

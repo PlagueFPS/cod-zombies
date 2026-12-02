@@ -25,7 +25,7 @@ import { submitFeedbackForm } from "@/data/server-functions/feedback"
 import { StandardFeedbackFormSchema, validateFeedbackForm } from "@/utils/validation-schemas"
 
 interface FeedbackFormProps extends React.ComponentProps<"button"> {
-	className?: string
+	className?: string | undefined
 }
 
 export function FeedbackForm({ className, ...props }: FeedbackFormProps) {

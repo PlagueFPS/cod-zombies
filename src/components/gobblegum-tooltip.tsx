@@ -18,7 +18,7 @@ import { classTable } from "@/lib/class-table"
 
 interface GobblegumTooltipProps {
 	gobblegumKey: RegistryKeyInput<GobblegumKey>
-	game?: RegistryKeyInput<GameKey>
+	game?: RegistryKeyInput<GameKey> | undefined
 }
 
 export default function GobblegumTooltip({ gobblegumKey, game }: GobblegumTooltipProps) {
