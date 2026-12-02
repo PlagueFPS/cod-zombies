@@ -45,3 +45,4 @@ Preconditions:
 - `Coming Soon` side quests are left out of search and return not-found on a direct URL. The current catalog has none.
 - The drive opens Free 500 Points and captures its walkthrough. It does not exercise guide sharing, contents, tooltips, adjacent quests, or every entry point. Shared contents and image components have a representative drive in [Main quest guides](./main-quests.md).
 - Better Box at `/side-quests/black-ops-7/kowakujo/better-box` has image carousels and perk details. Its carousels open the `Image carousel` dialog and keep the selected slide on dismissal; Free 500 Points uses standalone images.
+- A guide URL with the wrong game or map id answers 308 and redirects to the right one, keeping search and hash. `/side-quests/black-ops-3/the-giant/free-500-points` lands on `/side-quests/black-ops-3/shadows-of-evil/free-500-points`.

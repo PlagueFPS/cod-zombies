@@ -26,7 +26,8 @@ import { dirname, join, resolve } from "node:path"
 import { fileURLToPath } from "node:url"
 import { chromium, expect, type Locator, type Page } from "@playwright/test"
 import { Option } from "effect"
-import { getMapsWithMainQuest, MAIN_QUEST_DIFFICULTIES } from "../../../../src/data/maps"
+import { getMapsWithMainQuest } from "../../../../src/data/maps"
+import { MAIN_QUEST_DIFFICULTIES } from "../../../../src/utils/constants"
 import { isInternalHref, slugify } from "../../../../src/utils/shared-functions"
 import {
 	buildSiteRouteIndex,
