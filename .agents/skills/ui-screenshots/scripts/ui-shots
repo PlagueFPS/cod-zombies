@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+# Before/after screenshots for a UI change. See ../SKILL.md.
+set -euo pipefail
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../../.." && pwd)"
+export PATH="${HOME}/.bun/bin:${PATH}"
+cd "${ROOT}"
+exec bun "${ROOT}/.agents/skills/ui-screenshots/scripts/ui-shots.ts" "$@"
