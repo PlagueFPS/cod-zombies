@@ -55,8 +55,10 @@ const collectContentFiles = Effect.fn("collectContentFiles")(function* (
 	const path = yield* Path.Path
 	const matches = yield* fs.glob("**/*.[mM][dD][xX]", { root: dir })
 
-	const files = yield* Effect.filter(matches, file =>
-		fs.stat(path.join(dir, file)).pipe(Effect.map(stat => stat.type === "File")),
+	const files = yield* Effect.filter(
+		matches,
+		file => fs.stat(path.join(dir, file)).pipe(Effect.map(stat => stat.type === "File")),
+		{ concurrency: "unbounded" },
 	)
 
 	return Arr.map(files, file => formatContentPath(path, contentDir, path.join(dir, file)))
