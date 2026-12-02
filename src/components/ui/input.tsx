@@ -4,9 +4,9 @@ import { cn } from "cn"
 import { Predicate } from "effect"
 
 type InputProps = Omit<InputPrimitive.Props & React.RefAttributes<HTMLInputElement>, "size"> & {
-	size?: "sm" | "default" | "lg" | number
-	unstyled?: boolean
-	nativeInput?: boolean
+	size?: "sm" | "default" | "lg" | number | undefined
+	unstyled?: boolean | undefined
+	nativeInput?: boolean | undefined
 }
 
 function Input({
@@ -43,7 +43,7 @@ function Input({
 					className={inputClassName}
 					data-slot="input"
 					size={Predicate.isNumber(size) ? size : undefined}
-					{...props}
+					{...nativeInputProps(props)}
 					style={Predicate.isFunction(props.style) ? undefined : props.style}
 				/>
 			) : (
@@ -56,6 +56,14 @@ function Input({
 			)}
 		</span>
 	)
+}
+
+/**
+ * `next`, installed for the email preview, types a `tw` prop on every DOM element that cannot be
+ * `undefined`. Base UI's props allow `undefined`, so leave it out of the native input's props.
+ */
+function nativeInputProps<P extends { tw?: string | undefined }>({ tw: _tw, ...props }: P) {
+	return props
 }
 
 export { Input, type InputProps }

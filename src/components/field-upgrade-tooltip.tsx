@@ -16,7 +16,7 @@ import { useIsMobile } from "@/hooks/use-mobile"
 
 interface FieldUpgradeTooltipProps {
 	fieldUpgradeKey: RegistryKeyInput<FieldUpgradeKey>
-	game?: RegistryKeyInput<GameKey>
+	game?: RegistryKeyInput<GameKey> | undefined
 }
 
 export default function FieldUpgradeTooltip({ fieldUpgradeKey, game }: FieldUpgradeTooltipProps) {
@@ -78,7 +78,7 @@ const FieldUpgradeTooltipContent = ({
 	game,
 }: {
 	fieldUpgrade: FieldUpgrade
-	game?: RegistryKeyInput<GameKey>
+	game?: RegistryKeyInput<GameKey> | undefined
 }) => {
 	const fieldUpgradeAugments = Option.match(fieldUpgrade.augments, {
 		onNone: () => [],

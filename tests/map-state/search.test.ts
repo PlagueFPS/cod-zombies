@@ -3,7 +3,12 @@ import { it } from "@effect/vitest"
 import { Arbitrary, Array as Arr, Option, Schema } from "effect"
 import { describe, expect, test } from "vite-plus/test"
 import { computeIsIncluded } from "@/map-state/markers"
-import { mapSearchChanges, MapSearchMessage, type MapFilters } from "@/map-state/search"
+import {
+	mapSearchChanges,
+	MapSearchMessage,
+	type MapFilters,
+	type MapSearchChanges,
+} from "@/map-state/search"
 
 const ids = ["a", "b", "c", "d"] as const
 
@@ -15,7 +20,7 @@ const filtersArb = Arbitrary.all({ include: idsArb, exclude: idsArb })
 
 const none: MapFilters = { include: [], exclude: [] }
 
-const visible = ({ include = [], exclude = [] }: Partial<MapFilters>) =>
+const visible = ({ include = [], exclude = [] }: MapSearchChanges) =>
 	Arr.filter(ids, id => computeIsIncluded(id, include, exclude))
 
 describe("mapSearchChanges", () => {
