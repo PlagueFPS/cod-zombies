@@ -64,6 +64,7 @@
 		"@fontsource-variable/geist-mono": "5.3.0",
 		"@playwright/test": "1.63.0",
 		"@react-email/ui": "6.11.0",
+		"@shadcn/lint": "0.2.5",
 		"@tailwindcss/vite": "4.3.3",
 		"@tanstack/devtools-vite": "0.8.5",
 		"@tanstack/react-devtools": "0.10.13",
