@@ -127,7 +127,10 @@ export default function AotrtChemicalTool({ chemical }: AotrtChemicalToolProps) 
 						hasAnyAotrtChemicalValue(values) ? (
 							<div className="flex items-center gap-1">
 								{AotrtChemicalStatus.$is("Solved")(status) ? (
-									<CopyCodeButton value={status.steps.join(", ")} label="Copy chemical steps" />
+									<CopyCodeButton
+										value={Arr.join(Arr.map(status.steps, String), ", ")}
+										label="Copy chemical steps"
+									/>
 								) : null}
 								<SolverResetButton
 									onClick={() => dispatch(AotrtChemicalMessage.Reset())}

@@ -1,4 +1,5 @@
 import { cn } from "cn"
+import { Predicate } from "effect"
 import { CheckIcon, CopyIcon, MinusIcon, PlusIcon, RotateCcwIcon } from "lucide-react"
 import { type ComponentProps, type ReactNode, useEffect, useState } from "react"
 import { toast } from "sonner"
@@ -35,7 +36,7 @@ export function SolverHeader({ title, description, badge, className }: SolverHea
 		<CardHeader
 			className={cn("items-center justify-items-center gap-1.5 px-5 text-center", className)}
 		>
-			{badge ? (
+			{Predicate.isNotNullish(badge) ? (
 				<span className="inline-flex items-center rounded-full border border-primary/25 bg-primary/10 px-2.5 py-0.5 text-xs font-medium tracking-wide text-primary">
 					{badge}
 				</span>
@@ -43,7 +44,7 @@ export function SolverHeader({ title, description, badge, className }: SolverHea
 			<CardTitle className="text-lg font-semibold tracking-tight text-balance sm:text-xl">
 				{title}
 			</CardTitle>
-			{description ? (
+			{Predicate.isNotNullish(description) ? (
 				<CardDescription className="max-w-lg text-base text-pretty">{description}</CardDescription>
 			) : null}
 		</CardHeader>
@@ -93,13 +94,13 @@ export function SolverResult({
 				className,
 			)}
 		>
-			{label || action ? (
+			{Predicate.isNotNullish(label) || Predicate.isNotNullish(action) ? (
 				<div className="mb-2 flex items-center justify-between gap-2">
-					{label ? (
+					{Predicate.isNotNullish(label) ? (
 						<span
 							className={cn(
 								"text-xs font-semibold tracking-wider uppercase",
-								!action && "mx-auto",
+								Predicate.isNullish(action) && "mx-auto",
 								LABEL_TONE_STYLES[tone],
 							)}
 						>
