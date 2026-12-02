@@ -35,7 +35,7 @@ export function SolverHeader({ title, description, badge, className }: SolverHea
 			className={cn("items-center justify-items-center gap-1.5 px-5 text-center", className)}
 		>
 			{badge ? (
-				<span className="inline-flex items-center rounded-full border border-primary/25 bg-primary/10 px-2.5 py-0.5 text-[11px] font-medium tracking-wide text-primary">
+				<span className="inline-flex items-center rounded-full border border-primary/25 bg-primary/10 px-2.5 py-0.5 text-xs font-medium tracking-wide text-primary">
 					{badge}
 				</span>
 			) : null}
@@ -43,7 +43,7 @@ export function SolverHeader({ title, description, badge, className }: SolverHea
 				{title}
 			</CardTitle>
 			{description ? (
-				<CardDescription className="max-w-md text-sm text-pretty">{description}</CardDescription>
+				<CardDescription className="max-w-lg text-base text-pretty">{description}</CardDescription>
 			) : null}
 		</CardHeader>
 	)
@@ -97,7 +97,7 @@ export function SolverResult({
 					{label ? (
 						<span
 							className={cn(
-								"text-[11px] font-semibold tracking-wider uppercase",
+								"text-xs font-semibold tracking-wider uppercase",
 								!action && "mx-auto",
 								LABEL_TONE_STYLES[tone],
 							)}

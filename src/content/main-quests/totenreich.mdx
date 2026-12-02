@@ -1,10 +1,8 @@
-import { RichTable, RichBodyRow } from "@/components/rich-table"
-import { TableCell } from "@/components/ui/table"
 import RichImage from "@/components/rich-image"
 import ZombieTooltip from "@/components/zombie-tooltip"
 import WeaponBuildTooltip from "@/components/weapon-build-tooltip"
 import FieldUpgradeTooltip from "@/components/field-upgrade-tooltip"
-import GobbleGumTooltip from "@/components/gobblegum-tooltip"
+import GobblegumTooltip from "@/components/gobblegum-tooltip"
 import PerkTooltip from "@/components/perk-tooltip"
 import AugmentTooltip from "@/components/augment-tooltip"
 import CustomCarousel from "@/components/custom-carousel"
@@ -22,102 +20,25 @@ This main quest has our crew follow the **Twins** to the "Cold Place" they talke
 
 ## Recommended Loadouts
 
-<RichTable
-	headerCells={["Start Weapon", "Field Upgrade", "Lethal", "Tactical"]}
-	bodyRows={[
-		<RichBodyRow alternate>
-			<TableCell>
-				<WeaponBuildTooltip weaponBuildKey="1911" />
-			</TableCell>
-			<TableCell>
-				<FieldUpgradeTooltip fieldUpgradeKey="frenzied-guard" game="black-ops-7" />
-			</TableCell>
-			<TableCell>Molotov</TableCell>
-			<TableCell>Decoy</TableCell>
-		</RichBodyRow>,
-		<RichBodyRow>
-			<TableCell>
-				<WeaponBuildTooltip weaponBuildKey="xr-3-ion" />
-			</TableCell>
-			<TableCell>
-				<FieldUpgradeTooltip fieldUpgradeKey="frenzied-guard" game="black-ops-7" />
-			</TableCell>
-			<TableCell>Molotov</TableCell>
-			<TableCell>Decoy</TableCell>
-		</RichBodyRow>,
-		<RichBodyRow alternate>
-			<TableCell>
-				<WeaponBuildTooltip weaponBuildKey="voyak-kt-3" />
-			</TableCell>
-			<TableCell>
-				<FieldUpgradeTooltip fieldUpgradeKey="frenzied-guard" game="black-ops-7" />
-			</TableCell>
-			<TableCell>Molotov</TableCell>
-			<TableCell>Decoy</TableCell>
-		</RichBodyRow>,
-		<RichBodyRow>
-			<TableCell>
-				<WeaponBuildTooltip weaponBuildKey="mxr-17" />
-			</TableCell>
-			<TableCell>
-				<FieldUpgradeTooltip fieldUpgradeKey="frenzied-guard" game="black-ops-7" />
-			</TableCell>
-			<TableCell>Molotov</TableCell>
-			<TableCell>Decoy</TableCell>
-		</RichBodyRow>,
-	]}
-/>
+| Start Weapon                                       | Field Upgrade                                                               | Lethal  | Tactical |
+| -------------------------------------------------- | --------------------------------------------------------------------------- | ------- | -------- |
+| <WeaponBuildTooltip weaponBuildKey="1911" />       | <FieldUpgradeTooltip fieldUpgradeKey="frenzied-guard" game="black-ops-7" /> | Molotov | Decoy    |
+| <WeaponBuildTooltip weaponBuildKey="xr-3-ion" />   | <FieldUpgradeTooltip fieldUpgradeKey="frenzied-guard" game="black-ops-7" /> | Molotov | Decoy    |
+| <WeaponBuildTooltip weaponBuildKey="voyak-kt-3" /> | <FieldUpgradeTooltip fieldUpgradeKey="frenzied-guard" game="black-ops-7" /> | Molotov | Decoy    |
+| <WeaponBuildTooltip weaponBuildKey="mxr-17" />     | <FieldUpgradeTooltip fieldUpgradeKey="frenzied-guard" game="black-ops-7" /> | Molotov | Decoy    |
 
 > The **1911**, though terrible for boss damage in the boss fight, is fantastic for literally everything else, and is what I would spawn in with every time and just hit the box
 > for a boss damage weapon (**Ray Gun MKII** is really good), or buy the **MXR-17** off the wall.
 
 ## Recommended GobbleGums
 
-<RichTable
-	headerCells={["Solo GobbleGums", "Co-op GobbleGums"]}
-	bodyRows={[
-		<RichBodyRow alternate>
-			<TableCell>
-				<GobbleGumTooltip gobblegumKey="shields-up" />
-			</TableCell>
-			<TableCell>
-				<GobbleGumTooltip gobblegumKey="shields-up" />
-			</TableCell>
-		</RichBodyRow>,
-		<RichBodyRow>
-			<TableCell>
-				<GobbleGumTooltip gobblegumKey="power-keg" />
-			</TableCell>
-			<TableCell>
-				<GobbleGumTooltip gobblegumKey="power-keg" />
-			</TableCell>
-		</RichBodyRow>,
-		<RichBodyRow alternate>
-			<TableCell>
-				<GobbleGumTooltip gobblegumKey="kill-joy" game="black-ops-6" />
-			</TableCell>
-			<TableCell>
-				<GobbleGumTooltip gobblegumKey="near-death-experience" game="black-ops-6" />
-			</TableCell>
-		</RichBodyRow>,
-		<RichBodyRow>
-			<TableCell>
-				<GobbleGumTooltip gobblegumKey="aftertaste" />
-			</TableCell>
-			<TableCell>
-				<GobbleGumTooltip gobblegumKey="phoenix-up" game="black-ops-6" />
-			</TableCell>
-		</RichBodyRow>,
-		<RichBodyRow alternate>
-			<TableCell>
-				<GobbleGumTooltip gobblegumKey="reign-drops" game="black-ops-7" />
-			</TableCell>
-			<TableCell>
-				<GobbleGumTooltip gobblegumKey="reign-drops" game="black-ops-7" />
-			</TableCell>
-		</RichBodyRow>,
-	]}
-/>
+| Solo GobbleGums                                                    | Co-op GobbleGums                                                             |
+| ------------------------------------------------------------------ | ---------------------------------------------------------------------------- |
+| <GobblegumTooltip gobblegumKey="shields-up" />                     | <GobblegumTooltip gobblegumKey="shields-up" />                               |
+| <GobblegumTooltip gobblegumKey="power-keg" />                      | <GobblegumTooltip gobblegumKey="power-keg" />                                |
+| <GobblegumTooltip gobblegumKey="kill-joy" game="black-ops-6" />    | <GobblegumTooltip gobblegumKey="near-death-experience" game="black-ops-6" /> |
+| <GobblegumTooltip gobblegumKey="aftertaste" />                     | <GobblegumTooltip gobblegumKey="phoenix-up" game="black-ops-6" />            |
+| <GobblegumTooltip gobblegumKey="reign-drops" game="black-ops-7" /> | <GobblegumTooltip gobblegumKey="reign-drops" game="black-ops-7" />           |
 
 ## Step 1: Obtain the Jotunn Star
 

@@ -15,12 +15,12 @@ import {
 } from "@/data/gobblegum"
 import { useIsMobile } from "@/hooks/use-mobile"
 
-interface GobbleGumTooltipProps {
+interface GobblegumTooltipProps {
 	gobblegumKey: RegistryKeyInput<GobblegumKey>
 	game?: RegistryKeyInput<GameKey>
 }
 
-export default function GobbleGumTooltip({ gobblegumKey, game }: GobbleGumTooltipProps) {
+export default function GobblegumTooltip({ gobblegumKey, game }: GobblegumTooltipProps) {
 	const isMobile = useIsMobile(640)
 	const gobblegum = getGobblegumByKey(gobblegumKey, game)
 
@@ -43,7 +43,7 @@ export default function GobbleGumTooltip({ gobblegumKey, game }: GobbleGumToolti
 						getContentClasses(gobblegum.value.rarity, gobblegum.value.type),
 					)}
 				>
-					<GobbleGumTooltipContent gobblegum={gobblegum.value} />
+					<GobblegumTooltipContent gobblegum={gobblegum.value} />
 				</HoverCardContent>
 			</HoverCard>
 		)
@@ -60,7 +60,7 @@ export default function GobbleGumTooltip({ gobblegumKey, game }: GobbleGumToolti
 					getContentClasses(gobblegum.value.rarity, gobblegum.value.type),
 				)}
 			>
-				<GobbleGumTooltipContent gobblegum={gobblegum.value} />
+				<GobblegumTooltipContent gobblegum={gobblegum.value} />
 			</PopoverContent>
 		</Popover>
 	)
@@ -74,7 +74,7 @@ const GobblegumTrigger = ({ gobblegum }: { gobblegum: Gobblegum }) => (
 			width={24}
 			height={24}
 			sizes="64px"
-			className="my-auto h-6 w-auto"
+			className="my-auto h-[1.35em] w-auto"
 		/>
 		<span
 			className={cn(
@@ -87,7 +87,7 @@ const GobblegumTrigger = ({ gobblegum }: { gobblegum: Gobblegum }) => (
 	</span>
 )
 
-const GobbleGumTooltipContent = ({ gobblegum }: { gobblegum: Gobblegum }) => (
+const GobblegumTooltipContent = ({ gobblegum }: { gobblegum: Gobblegum }) => (
 	<div
 		className={cn("relative flex w-full flex-col rounded-lg px-4 py-2", {
 			"bg-gobblegum-time-based": gobblegum.type === "Time-Based",

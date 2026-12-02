@@ -93,7 +93,7 @@ function PrivacyPolicy() {
 								className="text-sm text-muted-foreground"
 							/>
 						</div>
-						<div className={cn("relative mx-auto max-w-[80ch] px-4", richStyles.body)}>
+						<div className={cn("typeset relative mx-auto max-w-[80ch] px-4", richStyles.body)}>
 							<MdxContent Component={component.Component} />
 						</div>
 					</section>

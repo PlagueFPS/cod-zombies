@@ -1,8 +1,6 @@
-import YoutubeEmbed from "@/components/youtube-embed"
+import YouTubeEmbed from "@/components/youtube-embed"
 import RichImage from "@/components/rich-image"
 import CustomCarousel from "@/components/custom-carousel"
-import { RichTable, RichBodyRow } from "@/components/rich-table"
-import { TableCell } from "@/components/ui/table"
 import ZombieTooltip from "@/components/zombie-tooltip"
 import PerkTooltip from "@/components/perk-tooltip"
 import FieldUpgradeTooltip from "@/components/field-upgrade-tooltip"
@@ -18,17 +16,9 @@ The [D.I.E. Shockwave](#obtaining-the-die-shockwave) can also be obtained from t
 
 ## Recommended Class Setup
 
-<RichTable
-	headerCells={["Start Weapon", "Field Upgrade"]}
-	bodyRows={[
-		<RichBodyRow alternate>
-			<TableCell>Hauer</TableCell>
-			<TableCell>
-				<FieldUpgradeTooltip fieldUpgradeKey="aether-shroud" />
-			</TableCell>
-		</RichBodyRow>,
-	]}
-/>
+| Start Weapon | Field Upgrade                                           |
+| ------------ | ------------------------------------------------------- |
+| Hauer        | <FieldUpgradeTooltip fieldUpgradeKey="aether-shroud" /> |
 
 > The start weapon only matters if you are going to upgrade it throughout your game with salvage, otherwise you can start with any weapon you choose and gain upgrades from the
 > **Mystery Box** and/or wall buys.
@@ -330,8 +320,8 @@ Congratulations! You have beaten the **Die Maschine** main quest: **Seal the Dea
 
 ### Solo Guide by CodeNamePizza
 
-<YoutubeEmbed videoLink="https://www.youtube.com/watch?v=DC3oUBLJMrE" />
+<YouTubeEmbed videoLink="https://www.youtube.com/watch?v=DC3oUBLJMrE" />
 
 ### Co-op Guide by MrRoflWaffles
 
-<YoutubeEmbed videoLink="https://www.youtube.com/watch?v=zr2_6D8iIew" />
+<YouTubeEmbed videoLink="https://www.youtube.com/watch?v=zr2_6D8iIew" />
