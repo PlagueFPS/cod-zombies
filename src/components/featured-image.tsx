@@ -29,6 +29,7 @@ export function FeaturedImage({
 }: FeaturedImageProps) {
 	const { imageLoaded, imageErrored, setImageLoaded, setImageErrored } = useImageState()
 	const [isPending, setIsPending] = useState(false)
+	const [loaderGone, setLoaderGone] = useState(false)
 
 	/**
 	 * The browser can finish loading the server-rendered image before React attaches `onLoad`, so read
@@ -52,7 +53,12 @@ export function FeaturedImage({
 				containerClassName,
 			)}
 		>
-			{fadesIn && !imageLoaded && !imageErrored ? <ImageLoader className="border" /> : null}
+			{fadesIn && !loaderGone && !imageErrored ? (
+				<ImageLoader
+					className={cn("border", imageLoaded && "animate-fade-out")}
+					onAnimationEnd={() => setLoaderGone(true)}
+				/>
+			) : null}
 			{!imageErrored ? (
 				<Image
 					{...rest}
