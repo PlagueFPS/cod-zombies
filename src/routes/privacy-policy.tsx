@@ -58,6 +58,7 @@ export const Route = createFileRoute("/privacy-policy")({
 				content: loaderData?.description,
 			},
 		],
+		links: [{ rel: "canonical", href: `${loaderData?.serverUrl}/privacy-policy` }],
 	}),
 	pendingComponent: PrivacyPolicyPending,
 	component: PrivacyPolicy,

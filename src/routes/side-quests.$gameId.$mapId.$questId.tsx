@@ -94,6 +94,9 @@ export const Route = createFileRoute("/side-quests/$gameId/$mapId/$questId")({
 			},
 			{ property: "twitter:card", content: "summary_large_image" },
 		],
+		links: Predicate.isUndefined(loaderData)
+			? []
+			: [{ rel: "canonical", href: loaderData.shareUrl }],
 	}),
 	notFoundComponent: SideQuestNotFound,
 	pendingComponent: SideQuestPending,

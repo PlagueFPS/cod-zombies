@@ -6,6 +6,9 @@
 	"preview_urls": true,
 	"cache": { "enabled": true },
 	"assets": {
+		// Prerendered pages are `foo/index.html`. Serve them at `/foo`, the URL that the sitemap,
+		// canonicals, and links use, and redirect `/foo/` to it.
+		"html_handling": "drop-trailing-slash",
 		// Static files ignore the query string, so list pages need the Worker to filter.
 		"run_worker_first": [
 			"/main-quests",

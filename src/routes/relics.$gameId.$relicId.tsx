@@ -97,6 +97,9 @@ export const Route = createFileRoute("/relics/$gameId/$relicId")({
 			},
 			{ property: "twitter:card", content: "summary_large_image" },
 		],
+		links: Predicate.isUndefined(loaderData)
+			? []
+			: [{ rel: "canonical", href: loaderData.shareUrl }],
 	}),
 	notFoundComponent: RelicNotFound,
 	pendingComponent: RelicPending,

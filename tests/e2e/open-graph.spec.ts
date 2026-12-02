@@ -21,3 +21,31 @@ test.describe("Open Graph metadata", () => {
 		})
 	}
 })
+
+test.describe("canonical URLs", () => {
+	for (const route of routesWithMetadata) {
+		test(`${route} uses the same URL in its canonical, og:url, and the sitemap`, async ({
+			page,
+			request,
+		}) => {
+			const sitemap = await (await request.get("/sitemap.xml")).text()
+			const html = await (await page.goto(route))!.text()
+			const canonicals = await page.locator('link[rel="canonical"]').all()
+
+			expect(canonicals).toHaveLength(1)
+
+			const canonical = await canonicals[0]!.getAttribute("href")
+
+			expect(canonical).not.toMatch(/\/$/)
+			expect(sitemap).toContain(`<loc>${canonical}</loc>`)
+			expect(getMetaContent(html, { property: "og:url" })).toBe(canonical)
+		})
+	}
+
+	test("missing guides have no canonical", async ({ page }) => {
+		const response = await page.goto("/main-quests/black-ops-7/not-a-map")
+
+		expect(response?.status()).toBe(404)
+		await expect(page.locator('link[rel="canonical"]')).toHaveCount(0)
+	})
+})

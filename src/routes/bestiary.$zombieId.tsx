@@ -120,6 +120,9 @@ export const Route = createFileRoute("/bestiary/$zombieId")({
 			{ property: "twitter:image", content: loaderData?.opengraphUrl },
 			{ property: "twitter:url", content: `${loaderData?.serverUrl}/bestiary/${params.zombieId}` },
 		],
+		links: Predicate.isUndefined(loaderData)
+			? []
+			: [{ rel: "canonical", href: loaderData.shareUrl }],
 	}),
 	notFoundComponent: ZombieNotFound,
 	pendingComponent: ZombiePending,
