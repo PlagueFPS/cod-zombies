@@ -3,24 +3,24 @@ import { useNavigate, useSearch } from "@tanstack/react-router"
 import { Predicate, Array as Arr, String as Str } from "effect"
 import { useCallback } from "react"
 import { computeIsIncluded, uniqueMarkerIds } from "@/map-state/markers"
-import { mapSearchChanges, MapSearchMessage } from "@/map-state/search"
+import { type MapSearchChanges, mapSearchChanges, MapSearchMessage } from "@/map-state/search"
 
 type MapSearchState = {
 	include: readonly string[]
 	exclude: readonly string[]
-	layer?: string
+	layer?: string | undefined
 }
 
 export function buildShareableMapSearch(
 	markers: MapMarker[],
 	{ include, exclude, layer }: MapSearchState,
-): Partial<MapSearchState> {
+): MapSearchChanges {
 	const allIds = uniqueMarkerIds(markers)
 
 	const visible = Arr.filter(allIds, id => computeIsIncluded(id, include, exclude))
 	const hidden = Arr.filter(allIds, id => !computeIsIncluded(id, include, exclude))
 
-	const next: Partial<MapSearchState> = {}
+	const next: MapSearchChanges = {}
 
 	if (Predicate.isNotUndefined(layer) && !Str.isEmpty(layer)) {
 		next.layer = layer
@@ -55,11 +55,16 @@ export function useMapSearch() {
 
 	const isIncluded = (type: string) => computeIsIncluded(type, include, exclude)
 
-	const dispatch = (message: MapSearchMessage) => {
-		const changes = mapSearchChanges({ include, exclude }, message)
-
-		void navigate({ replace: true, search: prev => ({ ...prev, ...changes }) })
-	}
+	// `include` and `exclude` stay old until a pending change loads, so each change reads `prev`.
+	const dispatch = useCallback(
+		(message: MapSearchMessage) => {
+			void navigate({
+				replace: true,
+				search: prev => ({ ...prev, ...mapSearchChanges(prev, message) }),
+			})
+		},
+		[navigate],
+	)
 
 	const toggleInclude = (value: string | string[]) =>
 		dispatch(MapSearchMessage.IncludeToggled({ ids: Arr.ensure(value) }))
@@ -78,14 +83,9 @@ export function useMapSearch() {
 		(markers: MapMarker[]) => {
 			if (include.length === 0) return
 
-			const changes = mapSearchChanges(
-				{ include, exclude: [] },
-				MapSearchMessage.IncludeConverted({ markers }),
-			)
-
-			void navigate({ replace: true, search: prev => ({ ...prev, ...changes }) })
+			dispatch(MapSearchMessage.IncludeConverted({ markers }))
 		},
-		[include, navigate],
+		[include, dispatch],
 	)
 
 	const buildShareableSearch = (markers: MapMarker[]) =>

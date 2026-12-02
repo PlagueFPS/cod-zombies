@@ -3,13 +3,14 @@ import { Array as Arr, Predicate } from "effect"
 import { CustomLink } from "@/components/custom-link"
 import { NotFoundBreadcrumbs } from "@/components/not-found-breadcrumbs"
 import { Button } from "@/components/ui/button"
+import { omitUndefined } from "@/utils/omit-undefined"
 import { capitalize } from "@/utils/shared-functions"
 
 interface INotFoundContent {
-	param?: string
-	pathname?: string
+	param?: string | undefined
+	pathname?: string | undefined
 	resource: string
-	items?: Link[]
+	items?: Link[] | undefined
 }
 
 export default function NotFoundContent({ resource, items, pathname, param }: INotFoundContent) {
@@ -52,7 +53,10 @@ const NotFoundButtons = ({ items }: Omit<INotFoundContent, "param" | "resource">
 						key={`${item.title}-${item.href}`}
 						variant={"outline"}
 						render={
-							<CustomLink to={item.href} params={item.params} search={item.search}>
+							<CustomLink
+								to={item.href}
+								{...omitUndefined({ params: item.params, search: item.search })}
+							>
 								View {item.title}
 							</CustomLink>
 						}

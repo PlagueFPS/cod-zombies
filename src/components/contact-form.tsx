@@ -22,7 +22,7 @@ import { submitContactForm } from "@/data/server-functions/email"
 import { StandardContactFormSchema } from "@/utils/validation-schemas"
 
 interface ContactFormProps {
-	className?: string
+	className?: string | undefined
 }
 
 export default function ContactForm({ className }: ContactFormProps) {

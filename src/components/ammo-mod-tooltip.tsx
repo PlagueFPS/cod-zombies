@@ -12,7 +12,7 @@ import { useIsMobile } from "@/hooks/use-mobile"
 
 interface AmmoModTooltipProps {
 	ammoModKey: RegistryKeyInput<AmmoModKey>
-	game?: RegistryKeyInput<GameKey>
+	game?: RegistryKeyInput<GameKey> | undefined
 }
 
 export default function AmmoModTooltip({ ammoModKey, game }: AmmoModTooltipProps) {
@@ -70,7 +70,7 @@ const AmmoModTooltipContent = ({
 	game,
 }: {
 	ammoMod: AmmoMod
-	game?: RegistryKeyInput<GameKey>
+	game?: RegistryKeyInput<GameKey> | undefined
 }) => {
 	const ammoModAugments: Augment[] = Option.match(ammoMod.augments, {
 		onNone: () => [],

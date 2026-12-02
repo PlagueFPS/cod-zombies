@@ -281,7 +281,15 @@ describe("SolverNumberInput", () => {
 	})
 })
 
-function NumberInputHarness({ initial, min, max }: { initial: string; min: number; max?: number }) {
+function NumberInputHarness({
+	initial,
+	min,
+	max,
+}: {
+	initial: string
+	min: number
+	max?: number | undefined
+}) {
 	const [value, setValue] = useState(initial)
 
 	return (

@@ -22,16 +22,24 @@ interface IQuestPreviewCard extends PreviewCard {
 }
 
 export function QuestPreviewCard({ quest, priority, fetchPriority }: IQuestPreviewCard) {
-	const { title, description, alt, map, game, image } = Match.value(quest).pipe(
-		Match.when(isMapQuest, quest => ({
-			title: quest.title,
-			description: quest.description,
-			alt: `${quest.title} map image`,
-			image: quest.image,
-			map: null,
+	const { title, description, alt, map, game, image, questLink } = Match.value(quest).pipe(
+		Match.when(isMapQuest, quest => {
 			// SAFETY: We know the game key exists since it is derived from source data
-			game: getGameByKey(quest.game).pipe(Option.getOrThrow),
-		})),
+			const game = getGameByKey(quest.game).pipe(Option.getOrThrow)
+
+			return {
+				title: quest.title,
+				description: quest.description,
+				alt: `${quest.title} map image`,
+				image: quest.image,
+				map: null,
+				game,
+				questLink: {
+					to: "/main-quests/$gameId/$mapId" as const,
+					params: { gameId: game.id, mapId: quest.id },
+				},
+			}
+		}),
 		Match.orElse(quest => {
 			// SAFETY: We know both these keys exist since it is derived from source data
 			const map = getMapByKey(quest.map).pipe(Option.getOrThrow)
@@ -44,19 +52,13 @@ export function QuestPreviewCard({ quest, priority, fetchPriority }: IQuestPrevi
 				image: map.image,
 				game,
 				map,
+				questLink: {
+					to: "/side-quests/$gameId/$mapId/$questId" as const,
+					params: { gameId: game.id, mapId: map.id, questId: quest.id },
+				},
 			}
 		}),
 	)
-
-	const questLink = isMapQuest(quest)
-		? {
-				to: "/main-quests/$gameId/$mapId" as const,
-				params: { gameId: game.id, mapId: quest.id },
-			}
-		: {
-				to: "/side-quests/$gameId/$mapId/$questId" as const,
-				params: { gameId: game.id, mapId: map?.id, questId: quest.id },
-			}
 
 	const { disabled, stateBadge, tabIndex } = Option.match(quest.state, {
 		onNone: () => ({
@@ -109,13 +111,11 @@ export function QuestPreviewCard({ quest, priority, fetchPriority }: IQuestPrevi
 			})}
 		>
 			<CustomLink
-				to={questLink?.to}
-				params={questLink?.params}
+				to={questLink.to}
+				params={questLink.params}
 				aria-label={`View Guide for ${title}`}
-				aria-disabled={
-					disabled || !(Predicate.isNotNullish(questLink) && Predicate.isTruthy(questLink))
-				}
-				disabled={disabled || !(Predicate.isNotNullish(questLink) && Predicate.isTruthy(questLink))}
+				aria-disabled={disabled}
+				disabled={disabled}
 				className="group outline-none"
 				tabIndex={tabIndex}
 			>

@@ -10,10 +10,13 @@ export interface FeaturedImageProps extends Omit<ImageProps, "src"> {
 	/** The featured image source url */
 	featuredImage: ImagePaths
 	/** Optional description to display as a caption below the image */
-	description?: string
+	description?: string | undefined
 	/** Classes to apply to the figure element containing the image */
-	containerClassName?: string
+	containerClassName?: string | undefined
 }
+
+/** Images that finished loading this session. They are in the browser cache, so they appear without a fade. */
+const loadedImages = new Set<string>()
 
 export function FeaturedImage({
 	featuredImage,
@@ -22,18 +25,27 @@ export function FeaturedImage({
 	containerClassName,
 	loading = "lazy",
 	sources,
+	variants,
 	...rest
 }: FeaturedImageProps) {
 	const { imageLoaded, imageErrored, setImageLoaded, setImageErrored } = useImageState()
 	const [isPending, setIsPending] = useState(false)
+	const [loaderGone, setLoaderGone] = useState(false)
 
 	/**
 	 * The browser can finish loading the server-rendered image before React attaches `onLoad`, so read
 	 * `complete` to find out. Loaded images must skip the loader, which shows through transparent ones.
+	 * Only pending images are hidden and faded in, so an image the browser already painted never blinks.
+	 * `Image` reattaches this ref on rerenders, so only set the flag. Clearing it would cut the fade short.
 	 */
-	const imageRef = useCallback((image: HTMLImageElement | null) => {
-		setIsPending(image?.complete === false)
-	}, [])
+	const imageRef = useCallback(
+		(image: HTMLImageElement | null) => {
+			if (image?.complete === false && !loadedImages.has(featuredImage)) setIsPending(true)
+		},
+		[featuredImage],
+	)
+
+	const fadesIn = loading === "lazy" && isPending
 
 	return (
 		<figure
@@ -42,8 +54,11 @@ export function FeaturedImage({
 				containerClassName,
 			)}
 		>
-			{loading === "lazy" && isPending && !imageLoaded && !imageErrored ? (
-				<ImageLoader className="border" />
+			{fadesIn && !loaderGone && !imageErrored ? (
+				<ImageLoader
+					className={cn("border", imageLoaded && "animate-fade-out")}
+					onAnimationEnd={() => setLoaderGone(true)}
+				/>
 			) : null}
 			{!imageErrored ? (
 				<Image
@@ -51,11 +66,16 @@ export function FeaturedImage({
 					ref={imageRef}
 					loading={loading}
 					sources={sources}
+					variants={variants}
 					src={featuredImage}
-					onLoad={() => setImageLoaded(true)}
+					onLoad={() => {
+						loadedImages.add(featuredImage)
+						setImageLoaded(true)
+					}}
 					onError={() => setImageErrored(true)}
 					className={cn(
 						"relative flex aspect-video h-full w-full items-center justify-center",
+						fadesIn && (imageLoaded ? "animate-fade-in" : "opacity-0"),
 						className,
 					)}
 				/>

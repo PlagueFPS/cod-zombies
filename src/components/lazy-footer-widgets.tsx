@@ -41,7 +41,7 @@ export function LazyNewsletter() {
 	)
 }
 
-export function LazyContactForm({ className }: { className?: string }) {
+export function LazyContactForm({ className }: { className?: string | undefined }) {
 	return (
 		<Suspense fallback={<ContactFallback />}>
 			<ContactForm className={className} />
