@@ -9,6 +9,8 @@ import remarkMdx from "remark-mdx"
 import remarkParse from "remark-parse"
 import { unified } from "unified"
 import { visit, SKIP } from "unist-util-visit"
+import { remarkGfmTable } from "./remark-gfm-table"
+
 /** Keep in sync with `slugify` in `@/utils/shared-functions` (used for heading anchor ids).
  * Not imported here: this file is loaded from `vite.config.ts` and cannot depend on modules that use the `@/` alias.
  */
@@ -42,7 +44,7 @@ interface MdxDocumentMeta {
 
 /**
  * One pass to collect h2–h4 headings and reading time (word count) from a parsed MDX mdast.
- * Intentionally ignores fenced code blocks, ESM, and inline/flow JS expressions; counts `text` and
+ * Intentionally ignores fenced code blocks, tables, ESM, and inline/flow JS expressions; counts `text` and
  * `inlineCode` and text inside MDX/JSX as plain words.
  */
 export function collectMdxDocumentMeta(tree: Root): MdxDocumentMeta {
@@ -65,7 +67,7 @@ export function collectMdxDocumentMeta(tree: Root): MdxDocumentMeta {
 
 	let wordCount = 0
 	visit(tree, node => {
-		if (node.type === "code" || node.type === "mdxjsEsm") return SKIP
+		if (node.type === "code" || node.type === "table" || node.type === "mdxjsEsm") return SKIP
 
 		if (node.type === "mdxFlowExpression" || node.type === "mdxTextExpression") {
 			return SKIP
@@ -112,8 +114,8 @@ function buildMdxEsmNode(headings: Heading[], timeToRead: number): MdxjsEsm {
  * For scripts / tooling: parse a raw MDX file string the same way as the build, without invoking the full MDX compiler.
  */
 export function getMdxDocumentMetaFromSource(source: string) {
-	// SAFETY: remarkParse + remarkMdx produce an mdast Root for MDX source.
-	const tree = unified().use(remarkParse).use(remarkMdx).parse(source) as Root
+	// SAFETY: remarkParse + remarkMdx + remarkGfmTable produce an mdast Root for MDX source.
+	const tree = unified().use(remarkParse).use(remarkMdx).use(remarkGfmTable).parse(source) as Root
 
 	return collectMdxDocumentMeta(tree)
 }

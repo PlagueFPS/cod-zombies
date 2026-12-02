@@ -1,10 +1,9 @@
 import ZombieTooltip from "@/components/zombie-tooltip"
+import PerkList from "@/components/perk-list"
 import PerkTooltip from "@/components/perk-tooltip"
 import RichImage from "@/components/rich-image"
 import CustomCarousel from "@/components/custom-carousel"
-import { RichTable, RichBodyRow } from "@/components/rich-table"
-import { TableCell } from "@/components/ui/table"
-import YoutubeEmbed from "@/components/youtube-embed"
+import YouTubeEmbed from "@/components/youtube-embed"
 import ElixirTooltip from "@/components/elixir-tooltip"
 
 ## Trial By Ordeal
@@ -26,87 +25,23 @@ This quest can be completed with any number of players. You'll need to acquire t
 
 ## Recommended Class Setups
 
-<RichTable
-	headerCells={["Special Weapon", "Perks", "Start Weapon", "Equipment"]}
-	bodyRows={[
-		<RichBodyRow alternate>
-			<TableCell>Chakrams of Vengeance</TableCell>
-			<TableCell className="flex flex-col gap-1 items-start justify-center">
-				<PerkTooltip perkKey="dying-wish" />
-				<PerkTooltip perkKey="victorious-tortoise" />
-				<PerkTooltip perkKey="winters-wail" />
-				<PerkTooltip perkKey="stamin-up" game="black-ops-4" />
-			</TableCell>
-			<TableCell>Strife</TableCell>
-			<TableCell>Wraith Fire</TableCell>
-		</RichBodyRow>,
-		<RichBodyRow>
-			<TableCell>Chakrams of Vengeance</TableCell>
-			<TableCell className="flex flex-col gap-1 items-start justify-center">
-				<PerkTooltip perkKey="dying-wish" />
-				<PerkTooltip perkKey="victorious-tortoise" />
-				<PerkTooltip perkKey="quick-revive" game="black-ops-4" />
-				<PerkTooltip perkKey="stamin-up" game="black-ops-4" />
-			</TableCell>
-			<TableCell>Strife</TableCell>
-			<TableCell>Wraith Fire</TableCell>
-		</RichBodyRow>,
-		<RichBodyRow alternate>
-			<TableCell>Hammer of Valhalla</TableCell>
-			<TableCell className="flex flex-col gap-1 items-start justify-center">
-				<PerkTooltip perkKey="dying-wish" />
-				<PerkTooltip perkKey="victorious-tortoise" />
-				<PerkTooltip perkKey="winters-wail" />
-				<PerkTooltip perkKey="stamin-up" game="black-ops-4" />
-			</TableCell>
-			<TableCell>Strife</TableCell>
-			<TableCell>Wraith Fire</TableCell>
-		</RichBodyRow>,
-	]}
-/>
+| Special Weapon        | Perks                                                                                                                                                                                                                 | Start Weapon | Equipment   |
+| --------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------ | ----------- |
+| Chakrams of Vengeance | <PerkList><PerkTooltip perkKey="dying-wish" /><PerkTooltip perkKey="victorious-tortoise" /><PerkTooltip perkKey="winters-wail" /><PerkTooltip perkKey="stamin-up" game="black-ops-4" /></PerkList>                    | Strife       | Wraith Fire |
+| Chakrams of Vengeance | <PerkList><PerkTooltip perkKey="dying-wish" /><PerkTooltip perkKey="victorious-tortoise" /><PerkTooltip perkKey="quick-revive" game="black-ops-4" /><PerkTooltip perkKey="stamin-up" game="black-ops-4" /></PerkList> | Strife       | Wraith Fire |
+| Hammer of Valhalla    | <PerkList><PerkTooltip perkKey="dying-wish" /><PerkTooltip perkKey="victorious-tortoise" /><PerkTooltip perkKey="winters-wail" /><PerkTooltip perkKey="stamin-up" game="black-ops-4" /></PerkList>                    | Strife       | Wraith Fire |
 
 > <PerkTooltip perkKey="winters-wail" /> or <PerkTooltip perkKey="stamin-up" game="black-ops-4" />
 > should be put into the **Modifier** slot depending on which class setup you choose.
 
 ## Recommended Elixirs
 
-<RichTable
-	headerCells={["Classic Elixirs", "Mega Elixirs"]}
-	bodyRows={[
-		<RichBodyRow alternate>
-			<TableCell>
-				<ElixirTooltip elixirKey="anywhere-but-here" />
-			</TableCell>
-			<TableCell>
-				<ElixirTooltip elixirKey="in-plain-sight" />
-			</TableCell>
-		</RichBodyRow>,
-		<RichBodyRow>
-			<TableCell>
-				<ElixirTooltip elixirKey="equip-mint" />
-			</TableCell>
-			<TableCell>
-				<ElixirTooltip elixirKey="perkaholic" />
-			</TableCell>
-		</RichBodyRow>,
-		<RichBodyRow alternate>
-			<TableCell>
-				<ElixirTooltip elixirKey="temporal-gift" />
-			</TableCell>
-			<TableCell>
-				<ElixirTooltip elixirKey="free-fire" />
-			</TableCell>
-		</RichBodyRow>,
-		<RichBodyRow>
-			<TableCell>
-				<ElixirTooltip elixirKey="stock-option" />
-			</TableCell>
-			<TableCell>
-				<ElixirTooltip elixirKey="alchemical-antithesis" />
-			</TableCell>
-		</RichBodyRow>,
-	]}
-/>
+| Classic Elixirs                                 | Mega Elixirs                                        |
+| ----------------------------------------------- | --------------------------------------------------- |
+| <ElixirTooltip elixirKey="anywhere-but-here" /> | <ElixirTooltip elixirKey="in-plain-sight" />        |
+| <ElixirTooltip elixirKey="equip-mint" />        | <ElixirTooltip elixirKey="perkaholic" />            |
+| <ElixirTooltip elixirKey="temporal-gift" />     | <ElixirTooltip elixirKey="free-fire" />             |
+| <ElixirTooltip elixirKey="stock-option" />      | <ElixirTooltip elixirKey="alchemical-antithesis" /> |
 
 ## Step 1: Activate the Sentinel Artifact
 
@@ -1149,11 +1084,7 @@ stunned for you to attack it.
 Once stunned, rain fire on the <ZombieTooltip zombieKey='shadow-werewolf' /> with your **Silver Bullet** weapon (ideally the **Hellion Salvo** or fully-kitted **Spitfire/Hades**) and if you do enough damage
 to the <ZombieTooltip zombieKey='shadow-werewolf' /> you will have completed Phase 1. If you don't do enough damage to the <ZombieTooltip zombieKey='shadow-werewolf' /> you'll need to repeat the process until you do.
 
-> You will know if you have done enough damage to the <ZombieTooltip zombieKey='shadow-werewolf' /> if he groans in pain and you receive a **Max Ammo** and **Carpenter**. If the
-
-<ZombieTooltip zombieKey="shadow-werewolf" /> just disappears and the statues rotate, then you have
-not done enough damage and must repeat the process. You should also pick up those drops immediately
-as the next phase will not last long.
+> You will know if you have done enough damage to the <ZombieTooltip zombieKey='shadow-werewolf' /> if he groans in pain and you receive a **Max Ammo** and **Carpenter**. If the <ZombieTooltip zombieKey="shadow-werewolf" /> just disappears and the statues rotate, then you have not done enough damage and must repeat the process. You should also pick up those drops immediately as the next phase will not last long.
 
 ### Phase 2
 
@@ -1169,11 +1100,7 @@ this will reveal the green square for all to see. Once the green square is revea
 
 <ZombieTooltip zombieKey="shadow-werewolf" /> has more health than before.
 
-> When the <ZombieTooltip zombieKey='shadow-werewolf' /> is stunned inside the green square, activate your <ElixirTooltip elixirKey='stock-option' /> or
-
-<ElixirTooltip elixirKey="free-fire" /> elixir and unload on the
-<ZombieTooltip zombieKey="shadow-werewolf" /> with your **Silver Bullet** weapon until it is
-defeated.
+> When the <ZombieTooltip zombieKey='shadow-werewolf' /> is stunned inside the green square, activate your <ElixirTooltip elixirKey='stock-option' /> or <ElixirTooltip elixirKey="free-fire" /> elixir and unload on the <ZombieTooltip zombieKey="shadow-werewolf" /> with your **Silver Bullet** weapon until it is defeated.
 
 <RichImage image="/content/dead-of-the-night/dotn-ending.webp" caption="Ending Cutscene" />
 
@@ -1183,11 +1110,11 @@ Congratulations! You have beaten the **Dead of the Night** main quest: **Trial B
 
 ### Solo Guide by Joltz
 
-<YoutubeEmbed videoLink="https://www.youtube.com/watch?v=ra3pJMuDUpg" />
+<YouTubeEmbed videoLink="https://www.youtube.com/watch?v=ra3pJMuDUpg" />
 
 ### Co-op Guide by MrRoflWaffles
 
-<YoutubeEmbed videoLink="https://www.youtube.com/watch?v=C5s5zwOWpls" />
+<YouTubeEmbed videoLink="https://www.youtube.com/watch?v=C5s5zwOWpls" />
 
 ## Credits
 

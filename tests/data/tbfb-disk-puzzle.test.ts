@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vite-plus/test"
-import { solveTbfbDiskPuzzle } from "@/data/tbfb-disk-puzzle"
+import { solveTbfbDiskPuzzle } from "@/data/tbfb-disk-paths"
 
 describe("solveTbfbDiskPuzzle", () => {
 	test("orders X, N, chevron, and V-shield as they appear on path 1", () => {

@@ -58,6 +58,7 @@ export const Route = createFileRoute("/")({
 			{ property: "twitter:card", content: "summary_large_image" },
 			{ property: "twitter:image", content: `${loaderData?.serverUrl}/opengraph-image.png` },
 		],
+		links: [{ rel: "canonical", href: loaderData?.serverUrl }],
 	}),
 	component: Home,
 	staleTime: Infinity,

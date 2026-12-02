@@ -131,6 +131,9 @@ export const Route = createFileRoute("/bestiary/$zombieId")({
 			{ property: "twitter:image", content: loaderData?.opengraphUrl },
 			{ property: "twitter:url", content: `${loaderData?.serverUrl}/bestiary/${params.zombieId}` },
 		],
+		links: Predicate.isUndefined(loaderData)
+			? []
+			: [{ rel: "canonical", href: loaderData.shareUrl }],
 	}),
 	notFoundComponent: ZombieNotFound,
 	pendingComponent: ZombiePending,
@@ -441,7 +444,12 @@ function ZombieInfo() {
 							<Info className="size-6 text-green-600 dark:text-green-300" />
 							<h3 className="text-xl font-bold">Combat Strategy</h3>
 						</div>
-						<div className={cn("text-sm text-foreground dark:text-foreground/80", richStyles.body)}>
+						<div
+							className={cn(
+								"typeset text-sm text-foreground dark:text-foreground/80",
+								richStyles.body,
+							)}
+						>
 							<MdxContent Component={component.Component} />
 						</div>
 					</CardContent>

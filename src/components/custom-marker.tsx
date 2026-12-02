@@ -1,9 +1,10 @@
 import type { MapMarker } from "@/map-configs/markers"
-import { Match, Option, Predicate } from "effect"
+import { Option, Predicate } from "effect"
 import { DivIcon, type LatLng } from "leaflet"
 import { useEffect, useRef, useState } from "react"
 import { Marker as LeafletMarker, useMap } from "react-leaflet"
 import { useMapSettings } from "@/contexts/interactive-map-settings"
+import { markerIconSize } from "@/map-state/markers"
 
 interface CustomMarkerProps {
 	id: string
@@ -22,21 +23,6 @@ export default function CustomMarker({ id, marker, position, children }: CustomM
 		if (!(Predicate.isNotNullish(iconRef.current) && Predicate.isTruthy(iconRef.current))) {
 			iconRef.current = document.createElement("div")
 
-			const getWidthAndHeight = () => {
-				if (marker.type === "perk" && marker.id !== "der-wunderfizz") {
-					return Math.floor(settings.markers.iconSize * 0.75)
-				}
-
-				return Match.value(marker.id).pipe(
-					Match.when("void-claw-pedestal", () => Math.floor(settings.markers.iconSize * 1.75)),
-					Match.whenOr("shovel", "aether-plant-spray", () =>
-						Math.floor(settings.markers.iconSize * 1.5),
-					),
-					Match.when("aether-crystal", () => Math.floor(settings.markers.iconSize * 1.25)),
-					Match.orElse(() => settings.markers.iconSize),
-				)
-			}
-
 			if (marker.type === "label") {
 				iconRef.current.className =
 					"custom-marker flex items-center justify-center whitespace-nowrap text-sm text-white"
@@ -46,7 +32,7 @@ export default function CustomMarker({ id, marker, position, children }: CustomM
 			} else {
 				iconRef.current.id = id
 				iconRef.current.className = "custom-marker flex items-center justify-center"
-				const widthAndHeight = getWidthAndHeight()
+				const widthAndHeight = markerIconSize(marker, settings.markers.iconSize)
 
 				const iconSrc = Option.getOrElse(
 					marker.icon,

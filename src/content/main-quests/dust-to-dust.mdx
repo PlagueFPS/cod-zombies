@@ -4,12 +4,10 @@ import PerkTooltip from "@/components/perk-tooltip"
 import ZombieTooltip from "@/components/zombie-tooltip"
 import AmmoModTooltip from "@/components/ammo-mod-tooltip"
 import FieldUpgradeTooltip from "@/components/field-upgrade-tooltip"
-import GobbleGumTooltip from "@/components/gobblegum-tooltip"
+import GobblegumTooltip from "@/components/gobblegum-tooltip"
 import AugmentTooltip from "@/components/augment-tooltip"
 import WeaponBuildTooltip from "@/components/weapon-build-tooltip"
-import { RichTable, RichBodyRow } from "@/components/rich-table"
-import { TableCell } from "@/components/ui/table"
-import YoutubeEmbed from "@/components/youtube-embed"
+import YouTubeEmbed from "@/components/youtube-embed"
 
 ## Dust To Dust
 
@@ -24,81 +22,22 @@ the **Shadowsmiths**, while also restoring the souls of our characters.
 
 ## Recommended Loadouts
 
-<RichTable
-	headerCells={["Start Weapon", "Field Upgrade", "Lethal", "Tactical"]}
-	bodyRows={[
-		<RichBodyRow alternate>
-			<TableCell>
-				<WeaponBuildTooltip weaponBuildKey="ds20-mirage" />
-			</TableCell>
-			<TableCell>
-				<FieldUpgradeTooltip fieldUpgradeKey="frenzied-guard" game="black-ops-7" />
-			</TableCell>
-			<TableCell>Molotov/Combat Axe</TableCell>
-			<TableCell>Stun Grenades</TableCell>
-		</RichBodyRow>,
-		<RichBodyRow>
-			<TableCell>
-				<WeaponBuildTooltip weaponBuildKey="akita" />
-			</TableCell>
-			<TableCell>
-				<FieldUpgradeTooltip fieldUpgradeKey="aether-shroud" game="black-ops-7" />
-			</TableCell>
-			<TableCell>Molotov/Combat Axe</TableCell>
-			<TableCell>Stun Grenades</TableCell>
-		</RichBodyRow>,
-	]}
-/>
+| Start Weapon                                        | Field Upgrade                                                               | Lethal             | Tactical      |
+| --------------------------------------------------- | --------------------------------------------------------------------------- | ------------------ | ------------- |
+| <WeaponBuildTooltip weaponBuildKey="ds20-mirage" /> | <FieldUpgradeTooltip fieldUpgradeKey="frenzied-guard" game="black-ops-7" /> | Molotov/Combat Axe | Stun Grenades |
+| <WeaponBuildTooltip weaponBuildKey="akita" />       | <FieldUpgradeTooltip fieldUpgradeKey="aether-shroud" game="black-ops-7" />  | Molotov/Combat Axe | Stun Grenades |
 
 > The weapon you bring in does not matter too much, as you will mainly be using **Ol' Tessie** to defeat the final boss.
 
 ## Recommended GobbleGums
 
-<RichTable
-	headerCells={["Solo GobbleGums", "Co-op GobbleGums"]}
-	bodyRows={[
-		<RichBodyRow alternate>
-			<TableCell>
-				<GobbleGumTooltip gobblegumKey="shields-up" />
-			</TableCell>
-			<TableCell>
-				<GobbleGumTooltip gobblegumKey="shields-up" />
-			</TableCell>
-		</RichBodyRow>,
-		<RichBodyRow>
-			<TableCell>
-				<GobbleGumTooltip gobblegumKey="aftertaste" />
-			</TableCell>
-			<TableCell>
-				<GobbleGumTooltip gobblegumKey="phoenix-up" />
-			</TableCell>
-		</RichBodyRow>,
-		<RichBodyRow alternate>
-			<TableCell>
-				<GobbleGumTooltip gobblegumKey="perkaholic" game="black-ops-6" />
-			</TableCell>
-			<TableCell>
-				<GobbleGumTooltip gobblegumKey="perkaholic" game="black-ops-6" />
-			</TableCell>
-		</RichBodyRow>,
-		<RichBodyRow>
-			<TableCell>
-				<GobbleGumTooltip gobblegumKey="armor-gettin" />
-			</TableCell>
-			<TableCell>
-				<GobbleGumTooltip gobblegumKey="near-death-experience" game="black-ops-6" />
-			</TableCell>
-		</RichBodyRow>,
-		<RichBodyRow alternate>
-			<TableCell>
-				<GobbleGumTooltip gobblegumKey="reign-drops" game="black-ops-7" />
-			</TableCell>
-			<TableCell>
-				<GobbleGumTooltip gobblegumKey="reign-drops" game="black-ops-7" />
-			</TableCell>
-		</RichBodyRow>,
-	]}
-/>
+| Solo GobbleGums                                                    | Co-op GobbleGums                                                             |
+| ------------------------------------------------------------------ | ---------------------------------------------------------------------------- |
+| <GobblegumTooltip gobblegumKey="shields-up" />                     | <GobblegumTooltip gobblegumKey="shields-up" />                               |
+| <GobblegumTooltip gobblegumKey="aftertaste" />                     | <GobblegumTooltip gobblegumKey="phoenix-up" />                               |
+| <GobblegumTooltip gobblegumKey="perkaholic" game="black-ops-6" />  | <GobblegumTooltip gobblegumKey="perkaholic" game="black-ops-6" />            |
+| <GobblegumTooltip gobblegumKey="armor-gettin" />                   | <GobblegumTooltip gobblegumKey="near-death-experience" game="black-ops-6" /> |
+| <GobblegumTooltip gobblegumKey="reign-drops" game="black-ops-7" /> | <GobblegumTooltip gobblegumKey="reign-drops" game="black-ops-7" />           |
 
 > These gobblegums are just a recommendation and are not required to complete the quest.
 
@@ -704,8 +643,8 @@ Congratulations, you have completed the **Ashes of the Damned** main quest: **Du
 
 ### Guide by Doughnuts
 
-<YoutubeEmbed videoLink="https://youtu.be/DW-vPtd1iUI?si=OirVut7nam56rJ8J" />
+<YouTubeEmbed videoLink="https://youtu.be/DW-vPtd1iUI?si=OirVut7nam56rJ8J" />
 
 ### Guide by MZC
 
-<YoutubeEmbed videoLink="https://youtu.be/DykVCACVJE4?si=ny0PdU1Xf5f003_P" />
+<YouTubeEmbed videoLink="https://youtu.be/DykVCACVJE4?si=ny0PdU1Xf5f003_P" />

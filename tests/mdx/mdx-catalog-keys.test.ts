@@ -49,7 +49,7 @@ describe("extractCatalogKeyRefs", () => {
 		expect(extractCatalogKeyRefs(content)).toEqual([])
 	})
 
-	test("collects keys from GobblegumTooltip import aliases", () => {
+	test("collects keys from GobblegumTooltip", () => {
 		const content = '<GobblegumTooltip gobblegumKey="in-plain-sight" />'
 
 		expect(extractCatalogKeyRefs(content)).toEqual([

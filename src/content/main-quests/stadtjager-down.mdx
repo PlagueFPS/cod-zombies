@@ -1,7 +1,5 @@
 import ZombieTooltip from "@/components/zombie-tooltip"
-import { RichTable, RichBodyRow } from "@/components/rich-table"
 import RichImage from "@/components/rich-image"
-import { TableCell } from "@/components/ui/table"
 import CustomCarousel from "@/components/custom-carousel"
 import ShadowedThroneStatueSolver from "@/components/shadowed-throne-statue-solver"
 import YouTubeEmbed from "@/components/youtube-embed"
@@ -419,30 +417,11 @@ player walks into the trigger on the way back toward the pod.
 It only takes damage in phase windows. There are no reliable hitmarkers, and bullets can visibly pass through it. Hits that are not from the **Wunderbuss** only count when
 extremely close to the chest engine. **Wunderbuss** hits count anywhere on the body.
 
-<RichTable
-	headerCells={["Phase", "Health", "Damage window"]}
-	bodyRows={[
-		<RichBodyRow alternate>
-			<TableCell>1</TableCell>
-			<TableCell>Above 60%</TableCell>
-			<TableCell>
-				Chest engine glows orange during the charge roar, plus 3.5 seconds after
-			</TableCell>
-		</RichBodyRow>,
-		<RichBodyRow>
-			<TableCell>2</TableCell>
-			<TableCell>60% to 30%</TableCell>
-			<TableCell>Engine pulse, about every 15 seconds. Charges do not open a window</TableCell>
-		</RichBodyRow>,
-		<RichBodyRow alternate>
-			<TableCell>3</TableCell>
-			<TableCell>30% and below</TableCell>
-			<TableCell>
-				Wunderbuss shot on the red gas cloud while the boss is within about 144 units
-			</TableCell>
-		</RichBodyRow>,
-	]}
-/>
+| Phase | Health        | Damage window                                                                 |
+| ----- | ------------- | ----------------------------------------------------------------------------- |
+| 1     | Above 60%     | Chest engine glows orange during the charge roar, plus 3.5 seconds after      |
+| 2     | 60% to 30%    | Engine pulse, about every 15 seconds. Charges do not open a window            |
+| 3     | 30% and below | Wunderbuss shot on the red gas cloud while the boss is within about 144 units |
 
 In **Phase 1**, shoot the <ZombieTooltip zombieKey="stadtjager" /> to provoke a charge, then damage it during the orange roar. In **Phase 2** it is immune during
 charges. About every 15 seconds it pulses its engine and turns zombies into <ZombieTooltip zombieKey="gekocht" />. Damage it during that pulse.

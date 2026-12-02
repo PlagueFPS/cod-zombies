@@ -119,6 +119,9 @@ export const Route = createFileRoute("/maps/$mapId")({
 				content: `${loaderData?.serverUrl}${loaderData?.metadata.image}`,
 			},
 		],
+		links: Predicate.isUndefined(loaderData)
+			? []
+			: [{ rel: "canonical", href: `${loaderData.serverUrl}/maps/${params.mapId}` }],
 	}),
 	notFoundComponent: InteractiveMapNotFound,
 	pendingComponent: InteractiveMapPending,

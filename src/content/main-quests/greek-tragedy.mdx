@@ -1,10 +1,9 @@
 import RichImage from "@/components/rich-image"
 import CustomCarousel from "@/components/custom-carousel"
-import { RichTable, RichBodyRow } from "@/components/rich-table"
-import { TableCell } from "@/components/ui/table"
+import PerkList from "@/components/perk-list"
 import PerkTooltip from "@/components/perk-tooltip"
 import ZombieTooltip from "@/components/zombie-tooltip"
-import YoutubeEmbed from "@/components/youtube-embed"
+import YouTubeEmbed from "@/components/youtube-embed"
 import ElixirTooltip from "@/components/elixir-tooltip"
 
 ## Greek Tragedy
@@ -31,80 +30,25 @@ This quest can be completed with any number of players. You will need to obtain 
 
 ## Recommended Class Setups
 
-<RichTable
-	headerCells={["Special Weapon", "Perks", "Start Weapon", "Equipment"]}
-	bodyRows={[
-		<RichBodyRow alternate>
-			<TableCell>Scepter of Ra</TableCell>
-			<TableCell className="flex flex-col gap-1 items-start justify-center">
-				<PerkTooltip perkKey="dying-wish" />
-				<PerkTooltip perkKey="victorious-tortoise" />
-				<PerkTooltip perkKey="timeslip" />
-				<PerkTooltip perkKey="winters-wail" />
-			</TableCell>
-			<TableCell>Strife</TableCell>
-			<TableCell>Wraith Fire</TableCell>
-		</RichBodyRow>,
-		<RichBodyRow>
-			<TableCell>Chakrams of Vengeance</TableCell>
-			<TableCell className="flex flex-col gap-1 items-start justify-center">
-				<PerkTooltip perkKey="dying-wish" />
-				<PerkTooltip perkKey="victorious-tortoise" />
-				<PerkTooltip perkKey="timeslip" />
-				<PerkTooltip perkKey="winters-wail" />
-			</TableCell>
-			<TableCell>Strife</TableCell>
-			<TableCell>Wraith Fire</TableCell>
-		</RichBodyRow>,
-	]}
-/>
+| Special Weapon        | Perks                                                                                                                                                                          | Start Weapon | Equipment   |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------ | ----------- |
+| Scepter of Ra         | <PerkList><PerkTooltip perkKey="dying-wish" /><PerkTooltip perkKey="victorious-tortoise" /><PerkTooltip perkKey="timeslip" /><PerkTooltip perkKey="winters-wail" /></PerkList> | Strife       | Wraith Fire |
+| Chakrams of Vengeance | <PerkList><PerkTooltip perkKey="dying-wish" /><PerkTooltip perkKey="victorious-tortoise" /><PerkTooltip perkKey="timeslip" /><PerkTooltip perkKey="winters-wail" /></PerkList> | Strife       | Wraith Fire |
 
 > <PerkTooltip perkKey="winters-wail" /> should be put into the Modifier slot. If you choose to use
 > the **Scepter of Ra** there is an exploit that can be used to easily kill the
-
-<ZombieTooltip zombieKey="gegenees" /> elite, <ZombieTooltip zombieKey="pegasus" />, and
-<ZombieTooltip zombieKey="perseus" /> during the boss fight. This exploit involves pressing the
-buttons to shoot and melee with the **Scepter** at the same time do attack very quickly.
+> <ZombieTooltip zombieKey="gegenees" /> elite, <ZombieTooltip zombieKey="pegasus" />, and
+> <ZombieTooltip zombieKey="perseus" /> during the boss fight. This exploit involves pressing the
+> buttons to shoot and melee with the **Scepter** at the same time do attack very quickly.
 
 ## Recommended Elixirs
 
-<RichTable
-	headerCells={["Classic Elixirs", "Mega Elixirs"]}
-	bodyRows={[
-		<RichBodyRow alternate>
-			<TableCell>
-				<ElixirTooltip elixirKey="anywhere-but-here" />
-			</TableCell>
-			<TableCell>
-				<ElixirTooltip elixirKey="perkaholic" />
-			</TableCell>
-		</RichBodyRow>,
-		<RichBodyRow>
-			<TableCell>
-				<ElixirTooltip elixirKey="equip-mint" />
-			</TableCell>
-			<TableCell>
-				<ElixirTooltip elixirKey="refresh-mint" />
-			</TableCell>
-		</RichBodyRow>,
-		<RichBodyRow alternate>
-			<TableCell>
-				<ElixirTooltip elixirKey="temporal-gift" />
-			</TableCell>
-			<TableCell>
-				<ElixirTooltip elixirKey="alchemical-antithesis" />
-			</TableCell>
-		</RichBodyRow>,
-		<RichBodyRow>
-			<TableCell>
-				<ElixirTooltip elixirKey="arsenal-accelerator" />
-			</TableCell>
-			<TableCell>
-				<ElixirTooltip elixirKey="reign-drops" />
-			</TableCell>
-		</RichBodyRow>,
-	]}
-/>
+| Classic Elixirs                                   | Mega Elixirs                                        |
+| ------------------------------------------------- | --------------------------------------------------- |
+| <ElixirTooltip elixirKey="anywhere-but-here" />   | <ElixirTooltip elixirKey="perkaholic" />            |
+| <ElixirTooltip elixirKey="equip-mint" />          | <ElixirTooltip elixirKey="refresh-mint" />          |
+| <ElixirTooltip elixirKey="temporal-gift" />       | <ElixirTooltip elixirKey="alchemical-antithesis" /> |
+| <ElixirTooltip elixirKey="arsenal-accelerator" /> | <ElixirTooltip elixirKey="reign-drops" />           |
 
 ## Step 1: Ignite the Beacons
 
@@ -469,10 +413,7 @@ behind the white crystal only when all three statues are about to face the white
 
 <RichImage image="/content/ancient-evil/ancient-evil-align-the-citizens.webp" caption="Final Cog" />
 
-> You can use the female statue holding the roses as a signal to throw the spear when she is facing to the right as in the above image. If you run out of spears to throw and you have
-
-<PerkTooltip perkKey="victorious-tortoise" /> active, you can get the **Eternal Flame** on your
-shield to break it to avoid killing the zombie with <PerkTooltip perkKey="victorious-tortoise" />.
+> You can use the female statue holding the roses as a signal to throw the spear when she is facing to the right as in the above image. If you run out of spears to throw and you have <PerkTooltip perkKey="victorious-tortoise" /> active, you can get the **Eternal Flame** on your shield to break it to avoid killing the zombie with <PerkTooltip perkKey="victorious-tortoise" />.
 
 ## Step 4: Scepter and Sundial
 
@@ -844,11 +785,11 @@ Congratulations! You have beaten the **Ancient Evil** main quest: **Greek Traged
 
 ### Solo Guide by Joltz
 
-<YoutubeEmbed videoLink="https://www.youtube.com/watch?v=yViYfkm5fZk" />
+<YouTubeEmbed videoLink="https://www.youtube.com/watch?v=yViYfkm5fZk" />
 
 ### Co-op Guide by MrRoflWaffles
 
-<YoutubeEmbed videoLink="https://www.youtube.com/watch?v=e8yMyhhudlk" />
+<YouTubeEmbed videoLink="https://www.youtube.com/watch?v=e8yMyhhudlk" />
 
 ## Credits
 

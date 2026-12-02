@@ -1,6 +1,4 @@
 import ZombieTooltip from "@/components/zombie-tooltip"
-import { RichTable, RichBodyRow } from "@/components/rich-table"
-import { TableCell } from "@/components/ui/table"
 import YouTubeEmbed from "@/components/youtube-embed"
 import RichImage from "@/components/rich-image"
 import CustomCarousel from "@/components/custom-carousel"
@@ -247,39 +245,13 @@ strike it **5 seconds** later. If the angle was off and it misses, re-align the 
 After lightning hits the corpse between waves, the body drops onto the ground in front of the **Windmill**. Throughout the next wave, kill enemies close to the corpse on the
 ground to build up its health pool before the round ends:
 
-<RichTable
-	headerCells={["Enemy Killed", "Health Added"]}
-	bodyRows={[
-		<RichBodyRow alternate>
-			<TableCell>Normal Zombie</TableCell>
-			<TableCell>+6</TableCell>
-		</RichBodyRow>,
-		<RichBodyRow>
-			<TableCell>
-				<ZombieTooltip zombieKey="bomber" /> or <ZombieTooltip zombieKey="gekocht" />
-			</TableCell>
-			<TableCell>+12</TableCell>
-		</RichBodyRow>,
-		<RichBodyRow alternate>
-			<TableCell>
-				<ZombieTooltip zombieKey="wustling" />
-			</TableCell>
-			<TableCell>+30</TableCell>
-		</RichBodyRow>,
-		<RichBodyRow>
-			<TableCell>
-				<ZombieTooltip zombieKey="meuchler" />
-			</TableCell>
-			<TableCell>+100</TableCell>
-		</RichBodyRow>,
-		<RichBodyRow alternate>
-			<TableCell>
-				<ZombieTooltip zombieKey="raketenbrenner" />
-			</TableCell>
-			<TableCell>+200</TableCell>
-		</RichBodyRow>,
-	]}
-/>
+| Enemy Killed                                                                  | Health Added |
+| ----------------------------------------------------------------------------- | ------------ |
+| Normal Zombie                                                                 | +6           |
+| <ZombieTooltip zombieKey="bomber" /> or <ZombieTooltip zombieKey="gekocht" /> | +12          |
+| <ZombieTooltip zombieKey="wustling" />                                        | +30          |
+| <ZombieTooltip zombieKey="meuchler" />                                        | +100         |
+| <ZombieTooltip zombieKey="raketenbrenner" />                                  | +200         |
 
 Once that wave ends and the next wave begins, the corpse will reanimate **3 seconds** into the round with all the health you charged into him. He will walk through the
 **Windmill** into the **Broken House** and crawl into the debris beside the fireplace. Partway through this walk he becomes invulnerable and zombies stop targeting him,
@@ -445,26 +417,11 @@ buckets stop moving:
 	caption="Red Herring above the platform"
 />
 
-<RichTable
-	headerCells={["Round", "Buckets", "Shuffles"]}
-	bodyRows={[
-		<RichBodyRow alternate>
-			<TableCell>1</TableCell>
-			<TableCell>3</TableCell>
-			<TableCell>8</TableCell>
-		</RichBodyRow>,
-		<RichBodyRow>
-			<TableCell>2</TableCell>
-			<TableCell>5</TableCell>
-			<TableCell>12</TableCell>
-		</RichBodyRow>,
-		<RichBodyRow alternate>
-			<TableCell>3</TableCell>
-			<TableCell>8</TableCell>
-			<TableCell>16 (faster)</TableCell>
-		</RichBodyRow>,
-	]}
-/>
+| Round | Buckets | Shuffles    |
+| ----- | ------- | ----------- |
+| 1     | 3       | 8           |
+| 2     | 5       | 12          |
+| 3     | 8       | 16 (faster) |
 
 Shooting the wrong bucket spawns either <ZombieTooltip zombieKey="meuchler" /> or <ZombieTooltip zombieKey="wustling" /> zombies (one type chosen at random)—**1** on your first
 wrong pick, **2** on your second, and so on. Kill them to replay that same bucket round until you get it right.
@@ -642,23 +599,11 @@ Placing the **Pommel** switches on the sacrificial pads around the chamber. The 
 
 Each player must stand on an active pad and get zombie kills without stepping off:
 
-<RichTable
-	headerCells={["Players", "Kills per Pad"]}
-	bodyRows={[
-		<RichBodyRow alternate>
-			<TableCell>1 or 2</TableCell>
-			<TableCell>30</TableCell>
-		</RichBodyRow>,
-		<RichBodyRow>
-			<TableCell>3</TableCell>
-			<TableCell>20</TableCell>
-		</RichBodyRow>,
-		<RichBodyRow alternate>
-			<TableCell>4</TableCell>
-			<TableCell>15</TableCell>
-		</RichBodyRow>,
-	]}
-/>
+| Players | Kills per Pad |
+| ------- | ------------- |
+| 1 or 2  | 30            |
+| 3       | 20            |
+| 4       | 15            |
 
 > There is no on-screen progress bar, so listen carefully for the lock sound on each pad. Kills only count toward your pad while **you** are standing on it, though once your own
 > pad locks in, your kills will transfer to a nearby teammate's adjacent pad. Do **not** step off early—if anyone steps off before their pad locks, **every pad resets**!

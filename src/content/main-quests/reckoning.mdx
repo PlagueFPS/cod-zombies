@@ -1,15 +1,13 @@
 import RichImage from "@/components/rich-image"
 import CustomCarousel from "@/components/custom-carousel"
-import YoutubeEmbed from "@/components/youtube-embed"
-import { RichTable, RichBodyRow } from "@/components/rich-table"
-import { TableCell } from "@/components/ui/table"
+import YouTubeEmbed from "@/components/youtube-embed"
 import ZombieTooltip from "@/components/zombie-tooltip"
 import PerkTooltip from "@/components/perk-tooltip"
 import FieldUpgradeTooltip from "@/components/field-upgrade-tooltip"
 import AmmoModTooltip from "@/components/ammo-mod-tooltip"
 import WeaponBuildTooltip from "@/components/weapon-build-tooltip"
 import AugmentTooltip from "@/components/augment-tooltip"
-import GobbleGumTooltip from "@/components/gobblegum-tooltip"
+import GobblegumTooltip from "@/components/gobblegum-tooltip"
 import ReckoningCode from "@/components/reckoning-code"
 
 ## Main Quest
@@ -24,97 +22,23 @@ as our team tries to free **Samantha Maxis** from the **Dark Aether**.
 
 ## Recommended Loadouts
 
-<RichTable
-	headerCells={["Start Weapon", "Field Upgrade", "Lethal", "Tactical"]}
-	bodyRows={[
-		<RichBodyRow alternate>
-			<TableCell>
-				<WeaponBuildTooltip weaponBuildKey="maelstrom-reckoning" />
-			</TableCell>
-			<TableCell>
-				<FieldUpgradeTooltip fieldUpgradeKey="aether-shroud" game="black-ops-6" />
-			</TableCell>
-			<TableCell>Molotov</TableCell>
-			<TableCell>Combat Stim/Decoy</TableCell>
-		</RichBodyRow>,
-		<RichBodyRow>
-			<TableCell>
-				<WeaponBuildTooltip weaponBuildKey="abr-a1-reckoning" />
-			</TableCell>
-			<TableCell>
-				<FieldUpgradeTooltip fieldUpgradeKey="aether-shroud" game="black-ops-6" />
-			</TableCell>
-			<TableCell>Molotov</TableCell>
-			<TableCell>Combat Stim/Decoy</TableCell>
-		</RichBodyRow>,
-		<RichBodyRow alternate>
-			<TableCell>
-				<WeaponBuildTooltip weaponBuildKey="gpr-91-reckoning" />
-			</TableCell>
-			<TableCell>
-				<FieldUpgradeTooltip fieldUpgradeKey="aether-shroud" game="black-ops-6" />
-			</TableCell>
-			<TableCell>Molotov</TableCell>
-			<TableCell>Combat Stim/Decoy</TableCell>
-		</RichBodyRow>,
-	]}
-/>
+| Start Weapon                                                | Field Upgrade                                                              | Lethal  | Tactical          |
+| ----------------------------------------------------------- | -------------------------------------------------------------------------- | ------- | ----------------- |
+| <WeaponBuildTooltip weaponBuildKey="maelstrom-reckoning" /> | <FieldUpgradeTooltip fieldUpgradeKey="aether-shroud" game="black-ops-6" /> | Molotov | Combat Stim/Decoy |
+| <WeaponBuildTooltip weaponBuildKey="abr-a1-reckoning" />    | <FieldUpgradeTooltip fieldUpgradeKey="aether-shroud" game="black-ops-6" /> | Molotov | Combat Stim/Decoy |
+| <WeaponBuildTooltip weaponBuildKey="gpr-91-reckoning" />    | <FieldUpgradeTooltip fieldUpgradeKey="aether-shroud" game="black-ops-6" /> | Molotov | Combat Stim/Decoy |
 
-> The **ABR A1** and **GPR 91** are better for the <ZombieTooltip zombieKey='uber-richtofen' /> boss fight, but the **Maelstrom** is definitely better for the
-
-<ZombieTooltip zombieKey="sam" /> boss fight. If you are doing the
-<ZombieTooltip zombieKey="uber-richtofen" /> boss fight, make sure you are running the
-<AugmentTooltip augmentKey="extension-aether-shroud" /> augment for
-<FieldUpgradeTooltip fieldUpgradeKey="aether-shroud" game="black-ops-6" /> for an increased
-duration.
+> The **ABR A1** and **GPR 91** are better for the <ZombieTooltip zombieKey='uber-richtofen' /> boss fight, but the **Maelstrom** is definitely better for the <ZombieTooltip zombieKey="sam" /> boss fight. If you are doing the <ZombieTooltip zombieKey="uber-richtofen" /> boss fight, make sure you are running the <AugmentTooltip augmentKey="extension-aether-shroud" /> augment for <FieldUpgradeTooltip fieldUpgradeKey="aether-shroud" game="black-ops-6" /> for an increased duration.
 
 ## Recommended GobbleGums
 
-<RichTable
-	headerCells={["Solo GobbleGums", "Co-op GobbleGums"]}
-	bodyRows={[
-		<RichBodyRow alternate>
-			<TableCell>
-				<GobbleGumTooltip gobblegumKey="shields-up" />
-			</TableCell>
-			<TableCell>
-				<GobbleGumTooltip gobblegumKey="shields-up" />
-			</TableCell>
-		</RichBodyRow>,
-		<RichBodyRow>
-			<TableCell>
-				<GobbleGumTooltip gobblegumKey="arsenal-accelerator" game="black-ops-6" />
-			</TableCell>
-			<TableCell>
-				<GobbleGumTooltip gobblegumKey="kill-joy" />
-			</TableCell>
-		</RichBodyRow>,
-		<RichBodyRow alternate>
-			<TableCell>
-				<GobbleGumTooltip gobblegumKey="perkaholic" game="black-ops-6" />
-			</TableCell>
-			<TableCell>
-				<GobbleGumTooltip gobblegumKey="perkaholic" game="black-ops-6" />
-			</TableCell>
-		</RichBodyRow>,
-		<RichBodyRow>
-			<TableCell>
-				<GobbleGumTooltip gobblegumKey="kill-joy" />
-			</TableCell>
-			<TableCell>
-				<GobbleGumTooltip gobblegumKey="near-death-experience" game="black-ops-6" />
-			</TableCell>
-		</RichBodyRow>,
-		<RichBodyRow alternate>
-			<TableCell>
-				<GobbleGumTooltip gobblegumKey="power-keg" />
-			</TableCell>
-			<TableCell>
-				<GobbleGumTooltip gobblegumKey="power-keg" />
-			</TableCell>
-		</RichBodyRow>,
-	]}
-/>
+| Solo GobbleGums                                                            | Co-op GobbleGums                                                             |
+| -------------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| <GobblegumTooltip gobblegumKey="shields-up" />                             | <GobblegumTooltip gobblegumKey="shields-up" />                               |
+| <GobblegumTooltip gobblegumKey="arsenal-accelerator" game="black-ops-6" /> | <GobblegumTooltip gobblegumKey="kill-joy" />                                 |
+| <GobblegumTooltip gobblegumKey="perkaholic" game="black-ops-6" />          | <GobblegumTooltip gobblegumKey="perkaholic" game="black-ops-6" />            |
+| <GobblegumTooltip gobblegumKey="kill-joy" />                               | <GobblegumTooltip gobblegumKey="near-death-experience" game="black-ops-6" /> |
+| <GobblegumTooltip gobblegumKey="power-keg" />                              | <GobblegumTooltip gobblegumKey="power-keg" />                                |
 
 ## Step 1: Open the Teleportation Lab
 
@@ -343,9 +267,7 @@ the charged panel in front of <ZombieTooltip zombieKey='the-forsaken' game='blac
 
 <RichImage image="/content/reckoning/reckoning-the-forsaken.webp" caption="The Forsaken" />
 
-> Do not kill the <ZombieTooltip zombieKey='uber-klaus' />, it needs to maintain its original form but be low enough health or have it's **Shield Generators** destroyed to have
-
-<ZombieTooltip zombieKey="the-forsaken" game="black-ops-6" /> take over its being.
+> Do not kill the <ZombieTooltip zombieKey='uber-klaus' />, it needs to maintain its original form but be low enough health or have it's **Shield Generators** destroyed to have <ZombieTooltip zombieKey="the-forsaken" game="black-ops-6" /> take over its being.
 
 Defeat <ZombieTooltip zombieKey='the-forsaken' game='black-ops-6' /> by destroying the **Uber Klaus Core**, then interact with the essence to form the **Gorgofex Wonder Weapon**.
 
@@ -623,10 +545,7 @@ free perk power-up.
 
 ### Uber Richtofen Boss Fight
 
-> As previously mentioned, the **ABR A1** or **GPR 91** are the best weapons for this boss fight and <AugmentTooltip augmentKey='extension-aether-shroud' /> on
-
-<FieldUpgradeTooltip fieldUpgradeKey="aether-shroud" game="black-ops-6" /> is extremely important
-for doing enough damage to phase him in **Phase 2**.
+> As previously mentioned, the **ABR A1** or **GPR 91** are the best weapons for this boss fight and <AugmentTooltip augmentKey='extension-aether-shroud' /> on <FieldUpgradeTooltip fieldUpgradeKey="aether-shroud" game="black-ops-6" /> is extremely important for doing enough damage to phase him in **Phase 2**.
 
 <ZombieTooltip zombieKey="uber-richtofen" /> is very similar to
 <ZombieTooltip zombieKey="uber-klaus" /> and shares all of his attacks, while gaining one new one:
@@ -654,10 +573,7 @@ breaks to clear out some zombies, so you do not get overwhelmed.
 	caption="Uber Richtofen Weak Points"
 />
 
-> If you are using the **ABR A1**, **DM-10**, or **GPR 91** this fight will be much easier for you as you can just hug the outsides of the map without ever getting close to
-
-<ZombieTooltip zombieKey="uber-richtofen" /> and constantly fire on his weak points dealing massive
-damage.
+> If you are using the **ABR A1**, **DM-10**, or **GPR 91** this fight will be much easier for you as you can just hug the outsides of the map without ever getting close to <ZombieTooltip zombieKey="uber-richtofen" /> and constantly fire on his weak points dealing massive damage.
 
 ## Phase 2
 
@@ -681,11 +597,7 @@ he is flying around on a **Jet Pack**, so it is pretty difficult to consistently
 />
 
 > Do **NOT** try to engage **Richtofen** while he has his **Wunderwaffe DG-2** out as his weapon as this can easily two-three shot you and he can spam fire it.
-> Instead, farm your <FieldUpgradeTooltip fieldUpgradeKey='aether-shroud' game="black-ops-6" /> off the zombies in the arena as you constantly avoid him. Without
-
-<FieldUpgradeTooltip fieldUpgradeKey="aether-shroud" game="black-ops-6" />, the best time to attack
-him is when he is hovering around the arena, dropping mines or if you have **Smoke Grenades** to
-hide in while you damage him.
+> Instead, farm your <FieldUpgradeTooltip fieldUpgradeKey='aether-shroud' game="black-ops-6" /> off the zombies in the arena as you constantly avoid him. Without <FieldUpgradeTooltip fieldUpgradeKey="aether-shroud" game="black-ops-6" />, the best time to attack him is when he is hovering around the arena, dropping mines or if you have **Smoke Grenades** to hide in while you damage him.
 
 During this phase, you want to run around and let him do his attacks while you farm your <FieldUpgradeTooltip fieldUpgradeKey='aether-shroud' game="black-ops-6" />. Once he does all his attacks,
 wait for him to propel out of the sky and back onto the ground, and activate your <FieldUpgradeTooltip fieldUpgradeKey='aether-shroud' game="black-ops-6" /> and pump as much damage as possible into his
@@ -715,8 +627,8 @@ Congratulations! You have beaten the **Reckoning** main quest!
 
 ### Guide by MZC
 
-<YoutubeEmbed videoLink="https://www.youtube.com/watch?v=sge43gHJSIo" />
+<YouTubeEmbed videoLink="https://www.youtube.com/watch?v=sge43gHJSIo" />
 
 ### Guide by MrDalekJD
 
-<YoutubeEmbed videoLink="https://www.youtube.com/watch?v=tnbfeAFu7OY" />
+<YouTubeEmbed videoLink="https://www.youtube.com/watch?v=tnbfeAFu7OY" />

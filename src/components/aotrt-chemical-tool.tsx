@@ -1,6 +1,7 @@
+import type { AotrtChemical } from "@/utils/aotrt-chemical"
 import { cn } from "cn"
 import { Option, Array as Arr } from "effect"
-import { useEffect, useState } from "react"
+import { useEffect, useReducer } from "react"
 import {
 	CopyCodeButton,
 	SolverCard,
@@ -13,12 +14,14 @@ import { CardContent } from "@/components/ui/card"
 import { Label } from "@/components/ui/label"
 import { useAotrtONumber } from "@/hooks/use-aotrt-o-number"
 import {
-	AotrtChemicalSolution,
-	decodeAotrtDiamondInput,
-	solveAotrtChemical,
-	type AotrtChemical,
-} from "@/utils/aotrt-chemical"
-import { decodeAotrtONumberString, type ONumber } from "@/utils/aotrt-o-number"
+	AotrtChemicalMessage,
+	aotrtChemicalStatus,
+	AotrtChemicalStatus,
+	hasAnyAotrtChemicalValue,
+	initialAotrtChemical,
+	typedONumber as decodeTypedONumber,
+	updateAotrtChemical,
+} from "@/solvers/aotrt-chemical"
 import { writeAotrtONumber } from "@/utils/aotrt-o-number-storage"
 import { slugify } from "@/utils/shared-functions"
 
@@ -27,38 +30,17 @@ interface AotrtChemicalToolProps {
 }
 
 export default function AotrtChemicalTool({ chemical }: AotrtChemicalToolProps) {
-	const [values, setValues] = useState({ top: "", left: "", oNumber: "" })
+	const [values, dispatch] = useReducer(updateAotrtChemical, initialAotrtChemical)
 	const storedONumber = useAotrtONumber()
-
-	const typedONumber = decodeAotrtONumberString(values.oNumber)
-
-	const oNumber = Option.orElse(storedONumber, () => typedONumber)
-	const hasAnyValue = values.top !== "" || values.left !== "" || values.oNumber !== ""
-	const hasBothValues = values.top !== "" && values.left !== ""
+	const typedONumber = decodeTypedONumber(values)
+	const status = aotrtChemicalStatus(chemical, values, storedONumber)
 
 	useEffect(() => {
 		if (Option.isSome(storedONumber) || Option.isNone(typedONumber)) return
 		writeAotrtONumber(typedONumber.value)
 	}, [storedONumber, typedONumber])
 
-	const solution = decodeAotrtDiamondInput({ top: values.top, left: values.left }).pipe(
-		Option.map(value => solveAotrtChemical(chemical, value.top, value.left, oNumber)),
-	)
-
 	const idPrefix = `aotrt-${slugify(chemical)}`
-
-	const isSolved =
-		hasBothValues && Option.isSome(solution) && AotrtChemicalSolution.$is("Solved")(solution.value)
-
-	const isError =
-		hasBothValues &&
-		(Option.isNone(solution) ||
-			(Option.isSome(solution) && AotrtChemicalSolution.$is("WrongTvColor")(solution.value)))
-
-	const solvedStepsCopy =
-		isSolved && Option.isSome(solution) && AotrtChemicalSolution.$is("Solved")(solution.value)
-			? solution.value.steps.join(", ")
-			: ""
 
 	return (
 		<SolverCard className="max-w-md">
@@ -84,9 +66,7 @@ export default function AotrtChemicalTool({ chemical }: AotrtChemicalToolProps) 
 									name="oNumber"
 									label="O number"
 									value={values.oNumber}
-									onValueChange={oNumberInput =>
-										setValues(current => ({ ...current, oNumber: oNumberInput }))
-									}
+									onValueChange={value => dispatch(AotrtChemicalMessage.ONumberChanged({ value }))}
 									placeholder="4"
 									min={1}
 									step={1}
@@ -107,7 +87,7 @@ export default function AotrtChemicalTool({ chemical }: AotrtChemicalToolProps) 
 							name="top"
 							label="Top"
 							value={values.top}
-							onValueChange={top => setValues(current => ({ ...current, top }))}
+							onValueChange={value => dispatch(AotrtChemicalMessage.TopChanged({ value }))}
 							placeholder="8"
 							min={1}
 							step={1}
@@ -125,7 +105,7 @@ export default function AotrtChemicalTool({ chemical }: AotrtChemicalToolProps) 
 							name="left"
 							label="Left"
 							value={values.left}
-							onValueChange={left => setValues(current => ({ ...current, left }))}
+							onValueChange={value => dispatch(AotrtChemicalMessage.LeftChanged({ value }))}
 							placeholder="1"
 							min={1}
 							step={1}
@@ -134,59 +114,59 @@ export default function AotrtChemicalTool({ chemical }: AotrtChemicalToolProps) 
 				</div>
 
 				<SolverResult
-					tone={isSolved ? "solved" : isError ? "warning" : "idle"}
+					tone={AotrtChemicalStatus.$match(status, {
+						NeedsDiamond: () => "idle" as const,
+						InvalidDiamond: () => "warning" as const,
+						WrongTvColor: () => "warning" as const,
+						MissingONumber: () => "idle" as const,
+						InvalidONumber: () => "idle" as const,
+						Solved: () => "solved" as const,
+					})}
 					label="Steps"
 					action={
-						hasAnyValue ? (
+						hasAnyAotrtChemicalValue(values) ? (
 							<div className="flex items-center gap-1">
-								{solvedStepsCopy ? (
-									<CopyCodeButton value={solvedStepsCopy} label="Copy chemical steps" />
+								{AotrtChemicalStatus.$is("Solved")(status) ? (
+									<CopyCodeButton value={status.steps.join(", ")} label="Copy chemical steps" />
 								) : null}
 								<SolverResetButton
-									onClick={() => setValues({ top: "", left: "", oNumber: "" })}
+									onClick={() => dispatch(AotrtChemicalMessage.Reset())}
 									className="h-6 px-2 text-xs"
 								/>
 							</div>
 						) : null
 					}
 				>
-					{chemicalToolStatus(hasBothValues, oNumber, values.oNumber, solution)}
+					{chemicalToolStatus(status)}
 				</SolverResult>
 			</CardContent>
 		</SolverCard>
 	)
 }
 
-function chemicalToolStatus(
-	hasBothValues: boolean,
-	oNumber: Option.Option<ONumber>,
-	oInput: string,
-	solution: Option.Option<AotrtChemicalSolution>,
-) {
-	if (!hasBothValues) {
-		return (
+function chemicalToolStatus(status: AotrtChemicalStatus) {
+	return AotrtChemicalStatus.$match(status, {
+		NeedsDiamond: ({ hasONumber }) => (
 			<p className="text-center text-sm text-muted-foreground">
-				{Option.match(oNumber, {
-					onNone: () => "Enter your O number and the Top and Left diamond numbers",
-					onSome: () => "Enter the Top and Left numbers from the Acetaldehyde diamond",
-				})}
+				{hasONumber
+					? "Enter the Top and Left numbers from the Acetaldehyde diamond"
+					: "Enter your O number and the Top and Left diamond numbers"}
 			</p>
-		)
-	}
-
-	if (Option.isNone(solution)) {
-		return <p className="text-center text-sm text-muted-foreground">Enter positive whole numbers</p>
-	}
-
-	return AotrtChemicalSolution.$match(solution.value, {
+		),
+		InvalidDiamond: () => (
+			<p className="text-center text-sm text-muted-foreground">Enter positive whole numbers</p>
+		),
 		WrongTvColor: () => (
 			<p className="text-center text-sm text-amber-800 dark:text-amber-200">
 				Those numbers are not on the Acetaldehyde diamond. View the board in your TV color.
 			</p>
 		),
 		MissingONumber: () => (
+			<p className="text-center text-sm text-muted-foreground">Enter your O number.</p>
+		),
+		InvalidONumber: () => (
 			<p className="text-center text-sm text-muted-foreground">
-				{oInput === "" ? "Enter your O number." : "O number must be 2, 4, 5, 6, 8, 9, 11, or 15."}
+				O number must be 2, 4, 5, 6, 8, 9, 11, or 15.
 			</p>
 		),
 		Solved: ({ steps }) => (

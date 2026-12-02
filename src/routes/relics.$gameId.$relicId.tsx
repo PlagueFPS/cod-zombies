@@ -108,6 +108,9 @@ export const Route = createFileRoute("/relics/$gameId/$relicId")({
 			},
 			{ property: "twitter:card", content: "summary_large_image" },
 		],
+		links: Predicate.isUndefined(loaderData)
+			? []
+			: [{ rel: "canonical", href: loaderData.shareUrl }],
 	}),
 	notFoundComponent: RelicNotFound,
 	pendingComponent: RelicPending,
@@ -184,7 +187,7 @@ function RelicGuide() {
 
 					<div
 						id="body"
-						className={cn("relative mx-auto w-full max-w-[80ch] px-4", richStyles.body)}
+						className={cn("typeset relative mx-auto w-full max-w-[80ch] px-4", richStyles.body)}
 					>
 						<RichBlockquote>
 							<b>Effect:</b> {relic.description}

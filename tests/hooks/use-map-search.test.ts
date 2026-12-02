@@ -1,7 +1,8 @@
 import type { MapMarker } from "@/map-configs/markers"
 import { Option } from "effect"
 import { describe, expect, test } from "vite-plus/test"
-import { buildShareableMapSearch, computeIsIncluded, uniqueMarkerIds } from "@/hooks/use-map-search"
+import { buildShareableMapSearch } from "@/hooks/use-map-search"
+import { computeIsIncluded, uniqueMarkerIds } from "@/map-state/markers"
 
 const marker = (id: string, type?: MapMarker["type"]): MapMarker => ({
 	id,

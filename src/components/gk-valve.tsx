@@ -1,6 +1,6 @@
 import { cn } from "cn"
-import { Array as Arr, Predicate } from "effect"
-import { useState } from "react"
+import { Array as Arr, Option, Predicate, String as Str } from "effect"
+import { useReducer } from "react"
 import {
 	CopyCodeButton,
 	SolverCard,
@@ -18,75 +18,30 @@ import {
 	SelectTrigger,
 	SelectValue,
 } from "@/components/ui/select"
-import { type Location, locations, valveRoutes } from "@/data/gk-values"
+import {
+	formatValveSettings,
+	hasValveSelection,
+	initialValves,
+	selectableLocations,
+	updateValves,
+	ValveMessage,
+	valveSettings,
+} from "@/solvers/gk-valves"
 import { slugify } from "@/utils/shared-functions"
 
-interface ValveLocation {
-	name: Location
-	value: number | null
-}
-
-const getCurrentLocations = (firstValue: string, secondValue: string) => {
-	if (
-		Predicate.isNotNullish(firstValue) &&
-		Predicate.isTruthy(firstValue) &&
-		Predicate.isNotNullish(secondValue) &&
-		Predicate.isTruthy(secondValue)
-	) {
-		const searchString = `${firstValue} to ${secondValue}`
-		const currentLocations: ValveLocation[] = []
-
-		for (const key in valveRoutes) {
-			if (searchString === key) {
-				const route = valveRoutes[key]
-
-				if (!(Predicate.isNotNullish(route) && Predicate.isTruthy(route))) continue
-
-				for (const location of locations) {
-					currentLocations.push({
-						name: location,
-						value: route[location],
-					})
-				}
-			}
-		}
-
-		return currentLocations
-	}
-
-	return []
-}
-
 export default function GKValve() {
-	const [values, setValues] = useState({
-		firstValue: "",
-		secondValue: "",
-	})
+	const [values, dispatch] = useReducer(updateValves, initialValves)
+	const settings = valveSettings(values)
 
-	const currentLocations = getCurrentLocations(values.firstValue, values.secondValue)
-	const hasSelection = Boolean(values.firstValue || values.secondValue)
-
-	const handleGreenValueChange = (value: string | null) => {
-		if (!(Predicate.isNotNullish(value) && Predicate.isTruthy(value))) return
-		setValues(prevState => ({ ...prevState, firstValue: value }))
+	const handleGreenValueChange = (location: string | null) => {
+		if (Predicate.isNull(location) || Str.isEmpty(location)) return
+		dispatch(ValveMessage.GreenSelected({ location }))
 	}
 
-	const handlePinkValueChange = (value: string | null) => {
-		if (!(Predicate.isNotNullish(value) && Predicate.isTruthy(value))) return
-		setValues(prevState => ({ ...prevState, secondValue: value }))
+	const handlePinkValueChange = (location: string | null) => {
+		if (Predicate.isNull(location) || Str.isEmpty(location)) return
+		dispatch(ValveMessage.PinkSelected({ location }))
 	}
-
-	const copyText =
-		currentLocations.length > 0
-			? Arr.join(
-					Arr.map(currentLocations, loc =>
-						Predicate.isNotNullish(loc.value) && Predicate.isTruthy(loc.value)
-							? `${loc.name}: ${loc.value}`
-							: `${loc.name}: Pink Cylinder`,
-					),
-					", ",
-				)
-			: ""
 
 	return (
 		<SolverCard className="max-w-xl">
@@ -104,21 +59,17 @@ export default function GKValve() {
 							<span className="size-2 rounded-full bg-emerald-500" aria-hidden="true" />
 							Green Light (Start)
 						</Label>
-						<Select value={values.firstValue} onValueChange={handleGreenValueChange}>
+						<Select value={values.green} onValueChange={handleGreenValueChange}>
 							<SelectTrigger id="gk-green-valve" className="h-9 w-full">
 								<SelectValue placeholder="Select Green Light Location" />
 							</SelectTrigger>
 							<SelectContent>
 								<SelectGroup>
-									{Arr.map(locations, location => {
-										if (location === values.secondValue) return null
-
-										return (
-											<SelectItem key={`green-valve-${slugify(location)}`} value={location}>
-												{location}
-											</SelectItem>
-										)
-									})}
+									{Arr.map(selectableLocations(values.pink), location => (
+										<SelectItem key={`green-valve-${slugify(location)}`} value={location}>
+											{location}
+										</SelectItem>
+									))}
 								</SelectGroup>
 							</SelectContent>
 						</Select>
@@ -132,21 +83,17 @@ export default function GKValve() {
 							<span className="size-2 rounded-full bg-pink-500" aria-hidden="true" />
 							Pink Cylinder (End)
 						</Label>
-						<Select value={values.secondValue} onValueChange={handlePinkValueChange}>
+						<Select value={values.pink} onValueChange={handlePinkValueChange}>
 							<SelectTrigger id="gk-pink-valve" className="h-9 w-full">
 								<SelectValue placeholder="Select Pink Cylinder Location" />
 							</SelectTrigger>
 							<SelectContent>
 								<SelectGroup>
-									{Arr.map(locations, location => {
-										if (location === values.firstValue) return null
-
-										return (
-											<SelectItem key={`pink-valve-${slugify(location)}`} value={location}>
-												{location}
-											</SelectItem>
-										)
-									})}
+									{Arr.map(selectableLocations(values.green), location => (
+										<SelectItem key={`pink-valve-${slugify(location)}`} value={location}>
+											{location}
+										</SelectItem>
+									))}
 								</SelectGroup>
 							</SelectContent>
 						</Select>
@@ -154,27 +101,31 @@ export default function GKValve() {
 				</div>
 
 				<SolverResult
-					tone={currentLocations.length > 0 ? "solved" : "idle"}
+					tone={settings.length > 0 ? "solved" : "idle"}
 					label="Valve Settings"
 					action={
-						hasSelection ? (
+						hasValveSelection(values) ? (
 							<div className="flex items-center gap-1">
-								{copyText ? <CopyCodeButton value={copyText} label="Copy valve settings" /> : null}
+								{settings.length > 0 ? (
+									<CopyCodeButton
+										value={formatValveSettings(settings)}
+										label="Copy valve settings"
+									/>
+								) : null}
 								<SolverResetButton
-									onClick={() => setValues({ firstValue: "", secondValue: "" })}
+									onClick={() => dispatch(ValveMessage.Reset())}
 									className="h-6 px-2 text-xs"
 								/>
 							</div>
 						) : null
 					}
 				>
-					{currentLocations.length > 0 ? (
+					{settings.length > 0 ? (
 						<ul className="grid list-none grid-cols-1 gap-2 pl-0 sm:grid-cols-2">
-							{Arr.map(currentLocations, location => {
-								const isGreen = location.name === values.firstValue
+							{Arr.map(settings, location => {
+								const isGreen = location.name === values.green
 
-								const hasNumber =
-									Predicate.isNotNullish(location.value) && Predicate.isTruthy(location.value)
+								const hasNumber = Option.isSome(location.pressure)
 
 								return (
 									<li
@@ -207,9 +158,9 @@ export default function GKValve() {
 												{location.name}
 											</span>
 										</span>
-										{hasNumber ? (
+										{Option.isSome(location.pressure) ? (
 											<span className="inline-flex min-w-7 items-center justify-center rounded-md bg-primary/15 px-2 py-0.5 font-mono text-sm font-bold text-primary tabular-nums">
-												{location.value}
+												{location.pressure.value}
 											</span>
 										) : (
 											<span className="inline-flex items-center rounded-md bg-pink-500/15 px-2 py-0.5 text-xs font-semibold text-pink-700 dark:text-pink-300">

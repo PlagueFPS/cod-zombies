@@ -4,12 +4,10 @@ import ZombieTooltip from "@/components/zombie-tooltip"
 import AmmoModTooltip from "@/components/ammo-mod-tooltip"
 import FieldUpgradeTooltip from "@/components/field-upgrade-tooltip"
 import WeaponBuildTooltip from "@/components/weapon-build-tooltip"
-import GobbleGumTooltip from "@/components/gobblegum-tooltip"
+import GobblegumTooltip from "@/components/gobblegum-tooltip"
 import AugmentTooltip from "@/components/augment-tooltip"
 import PerkTooltip from "@/components/perk-tooltip"
-import { RichTable, RichBodyRow } from "@/components/rich-table"
-import { TableCell } from "@/components/ui/table"
-import YoutubeEmbed from "@/components/youtube-embed"
+import YouTubeEmbed from "@/components/youtube-embed"
 
 ## Main Quest
 
@@ -22,126 +20,31 @@ This main quest has our crew hunt down another **Shadowsmith** in hopes of resto
 
 > <PerkTooltip perkKey="juggernog" game="black-ops-7" /> with the
 > <AugmentTooltip augmentKey="turtle-shell" game="black-ops-7" /> augment, and
-> <PerkTooltip perkKey="phd-flopper" game="black-ops-7" />
-
-with the <AugmentTooltip augmentKey="environmentalist" game="black-ops-7" /> minor augment are **ESSENTIAL** for surviving this boss fight, especially in the final phase.
+> <PerkTooltip perkKey="phd-flopper" game="black-ops-7" /> with the
+> <AugmentTooltip augmentKey="environmentalist" game="black-ops-7" /> minor augment are
+> **ESSENTIAL** for surviving this boss fight, especially in the final phase.
 
 ## Recommended Loadouts
 
-<RichTable
-	headerCells={["Start Weapon", "Field Upgrade", "Lethal", "Tactical"]}
-	bodyRows={[
-		<RichBodyRow alternate>
-			<TableCell>
-				<WeaponBuildTooltip weaponBuildKey="kogot-7" />
-			</TableCell>
-			<TableCell>
-				<FieldUpgradeTooltip fieldUpgradeKey="aether-shroud" game="black-ops-7" />/
-				<FieldUpgradeTooltip fieldUpgradeKey="frenzied-guard" game="black-ops-7" />
-			</TableCell>
-			<TableCell>Molotov/Combat Axe</TableCell>
-			<TableCell>Decoy/Stim Shot</TableCell>
-		</RichBodyRow>,
-		<RichBodyRow>
-			<TableCell>
-				<WeaponBuildTooltip weaponBuildKey="coda-9" />
-			</TableCell>
-			<TableCell>
-				<FieldUpgradeTooltip fieldUpgradeKey="aether-shroud" game="black-ops-7" />/
-				<FieldUpgradeTooltip fieldUpgradeKey="frenzied-guard" game="black-ops-7" />
-			</TableCell>
-			<TableCell>Molotov/Combat Axe</TableCell>
-			<TableCell>Decoy/Stim Shot</TableCell>
-		</RichBodyRow>,
-		<RichBodyRow alternate>
-			<TableCell>
-				<WeaponBuildTooltip weaponBuildKey="jager45" />
-			</TableCell>
-			<TableCell>
-				<FieldUpgradeTooltip fieldUpgradeKey="aether-shroud" game="black-ops-7" />/
-				<FieldUpgradeTooltip fieldUpgradeKey="frenzied-guard" game="black-ops-7" />
-			</TableCell>
-			<TableCell>Molotov/Combat Axe</TableCell>
-			<TableCell>Decoy/Stim Shot</TableCell>
-		</RichBodyRow>,
-		<RichBodyRow>
-			<TableCell>
-				<WeaponBuildTooltip weaponBuildKey="m10-breacher" />
-			</TableCell>
-			<TableCell>
-				<FieldUpgradeTooltip fieldUpgradeKey="aether-shroud" game="black-ops-7" />/
-				<FieldUpgradeTooltip fieldUpgradeKey="frenzied-guard" game="black-ops-7" />
-			</TableCell>
-			<TableCell>Molotov/Combat Axe</TableCell>
-			<TableCell>Decoy/Stim Shot</TableCell>
-		</RichBodyRow>,
-		<RichBodyRow alternate>
-			<TableCell>
-				<WeaponBuildTooltip weaponBuildKey="m34-novaline" />
-			</TableCell>
-			<TableCell>
-				<FieldUpgradeTooltip fieldUpgradeKey="aether-shroud" game="black-ops-7" />/
-				<FieldUpgradeTooltip fieldUpgradeKey="frenzied-guard" game="black-ops-7" />
-			</TableCell>
-			<TableCell>Molotov/Combat Axe</TableCell>
-			<TableCell>Decoy/Stim Shot</TableCell>
-		</RichBodyRow>,
-	]}
-/>
+| Start Weapon                                         | Field Upgrade                                                                                                                                          | Lethal             | Tactical        |
+| ---------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------ | --------------- |
+| <WeaponBuildTooltip weaponBuildKey="kogot-7" />      | <FieldUpgradeTooltip fieldUpgradeKey="aether-shroud" game="black-ops-7" />/<FieldUpgradeTooltip fieldUpgradeKey="frenzied-guard" game="black-ops-7" /> | Molotov/Combat Axe | Decoy/Stim Shot |
+| <WeaponBuildTooltip weaponBuildKey="coda-9" />       | <FieldUpgradeTooltip fieldUpgradeKey="aether-shroud" game="black-ops-7" />/<FieldUpgradeTooltip fieldUpgradeKey="frenzied-guard" game="black-ops-7" /> | Molotov/Combat Axe | Decoy/Stim Shot |
+| <WeaponBuildTooltip weaponBuildKey="jager45" />      | <FieldUpgradeTooltip fieldUpgradeKey="aether-shroud" game="black-ops-7" />/<FieldUpgradeTooltip fieldUpgradeKey="frenzied-guard" game="black-ops-7" /> | Molotov/Combat Axe | Decoy/Stim Shot |
+| <WeaponBuildTooltip weaponBuildKey="m10-breacher" /> | <FieldUpgradeTooltip fieldUpgradeKey="aether-shroud" game="black-ops-7" />/<FieldUpgradeTooltip fieldUpgradeKey="frenzied-guard" game="black-ops-7" /> | Molotov/Combat Axe | Decoy/Stim Shot |
+| <WeaponBuildTooltip weaponBuildKey="m34-novaline" /> | <FieldUpgradeTooltip fieldUpgradeKey="aether-shroud" game="black-ops-7" />/<FieldUpgradeTooltip fieldUpgradeKey="frenzied-guard" game="black-ops-7" /> | Molotov/Combat Axe | Decoy/Stim Shot |
 
-> The field upgrade you choose is completely up to your preference. <FieldUpgradeTooltip fieldUpgradeKey='aether-shroud' game="black-ops-7" /> is a great get-out-of-jail-free card, while
-
-<FieldUpgradeTooltip fieldUpgradeKey="frenzied-guard" game="black-ops-7" /> is one of the only ways
-to get armor back during the boss fight. If you are good at surviving, I would recommend
-<FieldUpgradeTooltip fieldUpgradeKey="frenzied-guard" game="black-ops-7" />.
+> The field upgrade you choose is completely up to your preference. <FieldUpgradeTooltip fieldUpgradeKey='aether-shroud' game="black-ops-7" /> is a great get-out-of-jail-free card, while <FieldUpgradeTooltip fieldUpgradeKey="frenzied-guard" game="black-ops-7" /> is one of the only ways to get armor back during the boss fight. If you are good at surviving, I would recommend <FieldUpgradeTooltip fieldUpgradeKey="frenzied-guard" game="black-ops-7" />.
 
 ## Recommended Gobblegums
 
-<RichTable
-	headerCells={["Solo GobbleGums", "Co-op GobbleGums"]}
-	bodyRows={[
-		<RichBodyRow alternate>
-			<TableCell>
-				<GobbleGumTooltip gobblegumKey="shields-up" />
-			</TableCell>
-			<TableCell>
-				<GobbleGumTooltip gobblegumKey="shields-up" />
-			</TableCell>
-		</RichBodyRow>,
-		<RichBodyRow>
-			<TableCell>
-				<GobbleGumTooltip gobblegumKey="power-keg" />
-			</TableCell>
-			<TableCell>
-				<GobbleGumTooltip gobblegumKey="phoenix-up" />
-			</TableCell>
-		</RichBodyRow>,
-		<RichBodyRow alternate>
-			<TableCell>
-				<GobbleGumTooltip gobblegumKey="kill-joy" game="black-ops-6" />
-			</TableCell>
-			<TableCell>
-				<GobbleGumTooltip gobblegumKey="near-death-experience" game="black-ops-6" />
-			</TableCell>
-		</RichBodyRow>,
-		<RichBodyRow>
-			<TableCell>
-				<GobbleGumTooltip gobblegumKey="aftertaste" />
-			</TableCell>
-			<TableCell>
-				<GobbleGumTooltip gobblegumKey="power-keg" game="black-ops-6" />
-			</TableCell>
-		</RichBodyRow>,
-		<RichBodyRow alternate>
-			<TableCell>
-				<GobbleGumTooltip gobblegumKey="reign-drops" game="black-ops-7" />
-			</TableCell>
-			<TableCell>
-				<GobbleGumTooltip gobblegumKey="reign-drops" game="black-ops-7" />
-			</TableCell>
-		</RichBodyRow>,
-	]}
-/>
+| Solo GobbleGums                                                    | Co-op GobbleGums                                                             |
+| ------------------------------------------------------------------ | ---------------------------------------------------------------------------- |
+| <GobblegumTooltip gobblegumKey="shields-up" />                     | <GobblegumTooltip gobblegumKey="shields-up" />                               |
+| <GobblegumTooltip gobblegumKey="power-keg" />                      | <GobblegumTooltip gobblegumKey="phoenix-up" />                               |
+| <GobblegumTooltip gobblegumKey="kill-joy" game="black-ops-6" />    | <GobblegumTooltip gobblegumKey="near-death-experience" game="black-ops-6" /> |
+| <GobblegumTooltip gobblegumKey="aftertaste" />                     | <GobblegumTooltip gobblegumKey="power-keg" game="black-ops-6" />             |
+| <GobblegumTooltip gobblegumKey="reign-drops" game="black-ops-7" /> | <GobblegumTooltip gobblegumKey="reign-drops" game="black-ops-7" />           |
 
 ## Step 1: Obtain the LGM-1
 
@@ -485,8 +388,8 @@ Congratulations, you have completed the **Astra Malorum** main quest!
 
 ### Guide by Doughnuts
 
-<YoutubeEmbed videoLink="https://youtu.be/zbjpWZ_PYXE?si=ooA3bK9rRpuAA7zE" />
+<YouTubeEmbed videoLink="https://youtu.be/zbjpWZ_PYXE?si=ooA3bK9rRpuAA7zE" />
 
 ### Guide by NoahJ456
 
-<YoutubeEmbed videoLink="https://youtu.be/TgsLRpmQsYg?si=G0B9htpijtInS4Yp" />
+<YouTubeEmbed videoLink="https://youtu.be/TgsLRpmQsYg?si=G0B9htpijtInS4Yp" />

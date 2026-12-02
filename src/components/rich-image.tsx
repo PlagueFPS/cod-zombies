@@ -98,5 +98,9 @@ export default function RichImage({ image, caption, alt, sourceWidth, children }
 
 	if (isInline) return dialog
 
-	return <div className="relative mt-8 w-full">{dialog}</div>
+	return (
+		<div data-breakout className="relative mt-8 w-full">
+			{dialog}
+		</div>
+	)
 }
