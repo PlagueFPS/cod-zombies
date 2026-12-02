@@ -14,6 +14,7 @@ import {
 	getGobblegumByKey,
 } from "@/data/gobblegum"
 import { useIsMobile } from "@/hooks/use-mobile"
+import { classTable } from "@/lib/class-table"
 
 interface GobblegumTooltipProps {
 	gobblegumKey: RegistryKeyInput<GobblegumKey>
@@ -39,8 +40,8 @@ export default function GobblegumTooltip({ gobblegumKey, game }: GobblegumToolti
 				<HoverCardContent
 					side="top"
 					className={cn(
-						`w-sm border-orange-600/30 bg-background p-0 text-orange-600 shadow-xs shadow-orange-600 dark:border-orange-200/30 dark:text-orange-200 dark:shadow-orange-200`,
-						getContentClasses(gobblegum.value.rarity, gobblegum.value.type),
+						"w-sm border-brand/30 bg-background p-0 text-brand-foreground shadow-xs",
+						toneOf(gobblegum.value).frame,
 					)}
 				>
 					<GobblegumTooltipContent gobblegum={gobblegum.value} />
@@ -56,8 +57,8 @@ export default function GobblegumTooltip({ gobblegumKey, game }: GobblegumToolti
 			<PopoverContent
 				side="top"
 				className={cn(
-					`w-sm border-orange-600/30 bg-background p-0 text-orange-600 shadow-xs shadow-orange-600 dark:border-orange-200/30 dark:text-orange-200 dark:shadow-orange-200`,
-					getContentClasses(gobblegum.value.rarity, gobblegum.value.type),
+					"w-sm border-brand/30 bg-background p-0 text-brand-foreground shadow-xs",
+					toneOf(gobblegum.value).frame,
 				)}
 			>
 				<GobblegumTooltipContent gobblegum={gobblegum.value} />
@@ -78,8 +79,8 @@ const GobblegumTrigger = ({ gobblegum }: { gobblegum: Gobblegum }) => (
 		/>
 		<span
 			className={cn(
-				"text-center text-orange-700 underline decoration-orange-700 decoration-dotted underline-offset-4 group-hover:no-underline dark:text-orange-200 dark:decoration-orange-200",
-				getTextClasses(gobblegum.rarity, gobblegum.type),
+				"text-center underline decoration-dotted underline-offset-4 group-hover:no-underline",
+				toneOf(gobblegum).text,
 			)}
 		>
 			{gobblegum.title}
@@ -89,16 +90,7 @@ const GobblegumTrigger = ({ gobblegum }: { gobblegum: Gobblegum }) => (
 
 const GobblegumTooltipContent = ({ gobblegum }: { gobblegum: Gobblegum }) => (
 	<div
-		className={cn("relative flex w-full flex-col rounded-lg px-4 py-2", {
-			"bg-gobblegum-time-based": gobblegum.type === "Time-Based",
-			"bg-gobblegum-round-based": gobblegum.type === "Round-Based",
-			"bg-gobblegum-immediate": gobblegum.type === "Immediate",
-			"bg-gobblegum-player-activated": gobblegum.type === "Player-Activated",
-			"bg-gobblegum-ultra": gobblegum.rarity === "Ultra",
-			"bg-gobblegum-legendary": gobblegum.rarity === "Legendary",
-			"bg-gobblegum-epic": gobblegum.rarity === "Epic",
-			"bg-gobblegum-rare": gobblegum.rarity === "Rare",
-		})}
+		className={cn("relative flex w-full flex-col rounded-lg px-4 py-2", toneOf(gobblegum).surface)}
 	>
 		<RarityBadge rarity={gobblegum.rarity} type={gobblegum.type} className="absolute top-4 left-4">
 			{gobblegum.rarity}
@@ -118,21 +110,11 @@ const GobblegumTooltipContent = ({ gobblegum }: { gobblegum: Gobblegum }) => (
 			/>
 		</div>
 		<div className="relative z-10 -mt-3">
-			<div
-				className={cn(
-					"px-4 text-center text-lg font-bold text-orange-700 dark:text-orange-200",
-					getTextClasses(gobblegum.rarity, gobblegum.type),
-				)}
-			>
+			<div className={cn("px-4 text-center text-lg font-bold", toneOf(gobblegum).text)}>
 				{gobblegum.title}
 			</div>
 			<div className="mt-6 pb-8">
-				<div
-					className={cn(
-						"text-center text-sm text-orange-800 dark:text-orange-200",
-						getTextClasses(gobblegum.rarity, gobblegum.type),
-					)}
-				>
+				<div className={cn("text-center text-sm", toneOf(gobblegum).text)}>
 					{gobblegum.description}
 				</div>
 			</div>
@@ -140,49 +122,66 @@ const GobblegumTooltipContent = ({ gobblegum }: { gobblegum: Gobblegum }) => (
 	</div>
 )
 
-const getTextClasses = (rarity: GobblegumRarity, type: GobblegumType) =>
-	cn(
-		{
-			"text-green-600 decoration-green-600 dark:text-green-300 dark:decoration-green-300":
-				type === "Time-Based",
-			"text-blue-600 decoration-blue-600 dark:text-blue-300 dark:decoration-blue-300":
-				type === "Round-Based",
-			"text-orange-600 decoration-orange-600 dark:text-orange-300 dark:decoration-orange-300":
-				type === "Immediate",
-			"text-purple-600 decoration-purple-600 dark:text-purple-300 dark:decoration-purple-300":
-				type === "Player-Activated",
-		},
-		{
-			"text-red-600 decoration-red-600 dark:text-red-300 dark:decoration-red-300":
-				rarity === "Ultra",
-			"text-orange-600 decoration-orange-600 dark:text-orange-300 dark:decoration-orange-300":
-				rarity === "Legendary",
-			"text-purple-600 decoration-purple-600 dark:text-purple-300 dark:decoration-purple-300":
-				rarity === "Epic",
-			"text-blue-600 decoration-blue-600 dark:text-blue-300 dark:decoration-blue-300":
-				rarity === "Rare",
-		},
-	)
+interface Tone {
+	readonly surface?: string
+	readonly text: string
+	readonly frame: string
+}
 
-const getContentClasses = (rarity: GobblegumRarity, type: GobblegumType) =>
-	cn(
-		{
-			"shadow-green-600 ring-green-600/30 dark:shadow-green-300 dark:ring-green-300/30":
-				type === "Time-Based",
-			"shadow-blue-600 ring-blue-600/30 dark:shadow-blue-300 dark:ring-blue-300/30":
-				type === "Round-Based",
-			"shadow-orange-600 ring-orange-600/30 dark:shadow-orange-300 dark:ring-orange-300/30":
-				type === "Immediate",
-			"shadow-purple-600 ring-purple-600/30 dark:shadow-purple-300 dark:ring-purple-300/30":
-				type === "Player-Activated",
-		},
-		{
-			"shadow-red-600 ring-red-600/25 dark:shadow-red-300 dark:ring-red-300/30": rarity === "Ultra",
-			"shadow-orange-600 ring-orange-600/25 dark:shadow-orange-300 dark:ring-orange-300/30":
-				rarity === "Legendary",
-			"shadow-purple-600 ring-purple-600/25 dark:shadow-purple-300 dark:ring-purple-300/30":
-				rarity === "Epic",
-			"shadow-blue-600 ring-blue-600/30 dark:shadow-blue-300 dark:ring-blue-300/30":
-				rarity === "Rare",
-		},
-	)
+const brandTone: Tone = { text: "text-brand-foreground decoration-brand", frame: "shadow-brand" }
+
+const typeTone = classTable({
+	"Time-Based": {
+		surface: "bg-gobblegum-time-based",
+		text: "text-gum-time-based-foreground decoration-gum-time-based",
+		frame: "shadow-gum-time-based ring-gum-time-based/30",
+	},
+	"Round-Based": {
+		surface: "bg-gobblegum-round-based",
+		text: "text-gum-round-based-foreground decoration-gum-round-based",
+		frame: "shadow-gum-round-based ring-gum-round-based/30",
+	},
+	Immediate: {
+		surface: "bg-gobblegum-immediate",
+		text: "text-gum-immediate-foreground decoration-gum-immediate",
+		frame: "shadow-gum-immediate ring-gum-immediate/30",
+	},
+	"Player-Activated": {
+		surface: "bg-gobblegum-player-activated",
+		text: "text-gum-player-activated-foreground decoration-gum-player-activated",
+		frame: "shadow-gum-player-activated ring-gum-player-activated/30",
+	},
+	Instant: brandTone,
+	Conditional: brandTone,
+} satisfies Record<GobblegumType, Tone>)
+
+/** `null` defers to the gum's type tone. */
+const rarityTone = classTable({
+	Classic: null,
+	Mega: null,
+	"Rare-Mega": null,
+	"Ultra-Rare Mega": null,
+	Rare: {
+		surface: "bg-gobblegum-rare",
+		text: "text-tier-rare-foreground decoration-tier-rare",
+		frame: "shadow-tier-rare ring-tier-rare/30",
+	},
+	Epic: {
+		surface: "bg-gobblegum-epic",
+		text: "text-tier-epic-foreground decoration-tier-epic",
+		frame: "shadow-tier-epic ring-tier-epic/30",
+	},
+	Legendary: {
+		surface: "bg-gobblegum-legendary",
+		text: "text-tier-legendary-foreground decoration-tier-legendary",
+		frame: "shadow-tier-legendary ring-tier-legendary/30",
+	},
+	Ultra: {
+		surface: "bg-gobblegum-ultra",
+		text: "text-tier-ultra-foreground decoration-tier-ultra",
+		frame: "shadow-tier-ultra ring-tier-ultra/30",
+	},
+} satisfies Record<GobblegumRarity, Tone | null>)
+
+const toneOf = (gobblegum: Gobblegum): Tone =>
+	rarityTone[gobblegum.rarity] ?? typeTone[gobblegum.type]

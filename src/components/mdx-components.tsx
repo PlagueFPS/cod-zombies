@@ -74,7 +74,7 @@ export const mdxComponents: MDXComponents = {
 		</div>
 	),
 	thead: ({ children, ...props }: ComponentPropsWithoutRef<"thead">) => (
-		<TableHeader className="rounded-t-xl dark:border-orange-700" {...props}>
+		<TableHeader className="rounded-t-xl dark:border-brand-700" {...props}>
 			{children}
 		</TableHeader>
 	),
@@ -83,14 +83,14 @@ export const mdxComponents: MDXComponents = {
 	),
 	tr: ({ children, ...props }: ComponentPropsWithoutRef<"tr">) => (
 		<TableRow
-			className="in-[tbody]:text-orange-800 in-[tbody]:odd:bg-orange-50 in-[tbody]:hover:bg-orange-100 dark:in-[tbody]:text-orange-200 dark:in-[tbody]:odd:bg-muted/10 dark:in-[tbody]:hover:bg-muted/50"
+			className="in-[tbody]:text-brand-foreground in-[tbody]:odd:bg-brand-50 in-[tbody]:hover:bg-brand-100 dark:in-[tbody]:odd:bg-muted/10 dark:in-[tbody]:hover:bg-muted/50"
 			{...props}
 		>
 			{children}
 		</TableRow>
 	),
 	th: ({ children, ...props }: ComponentPropsWithoutRef<"th">) => (
-		<TableHead className="text-orange-900 dark:text-orange-400" {...props}>
+		<TableHead className="text-brand-foreground" {...props}>
 			{children}
 		</TableHead>
 	),

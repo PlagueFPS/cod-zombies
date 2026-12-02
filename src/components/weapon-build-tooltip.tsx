@@ -30,7 +30,7 @@ export default function WeaponBuildTooltip({
 		return (
 			<HoverCard>
 				<HoverCardTrigger className="group relative inline-flex cursor-default items-baseline justify-center gap-0.5 align-baseline">
-					<span className="text-center text-orange-700 underline decoration-orange-700 decoration-dotted underline-offset-4 group-hover:no-underline hover:no-underline dark:text-orange-200 dark:decoration-orange-200">
+					<span className="text-center text-brand-foreground underline decoration-brand decoration-dotted underline-offset-4 group-hover:no-underline hover:no-underline">
 						{weaponBuild.value.title}
 					</span>
 				</HoverCardTrigger>
@@ -43,7 +43,7 @@ export default function WeaponBuildTooltip({
 	return (
 		<Popover>
 			<PopoverTrigger className="group relative inline-flex cursor-default items-baseline justify-center gap-0.5 align-baseline">
-				<span className="text-center text-orange-700 underline decoration-orange-700 decoration-dotted underline-offset-4 group-hover:no-underline dark:text-orange-200 dark:decoration-orange-200">
+				<span className="text-center text-brand-foreground underline decoration-brand decoration-dotted underline-offset-4 group-hover:no-underline">
 					{weaponBuild.value.title}
 				</span>
 			</PopoverTrigger>
@@ -87,7 +87,7 @@ const WeaponBuildTooltipContent = ({ weaponBuild }: { weaponBuild: WeaponBuild }
 						/>
 					</div>
 					<div className="flex-1 pt-1">
-						<h3 className="text-lg leading-tight font-bold text-balance text-orange-800 dark:text-orange-200">
+						<h3 className="text-lg leading-tight font-bold text-balance text-brand-foreground">
 							{weaponBuild.title}
 						</h3>
 					</div>
@@ -105,10 +105,10 @@ const WeaponBuildTooltipContent = ({ weaponBuild }: { weaponBuild: WeaponBuild }
 									variant="ghost"
 									size="sm"
 									onClick={handleCopy}
-									className="h-7 w-7 rounded-md p-0 text-orange-700 hover:text-primary dark:text-orange-200"
+									className="h-7 w-7 rounded-md p-0 text-brand-foreground hover:text-primary"
 								>
 									{copied ? (
-										<Check className="h-3.5 w-3.5 text-green-500" />
+										<Check className="h-3.5 w-3.5 text-success" />
 									) : (
 										<Copy aria-label="Copy to clipboard" className="h-3.5 w-3.5" />
 									)}
@@ -123,7 +123,7 @@ const WeaponBuildTooltipContent = ({ weaponBuild }: { weaponBuild: WeaponBuild }
 						<div>
 							<div className="my-3 flex items-center gap-2">
 								<div className="h-px flex-1 bg-linear-to-r from-transparent via-primary/60 to-transparent" />
-								<span className="rounded-full border border-primary/40 bg-primary/10 px-3 py-1 text-xs font-semibold text-orange-800 dark:text-primary">
+								<span className="rounded-full border border-primary/40 bg-primary/10 px-3 py-1 text-xs font-semibold text-brand-foreground">
 									ATTACHMENTS
 								</span>
 								<div className="h-px flex-1 bg-linear-to-r from-transparent via-primary/60 to-transparent" />

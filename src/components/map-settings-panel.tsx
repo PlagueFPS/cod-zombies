@@ -343,7 +343,7 @@ export default function MapSettingsPanel() {
 					</Button>
 					<Button
 						onClick={() => handleOpenChange(false, true)}
-						className="bg-green-600 hover:bg-green-700 dark:bg-green-700 dark:hover:bg-green-600"
+						className="bg-success/15 text-success-foreground hover:bg-success/25"
 					>
 						Save
 					</Button>

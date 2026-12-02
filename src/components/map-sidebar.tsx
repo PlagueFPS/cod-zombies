@@ -36,6 +36,7 @@ import {
 } from "@/components/ui/sidebar"
 import { Switch } from "@/components/ui/switch"
 import { useMapSearch } from "@/hooks/use-map-search"
+import { classTable } from "@/lib/class-table"
 import {
 	countLocations,
 	findMarker,
@@ -165,7 +166,7 @@ export default function MapSidebar({
 					)}
 				</SidebarMenu>
 			</SidebarHeader>
-			<SidebarContent className="bg-background [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-neutral-300 dark:[&::-webkit-scrollbar-thumb]:bg-neutral-800 [&::-webkit-scrollbar-thumb:hover]:bg-neutral-500 dark:[&::-webkit-scrollbar-thumb:hover]:bg-neutral-700 [&::-webkit-scrollbar-track]:bg-background">
+			<SidebarContent className="bg-background [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-scrollbar [&::-webkit-scrollbar-thumb:hover]:bg-scrollbar-hover [&::-webkit-scrollbar-track]:bg-background">
 				<SidebarMenu className="mt-4 flex flex-row items-center justify-center">
 					<SidebarMenuButton
 						onClick={() => showAll()}
@@ -401,7 +402,7 @@ function MarkerSidebarMenuItem({
 				id={`${marker}-filter`}
 				onCheckedChange={() => toggleExclude(marker)}
 				checked={isIncluded(marker)}
-				className="ml-auto cursor-pointer data-[state=checked]:bg-blue-500"
+				className="ml-auto cursor-pointer data-[state=checked]:bg-info"
 			/>
 		</SidebarMenuItem>
 	)
@@ -420,7 +421,7 @@ function MarkerFilterIcon({ marker, category, mapMarkers }: IMarkerFilterIcon) {
 
 	if (Predicate.isNotNullish(mapMarker.type) && Predicate.isTruthy(mapMarker.type)) {
 		return Match.value(mapMarker.type).pipe(
-			Match.when("label", () => <MapPin className="size-8 p-1 text-blue-500 dark:text-blue-400" />),
+			Match.when("label", () => <MapPin className="size-8 p-1 text-info" />),
 			Match.when("perk", () => (
 				<Image
 					src="/perks/juggernog-bo6.webp"
@@ -453,6 +454,15 @@ function MarkerFilterIcon({ marker, category, mapMarkers }: IMarkerFilterIcon) {
 	)
 }
 
+const markerBadgeTone = classTable({
+	general: "bg-marker-general/20 text-marker-general-foreground",
+	equipment: "bg-marker-equipment/20 text-marker-equipment-foreground",
+	upgrades: "bg-marker-upgrades/20 text-marker-upgrades-foreground",
+	objectives: "bg-marker-objectives/20 text-marker-objectives-foreground",
+	transportation: "bg-marker-transportation/20 text-marker-transportation-foreground",
+	intel: "bg-marker-intel/20 text-marker-intel-foreground",
+} satisfies Record<MarkerCategory, string>)
+
 interface IMarkerNumberBadge {
 	marker: string
 	category: MarkerCategory
@@ -472,15 +482,8 @@ function MarkerNumberBadge({
 		<Badge
 			className={cn(
 				"flex h-5 min-w-6 items-center justify-center rounded-full text-xs font-medium transition-colors",
-				{
-					"opacity-35": !isIncluded(marker),
-					"bg-blue-500/20 text-blue-600 dark:text-blue-400": category === "general",
-					"bg-gray-500/20 text-gray-600 dark:text-gray-400": category === "equipment",
-					"bg-yellow-500/20 text-yellow-800 dark:text-yellow-400": category === "upgrades",
-					"bg-orange-500/20 text-orange-600 dark:text-orange-400": category === "objectives",
-					"bg-green-500/20 text-green-600 dark:text-green-400": category === "transportation",
-					"bg-purple-500/20 text-purple-600 dark:text-purple-400": category === "intel",
-				},
+				markerBadgeTone[category],
+				{ "opacity-35": !isIncluded(marker) },
 				className,
 			)}
 		>

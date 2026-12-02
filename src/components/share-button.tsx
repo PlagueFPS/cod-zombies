@@ -63,8 +63,7 @@ export function ShareButton({ url, withText = true, ...props }: ShareButtonProps
 				className={cn(
 					"flex items-center gap-1 pl-0 text-muted-foreground transition-all hover:bg-transparent dark:hover:bg-transparent",
 					{
-						"text-green-500 hover:text-green-500 dark:text-green-500 dark:hover:text-green-500":
-							isCopied,
+						"text-success hover:text-success": isCopied,
 					},
 					props.className,
 				)}

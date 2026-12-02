@@ -42,7 +42,7 @@ export default function TbfbDiskPuzzle() {
 				}
 			/>
 			<CardContent className="space-y-4 px-5">
-				<div className="mx-auto w-fit rounded-2xl border border-border/80 bg-zinc-950/90 p-3 shadow-inner">
+				<div className="mx-auto w-fit rounded-2xl border border-border/80 bg-disk/90 p-3 shadow-inner">
 					<div className="grid grid-cols-4 gap-2" role="group" aria-label="Disk symbols">
 						{Arr.map(TBFB_DISK_SYMBOLS, symbol => {
 							const isSelected = selected.includes(symbol.id)
@@ -57,7 +57,7 @@ export default function TbfbDiskPuzzle() {
 									aria-label={symbol.label}
 									onClick={() => dispatch(DiskSolverMessage.SymbolToggled({ symbolId: symbol.id }))}
 									className={cn(
-										"relative flex size-16 items-center justify-center rounded-xl bg-white text-zinc-950 ring-2 ring-transparent transition-[transform,opacity,box-shadow] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] outline-none focus-visible:ring-ring sm:size-20",
+										"relative flex size-16 items-center justify-center rounded-xl bg-disk-face text-disk ring-2 ring-transparent transition-[transform,opacity,box-shadow] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] outline-none focus-visible:ring-ring sm:size-20",
 										!isLocked && "hover:shadow-md active:scale-[0.96]",
 										isSelected && "shadow-sm ring-primary",
 										isLocked && "opacity-40",
@@ -97,9 +97,7 @@ export default function TbfbDiskPuzzle() {
 						}
 					>
 						{orders.length === 0 ? (
-							<p className="text-center text-sm text-amber-800 dark:text-amber-200">
-								{NO_MATCH_MESSAGE}
-							</p>
+							<p className="text-center text-sm text-warning-foreground">{NO_MATCH_MESSAGE}</p>
 						) : (
 							<div className="space-y-3">
 								<p className="text-center text-sm text-foreground/90">
@@ -117,7 +115,7 @@ export default function TbfbDiskPuzzle() {
 													return (
 														<Fragment key={symbolId}>
 															<div
-																className="relative flex size-12 items-center justify-center rounded-lg bg-white text-zinc-950 shadow-xs ring-1 ring-black/10"
+																className="relative flex size-12 items-center justify-center rounded-lg bg-disk-face text-disk shadow-xs ring-1 ring-foreground/10"
 																title={symbol.label}
 															>
 																<span

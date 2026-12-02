@@ -141,12 +141,12 @@ export default function ShadowedThroneStatueSolver() {
 							</div>
 						),
 						Invalid: ({ statue }) => (
-							<p className="text-center text-sm text-amber-800 dark:text-amber-200">
+							<p className="text-center text-sm text-warning-foreground">
 								{`Check statue ${statue}. That facing cannot reach the center on this wall.`}
 							</p>
 						),
 						Unsolved: () => (
-							<p className="text-center text-sm text-amber-800 dark:text-amber-200">
+							<p className="text-center text-sm text-warning-foreground">
 								These facings do not solve. Check the wall and each statue.
 							</p>
 						),

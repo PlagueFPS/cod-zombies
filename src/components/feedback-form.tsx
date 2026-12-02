@@ -158,7 +158,7 @@ export function FeedbackForm({ className, ...props }: FeedbackFormProps) {
 												</FieldDescription>
 												{isInvalid && (
 													<div className="flex items-center gap-2">
-														<CircleAlert className="size-4 text-red-500" />
+														<CircleAlert className="size-4 text-destructive" />
 														<FieldError errors={field.state.meta.errors} />
 													</div>
 												)}
@@ -186,7 +186,7 @@ export function FeedbackForm({ className, ...props }: FeedbackFormProps) {
 												</FieldDescription>
 												{isInvalid && (
 													<div className="flex items-center gap-2">
-														<CircleAlert className="size-4 text-red-500" />
+														<CircleAlert className="size-4 text-destructive" />
 														<FieldError errors={field.state.meta.errors} />
 													</div>
 												)}

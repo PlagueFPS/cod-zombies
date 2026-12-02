@@ -145,6 +145,8 @@ export default defineConfig(({ command }) => ({
 			"vite-plus/prefer-vite-plus-imports": "error",
 			"shadcn/no-unknown-classes": "error",
 			"shadcn/require-static-classes": "warn",
+			// Every color comes from a token in src/globals.css, so a new title palette is one edit.
+			"shadcn/no-raw-colors": "error",
 			"effecttsgo/unstable-api-usage": "off",
 			"effecttsgo/experimental-api-usage": "off",
 			// TanStack routes, server functions, React handlers, and Vitest/Playwright must return Promises.
@@ -153,6 +155,13 @@ export default defineConfig(({ command }) => ({
 			"effecttsgo/missing-pipeable-signature": "off",
 		},
 		overrides: [
+			{
+				files: ["src/emails/**/*.{ts,tsx}"],
+				rules: {
+					// Email clients cannot read CSS variables, so emails use the hex palette in email-theme.ts.
+					"shadcn/no-raw-colors": "off",
+				},
+			},
 			{
 				files: [
 					"src/hooks/use-local-storage.ts",
@@ -212,6 +221,8 @@ export default defineConfig(({ command }) => ({
 			},
 		],
 		settings: {
+			// Lets shadcn lint read the classes inside src/lib/class-table.ts tables.
+			shadcn: { variantFunctions: ["classTable"] },
 			react: {
 				version: "19.3",
 			},
