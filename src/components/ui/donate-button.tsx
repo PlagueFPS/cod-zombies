@@ -6,7 +6,8 @@ export default function DonateButton() {
 		<Button
 			variant={"outline"}
 			size={"sm"}
-			className="flex items-center gap-2 border-success bg-success/30 hover:bg-success/50"
+			// The dark: classes override the outline variant's own dark background and border.
+			className="flex items-center gap-2 border-success bg-success/30 hover:bg-success/50 dark:border-success dark:bg-success/30 dark:hover:bg-success/50"
 			nativeButton={false}
 			render={
 				<a href="https://ko-fi.com/codzombiesguides" target="_blank" rel="noopener noreferrer">
