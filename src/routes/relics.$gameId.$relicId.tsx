@@ -148,9 +148,7 @@ function RelicGuide() {
 							<div className="flex flex-wrap items-center justify-center gap-3">
 								{relic.state === "New" ? <NewBadge /> : null}
 								<TypeBadge type={relic.type} />
-								<Badge className="badge-primary-gradient dark:dark-badge-primary-gradient">
-									{map.title}
-								</Badge>
+								<Badge tone="map">{map.title}</Badge>
 							</div>
 
 							<div className="flex flex-wrap items-center justify-center gap-2 pt-2 text-sm text-muted-foreground">
@@ -257,7 +255,7 @@ function RelicPending() {
 						<div className="flex flex-wrap items-center justify-center gap-3">
 							<Skeleton className="h-6 w-24 rounded-full" />
 							<Skeleton className="h-6 w-20 rounded-full" />
-							<Skeleton className="h-6 w-28 rounded-full badge-primary-gradient dark:dark-badge-primary-gradient" />
+							<Skeleton className="h-6 w-28 rounded-full badge-map" />
 						</div>
 
 						<div className="flex items-center justify-center gap-2 pt-2 text-sm text-muted-foreground">

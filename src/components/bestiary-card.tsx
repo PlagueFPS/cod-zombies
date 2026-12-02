@@ -60,9 +60,7 @@ export function BestiaryCard({ zombie, priority, fetchPriority }: IBestiaryCard)
 					<div className="absolute top-2 right-2 z-20 flex w-fit flex-wrap items-center justify-end-safe gap-1">
 						{stateBadge}
 						<TypeBadge type={zombie.type} />
-						<Badge className="badge-primary-gradient dark:dark-badge-primary-gradient">
-							{map.title}
-						</Badge>
+						<Badge tone="map">{map.title}</Badge>
 					</div>
 					<CardImageGlow src={zombie.image} className="scale-150" />
 					<CardHeader className="flex flex-col gap-2">

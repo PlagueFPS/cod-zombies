@@ -34,8 +34,8 @@ function PrevOrNextCardLoader({ prev, type }: IPrevOrNextCardLoader) {
 				<div
 					className={cn("absolute top-2 right-2 z-50 flex w-fit items-center justify-center gap-1")}
 				>
-					<Skeleton className="h-6 w-24 badge-medium-gradient dark:dark-badge-medium-gradient" />
-					<Skeleton className="h-6 w-24 badge-primary-gradient dark:dark-badge-primary-gradient" />
+					<Skeleton className="h-6 w-24 badge-threat-medium" />
+					<Skeleton className="h-6 w-24 badge-map" />
 				</div>
 				<div className="relative z-20 flex h-full w-full max-w-sm items-center justify-center overflow-hidden rounded-lg">
 					<ImageLoader className="h-full w-full border" />
