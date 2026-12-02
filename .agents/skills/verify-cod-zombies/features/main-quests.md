@@ -71,3 +71,4 @@ Preconditions:
 - The catalog currently has no Coming Soon main quest, so that state cannot be driven live.
 - Standalone image enlargement is disabled below 640px. Expanded carousel images support touch navigation separately. A standalone dialog's image can have empty alt text; locate it inside the named dialog.
 - Dev mode draws React Scan outlines and a toolbar over the page. The drive removes that chrome before screenshots. A picture full of component labels is a failed capture, not a successful guide view.
+- A guide URL with the wrong game id answers 308 and redirects to the right one, keeping search and hash. `/main-quests/black-ops-6/totenreich` lands on `/main-quests/black-ops-7/totenreich`. A shared link with an old game id is not a broken entry point.
