@@ -15,11 +15,7 @@ import { nowDate } from "@/utils/system-time"
 
 const CONTENT_EXTENSIONS = HashSet.make(".mdx")
 
-const formatContentPath = Effect.fn("formatContentPath")(function* (
-	contentDir: string,
-	filePath: string,
-) {
-	const path = yield* Path.Path
+function formatContentPath(path: Path.Path, contentDir: string, filePath: string) {
 	const relative = path.relative(contentDir, filePath)
 	const withSlashes = Arr.join(Str.split(relative, path.sep), "/")
 	const ext = Str.toLowerCase(path.extname(withSlashes))
@@ -29,7 +25,7 @@ const formatContentPath = Effect.fn("formatContentPath")(function* (
 		: withSlashes
 
 	return `content/${base}`
-})
+}
 
 const listContentSubdirs = Effect.fn("listContentSubdirs")(function* (contentDir: string) {
 	const fs = yield* FileSystem.FileSystem
@@ -63,9 +59,7 @@ const collectContentFiles = Effect.fn("collectContentFiles")(function* (
 		fs.stat(path.join(dir, file)).pipe(Effect.map(stat => stat.type === "File")),
 	)
 
-	return yield* Effect.forEach(files, file => formatContentPath(contentDir, path.join(dir, file)), {
-		concurrency: 1,
-	})
+	return Arr.map(files, file => formatContentPath(path, contentDir, path.join(dir, file)))
 })
 
 function generateTypeForDir(typeName: string, contentPaths: string[]) {
