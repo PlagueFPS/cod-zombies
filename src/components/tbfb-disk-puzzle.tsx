@@ -1,7 +1,7 @@
 import { cn } from "cn"
 import { Array as Arr } from "effect"
 import { CheckIcon, ChevronRightIcon } from "lucide-react"
-import { Fragment, useState } from "react"
+import { Fragment, useReducer } from "react"
 import {
 	SolverCard,
 	SolverHeader,
@@ -9,15 +9,16 @@ import {
 	SolverResult,
 } from "@/components/solver-primitives"
 import { CardContent } from "@/components/ui/card"
+import { DISK_SELECTION_SIZE } from "@/data/tbfb-disk-paths"
+import { getTbfbDiskSymbol, TBFB_DISK_SYMBOLS } from "@/data/tbfb-disk-puzzle"
 import {
-	getTbfbDiskSymbol,
-	solveTbfbDiskPuzzle,
-	TBFB_DISK_SYMBOLS,
-	type TbfbDiskPathMatch,
-	type TbfbDiskSymbolId,
-} from "@/data/tbfb-disk-puzzle"
-
-const DISK_SELECTION_SIZE = 4
+	diskInsertionOrders,
+	DiskSolverMessage,
+	initialDiskSolver,
+	isDiskLocked,
+	isDiskSelectionFull,
+	updateDiskSolver,
+} from "@/solvers/tbfb-disks"
 
 const NO_MATCH_MESSAGE =
 	"Double-check the symbols on your disks. No path contains all four of them."
@@ -26,21 +27,8 @@ const SEVERAL_ORDERS_MESSAGE =
 	"These symbols match more than one order. A symbol may have been misread."
 
 export default function TbfbDiskPuzzle() {
-	const [selected, setSelected] = useState<TbfbDiskSymbolId[]>([])
-	const orders = distinctInsertionOrders(solveTbfbDiskPuzzle(selected))
-	const selectionIsFull = selected.length === DISK_SELECTION_SIZE
-
-	const toggleSymbol = (symbolId: TbfbDiskSymbolId) => {
-		setSelected(current => {
-			if (current.includes(symbolId)) {
-				return Arr.filter(current, id => id !== symbolId)
-			}
-
-			if (current.length === DISK_SELECTION_SIZE) return current
-
-			return [...current, symbolId]
-		})
-	}
+	const [selected, dispatch] = useReducer(updateDiskSolver, initialDiskSolver)
+	const orders = diskInsertionOrders(selected)
 
 	return (
 		<SolverCard className="max-w-xl">
@@ -58,7 +46,7 @@ export default function TbfbDiskPuzzle() {
 					<div className="grid grid-cols-4 gap-2" role="group" aria-label="Disk symbols">
 						{Arr.map(TBFB_DISK_SYMBOLS, symbol => {
 							const isSelected = selected.includes(symbol.id)
-							const isLocked = selectionIsFull && !isSelected
+							const isLocked = isDiskLocked(selected, symbol.id)
 
 							return (
 								<button
@@ -67,11 +55,7 @@ export default function TbfbDiskPuzzle() {
 									aria-pressed={isSelected}
 									aria-disabled={isLocked}
 									aria-label={symbol.label}
-									onClick={() => {
-										if (isLocked) return
-
-										toggleSymbol(symbol.id)
-									}}
+									onClick={() => dispatch(DiskSolverMessage.SymbolToggled({ symbolId: symbol.id }))}
 									className={cn(
 										"relative flex size-16 items-center justify-center rounded-xl bg-white text-zinc-950 ring-2 ring-transparent transition-[transform,opacity,box-shadow] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] outline-none focus-visible:ring-ring sm:size-20",
 										!isLocked && "hover:shadow-md active:scale-[0.96]",
@@ -95,10 +79,13 @@ export default function TbfbDiskPuzzle() {
 				</div>
 
 				<div className="flex justify-center">
-					<SolverResetButton onClick={() => setSelected([])} disabled={selected.length === 0} />
+					<SolverResetButton
+						onClick={() => dispatch(DiskSolverMessage.Reset())}
+						disabled={selected.length === 0}
+					/>
 				</div>
 
-				{selectionIsFull ? (
+				{isDiskSelectionFull(selected) ? (
 					<SolverResult
 						tone={orders.length === 0 ? "warning" : "solved"}
 						label={
@@ -162,25 +149,4 @@ export default function TbfbDiskPuzzle() {
 			</CardContent>
 		</SolverCard>
 	)
-}
-
-function distinctInsertionOrders(
-	matches: readonly TbfbDiskPathMatch[],
-): readonly (readonly TbfbDiskSymbolId[])[] {
-	const orders: TbfbDiskSymbolId[][] = []
-
-	for (const match of matches) {
-		const listed = Arr.some(
-			orders,
-			order =>
-				order.length === match.order.length &&
-				Arr.every(order, (symbolId, index) => symbolId === match.order[index]),
-		)
-
-		if (listed) continue
-
-		orders.push([...match.order])
-	}
-
-	return orders
 }

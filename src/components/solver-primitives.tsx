@@ -4,6 +4,7 @@ import { type ComponentProps, type ReactNode, useEffect, useState } from "react"
 import { toast } from "sonner"
 import { Button, type ButtonProps } from "@/components/ui/button"
 import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { numberStepper } from "@/solvers/number-stepper"
 
 /**
  * Root card shell for quest solvers. Resets prose spacing inherited from
@@ -210,20 +211,11 @@ export function SolverNumberInput({
 	step = 1,
 	className,
 }: SolverNumberInputProps) {
-	const parsed = value.trim() === "" ? Number.NaN : Number(value)
-	const hasNumericValue = Number.isFinite(parsed)
-	const canDecrement = hasNumericValue && parsed > min
-	const canIncrement = !hasNumericValue || max === undefined || parsed < max
-
-	const handleStep = (delta: number) => {
-		const base = hasNumericValue ? parsed : min - step
-		const rawNext = base + delta
-
-		const clamped =
-			max !== undefined ? Math.min(max, Math.max(min, rawNext)) : Math.max(min, rawNext)
-
-		onValueChange(String(clamped))
-	}
+	const { canDecrement, canIncrement, decremented, incremented } = numberStepper(value, {
+		min,
+		max,
+		step,
+	})
 
 	return (
 		<div
@@ -235,7 +227,7 @@ export function SolverNumberInput({
 			<button
 				type="button"
 				tabIndex={-1}
-				onClick={() => handleStep(-step)}
+				onClick={() => onValueChange(decremented)}
 				disabled={!canDecrement}
 				aria-label={`Decrease ${label}`}
 				className="flex w-7 shrink-0 items-center justify-center border-r border-border/60 text-muted-foreground transition-[transform,color,background-color] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] outline-none active:scale-[0.92] disabled:pointer-events-none disabled:opacity-30 disabled:active:scale-100 motion-reduce:transition-none motion-reduce:active:scale-100 sm:w-8 [@media(hover:hover)_and_(pointer:fine)]:hover:bg-muted/60 [@media(hover:hover)_and_(pointer:fine)]:hover:text-foreground"
@@ -261,7 +253,7 @@ export function SolverNumberInput({
 			<button
 				type="button"
 				tabIndex={-1}
-				onClick={() => handleStep(step)}
+				onClick={() => onValueChange(incremented)}
 				disabled={!canIncrement}
 				aria-label={`Increase ${label}`}
 				className="flex w-7 shrink-0 items-center justify-center border-l border-border/60 text-muted-foreground transition-[transform,color,background-color] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] outline-none active:scale-[0.92] disabled:pointer-events-none disabled:opacity-30 disabled:active:scale-100 motion-reduce:transition-none motion-reduce:active:scale-100 sm:w-8 [@media(hover:hover)_and_(pointer:fine)]:hover:bg-muted/60 [@media(hover:hover)_and_(pointer:fine)]:hover:text-foreground"

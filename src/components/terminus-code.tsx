@@ -1,5 +1,5 @@
-import { Exit, Array as Arr, Record as Rec } from "effect"
-import { useState } from "react"
+import { Array as Arr } from "effect"
+import { useReducer } from "react"
 import {
 	CopyCodeButton,
 	SolverCard,
@@ -10,35 +10,20 @@ import {
 } from "@/components/solver-primitives"
 import { CardContent } from "@/components/ui/card"
 import { Label } from "@/components/ui/label"
-import { decodeTerminusCode } from "@/utils/validation-schemas"
+import {
+	formatTerminusCode,
+	hasAnyTerminusValue,
+	initialTerminus,
+	TERMINUS_FIELDS,
+	TerminusMessage,
+	terminusStatus,
+	TerminusStatus,
+	updateTerminus,
+} from "@/solvers/terminus-code"
 
 export default function TerminusCode() {
-	const [values, setValues] = useState({ x: "", y: "", z: "" })
-
-	const hasAnyValue = Arr.some(Rec.values(values), Boolean)
-	const hasAllValues = Arr.every(Rec.values(values), Boolean)
-
-	const decoded = hasAllValues ? decodeTerminusCode(values) : null
-
-	const solvedItems =
-		decoded && Exit.isSuccess(decoded)
-			? ([
-					{ key: "eq1", formula: "2X + 11", value: 2 * decoded.value.x + 11 },
-					{
-						key: "eq2",
-						formula: "2Z + Y - 5",
-						value: 2 * decoded.value.z + decoded.value.y - 5,
-					},
-					{
-						key: "eq3",
-						formula: "|Y + Z - X|",
-						value: Math.abs(decoded.value.y + decoded.value.z - decoded.value.x),
-					},
-				] as const)
-			: null
-
-	const isInvalid = Boolean(decoded && Exit.isFailure(decoded))
-	const formattedCode = solvedItems ? Arr.map(solvedItems, item => item.value).join(", ") : ""
+	const [values, dispatch] = useReducer(updateTerminus, initialTerminus)
+	const status = terminusStatus(values)
 
 	return (
 		<SolverCard className="max-w-md">
@@ -48,7 +33,7 @@ export default function TerminusCode() {
 			/>
 			<CardContent className="space-y-4 px-5">
 				<div className="grid grid-cols-3 gap-3">
-					{Arr.map(["x", "y", "z"] as const, letter => (
+					{Arr.map(TERMINUS_FIELDS, letter => (
 						<div key={letter} className="flex flex-col items-center gap-1.5">
 							<Label
 								htmlFor={letter}
@@ -61,7 +46,9 @@ export default function TerminusCode() {
 								name={letter}
 								label={letter.toUpperCase()}
 								value={values[letter]}
-								onValueChange={next => setValues(prev => ({ ...prev, [letter]: next }))}
+								onValueChange={value =>
+									dispatch(TerminusMessage.ValueChanged({ field: letter, value }))
+								}
 								placeholder="00"
 								min={0}
 								max={99}
@@ -72,45 +59,55 @@ export default function TerminusCode() {
 				</div>
 
 				<SolverResult
-					tone={solvedItems ? "solved" : isInvalid ? "error" : "idle"}
+					tone={TerminusStatus.$match(status, {
+						Incomplete: () => "idle" as const,
+						Invalid: () => "error" as const,
+						Solved: () => "solved" as const,
+					})}
 					label="Your Code"
 					action={
-						hasAnyValue ? (
+						hasAnyTerminusValue(values) ? (
 							<div className="flex items-center gap-1">
-								{formattedCode ? <CopyCodeButton value={formattedCode} /> : null}
+								{TerminusStatus.$is("Solved")(status) ? (
+									<CopyCodeButton value={formatTerminusCode(status.answers)} />
+								) : null}
 								<SolverResetButton
-									onClick={() => setValues({ x: "", y: "", z: "" })}
+									onClick={() => dispatch(TerminusMessage.Reset())}
 									className="h-6 px-2 text-xs"
 								/>
 							</div>
 						) : null
 					}
 				>
-					{solvedItems ? (
-						<div className="grid grid-cols-3 gap-2">
-							{Arr.map(solvedItems, item => (
-								<div
-									key={item.key}
-									className="flex flex-col items-center rounded-lg border border-border/60 bg-background/70 px-2 py-2 dark:bg-background/40"
-								>
-									<span className="font-mono text-[10px] text-muted-foreground">
-										{item.formula}
-									</span>
-									<span className="font-mono text-2xl font-bold text-foreground tabular-nums">
-										{item.value}
-									</span>
-								</div>
-							))}
-						</div>
-					) : isInvalid ? (
-						<p className="text-center text-sm text-destructive">
-							Enter positive 1 or 2 digit whole numbers (0–99).
-						</p>
-					) : (
-						<p className="text-center text-sm text-muted-foreground">
-							Enter your X, Y, and Z values above.
-						</p>
-					)}
+					{TerminusStatus.$match(status, {
+						Incomplete: () => (
+							<p className="text-center text-sm text-muted-foreground">
+								Enter your X, Y, and Z values above.
+							</p>
+						),
+						Invalid: () => (
+							<p className="text-center text-sm text-destructive">
+								Enter positive 1 or 2 digit whole numbers (0–99).
+							</p>
+						),
+						Solved: ({ answers }) => (
+							<div className="grid grid-cols-3 gap-2">
+								{Arr.map(answers, answer => (
+									<div
+										key={answer.key}
+										className="flex flex-col items-center rounded-lg border border-border/60 bg-background/70 px-2 py-2 dark:bg-background/40"
+									>
+										<span className="font-mono text-[10px] text-muted-foreground">
+											{answer.formula}
+										</span>
+										<span className="font-mono text-2xl font-bold text-foreground tabular-nums">
+											{answer.value}
+										</span>
+									</div>
+								))}
+							</div>
+						),
+					})}
 				</SolverResult>
 			</CardContent>
 		</SolverCard>

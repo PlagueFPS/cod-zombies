@@ -1,8 +1,8 @@
+import type { TSettingPath } from "@/map-state/settings"
 import { useHotkey, type RegisterableHotkey } from "@tanstack/react-hotkeys"
 import { cn } from "cn"
-import { Match, Array as Arr, Predicate } from "effect"
 import { CornerUpLeft, MapIcon, MapPin, MessageSquare, SettingsIcon } from "lucide-react"
-import { useState } from "react"
+import { useReducer, useState } from "react"
 import { Shortcut } from "@/components/shortcut"
 import { Button } from "@/components/ui/button"
 import {
@@ -19,60 +19,15 @@ import { Slider } from "@/components/ui/slider"
 import { Switch } from "@/components/ui/switch"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
-import {
-	type TMapSettings,
-	type TSettingPath,
-	useMapSettings,
-} from "@/contexts/interactive-map-settings"
+import { useMapSettings } from "@/contexts/interactive-map-settings"
 import { useIsMobile } from "@/hooks/use-mobile"
-
-function settingValue(settings: TMapSettings, path: TSettingPath) {
-	return Match.value(path).pipe(
-		Match.when("markers.iconSize", () => settings.markers.iconSize),
-		Match.when("markers.opacity", () => settings.markers.opacity),
-		Match.when("popups.disableGradients", () => settings.popups.disableGradients),
-		Match.when("popups.disableAnimations", () => settings.popups.disableAnimations),
-		Match.when("general.disableZoomAnimation", () => settings.general.disableZoomAnimation),
-		Match.when("general.disableFlyToAnimation", () => settings.general.disableFlyToAnimation),
-		Match.exhaustive,
-	)
-}
-
-function withResetSetting(settings: TMapSettings, defaults: TMapSettings, path: TSettingPath) {
-	return Match.value(path).pipe(
-		Match.when("markers.iconSize", () => ({
-			...settings,
-			markers: { ...settings.markers, iconSize: defaults.markers.iconSize },
-		})),
-		Match.when("markers.opacity", () => ({
-			...settings,
-			markers: { ...settings.markers, opacity: defaults.markers.opacity },
-		})),
-		Match.when("popups.disableGradients", () => ({
-			...settings,
-			popups: { ...settings.popups, disableGradients: defaults.popups.disableGradients },
-		})),
-		Match.when("popups.disableAnimations", () => ({
-			...settings,
-			popups: { ...settings.popups, disableAnimations: defaults.popups.disableAnimations },
-		})),
-		Match.when("general.disableZoomAnimation", () => ({
-			...settings,
-			general: {
-				...settings.general,
-				disableZoomAnimation: defaults.general.disableZoomAnimation,
-			},
-		})),
-		Match.when("general.disableFlyToAnimation", () => ({
-			...settings,
-			general: {
-				...settings.general,
-				disableFlyToAnimation: defaults.general.disableFlyToAnimation,
-			},
-		})),
-		Match.exhaustive,
-	)
-}
+import {
+	initSettingsDraft,
+	isSettingChanged,
+	SettingsDraftMessage,
+	sliderNumber,
+	updateSettingsDraft,
+} from "@/map-state/settings-draft"
 
 function SettingLabel({
 	htmlFor,
@@ -113,34 +68,31 @@ function SettingLabel({
 }
 
 export default function MapSettingsPanel() {
-	const [open, setOpen] = useState(false)
 	const { defaultSettings, settings, updateSettings } = useMapSettings()
-	const [newSettings, setNewSettings] = useState(settings)
+	const [panel, dispatch] = useReducer(updateSettingsDraft, settings, initSettingsDraft)
+	const { open, draft: newSettings } = panel
 	const isMobile = useIsMobile(1280)
 	const [activeTab, setActiveTab] = useState("markers")
 	const settingsShortcut: RegisterableHotkey = { key: "/", shift: true }
 
 	const handleOpenChange = (open: boolean, save = false) => {
-		if (save) {
-			updateSettings(newSettings)
-		} else setNewSettings(settings)
+		if (!save) {
+			dispatch(SettingsDraftMessage.OpenChanged({ open, saved: settings }))
 
-		setOpen(open)
+			return
+		}
+
+		updateSettings(newSettings)
+		dispatch(SettingsDraftMessage.Saved())
 	}
 
 	useHotkey(settingsShortcut, () => handleOpenChange(!open))
 
 	const hasSettingChanged = (settingPath: TSettingPath) =>
-		settingValue(newSettings, settingPath) !== settingValue(defaultSettings, settingPath)
+		isSettingChanged(newSettings, defaultSettings, settingPath)
 
 	const resetSetting = (settingPath: TSettingPath) => {
-		if (settingValue(newSettings, settingPath) === settingValue(defaultSettings, settingPath)) {
-			return
-		}
-
-		setNewSettings(currentSettings =>
-			withResetSetting(currentSettings, defaultSettings, settingPath),
-		)
+		dispatch(SettingsDraftMessage.SettingReset({ path: settingPath, defaults: defaultSettings }))
 	}
 
 	return (
@@ -149,7 +101,7 @@ export default function MapSettingsPanel() {
 				<TooltipTrigger
 					render={<Button variant="outline" size="icon-lg" />}
 					aria-label="Map Settings. Keyboard Shortcut: ?"
-					onClick={() => setOpen(true)}
+					onClick={() => dispatch(SettingsDraftMessage.Opened())}
 					className="w-full sm:p-2"
 				>
 					<SettingsIcon className="size-4" />
@@ -207,18 +159,11 @@ export default function MapSettingsPanel() {
 								step={4}
 								value={[newSettings.markers.iconSize]}
 								onValueChange={value =>
-									setNewSettings(prev => ({
-										...prev,
-										markers: {
-											...prev.markers,
-											iconSize:
-												Arr.isArray(value) && Predicate.isNumber(value[0])
-													? value[0]
-													: Predicate.isNumber(value)
-														? value
-														: prev.markers.iconSize,
-										},
-									}))
+									dispatch(
+										SettingsDraftMessage.MarkersChanged({
+											markers: { iconSize: sliderNumber(value, newSettings.markers.iconSize) },
+										}),
+									)
 								}
 								className="h-1 w-full"
 							/>
@@ -243,18 +188,11 @@ export default function MapSettingsPanel() {
 								step={0.05}
 								value={[newSettings.markers.opacity]}
 								onValueChange={value =>
-									setNewSettings(prev => ({
-										...prev,
-										markers: {
-											...prev.markers,
-											opacity:
-												Arr.isArray(value) && Predicate.isNumber(value[0])
-													? value[0]
-													: Predicate.isNumber(value)
-														? value
-														: prev.markers.opacity,
-										},
-									}))
+									dispatch(
+										SettingsDraftMessage.MarkersChanged({
+											markers: { opacity: sliderNumber(value, newSettings.markers.opacity) },
+										}),
+									)
 								}
 								className="w-full"
 							/>
@@ -278,13 +216,9 @@ export default function MapSettingsPanel() {
 								id="disable-gradients"
 								checked={newSettings.popups.disableGradients}
 								onCheckedChange={value =>
-									setNewSettings(prev => ({
-										...prev,
-										popups: {
-											...prev.popups,
-											disableGradients: value,
-										},
-									}))
+									dispatch(
+										SettingsDraftMessage.PopupsChanged({ popups: { disableGradients: value } }),
+									)
 								}
 								className="cursor-pointer"
 							/>
@@ -305,13 +239,9 @@ export default function MapSettingsPanel() {
 								id="disable-animations"
 								checked={newSettings.popups.disableAnimations}
 								onCheckedChange={value =>
-									setNewSettings(prev => ({
-										...prev,
-										popups: {
-											...prev.popups,
-											disableAnimations: value,
-										},
-									}))
+									dispatch(
+										SettingsDraftMessage.PopupsChanged({ popups: { disableAnimations: value } }),
+									)
 								}
 								className="cursor-pointer"
 							/>
@@ -335,13 +265,11 @@ export default function MapSettingsPanel() {
 								id="disable-zoom-animation"
 								checked={newSettings.general.disableZoomAnimation}
 								onCheckedChange={value =>
-									setNewSettings(prev => ({
-										...prev,
-										general: {
-											...prev.general,
-											disableZoomAnimation: value,
-										},
-									}))
+									dispatch(
+										SettingsDraftMessage.GeneralChanged({
+											general: { disableZoomAnimation: value },
+										}),
+									)
 								}
 								className="ml-1 cursor-pointer"
 							/>
@@ -362,13 +290,11 @@ export default function MapSettingsPanel() {
 								id="disable-fly-to-animation"
 								checked={newSettings.general.disableFlyToAnimation}
 								onCheckedChange={value =>
-									setNewSettings(prev => ({
-										...prev,
-										general: {
-											...prev.general,
-											disableFlyToAnimation: value,
-										},
-									}))
+									dispatch(
+										SettingsDraftMessage.GeneralChanged({
+											general: { disableFlyToAnimation: value },
+										}),
+									)
 								}
 								className="cursor-pointer"
 							/>

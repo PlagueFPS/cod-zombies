@@ -11,6 +11,7 @@ import {
 	SelectValue,
 } from "@/components/ui/select"
 import { useMapSearch } from "@/hooks/use-map-search"
+import { selectedLayer } from "@/map-state/markers"
 import { slugify } from "@/utils/shared-functions"
 
 interface LayerSwitcher {
@@ -20,14 +21,7 @@ interface LayerSwitcher {
 export function LayerSwitcher({ mapLayers }: LayerSwitcher) {
 	const { layer, updateLayer } = useMapSearch()
 
-	const currentLayer = !(Predicate.isNotNullish(layer) && Predicate.isTruthy(layer))
-		? Arr.head(mapLayers)
-		: Arr.findFirst(mapLayers, l => l.id === layer).pipe(
-				Option.match({
-					onNone: () => Arr.head(mapLayers),
-					onSome: l => Option.some(l),
-				}),
-			)
+	const currentLayer = selectedLayer(mapLayers, layer)
 
 	if (Option.isNone(currentLayer)) return null
 
