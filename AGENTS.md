@@ -68,6 +68,8 @@ Leave the marker out when a PR changes what any guide says, because it applies t
 
 For any change that alters how the UI looks, provide before and after screenshots. Show them in your reply, and add them to the PR description if you can upload images. If you cannot, list their file paths in your reply.
 
+Take them with the `ui-screenshots` skill (`.agents/skills/ui-screenshots/SKILL.md`) before you file or update the PR. One command captures both sides, at both widths and in both themes.
+
 - Capture "before" from the PR's base commit and "after" from your change. Use the same page, viewport, theme, and state for both.
 - Include desktop and mobile widths, plus each theme or state the change affects.
 - If one shared change affects many pages, capture a representative sample and say which pages you left out.

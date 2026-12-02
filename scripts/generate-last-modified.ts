@@ -115,7 +115,7 @@ export const parseGitBatchOutput = Effect.fn("parseGitBatchOutput")(function* (
 	const result: Record<string, FileMetadata> = {}
 
 	for (const line of lines) {
-		const [seconds = "", subject = ""] = Str.split(line, "\t")
+		const [seconds, subject = ""] = Str.split(line, "\t")
 
 		const timestamp = yield* Schema.decodeEffect(GitTimestampSchema)(seconds).pipe(
 			Effect.option,

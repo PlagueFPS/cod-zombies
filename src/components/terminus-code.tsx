@@ -1,4 +1,4 @@
-import { Array as Arr } from "effect"
+import { Array as Arr, String as Str } from "effect"
 import { useReducer } from "react"
 import {
 	CopyCodeButton,
@@ -44,7 +44,7 @@ export default function TerminusCode() {
 							<SolverNumberInput
 								id={letter}
 								name={letter}
-								label={letter.toUpperCase()}
+								label={Str.toUpperCase(letter)}
 								value={values[letter]}
 								onValueChange={value =>
 									dispatch(TerminusMessage.ValueChanged({ field: letter, value }))
