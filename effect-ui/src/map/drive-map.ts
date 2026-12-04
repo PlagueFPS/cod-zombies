@@ -15,7 +15,9 @@ import {
 	type OffsetFromCenter,
 } from "./view"
 
-const DRAG_THRESHOLD_PX = 4
+const MOUSE_DRAG_THRESHOLD_PX = 4
+
+const TOUCH_DRAG_THRESHOLD_PX = 10
 
 const ANIMATION_MS = 250
 
@@ -159,6 +161,7 @@ export const DriveMap = Mount.makeStream(
 
 				const pointers = new Map<number, { x: number; y: number }>()
 				let travelled = 0
+				let dragThreshold = MOUSE_DRAG_THRESHOLD_PX
 				let samples: Array<Sample> = []
 
 				const onPointerDown = (event: PointerEvent) => {
@@ -168,6 +171,8 @@ export const DriveMap = Mount.makeStream(
 
 					if (pointers.size === 1) {
 						travelled = 0
+						dragThreshold =
+							event.pointerType === "mouse" ? MOUSE_DRAG_THRESHOLD_PX : TOUCH_DRAG_THRESHOLD_PX
 						samples = [{ x: event.clientX, y: event.clientY, t: event.timeStamp }]
 					}
 				}
@@ -184,12 +189,12 @@ export const DriveMap = Mount.makeStream(
 						travelled += Math.hypot(dx, dy)
 
 						// Capture only once it's a drag, so a tap still clicks the marker under it.
-						if (travelled > DRAG_THRESHOLD_PX && !node.hasPointerCapture(event.pointerId)) {
+						if (travelled > dragThreshold && !node.hasPointerCapture(event.pointerId)) {
 							node.setPointerCapture(event.pointerId)
 							node.dataset.dragging = ""
 						}
 
-						if (travelled > DRAG_THRESHOLD_PX) write(dragBy(view, { dx, dy }, image))
+						if (travelled > dragThreshold) write(dragBy(view, { dx, dy }, image))
 						samples.push({ ...current, t: event.timeStamp })
 
 						if (samples.length > 6) samples.shift()
@@ -231,7 +236,7 @@ export const DriveMap = Mount.makeStream(
 
 					delete node.dataset.dragging
 
-					if (travelled <= DRAG_THRESHOLD_PX) return
+					if (travelled <= dragThreshold) return
 					const first = samples[0]
 					const last = samples.at(-1)
 					const dt = first !== undefined && last !== undefined ? last.t - first.t : 0
@@ -243,7 +248,7 @@ export const DriveMap = Mount.makeStream(
 				}
 
 				const swallowClickAfterDrag = (event: MouseEvent) => {
-					if (travelled > DRAG_THRESHOLD_PX) {
+					if (travelled > dragThreshold) {
 						event.stopPropagation()
 						event.preventDefault()
 					}
