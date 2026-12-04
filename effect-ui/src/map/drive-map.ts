@@ -5,6 +5,7 @@ import {
 	dragBy,
 	interpolate,
 	sameView,
+	layerTranslate,
 	scaleOf,
 	stageTransform,
 	zoomAround,
@@ -65,20 +66,26 @@ export const DriveMap = Mount.makeStream(
 				let restTimer: ReturnType<typeof setTimeout> | undefined
 				const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)")
 
-				const camera = node.querySelector<HTMLElement>(":scope > .map-camera")
+				const stage = node.querySelector<HTMLElement>(":scope > .map-stage")
+				const markers = node.querySelector<HTMLElement>(":scope > .map-markers")
 
-				if (camera === null)
-					return yield* Effect.die(new Error("DriveMap needs a .map-camera child"))
+				if (stage === null || markers === null)
+					return yield* Effect.die(new Error("DriveMap needs .map-stage and .map-markers"))
 
-				const stage = camera.querySelector<HTMLElement>(":scope > .map-stage")
-
-				if (stage === null) return yield* Effect.die(new Error("DriveMap needs a .map-stage"))
+				let markersScale = Number.NaN
 
 				const place = (next: View) => {
-					if (next.zoom !== view.zoom || camera.style.getPropertyValue("--map-scale") === "")
-						camera.style.setProperty("--map-scale", String(scaleOf(next.zoom)))
+					const scale = scaleOf(next.zoom)
 
 					stage.style.transform = stageTransform(next)
+					markers.style.transform = layerTranslate(next)
+
+					if (scale !== markersScale) {
+						markers.style.width = `${image.width * scale}px`
+						markers.style.height = `${image.height * scale}px`
+						markersScale = scale
+					}
+
 					view = next
 				}
 
@@ -324,6 +331,7 @@ export const DriveMap = Mount.makeStream(
 				yield* Stream.runForEach(changes, args =>
 					Effect.sync(() => {
 						image = { width: args.width, height: args.height }
+						markersScale = Number.NaN
 
 						if (!sameView(args.view, view)) animateTo(args.view, false)
 					}),

@@ -150,29 +150,24 @@ export const MapPage = Html.component({
 				.attr("tabindex", "0")
 				.attr("role", "application")
 				.attr("aria-label", `${layer.title} map. Drag to pan, scroll or pinch to zoom.`)
-				.attr("style", viewStyle(model.view))
+				.attr("style", viewStyle(model.view, size))
 				.onMount(
 					DriveMap({ view: model.view, width: size.width, height: size.height }).pipe(
 						Mount.map(view => MapMessage.SettledView({ view })),
 					),
 				)
 				.children(
-					h.div.class("map-camera").children(
-						h.div
-							.class("map-stage")
-							.attr("style", `width:${size.width}px;height:${size.height}px`)
-							.children(
-								h.img.attrs({
-									src: layer.image,
-									alt: "",
-									width: String(size.width),
-									height: String(size.height),
-									draggable: "false",
-									fetchpriority: "high",
-								}),
-								...places.map(marker),
-							),
+					h.div.class("map-stage").children(
+						h.img.attrs({
+							src: layer.image,
+							alt: "",
+							width: String(size.width),
+							height: String(size.height),
+							draggable: "false",
+							fetchpriority: "high",
+						}),
 					),
+					h.div.class("map-markers").children(...places.map(marker)),
 				),
 			h.div
 				.class("absolute top-8 right-4 z-10 flex flex-col gap-1")

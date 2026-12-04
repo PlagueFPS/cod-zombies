@@ -9,22 +9,31 @@
 .map-viewport[data-dragging] {
 	cursor: grabbing;
 }
-.map-camera {
-	position: absolute;
-	inset: 0;
-}
-.map-stage {
+.map-stage,
+.map-markers {
 	position: absolute;
 	left: 50%;
 	top: 50%;
 	transform-origin: 0 0;
+	transform: translate(
+		calc(var(--map-x) * var(--map-scale) * -1px),
+		calc(var(--map-y) * var(--map-scale) * -1px)
+	);
+}
+.map-stage {
+	width: calc(var(--map-w) * 1px);
+	height: calc(var(--map-h) * 1px);
 	transform: translate(
 			calc(var(--map-x) * var(--map-scale) * -1px),
 			calc(var(--map-y) * var(--map-scale) * -1px)
 		)
 		scale(var(--map-scale));
 }
-.map-viewport[data-moving] .map-stage {
+.map-markers {
+	width: calc(var(--map-w) * var(--map-scale) * 1px);
+	height: calc(var(--map-h) * var(--map-scale) * 1px);
+}
+.map-viewport[data-moving] :is(.map-stage, .map-markers) {
 	will-change: transform;
 }
 .map-stage > img {
@@ -35,7 +44,7 @@
 }
 .map-marker {
 	position: absolute;
-	transform: translate(-50%, -50%) scale(calc(1 / var(--map-scale)));
+	transform: translate(-50%, -50%);
 }
 .map-label {
 	z-index: 0;
