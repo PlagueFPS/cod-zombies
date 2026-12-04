@@ -215,9 +215,10 @@ export const MapPage = Html.component({
 								popover
 									.popup(h.div)
 									.class(
-										"w-80 rounded-md border-2 border-border bg-background p-4 text-center shadow-lg",
+										"relative w-80 rounded-md bg-background p-4 text-center shadow-lg ring-2 ring-border",
 									)
 									.children(
+										popover.arrow(h.div).class("map-popup-arrow"),
 										popover
 											.title(h.h3)
 											.class("text-lg font-extrabold")
