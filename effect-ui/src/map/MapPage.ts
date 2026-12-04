@@ -38,13 +38,15 @@ const placesOf = (layer: MapConfigLayer): ReadonlyArray<Place> =>
 		})),
 	)
 
-export const LayerId = Schema.Literal("terminus")
+export const LayerId = Schema.Literals(["terminus"])
 
 export type LayerId = typeof LayerId.Type
 
 const layers = { terminus: terminus.layers[0]! } satisfies Record<LayerId, MapConfigLayer>
 
 export const isLayerId = (id: string): id is LayerId => Object.hasOwn(layers, id)
+
+export const layerTitle = (id: LayerId): string => layers[id].title
 
 const sizeOf = (layer: MapConfigLayer): ImageSize => {
 	const size = layerSizes[layer.image]
