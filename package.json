@@ -28,7 +28,10 @@
 		"generate:image:paths": "bun scripts/generate-image-paths.ts",
 		"generate:content:paths": "bun scripts/generate-content-paths.ts",
 		"generate:og:images": "bun scripts/generate-og-images.tsx",
-		"broadcast": "bun scripts/send-broadcast.ts"
+		"broadcast": "bun scripts/send-broadcast.ts",
+		"effect-ui:dev": "vp dev effect-ui --config effect-ui/vite.config.ts",
+		"effect-ui:build": "vp build effect-ui --config effect-ui/vite.config.ts",
+		"effect-ui:preview": "wrangler dev --config effect-ui/dist/server/wrangler.json --port 8790"
 	},
 	"dependencies": {
 		"@base-ui/react": "1.8.0",

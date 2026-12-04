@@ -1,0 +1,54 @@
+@import "../../src/globals.css";
+@source "./";
+
+.map-viewport {
+	touch-action: none;
+	cursor: grab;
+	outline-offset: -4px;
+}
+.map-viewport[data-dragging] {
+	cursor: grabbing;
+}
+.map-camera {
+	position: absolute;
+	inset: 0;
+}
+.map-stage {
+	position: absolute;
+	left: 50%;
+	top: 50%;
+	transform-origin: 0 0;
+	transform: translate(
+			calc(var(--map-x) * var(--map-scale) * -1px),
+			calc(var(--map-y) * var(--map-scale) * -1px)
+		)
+		scale(var(--map-scale));
+	will-change: transform;
+}
+.map-stage > img {
+	display: block;
+	width: 100%;
+	height: 100%;
+	user-select: none;
+}
+.map-marker {
+	position: absolute;
+	transform: translate(-50%, -50%) scale(calc(1 / var(--map-scale)));
+}
+.map-label {
+	z-index: 0;
+	pointer-events: none;
+}
+button.map-marker {
+	z-index: 1;
+}
+.map-control {
+	display: grid;
+	place-items: center;
+	width: 2.5rem;
+	height: 2.5rem;
+	border-radius: var(--radius-md);
+	border: 1px solid var(--color-border);
+	background: var(--color-background);
+	font-size: 1.25rem;
+}
