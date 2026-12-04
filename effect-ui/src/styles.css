@@ -23,6 +23,8 @@
 			calc(var(--map-y) * var(--map-scale) * -1px)
 		)
 		scale(var(--map-scale));
+}
+.map-viewport[data-moving] .map-stage {
 	will-change: transform;
 }
 .map-stage > img {
@@ -41,6 +43,23 @@
 }
 button.map-marker {
 	z-index: 1;
+}
+.map-popup-arrow {
+	width: 14px;
+	height: 14px;
+	background: var(--color-background);
+	border: 2px solid var(--color-border);
+	rotate: 45deg;
+}
+.map-popup-arrow[data-side="top"] {
+	bottom: -9px;
+	border-top-color: transparent;
+	border-left-color: transparent;
+}
+.map-popup-arrow[data-side="bottom"] {
+	top: -9px;
+	border-bottom-color: transparent;
+	border-right-color: transparent;
 }
 .map-control {
 	display: grid;

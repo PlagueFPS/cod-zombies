@@ -95,13 +95,11 @@ export const sameView = (a: MapView, b: MapView): boolean =>
 	Math.abs(a.centerY - b.centerY) < 0.01 &&
 	Math.abs(a.zoom - b.zoom) < 0.0001
 
-export const viewVariables = (view: MapView): ReadonlyArray<readonly [string, string]> => [
-	["--map-x", String(view.centerX)],
-	["--map-y", String(view.centerY)],
-	["--map-scale", String(scaleOf(view.zoom))],
-]
-
 export const viewStyle = (view: MapView): string =>
-	viewVariables(view)
-		.map(([name, value]) => `${name}:${value}`)
-		.join(";")
+	`--map-x:${view.centerX};--map-y:${view.centerY};--map-scale:${scaleOf(view.zoom)}`
+
+export const stageTransform = (view: MapView): string => {
+	const scale = scaleOf(view.zoom)
+
+	return `translate(${-view.centerX * scale}px, ${-view.centerY * scale}px) scale(${scale})`
+}

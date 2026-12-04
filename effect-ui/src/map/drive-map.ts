@@ -5,7 +5,8 @@ import {
 	dragBy,
 	interpolate,
 	sameView,
-	viewVariables,
+	scaleOf,
+	stageTransform,
 	zoomAround,
 	zoomToNextWholeLevel,
 	type ImageSize,
@@ -18,6 +19,8 @@ const DRAG_THRESHOLD_PX = 4
 const ANIMATION_MS = 250
 
 const WHEEL_SETTLE_MS = 150
+
+const REST_MS = 150
 
 const MIN_GLIDE_PX_PER_MS = 0.15
 
@@ -59,6 +62,7 @@ export const DriveMap = Mount.makeStream(
 				let view = initial.view
 				let frame = 0
 				let wheelTimer: ReturnType<typeof setTimeout> | undefined
+				let restTimer: ReturnType<typeof setTimeout> | undefined
 				const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)")
 
 				const camera = node.querySelector<HTMLElement>(":scope > .map-camera")
@@ -66,11 +70,26 @@ export const DriveMap = Mount.makeStream(
 				if (camera === null)
 					return yield* Effect.die(new Error("DriveMap needs a .map-camera child"))
 
-				const write = (next: View) => {
-					view = next
+				const stage = camera.querySelector<HTMLElement>(":scope > .map-stage")
 
-					for (const [name, value] of viewVariables(next)) camera.style.setProperty(name, value)
+				if (stage === null) return yield* Effect.die(new Error("DriveMap needs a .map-stage"))
+
+				const place = (next: View) => {
+					if (next.zoom !== view.zoom || camera.style.getPropertyValue("--map-scale") === "")
+						camera.style.setProperty("--map-scale", String(scaleOf(next.zoom)))
+
+					stage.style.transform = stageTransform(next)
+					view = next
 				}
+
+				const write = (next: View) => {
+					place(next)
+					node.dataset.moving = ""
+					clearTimeout(restTimer)
+					restTimer = setTimeout(() => delete node.dataset.moving, REST_MS)
+				}
+
+				place(view)
 
 				const settle = () => Queue.offerUnsafe(queue, view)
 
@@ -290,6 +309,7 @@ export const DriveMap = Mount.makeStream(
 					() =>
 						Effect.sync(() => {
 							stop()
+							clearTimeout(restTimer)
 							node.removeEventListener("pointerdown", onPointerDown)
 							node.removeEventListener("pointermove", onPointerMove)
 							node.removeEventListener("pointerup", onPointerUp)
