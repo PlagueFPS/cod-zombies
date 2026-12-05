@@ -1,8 +1,9 @@
-import { Schema } from "effect"
+import { Option, Schema } from "effect"
 import { Head, Router, UiSchema } from "effect/ui"
 import { Html, HtmlHead } from "effect/ui/html"
-import { LayerId, MapPage, isLayerId, layerTitle } from "./map/MapPage"
-import { AppRoute } from "./routes"
+import { MapPage } from "./map/MapPage"
+import { MapId, allLayers, maps } from "./map/maps"
+import { AppRoute, layerHref, layerOfRoute } from "./routes"
 
 const notFound = <M>(h: Html.H<M>) => h.main.children(h.h1("Not found"))
 
@@ -18,17 +19,23 @@ const HomePage = Html.component({
 		h.main.class("mx-auto max-w-prose p-8").children(
 			h.h1.class("mb-4 text-2xl font-extrabold").children("Interactive maps"),
 			h.ul.children(
-				...LayerId.literals.map(mapId =>
+				...MapId.literals.map(mapId =>
 					h.li.children(
 						h.a
 							.class("underline")
-							.attr("href", AppRoute.Map.href({ params: { mapId } }))
-							.children(layerTitle(mapId)),
+							.attr("href", layerHref(allLayers(mapId)[0]!))
+							.children(maps[mapId].title),
 					),
 				),
 			),
 		),
 })
+
+const mapPage = <M>(h: Html.H<M>, route: typeof AppRoute.Type) =>
+	Option.match(layerOfRoute(route), {
+		onNone: () => notFound(h),
+		onSome: ref => MapPage(h, { key: AppRoute.printPath(route), props: ref }),
+	})
 
 const AppMessage = UiSchema.TaggedEnum({ ChangedRoute: { route: AppRoute } })
 
@@ -47,10 +54,8 @@ export const App = Html.component({
 	view: (h, { route }) =>
 		AppRoute.match(route, {
 			Home: () => HomePage(h, { key: "home" }),
-			Map: route =>
-				isLayerId(route.params.mapId)
-					? MapPage(h, { key: AppRoute.printPath(route), props: { layerId: route.params.mapId } })
-					: notFound(h),
+			Map: route => mapPage(h, route),
+			MapLayer: route => mapPage(h, route),
 			NotFound: () => notFound(h),
 		}),
 })

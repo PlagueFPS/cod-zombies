@@ -5,9 +5,10 @@ import { Head, Mount, UiSchema } from "effect/ui"
 import { Html } from "effect/ui/html"
 import { Popover, PopoverTrigger } from "effect/ui/kit"
 import layerSizes from "virtual:map-layer-sizes"
-import { config as terminus } from "@/map-configs/terminus"
 import { markerIconSize } from "@/map-state/markers"
+import { layerHref } from "../routes"
 import { DriveMap } from "./drive-map"
+import { MapId, allLayers, layerOf, maps, type LayerRef } from "./maps"
 import {
 	MapView,
 	centered,
@@ -38,15 +39,14 @@ const placesOf = (layer: MapConfigLayer): ReadonlyArray<Place> =>
 		})),
 	)
 
-export const LayerId = Schema.Literals(["terminus"])
+const pageTitle = (ref: LayerRef): string => {
+	const map = maps[ref.mapId]
+	const layer = layerOf(ref)
 
-export type LayerId = typeof LayerId.Type
-
-const layers = { terminus: terminus.layers[0]! } satisfies Record<LayerId, MapConfigLayer>
-
-export const isLayerId = (id: string): id is LayerId => Object.hasOwn(layers, id)
-
-export const layerTitle = (id: LayerId): string => layers[id].title
+	return map.config.layers[0] === layer
+		? `${map.title} Interactive Map`
+		: `${map.title} Interactive Map (${layer.title})`
+}
 
 const sizeOf = (layer: MapConfigLayer): ImageSize => {
 	const size = layerSizes[layer.image]
@@ -67,24 +67,24 @@ const MapMessage = UiSchema.TaggedEnum({
 
 export const MapPage = Html.component({
 	name: "MapPage",
-	props: Schema.Struct({ layerId: LayerId }),
+	props: Schema.Struct({ mapId: MapId, layerId: Schema.String }),
 	model: Schema.Struct({ view: MapView, openPlace: Schema.NullOr(Schema.String) }),
 	message: MapMessage,
 }).make({
-	init: $ => ({ view: centered(sizeOf(layers[$.props.layerId])), openPlace: null }),
+	init: $ => ({ view: centered(sizeOf(layerOf($.props))), openPlace: null }),
 	update: {
 		SettledView: ($, { view }) => $.evolve({ view }),
 		ClickedZoomIn: $ =>
 			$.evolve({
-				view: zoomToNextWholeLevel($.model.view, 1, CENTER, sizeOf(layers[$.props.layerId])),
+				view: zoomToNextWholeLevel($.model.view, 1, CENTER, sizeOf(layerOf($.props))),
 			}),
 		ClickedZoomOut: $ =>
 			$.evolve({
-				view: zoomToNextWholeLevel($.model.view, -1, CENTER, sizeOf(layers[$.props.layerId])),
+				view: zoomToNextWholeLevel($.model.view, -1, CENTER, sizeOf(layerOf($.props))),
 			}),
-		ClickedReset: $ => $.evolve({ view: centered(sizeOf(layers[$.props.layerId])) }),
+		ClickedReset: $ => $.evolve({ view: centered(sizeOf(layerOf($.props))) }),
 		RequestedOpenPlace: ($, { key }) => {
-			const layer = layers[$.props.layerId]
+			const layer = layerOf($.props)
 			const place = placesOf(layer).find(p => p.key === key)
 
 			if (place === undefined) return $.model
@@ -103,9 +103,9 @@ export const MapPage = Html.component({
 		},
 		RequestedClosePlace: $ => $.evolve({ openPlace: null }),
 	},
-	head: $ => [Head.title(`${layers[$.props.layerId].title} Interactive Map`)],
+	head: $ => [Head.title(pageTitle($.props))],
 	view: (h, model) => {
-		const layer = layers[h.props.layerId]
+		const layer = layerOf(h.props)
 		const size = sizeOf(layer)
 		const places = placesOf(layer)
 		const open = places.find(p => p.key === model.openPlace)
@@ -144,12 +144,37 @@ export const MapPage = Html.component({
 			)
 		}
 
+		const layerSwitcher = () => {
+			const refs = allLayers(h.props.mapId)
+
+			if (refs.length < 2) return null
+
+			return h.nav
+				.class("absolute top-8 left-4 z-10 flex gap-1 rounded-md bg-background p-1 shadow-lg")
+				.attr("aria-label", "Map layers")
+				.children(
+					...refs.map(ref => {
+						const current = ref.layerId === h.props.layerId
+
+						return h.a
+							.class(
+								current
+									? "rounded px-3 py-1 text-sm font-bold bg-accent"
+									: "rounded px-3 py-1 text-sm text-muted-foreground",
+							)
+							.attr("href", layerHref(ref))
+							.attr("aria-current", current ? "page" : undefined)
+							.children(layerOf(ref).title)
+					}),
+				)
+		}
+
 		return h.main.class("relative h-dvh w-full overflow-hidden bg-accent").children(
 			h.div
 				.class("map-viewport absolute inset-0")
 				.attr("tabindex", "0")
 				.attr("role", "application")
-				.attr("aria-label", `${layer.title} map. Drag to pan, scroll or pinch to zoom.`)
+				.attr("aria-label", `${pageTitle(h.props)}. Drag to pan, scroll or pinch to zoom.`)
 				.attr("style", viewStyle(model.view, size))
 				.onMount(
 					DriveMap({ view: model.view, width: size.width, height: size.height }).pipe(
@@ -169,6 +194,7 @@ export const MapPage = Html.component({
 					),
 					h.div.class("map-markers").children(...places.map(marker)),
 				),
+			layerSwitcher(),
 			h.div
 				.class("absolute top-8 right-4 z-10 flex flex-col gap-1")
 				.children(
