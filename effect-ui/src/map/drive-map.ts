@@ -307,8 +307,19 @@ export const DriveMap = Mount.makeStream(
 					action()
 				}
 
+				// WebKit doesn't focus a tapped button. It focuses the viewport, which
+				// a popover opened from a marker counts as focus leaving it.
+				const focusPressedButton = (event: MouseEvent) => {
+					const button = event.target instanceof Element ? event.target.closest("button") : null
+
+					if (button === null || !node.contains(button)) return
+					event.preventDefault()
+					button.focus({ preventScroll: true })
+				}
+
 				yield* Effect.acquireRelease(
 					Effect.sync(() => {
+						node.addEventListener("mousedown", focusPressedButton)
 						node.addEventListener("pointerdown", onPointerDown)
 						node.addEventListener("pointermove", onPointerMove)
 						node.addEventListener("pointerup", onPointerUp)
@@ -322,6 +333,7 @@ export const DriveMap = Mount.makeStream(
 						Effect.sync(() => {
 							stop()
 							clearTimeout(restTimer)
+							node.removeEventListener("mousedown", focusPressedButton)
 							node.removeEventListener("pointerdown", onPointerDown)
 							node.removeEventListener("pointermove", onPointerMove)
 							node.removeEventListener("pointerup", onPointerUp)
