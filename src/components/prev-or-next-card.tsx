@@ -57,7 +57,7 @@ export function PrevOrNextCard({
 		>
 			<article
 				className={cn(
-					"relative flex h-full flex-col items-center overflow-hidden px-2 py-4 xl:h-48 xl:flex-row",
+					"relative isolate flex h-full flex-col items-center overflow-clip px-2 py-4 xl:h-48 xl:flex-row",
 					{ "xl:flex-row-reverse": prev },
 				)}
 			>

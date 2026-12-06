@@ -26,7 +26,7 @@ function PrevOrNextCardLoader({ prev = false, type }: IPrevOrNextCardLoader) {
 		<div className="w-full max-w-sm overflow-hidden rounded-lg border xl:max-w-full">
 			<article
 				className={cn(
-					"relative flex h-full flex-col items-center overflow-hidden p-2 xl:h-48 xl:flex-row dark:shadow-none",
+					"relative isolate flex h-full flex-col items-center overflow-clip p-2 xl:h-48 xl:flex-row dark:shadow-none",
 					{ "xl:flex-row-reverse": prev },
 				)}
 			>
