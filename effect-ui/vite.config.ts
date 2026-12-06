@@ -1,4 +1,5 @@
-import { readdir } from "node:fs/promises"
+import { createHash } from "node:crypto"
+import { readFile, readdir } from "node:fs/promises"
 import path from "node:path"
 import { cloudflare } from "@cloudflare/vite-plugin"
 import tailwindcss from "@tailwindcss/vite"
@@ -58,12 +59,23 @@ const readLayers = async (): Promise<Map<string, LayerImage>> => {
 			continue
 		}
 
-		const sharper = await sharp(path.join(root, sharperFile)).metadata()
+		const sharperPath = path.join(root, sharperFile)
+		const sharper = await sharp(sharperPath).metadata()
+
+		const version = createHash("sha256")
+			.update(await readFile(sharperPath))
+			.digest("hex")
+			.slice(0, 10)
 
 		layers.set(`/layers/${file}`, {
 			width,
 			height,
-			sharper: { src: `/layers/${sharperFile}`, width: sharper.width, height: sharper.height },
+			sharper: {
+				src: `/layers/${sharperFile}`,
+				version,
+				width: sharper.width,
+				height: sharper.height,
+			},
 		})
 	}
 
@@ -91,7 +103,17 @@ const mapLayerSizes = (): Plugin => {
 	}
 }
 
-const TILE_PATH = /^\/map-tiles(\/layers\/.+)\/(\d+)\/(\d+)-(\d+)\.webp$/
+const TILE_PATH = /^\/map-tiles\/(\w+)(\/layers\/.+)\/(\d+)\/(\d+)-(\d+)\.webp$/
+
+// Tile URLs change whenever their source does, so a tile never needs revalidating.
+const TILE_CACHE_CONTROL = "public, max-age=31536000, immutable"
+
+/**
+ * WebP quality of the tiles. Cutting a lossy WebP means decoding and encoding it again.
+ * At 90 the tiles of Astra Malorum total about the size of their source files and stay
+ * within 45 to 50 dB PSNR of them. Lossless tiles are exact but about 5 times larger.
+ */
+const TILE_QUALITY = 90
 
 /**
  * Cuts each sharper source into the tiles `tiles.ts` describes. Dev serves a tile when it
@@ -127,7 +149,7 @@ const mapLayerTiles = (): Plugin => {
 
 		return sharp(data, { raw: { width: info.width, height: info.height, channels: info.channels } })
 			.extract(rect)
-			.webp({ quality: 80 })
+			.webp({ quality: TILE_QUALITY })
 			.toBuffer()
 	}
 
@@ -141,13 +163,17 @@ const mapLayerTiles = (): Plugin => {
 				const match = TILE_PATH.exec(req.url?.split("?")[0] ?? "")
 
 				if (!match) return next()
-				const [, base = "", level, col, row] = match
+				const [, version, base = "", level, col, row] = match
 
 				readLayers()
 					.then(layers => {
 						const layer = withSharper(layers.get(`${base}.webp`))
 
-						if (!layer || Number(level) > maxLevelOf(layer.width, layer.sharper)) {
+						if (
+							!layer ||
+							layer.sharper.version !== version ||
+							Number(level) > maxLevelOf(layer.width, layer.sharper)
+						) {
 							res.statusCode = 404
 							res.end()
 
@@ -156,6 +182,7 @@ const mapLayerTiles = (): Plugin => {
 
 						return encodeTile(layer, Number(level), Number(col), Number(row)).then(tile => {
 							res.setHeader("Content-Type", "image/webp")
+							res.setHeader("Cache-Control", TILE_CACHE_CONTROL)
 							res.end(tile)
 						})
 					})
@@ -165,6 +192,13 @@ const mapLayerTiles = (): Plugin => {
 		async generateBundle() {
 			if (this.environment.name !== "client") return
 
+			// Workers Static Assets reads `_headers` from the client output.
+			this.emitFile({
+				type: "asset",
+				fileName: "_headers",
+				source: `/map-tiles/*\n  Cache-Control: ${TILE_CACHE_CONTROL}\n`,
+			})
+
 			for (const [url, image] of await readLayers()) {
 				const layer = withSharper(image)
 
@@ -173,7 +207,7 @@ const mapLayerTiles = (): Plugin => {
 				for (const { level, col, row } of allTiles(layer, layer.sharper))
 					this.emitFile({
 						type: "asset",
-						fileName: tileUrl(url, level, col, row).slice(1),
+						fileName: tileUrl(url, layer.sharper.version, level, col, row).slice(1),
 						source: await encodeTile(layer, level, col, row),
 					})
 			}

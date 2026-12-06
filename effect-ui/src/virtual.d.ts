@@ -5,7 +5,12 @@ declare module "virtual:map-layer-sizes" {
 			{
 				readonly width: number
 				readonly height: number
-				readonly sharper?: { readonly src: string; readonly width: number; readonly height: number }
+				readonly sharper?: {
+					readonly src: string
+					readonly version: string
+					readonly width: number
+					readonly height: number
+				}
 			}
 		>
 	>

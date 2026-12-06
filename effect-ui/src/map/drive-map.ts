@@ -65,7 +65,12 @@ export const DriveMap = Mount.makeStream(
 			height: Schema.Number,
 			image: Schema.String,
 			sharper: Schema.NullOr(
-				Schema.Struct({ src: Schema.String, width: Schema.Number, height: Schema.Number }),
+				Schema.Struct({
+					src: Schema.String,
+					version: Schema.String,
+					width: Schema.Number,
+					height: Schema.Number,
+				}),
 			),
 			sharpen: Sharpen,
 		},
@@ -93,13 +98,13 @@ export const DriveMap = Mount.makeStream(
 
 				const resizes = new ResizeObserver(() => {
 					viewport = { width: node.clientWidth, height: node.clientHeight }
-					sharpen(view, viewport)
+					sharpen(view, viewport, false)
 				})
 
 				const place = (next: View) => {
 					const scale = scaleOf(next.zoom)
 
-					sharpen(next, viewport)
+					sharpen(next, viewport, next.zoom !== view.zoom)
 
 					stage.style.transform = stageTransform(next)
 					markers.style.transform = layerTranslate(next)
@@ -117,7 +122,10 @@ export const DriveMap = Mount.makeStream(
 					place(next)
 					node.dataset.moving = ""
 					clearTimeout(restTimer)
-					restTimer = setTimeout(() => delete node.dataset.moving, REST_MS)
+					restTimer = setTimeout(() => {
+						delete node.dataset.moving
+						sharpen(view, viewport, false)
+					}, REST_MS)
 				}
 
 				place(view)

@@ -3,7 +3,7 @@ import { TILE_OVERLAP, allTiles, maxLevelOf, tileRect } from "../../effect-ui/sr
 
 const base = { width: 2048, height: 2048 }
 
-const sharper = { src: "/layers/x@2x.webp", width: 4096, height: 4096 }
+const sharper = { src: "/layers/x@2x.webp", version: "v", width: 4096, height: 4096 }
 
 describe("allTiles", () => {
 	test("covers every pixel of each level with no gaps", () => {

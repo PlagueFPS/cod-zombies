@@ -35,7 +35,8 @@ interface Viewport {
 	readonly height: number
 }
 
-export type Sharpener = (view: MapView, viewport: Viewport) => void
+/** `zooming` is true while the zoom changes from frame to frame, during a zoom animation or a pinch. */
+export type Sharpener = (view: MapView, viewport: Viewport, zooming: boolean) => void
 
 /** Screen pixels per base image pixel. Above 1, the base image is stretched. */
 const densityOf = (view: MapView): number => scaleOf(view.zoom) * window.devicePixelRatio
@@ -102,7 +103,7 @@ const tiled = (stage: HTMLElement, layer: SharpenLayer, sharper: SharperSource):
 		}
 	}
 
-	return (view, viewport) => {
+	return (view, viewport, zooming) => {
 		level = Math.min(maxLevel, Math.max(0, Math.ceil(Math.log2(densityOf(view)))))
 		wanted = new Set()
 
@@ -128,7 +129,9 @@ const tiled = (stage: HTMLElement, layer: SharpenLayer, sharper: SharperSource):
 
 					wanted.add(key)
 
-					if (tiles.has(key)) continue
+					// Mid-zoom, the level and the tiles on screen change every frame. Most of
+					// those tiles would be dropped before they load, so wait for the zoom to rest.
+					if (tiles.has(key) || zooming) continue
 					const rect = tileRect(width, height, col, row)
 					const img = new Image()
 					const tile: Tile = { img, level, loaded: false }
@@ -141,7 +144,7 @@ const tiled = (stage: HTMLElement, layer: SharpenLayer, sharper: SharperSource):
 						tile.loaded = true
 						prune()
 					})
-					img.src = tileUrl(layer.image, level, col, row)
+					img.src = tileUrl(layer.image, sharper.version, level, col, row)
 					container.append(img)
 					tiles.set(key, tile)
 				}

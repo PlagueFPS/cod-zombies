@@ -10,6 +10,8 @@ export const TILE_OVERLAP = 1
 
 export interface SharperSource {
 	readonly src: string
+	/** A hash of the source file. Tile URLs include it, so browsers can cache tiles forever. */
+	readonly version: string
 	readonly width: number
 	readonly height: number
 }
@@ -45,9 +47,14 @@ export const tileRect = (
 	return { left, top, width: right - left, height: bottom - top }
 }
 
-/** `/layers/a/b.webp`, level 1, column 2, row 3 → `/map-tiles/layers/a/b/1/2-3.webp`. */
-export const tileUrl = (image: string, level: number, col: number, row: number): string =>
-	`/map-tiles${image.replace(/\.webp$/, "")}/${level}/${col}-${row}.webp`
+/** `/layers/a/b.webp`, version `v`, level 1, column 2, row 3 → `/map-tiles/v/layers/a/b/1/2-3.webp`. */
+export const tileUrl = (
+	image: string,
+	version: string,
+	level: number,
+	col: number,
+	row: number,
+): string => `/map-tiles/${version}${image.replace(/\.webp$/, "")}/${level}/${col}-${row}.webp`
 
 /** Every tile of every level, for the build to write. */
 export const allTiles = (base: { width: number; height: number }, sharper: SharperSource) => {
