@@ -96,9 +96,7 @@ function setClipboard(clipboard: ClipboardWriter | undefined) {
 }
 
 function statusText() {
-	return document.body.querySelector(
-		'[data-slot="hover-card-content"] [role="status"], [data-slot="popover-content"] [role="status"]',
-	)?.textContent
+	return document.body.querySelector('[data-slot="popover-content"] [role="status"]')?.textContent
 }
 
 async function click(label: string) {

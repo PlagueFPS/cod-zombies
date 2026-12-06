@@ -2,8 +2,8 @@ import type { RegistryKeyInput } from "@/data/registry-helpers"
 import { cn } from "cn"
 import { Option } from "effect"
 import { ElixirRarityBadge } from "@/components/custom-badges"
+import { GuideTooltip } from "@/components/guide-tooltip"
 import IconImage from "@/components/icon-image"
-import { ResponsiveHoverCard } from "@/components/responsive-hover-card"
 import { type Elixir, type ElixirKey, type ElixirRarity, getElixirByKey } from "@/data/elixirs"
 import { classTable } from "@/lib/class-table"
 
@@ -21,13 +21,13 @@ export default function ElixirTooltip({ elixirKey }: ElixirTooltipProps) {
 	}
 
 	return (
-		<ResponsiveHoverCard
+		<GuideTooltip
 			trigger={<ElixirTrigger elixir={elixir.value} />}
 			variant="inline"
 			className={cn("p-0 text-brand-foreground shadow-xs", rarityTone[elixir.value.rarity].frame)}
 		>
 			<ElixirTooltipContent elixir={elixir.value} />
-		</ResponsiveHoverCard>
+		</GuideTooltip>
 	)
 }
 

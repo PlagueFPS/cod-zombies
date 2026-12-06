@@ -7,8 +7,8 @@ import { AlertTriangle, ExternalLinkIcon, Target } from "lucide-react"
 import AmmoModTooltip from "@/components/ammo-mod-tooltip"
 import { TypeBadge } from "@/components/custom-badges"
 import { CustomLink } from "@/components/custom-link"
+import { GuideTooltip } from "@/components/guide-tooltip"
 import IconImage from "@/components/icon-image"
-import { ResponsiveHoverCard } from "@/components/responsive-hover-card"
 import { Badge } from "@/components/ui/badge"
 import { resolveGameVariantOption } from "@/data/registry-helpers"
 import { getWeakPointByKey } from "@/data/weak-points"
@@ -36,13 +36,13 @@ export default function ZombieTooltip({ zombieKey, game }: ZombieTooltipProps) {
 	}
 
 	return (
-		<ResponsiveHoverCard
+		<GuideTooltip
 			trigger={<ZombieTrigger zombie={zombie.value} />}
 			variant="inline"
 			className={cn("bg-background p-0", typeRingTone[zombie.value.type])}
 		>
 			<ZombieTooltipContent zombie={zombie.value} game={contextGame} />
-		</ResponsiveHoverCard>
+		</GuideTooltip>
 	)
 }
 

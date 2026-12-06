@@ -3,8 +3,8 @@ import type { RegistryKeyInput } from "@/data/registry-helpers"
 import { cn } from "cn"
 import { Option } from "effect"
 import { RarityBadge } from "@/components/custom-badges"
+import { GuideTooltip } from "@/components/guide-tooltip"
 import IconImage from "@/components/icon-image"
-import { ResponsiveHoverCard } from "@/components/responsive-hover-card"
 import {
 	type Gobblegum,
 	type GobblegumKey,
@@ -29,7 +29,7 @@ export default function GobblegumTooltip({ gobblegumKey, game }: GobblegumToolti
 	}
 
 	return (
-		<ResponsiveHoverCard
+		<GuideTooltip
 			trigger={<GobblegumTrigger gobblegum={gobblegum.value} />}
 			className={cn(
 				"border-brand/30 bg-background p-0 text-brand-foreground shadow-xs",
@@ -37,7 +37,7 @@ export default function GobblegumTooltip({ gobblegumKey, game }: GobblegumToolti
 			)}
 		>
 			<GobblegumTooltipContent gobblegum={gobblegum.value} />
-		</ResponsiveHoverCard>
+		</GuideTooltip>
 	)
 }
 

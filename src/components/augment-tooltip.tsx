@@ -4,8 +4,8 @@ import type { RegistryKeyInput } from "@/data/registry-helpers"
 import { cn } from "cn"
 import { Predicate, Option } from "effect"
 import { TypeBadge } from "@/components/custom-badges"
+import { GuideTooltip } from "@/components/guide-tooltip"
 import IconImage from "@/components/icon-image"
-import { ResponsiveHoverCard } from "@/components/responsive-hover-card"
 import { getAugmentByKey } from "@/data/augments"
 
 interface AugmentTooltipPropsWithKey {
@@ -34,9 +34,9 @@ export default function AugmentTooltip(props: AugmentTooltipProps) {
 	}
 
 	return (
-		<ResponsiveHoverCard trigger={<AugmentTrigger augment={augment.value} />} className="p-0">
+		<GuideTooltip trigger={<AugmentTrigger augment={augment.value} />} className="p-0">
 			<AugmentTooltipContent augment={augment.value} />
-		</ResponsiveHoverCard>
+		</GuideTooltip>
 	)
 }
 

@@ -2,8 +2,8 @@ import type { GameKey } from "@/data/games"
 import type { RegistryKeyInput } from "@/data/registry-helpers"
 import { Array as Arr, Option, Predicate, Result } from "effect"
 import AugmentTooltip from "@/components/augment-tooltip"
+import { GuideTooltip } from "@/components/guide-tooltip"
 import IconImage from "@/components/icon-image"
-import { ResponsiveHoverCard } from "@/components/responsive-hover-card"
 import { Separator } from "@/components/ui/separator"
 import { type Augment, getAugmentByKey } from "@/data/augments"
 import { getPerkByKey, type Perk, type PerkKey } from "@/data/perks"
@@ -23,9 +23,9 @@ export default function PerkTooltip({ perkKey, game }: PerkTooltipProps) {
 	}
 
 	return (
-		<ResponsiveHoverCard trigger={<PerkTrigger perk={perk.value} />}>
+		<GuideTooltip trigger={<PerkTrigger perk={perk.value} />}>
 			<PerkTooltipContent perk={perk.value} game={game} />
-		</ResponsiveHoverCard>
+		</GuideTooltip>
 	)
 }
 

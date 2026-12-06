@@ -2,8 +2,8 @@ import type { RegistryKeyInput } from "@/data/registry-helpers"
 import { cn } from "cn"
 import { Option, Predicate } from "effect"
 import { FateAndFortuneRarityBadge, FateAndFortuneTypeBadge } from "@/components/custom-badges"
+import { GuideTooltip } from "@/components/guide-tooltip"
 import IconImage from "@/components/icon-image"
-import { ResponsiveHoverCard } from "@/components/responsive-hover-card"
 import {
 	type FateAndFortuneCard,
 	type FateAndFortuneCardKey,
@@ -27,13 +27,13 @@ export default function FateAndFortuneCardTooltip({ cardKey }: FateAndFortuneCar
 	}
 
 	return (
-		<ResponsiveHoverCard
+		<GuideTooltip
 			trigger={<FateAndFortuneCardTrigger card={card.value} />}
 			variant="inline"
 			className={cn("p-0 text-brand-foreground shadow-xs", toneOf(card.value).frame)}
 		>
 			<FateAndFortuneCardTooltipContent card={card.value} />
-		</ResponsiveHoverCard>
+		</GuideTooltip>
 	)
 }
 

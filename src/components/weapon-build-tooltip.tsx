@@ -3,8 +3,8 @@ import { cn } from "cn"
 import { Option, Array as Arr } from "effect"
 import { Copy } from "lucide-react"
 import { CopyStatusIcon, useCopyStatus } from "@/components/copy-feedback"
+import { GuideTooltip } from "@/components/guide-tooltip"
 import IconImage from "@/components/icon-image"
-import { ResponsiveHoverCard } from "@/components/responsive-hover-card"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { getWeaponBuildByKey, type WeaponBuild, type WeaponBuildKey } from "@/data/weapon-builds"
@@ -23,7 +23,7 @@ export default function WeaponBuildTooltip({
 	}
 
 	return (
-		<ResponsiveHoverCard
+		<GuideTooltip
 			variant="inlineTight"
 			trigger={
 				<span className="text-center text-brand-foreground underline decoration-brand decoration-dotted underline-offset-4 group-hover:no-underline">
@@ -32,7 +32,7 @@ export default function WeaponBuildTooltip({
 			}
 		>
 			<WeaponBuildTooltipContent weaponBuild={weaponBuild.value} />
-		</ResponsiveHoverCard>
+		</GuideTooltip>
 	)
 }
 

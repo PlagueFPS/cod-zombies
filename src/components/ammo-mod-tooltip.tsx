@@ -2,8 +2,8 @@ import type { GameKey } from "@/data/games"
 import type { RegistryKeyInput } from "@/data/registry-helpers"
 import { Array as Arr, Option, Predicate, Result } from "effect"
 import AugmentTooltip from "@/components/augment-tooltip"
+import { GuideTooltip } from "@/components/guide-tooltip"
 import IconImage from "@/components/icon-image"
-import { ResponsiveHoverCard } from "@/components/responsive-hover-card"
 import { Separator } from "@/components/ui/separator"
 import { type AmmoMod, type AmmoModKey, getAmmoModByKey } from "@/data/ammo-mods"
 import { type Augment, getAugmentByKey } from "@/data/augments"
@@ -23,9 +23,9 @@ export default function AmmoModTooltip({ ammoModKey, game }: AmmoModTooltipProps
 	}
 
 	return (
-		<ResponsiveHoverCard trigger={<AmmoModTrigger ammoMod={ammoMod.value} />}>
+		<GuideTooltip trigger={<AmmoModTrigger ammoMod={ammoMod.value} />}>
 			<AmmoModTooltipContent ammoMod={ammoMod.value} game={game} />
-		</ResponsiveHoverCard>
+		</GuideTooltip>
 	)
 }
 

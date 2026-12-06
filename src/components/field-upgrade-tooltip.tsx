@@ -2,8 +2,8 @@ import type { GameKey } from "@/data/games"
 import type { RegistryKeyInput } from "@/data/registry-helpers"
 import { Array as Arr, Option, Predicate, Result } from "effect"
 import AugmentTooltip from "@/components/augment-tooltip"
+import { GuideTooltip } from "@/components/guide-tooltip"
 import IconImage from "@/components/icon-image"
-import { ResponsiveHoverCard } from "@/components/responsive-hover-card"
 import { Separator } from "@/components/ui/separator"
 import { getAugmentByKey } from "@/data/augments"
 import {
@@ -27,7 +27,7 @@ export default function FieldUpgradeTooltip({ fieldUpgradeKey, game }: FieldUpgr
 	}
 
 	return (
-		<ResponsiveHoverCard
+		<GuideTooltip
 			variant="inlineWide"
 			trigger={
 				<>
@@ -46,7 +46,7 @@ export default function FieldUpgradeTooltip({ fieldUpgradeKey, game }: FieldUpgr
 			}
 		>
 			<FieldUpgradeTooltipContent fieldUpgrade={fieldUpgrade.value} game={game} />
-		</ResponsiveHoverCard>
+		</GuideTooltip>
 	)
 }
 
