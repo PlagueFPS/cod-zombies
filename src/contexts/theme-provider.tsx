@@ -1,5 +1,6 @@
 import { Match, Option, Predicate, Schema } from "effect"
 import { createContext, useContext, useLayoutEffect, useRef, useState } from "react"
+import { THEME_COLOR_OVERRIDE_ID, THEME_COLORS } from "@/utils/constants"
 
 const ThemeSchema = Schema.Literals(["dark", "light", "system"])
 
@@ -36,12 +37,30 @@ const ssrResolvedPlaceholder = Match.type<Theme>().pipe(
 	Match.exhaustive,
 )
 
-function applyThemeToDocument(theme: Theme) {
-	const isDark =
-		theme === "dark" ||
-		(theme === "system" && window.matchMedia("(prefers-color-scheme: dark)").matches)
+function applyThemeToDocument(theme: Theme, resolved: "light" | "dark") {
+	const isDark = resolved === "dark"
 
-	document.documentElement.classList.toggle("dark", isDark)
+	const root = document.documentElement
+	root.classList.add("theme-switching")
+	root.classList.toggle("dark", isDark)
+	// Flush styles while transitions are off, then turn them back on.
+	void window.getComputedStyle(root).color
+	requestAnimationFrame(() => root.classList.remove("theme-switching"))
+
+	const override = document.getElementById(THEME_COLOR_OVERRIDE_ID)
+
+	if (theme === "system") {
+		override?.remove()
+
+		return
+	}
+
+	const meta = override ?? document.createElement("meta")
+	meta.id = THEME_COLOR_OVERRIDE_ID
+	meta.setAttribute("name", "theme-color")
+	meta.setAttribute("content", THEME_COLORS[resolved])
+
+	if (Predicate.isNull(override)) document.head.prepend(meta)
 }
 
 function parseStoredTheme(value: string | null, fallback: Theme): Theme {
@@ -65,8 +84,10 @@ export function ThemeProvider({
 
 	useLayoutEffect(() => {
 		const sync = (next: Theme) => {
-			applyThemeToDocument(next)
-			setResolvedTheme(resolvedFromTheme(next))
+			const resolved = resolvedFromTheme(next)
+
+			applyThemeToDocument(next, resolved)
+			setResolvedTheme(resolved)
 		}
 
 		if (isFirstLayout.current) {

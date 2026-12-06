@@ -5,6 +5,7 @@ import { setupRouterSsrQueryIntegration } from "@tanstack/react-router-ssr-query
 import { Array as Arr, Predicate } from "effect"
 import { DefaultError } from "@/components/default-error"
 import { DefaultNotFound } from "@/components/default-not-found"
+import { TooltipProvider } from "@/components/ui/tooltip"
 import { ThemeProvider } from "@/contexts/theme-provider"
 import { MDX_COMPONENT_QUERY_KEY } from "@/data/query-keys"
 import { routeTree } from "@/routeTree.gen"
@@ -66,7 +67,9 @@ export function getRouter() {
 		},
 		Wrap: ({ children }) => (
 			<HotkeysProvider>
-				<ThemeProvider>{children}</ThemeProvider>
+				<ThemeProvider>
+					<TooltipProvider>{children}</TooltipProvider>
+				</ThemeProvider>
 			</HotkeysProvider>
 		),
 	})
@@ -81,4 +84,14 @@ export function getRouter() {
 	})
 
 	return router
+}
+
+declare module "@tanstack/react-router" {
+	interface StaticDataRouteOption {
+		/**
+		 * The page is a full-screen canvas under the header, like the interactive map:
+		 * the root layout drops the footer and the page margins for it.
+		 */
+		canvas?: boolean
+	}
 }

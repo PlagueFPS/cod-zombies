@@ -33,7 +33,7 @@ export function CustomSideBarTrigger({ className }: ICustomSidebarTrigger) {
 				className,
 			)}
 		>
-			<PanelLeftOpenIcon className="size-5 transition-all" />
+			<PanelLeftOpenIcon className="size-5" />
 			<span className="sr-only">Toggle Sidebar</span>
 			{!(Predicate.isNotNullish(isMobile) && Predicate.isTruthy(isMobile)) && (
 				<Shortcut shortcut="Mod+B" size="sm" variant="ghost" />

@@ -145,6 +145,7 @@ export function FeedbackForm({ className, ...props }: FeedbackFormProps) {
 												<FieldLabel htmlFor={field.name}>Email (optional)</FieldLabel>
 												<Input
 													type="email"
+													autoComplete="email"
 													placeholder="you@example.com"
 													id={field.name}
 													name={field.name}
@@ -156,12 +157,15 @@ export function FeedbackForm({ className, ...props }: FeedbackFormProps) {
 												<FieldDescription>
 													Email you want to be contacted at in case we need to follow up.
 												</FieldDescription>
-												{isInvalid && (
-													<div className="flex items-center gap-2">
-														<CircleAlert className="size-4 text-destructive" />
-														<FieldError errors={field.state.meta.errors} />
-													</div>
-												)}
+												{/* The line is always reserved, so an error shown on blur can't push Submit away mid-click. */}
+												<div className="flex min-h-5 items-center gap-2">
+													{isInvalid && (
+														<>
+															<CircleAlert className="size-4 text-destructive" />
+															<FieldError errors={field.state.meta.errors} />
+														</>
+													)}
+												</div>
 											</Field>
 										)
 									}}
@@ -184,12 +188,15 @@ export function FeedbackForm({ className, ...props }: FeedbackFormProps) {
 												<FieldDescription>
 													Please provide as much detail as possible.
 												</FieldDescription>
-												{isInvalid && (
-													<div className="flex items-center gap-2">
-														<CircleAlert className="size-4 text-destructive" />
-														<FieldError errors={field.state.meta.errors} />
-													</div>
-												)}
+												{/* The line is always reserved, so an error shown on blur can't push Submit away mid-click. */}
+												<div className="flex min-h-5 items-center gap-2">
+													{isInvalid && (
+														<>
+															<CircleAlert className="size-4 text-destructive" />
+															<FieldError errors={field.state.meta.errors} />
+														</>
+													)}
+												</div>
 											</Field>
 										)
 									}}

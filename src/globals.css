@@ -18,6 +18,87 @@
 		U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 
+/*
+ * Arial scaled to Geist's metrics, so text keeps its line breaks when Geist swaps in.
+ * Generated from geist-latin-wght-normal.woff2 with @capsizecss/unpack (Arial xWidthAvg 913/2048).
+ * Liberation Sans is Arial's metric-compatible clone on Linux. Regenerate if the font file changes.
+ */
+@font-face {
+	font-family: "Geist Fallback";
+	font-weight: 100 500;
+	src: local("Arial"), local("ArialMT"), local("Liberation Sans");
+	size-adjust: 104.76%;
+	ascent-override: 95.94%;
+	descent-override: 28.16%;
+	line-gap-override: 0%;
+}
+
+@font-face {
+	font-family: "Geist Fallback";
+	font-weight: 600 900;
+	src: local("Arial Bold"), local("Arial-BoldMT"), local("Liberation Sans Bold");
+	size-adjust: 104.76%;
+	ascent-override: 95.94%;
+	descent-override: 28.16%;
+	line-gap-override: 0%;
+}
+
+/*
+ * Touch platform layer. These sit outside @layer on purpose so they win over utilities.
+ * - No gray tap flash: buttons have their own `active:` press state.
+ * - `manipulation` drops the double-tap-zoom wait, so taps fire immediately.
+ * - Control labels aren't selectable on long-press; links stay selectable because guide links are content.
+ * - iOS zooms into any focused field under 16px and never zooms back, so touch screens get 16px.
+ */
+html {
+	-webkit-tap-highlight-color: transparent;
+}
+
+a,
+button,
+[role="button"],
+[role="tab"],
+[role="option"],
+summary,
+label {
+	touch-action: manipulation;
+}
+
+button,
+[role="button"],
+[role="tab"],
+summary {
+	user-select: none;
+	-webkit-user-select: none;
+	-webkit-touch-callout: none;
+}
+
+@media (pointer: coarse) {
+	input,
+	textarea,
+	select {
+		font-size: max(16px, 1em);
+	}
+}
+
+/* Reduced motion keeps the fade on popovers, menus, dialogs and sheets but drops the zoom and slide. */
+@media (prefers-reduced-motion: reduce) {
+	* {
+		--tw-enter-scale: 1 !important;
+		--tw-exit-scale: 1 !important;
+		--tw-enter-translate-x: 0 !important;
+		--tw-enter-translate-y: 0 !important;
+		--tw-exit-translate-x: 0 !important;
+		--tw-exit-translate-y: 0 !important;
+	}
+}
+
+/* Set for one frame while the theme switches, so every color changes at once instead of some easing over. */
+.theme-switching,
+.theme-switching * {
+	transition: none !important;
+}
+
 @custom-variant dark (&:is(.dark *));
 
 @layer base {
@@ -420,8 +501,8 @@
 	}
 
 	a {
-		transition-property: all;
-		transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+		transition-property: color, background-color, border-color, text-decoration-color, opacity;
+		transition-timing-function: ease;
 		transition-duration: 150ms;
 	}
 
@@ -620,7 +701,7 @@
 	--color-tooltip-foreground: var(--tooltip-foreground);
 	--color-blockquote-foreground: var(--blockquote-foreground);
 
-	--font-sans: "Geist Variable", sans-serif;
+	--font-sans: "Geist Variable", "Geist Fallback", sans-serif;
 
 	--radius-lg: var(--radius);
 	--radius-md: calc(var(--radius) - 2px);
@@ -634,7 +715,10 @@
 	--animate-accordion-up: accordion-up 0.2s ease-out;
 	--animate-fade-in: fade-in 0.2s cubic-bezier(0.23, 1, 0.32, 1);
 	--animate-fade-out: fade-out 0.2s cubic-bezier(0.23, 1, 0.32, 1) forwards;
-	--animate-toc-expand: toc-expand 0.3s ease-in-out;
+	/* Strong curves; Tailwind's built-in ones are too weak for UI motion. */
+	--ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+	--ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+	--ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
 	--animate-solver-reveal: solver-reveal 180ms cubic-bezier(0.23, 1, 0.32, 1);
 
 	--background-image-objectives: radial-gradient(
@@ -740,14 +824,6 @@
 		to {
 			opacity: 1;
 			transform: translateY(0) scale(1);
-		}
-	}
-	@keyframes toc-expand {
-		from {
-			grid-template-rows: 1fr;
-		}
-		to {
-			grid-template-rows: 0fr;
 		}
 	}
 	--radius-xl: calc(var(--radius) + 4px);

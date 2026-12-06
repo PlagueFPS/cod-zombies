@@ -12,7 +12,7 @@ import {
 	type FateAndFortuneCardType,
 	getFateAndFortuneCardByKey,
 } from "@/data/fate-and-fortune-cards"
-import { useIsMobile } from "@/hooks/use-mobile"
+import { useCanHover } from "@/hooks/use-mobile"
 import { classTable } from "@/lib/class-table"
 
 interface FateAndFortuneCardTooltipProps {
@@ -20,7 +20,7 @@ interface FateAndFortuneCardTooltipProps {
 }
 
 export default function FateAndFortuneCardTooltip({ cardKey }: FateAndFortuneCardTooltipProps) {
-	const isMobile = useIsMobile(640)
+	const canHover = useCanHover()
 	const card = getFateAndFortuneCardByKey(cardKey)
 
 	if (Option.isNone(card)) {
@@ -29,7 +29,7 @@ export default function FateAndFortuneCardTooltip({ cardKey }: FateAndFortuneCar
 		return "[MISSING_FATE_AND_FORTUNE_CARD]"
 	}
 
-	if (!isMobile)
+	if (canHover)
 		return (
 			<HoverCard>
 				<HoverCardTrigger className="group relative inline-flex cursor-default items-baseline justify-center align-baseline">

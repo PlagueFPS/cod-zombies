@@ -9,46 +9,44 @@ import { useTheme } from "@/contexts/theme-provider"
 
 interface ThemeToggleProps {
 	className?: string
+	/** Off for a second copy (the mobile menu), so T doesn't toggle twice. @default true */
+	hotkey?: boolean
 }
 
-export function ThemeToggle({ className }: ThemeToggleProps) {
+export function ThemeToggle({ className, hotkey = true }: ThemeToggleProps) {
 	const { resolvedTheme, setTheme } = useTheme()
 
 	const handleThemeToggle = () => {
-		const flip = () => {
-			if (resolvedTheme === "light") setTheme("dark")
-			else setTheme("light")
-		}
+		const flip = () => setTheme(resolvedTheme === "light" ? "dark" : "light")
 
-		if (!Predicate.hasProperty(document, "startViewTransition")) {
-			return flip()
-		}
-
-		document.startViewTransition(flip)
+		if (Predicate.hasProperty(document, "startViewTransition")) document.startViewTransition(flip)
+		else flip()
 	}
 
-	useHotkey("T", () => handleThemeToggle(), { requireReset: true })
-
 	return (
-		<div className="flex w-fit p-0.5">
+		<div className={cn("flex w-fit p-0.5", className)}>
 			<Tooltip>
 				<TooltipTrigger
 					render={<Button variant="outline" size="icon" type="button" />}
 					onClick={handleThemeToggle}
-					aria-label="Toggle Theme; keyboard shortcut is T"
-					className={cn("size-8 cursor-pointer", className)}
+					aria-label={hotkey ? "Toggle Theme; keyboard shortcut is T" : "Toggle Theme"}
+					className="cursor-pointer"
 				>
-					{resolvedTheme === "dark" ? (
-						<Sun className="size-4 transition-all" />
-					) : (
-						<Moon className="size-4 transition-all" />
-					)}
+					{resolvedTheme === "dark" ? <Sun className="size-4" /> : <Moon className="size-4" />}
 				</TooltipTrigger>
 				<TooltipContent sideOffset={5} className="flex items-center justify-center gap-2">
-					<Shortcut shortcut="T" size="sm" variant="outline" />
+					{hotkey && <Shortcut shortcut="T" size="sm" variant="outline" />}
 					<span>Toggle Theme</span>
 				</TooltipContent>
 			</Tooltip>
+			{/* Only one copy may register T: the hotkey manager warns about a duplicate even when it's disabled. */}
+			{hotkey && <ThemeHotkey onToggle={handleThemeToggle} />}
 		</div>
 	)
+}
+
+function ThemeHotkey({ onToggle }: { onToggle: () => void }) {
+	useHotkey("T", () => onToggle(), { requireReset: true })
+
+	return null
 }

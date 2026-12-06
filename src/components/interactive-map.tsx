@@ -158,7 +158,7 @@ function MapController({ imageDimensions }: MapController) {
 		<ButtonGroup
 			orientation="vertical"
 			className={cn(
-				"absolute top-8 right-4 z-50 w-10 rounded-md bg-background md:w-fit lg:right-8",
+				"absolute top-8 right-4 z-1000 w-10 rounded-md bg-background md:w-fit lg:right-8",
 			)}
 		>
 			<Tooltip>

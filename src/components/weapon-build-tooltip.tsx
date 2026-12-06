@@ -1,23 +1,22 @@
 import type { RegistryKeyInput } from "@/data/registry-helpers"
+import { cn } from "cn"
 import { Option, Array as Arr } from "effect"
-import { Check, Copy } from "lucide-react"
-import { useState } from "react"
-import { toast } from "sonner"
+import { Copy } from "lucide-react"
+import { CopyStatusIcon, useCopyStatus } from "@/components/copy-feedback"
 import IconImage from "@/components/icon-image"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { HoverCard, HoverCardContent, HoverCardTrigger } from "@/components/ui/hover-card"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 import { getWeaponBuildByKey, type WeaponBuild, type WeaponBuildKey } from "@/data/weapon-builds"
-import { useIsMobile } from "@/hooks/use-mobile"
-import { copyTextToClipboard } from "@/utils/shared-functions"
+import { useCanHover } from "@/hooks/use-mobile"
 
 export default function WeaponBuildTooltip({
 	weaponBuildKey,
 }: {
 	weaponBuildKey: RegistryKeyInput<WeaponBuildKey>
 }) {
-	const isMobile = useIsMobile(640)
+	const canHover = useCanHover()
 	const weaponBuild = getWeaponBuildByKey(weaponBuildKey)
 
 	if (Option.isNone(weaponBuild)) {
@@ -26,7 +25,7 @@ export default function WeaponBuildTooltip({
 		return "[MISSING_WEAPON_BUILD]"
 	}
 
-	if (!isMobile)
+	if (canHover)
 		return (
 			<HoverCard>
 				<HoverCardTrigger className="group relative inline-flex cursor-default items-baseline justify-center gap-0.5 align-baseline">
@@ -55,21 +54,11 @@ export default function WeaponBuildTooltip({
 }
 
 const WeaponBuildTooltipContent = ({ weaponBuild }: { weaponBuild: WeaponBuild }) => {
-	const [copied, setCopied] = useState(false)
-
-	const handleCopy = async () => {
-		if (Option.isNone(weaponBuild.buildCode)) return
-		const success = await copyTextToClipboard(weaponBuild.buildCode.value)
-
-		if (!success) {
-			toast.error("Failed to copy build code.", { duration: 1500, position: "top-center" })
-
-			return
-		}
-
-		toast.success("Build Code Copied to Clipboard!", { duration: 1500, position: "top-center" })
-		setCopied(true)
-	}
+	// The button is its own feedback, like Copy URL: the icon swaps to show the result instead of a toast.
+	const { status, copy, announcement } = useCopyStatus({
+		copied: "Build code copied",
+		failed: "Couldn't copy the build code",
+	})
 
 	return (
 		<div className="w-full rounded-md bg-card/80">
@@ -81,7 +70,7 @@ const WeaponBuildTooltipContent = ({ weaponBuild }: { weaponBuild: WeaponBuild }
 							alt={weaponBuild.title}
 							sizes="140px"
 							width={140}
-							height={80}
+							height={70}
 							withLoader
 							className="h-auto w-full object-cover"
 						/>
@@ -104,15 +93,22 @@ const WeaponBuildTooltipContent = ({ weaponBuild }: { weaponBuild: WeaponBuild }
 								<Button
 									variant="ghost"
 									size="sm"
-									onClick={handleCopy}
-									className="h-7 w-7 rounded-md p-0 text-brand-foreground hover:text-primary"
-								>
-									{copied ? (
-										<Check className="h-3.5 w-3.5 text-success" />
-									) : (
-										<Copy aria-label="Copy to clipboard" className="h-3.5 w-3.5" />
+									onClick={() => copy(buildCode)}
+									aria-label="Copy build code"
+									className={cn(
+										// The hit area grows to 44px on touch without changing the button's size.
+										"relative h-7 w-7 rounded-md p-0 text-brand-foreground hover:text-primary pointer-coarse:after:absolute pointer-coarse:after:top-1/2 pointer-coarse:after:left-1/2 pointer-coarse:after:size-11 pointer-coarse:after:-translate-1/2",
+										{
+											"text-success hover:text-success": status === "copied",
+											"text-destructive hover:text-destructive": status === "failed",
+										},
 									)}
+								>
+									<CopyStatusIcon status={status} icon={Copy} className="size-3.5" />
 								</Button>
+								<span role="status" className="sr-only">
+									{announcement}
+								</span>
 							</div>
 						</div>
 					),

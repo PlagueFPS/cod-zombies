@@ -1,8 +1,8 @@
 import { cn } from "cn"
 import { Predicate } from "effect"
-import { CheckIcon, CopyIcon, MinusIcon, PlusIcon, RotateCcwIcon } from "lucide-react"
-import { type ComponentProps, type ReactNode, useEffect, useState } from "react"
-import { toast } from "sonner"
+import { CopyIcon, MinusIcon, PlusIcon, RotateCcwIcon } from "lucide-react"
+import { type ComponentProps, type ReactNode } from "react"
+import { CopyStatusIcon, useCopyStatus } from "@/components/copy-feedback"
 import { Button, type ButtonProps } from "@/components/ui/button"
 import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { classTable } from "@/lib/class-table"
@@ -124,44 +124,37 @@ interface CopyCodeButtonProps {
 	className?: string
 }
 
-/** Tactile copy-to-clipboard button for solved codes and step summaries. */
+/** Tactile copy-to-clipboard button for solved codes and step summaries. Shows the result itself, like Copy URL. */
 export function CopyCodeButton({ value, label = "Copy code", className }: CopyCodeButtonProps) {
-	const [copied, setCopied] = useState(false)
-
-	useEffect(() => {
-		if (!copied) return
-
-		const timer = window.setTimeout(() => setCopied(false), 1600)
-
-		return () => window.clearTimeout(timer)
-	}, [copied])
-
-	const handleCopy = async () => {
-		try {
-			await navigator.clipboard.writeText(value)
-			setCopied(true)
-		} catch {
-			// Clipboard API unavailable in restricted contexts.
-			toast.error("Failed to copy to clipboard.")
-		}
-	}
+	const { status, copy, announcement } = useCopyStatus({
+		copied: "Copied",
+		failed: "Couldn't copy",
+	})
 
 	return (
-		<Button
-			type="button"
-			variant="ghost"
-			size="xs"
-			onClick={handleCopy}
-			aria-label={copied ? "Copied" : label}
-			className={cn(
-				"gap-1 text-muted-foreground hover:bg-background/70 hover:text-foreground",
-				copied && "text-primary hover:text-primary",
-				className,
-			)}
-		>
-			{copied ? <CheckIcon className="size-3" /> : <CopyIcon className="size-3" />}
-			<span>{copied ? "Copied" : "Copy"}</span>
-		</Button>
+		<>
+			<Button
+				type="button"
+				variant="ghost"
+				size="xs"
+				onClick={() => copy(value)}
+				aria-label={label}
+				className={cn(
+					"gap-1 text-muted-foreground hover:bg-background/70 hover:text-foreground",
+					className,
+					{
+						"text-success hover:text-success": status === "copied",
+						"text-destructive hover:text-destructive": status === "failed",
+					},
+				)}
+			>
+				<CopyStatusIcon status={status} icon={CopyIcon} className="size-3" />
+				<span>{{ idle: "Copy", copied: "Copied", failed: "Failed" }[status]}</span>
+			</Button>
+			<span role="status" className="sr-only">
+				{announcement}
+			</span>
+		</>
 	)
 }
 

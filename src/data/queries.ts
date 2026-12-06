@@ -10,6 +10,8 @@ export interface MdxMetaQueryData {
 	timeToRead: number
 	lastModified: number
 	lastModifiedFormatted: string
+	/** Relative time computed on the server, e.g. "3 weeks ago" */
+	lastModifiedRelative: string
 }
 
 export interface MdxComponentQueryData {

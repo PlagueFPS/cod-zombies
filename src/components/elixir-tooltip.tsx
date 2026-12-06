@@ -6,7 +6,7 @@ import IconImage from "@/components/icon-image"
 import { HoverCard, HoverCardContent, HoverCardTrigger } from "@/components/ui/hover-card"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 import { type Elixir, type ElixirKey, type ElixirRarity, getElixirByKey } from "@/data/elixirs"
-import { useIsMobile } from "@/hooks/use-mobile"
+import { useCanHover } from "@/hooks/use-mobile"
 import { classTable } from "@/lib/class-table"
 
 interface ElixirTooltipProps {
@@ -14,7 +14,7 @@ interface ElixirTooltipProps {
 }
 
 export default function ElixirTooltip({ elixirKey }: ElixirTooltipProps) {
-	const isMobile = useIsMobile(640)
+	const canHover = useCanHover()
 	const elixir = getElixirByKey(elixirKey)
 
 	if (Option.isNone(elixir)) {
@@ -23,7 +23,7 @@ export default function ElixirTooltip({ elixirKey }: ElixirTooltipProps) {
 		return "[MISSING_ELIXIR]"
 	}
 
-	if (!isMobile)
+	if (canHover)
 		return (
 			<HoverCard>
 				<HoverCardTrigger className="group relative inline-flex cursor-default items-baseline justify-center align-baseline">

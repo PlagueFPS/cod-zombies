@@ -63,7 +63,8 @@ export function Shortcut({
 	const kbdClassName = cn(shortcutVariants({ variant, size }), className)
 
 	return (
-		<KbdGroup>
+		// Touch screens have no keyboard to press these on.
+		<KbdGroup className="pointer-coarse:hidden">
 			{Predicate.isNotNullish(shortcut) && Predicate.isTruthy(shortcut) ? (
 				<Kbd className={kbdClassName}>{formatForDisplay(shortcut, { useSymbols })}</Kbd>
 			) : (

@@ -190,7 +190,7 @@ function ZombieInfo() {
 
 	return (
 		<article className="relative container mx-auto px-3 py-4 sm:px-4 sm:py-6">
-			<div className="absolute -top-5 left-2 z-30 flex w-full justify-center pl-4 xl:left-5 xl:pl-0">
+			<div className="absolute inset-x-0 -top-5 z-30 flex justify-center px-6 xl:px-5">
 				<Breadcrumbs
 					links={[
 						{ title: "Bestiary", href: "/bestiary" },
@@ -216,6 +216,7 @@ function ZombieInfo() {
 						<LastUpdatedDisplay
 							lastModified={meta.lastModified}
 							lastModifiedFormatted={meta.lastModifiedFormatted}
+							lastModifiedRelative={meta.lastModifiedRelative}
 							className="text-xs text-foreground/60 sm:text-sm"
 						/>
 						<ShareButton url={shareUrl} className="text-foreground/60" />
@@ -482,7 +483,7 @@ function PrevOrNextZombieCard({ zombie, prev }: PrevOrNextZombieCardProps) {
 			to="/bestiary/$zombieId"
 			params={{ zombieId: zombie.id }}
 			className={cn(
-				"group w-full max-w-sm overflow-hidden rounded-lg border-2 shadow-sm transition-transform will-change-transform hover:-translate-y-2 hover:outline-2 hover:outline-primary focus-visible:-translate-y-2 focus-visible:outline-2 focus-visible:outline-primary xl:max-w-full dark:shadow-none",
+				"group w-full max-w-sm overflow-hidden rounded-lg border-2 shadow-sm transition-transform duration-200 ease-out hover:outline-2 hover:outline-primary focus-visible:outline-2 focus-visible:outline-primary motion-reduce:transition-none xl:max-w-full dark:shadow-none pointer-coarse:active:scale-[0.98] motion-safe:pointer-fine:hover:-translate-y-1",
 				{
 					"pointer-events-none opacity-50": isComingSoon,
 				},
@@ -517,7 +518,7 @@ function PrevOrNextZombieCard({ zombie, prev }: PrevOrNextZombieCardProps) {
 				<div className="relative z-20 flex h-full w-full flex-col justify-center gap-2 px-4 pt-4 xl:pt-6">
 					<h3
 						className={cn(
-							"text-xl font-semibold transition-colors will-change-transform group-hover:text-primary group-focus-visible:text-primary",
+							"text-xl font-semibold transition-colors group-hover:text-primary group-focus-visible:text-primary",
 							{
 								truncate: zombie.title.length > 20,
 							},

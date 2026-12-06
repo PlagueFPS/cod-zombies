@@ -7,14 +7,23 @@ import { Separator } from "@/components/ui/separator"
 import XSVG from "@/components/x-svg"
 
 export function Socials({
+	leading,
 	children,
 	className,
 }: {
+	/** Rendered before the links, followed by a divider. */
+	leading?: React.ReactNode
 	children?: React.ReactNode
 	className?: string
 }) {
 	return (
 		<div className={cn("flex items-center gap-3 text-muted-foreground", className)}>
+			{leading && (
+				<>
+					{leading}
+					<Separator orientation="vertical" className="min-h-5" />
+				</>
+			)}
 			<ExternalLink
 				href="https://x.com/CodZombiesGuide"
 				title="Twitter"

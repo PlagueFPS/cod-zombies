@@ -20,6 +20,7 @@ import { Route as SideQuestsRouteImport } from './routes/side-quests'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as BestiaryIndexRouteImport } from './routes/bestiary.index'
 import { Route as BestiaryZombieIdRouteImport } from './routes/bestiary.$zombieId'
+import { Route as DevBreakUiRouteImport } from './routes/dev.break-ui'
 import { Route as MainQuestsIndexRouteImport } from './routes/main-quests.index'
 import { Route as MapsIndexRouteImport } from './routes/maps.index'
 import { Route as MapsMapIdRouteImport } from './routes/maps.$mapId'
@@ -91,6 +92,11 @@ const BestiaryZombieIdRoute = BestiaryZombieIdRouteImport.update({
   id: '/$zombieId',
   path: '/$zombieId',
   getParentRoute: () => BestiaryRoute,
+} as any)
+const DevBreakUiRoute = DevBreakUiRouteImport.update({
+  id: '/dev/break-ui',
+  path: '/dev/break-ui',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const MainQuestsIndexRoute = MainQuestsIndexRouteImport.update({
   id: '/',
@@ -191,6 +197,7 @@ export interface FileRoutesByFullPath {
   '/side-quests': typeof SideQuestsRouteWithChildren
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/bestiary/$zombieId': typeof BestiaryZombieIdRoute
+  '/dev/break-ui': typeof DevBreakUiRoute
   '/maps/$mapId': typeof MapsMapIdRoute
   '/newsletter/unsubscribe': typeof NewsletterUnsubscribeRouteWithChildren
   '/bestiary/': typeof BestiaryIndexRoute
@@ -215,6 +222,7 @@ export interface FileRoutesByTo {
   '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/bestiary/$zombieId': typeof BestiaryZombieIdRoute
+  '/dev/break-ui': typeof DevBreakUiRoute
   '/maps/$mapId': typeof MapsMapIdRoute
   '/bestiary': typeof BestiaryIndexRoute
   '/main-quests': typeof MainQuestsIndexRoute
@@ -244,6 +252,7 @@ export interface FileRoutesById {
   '/side-quests': typeof SideQuestsRouteWithChildren
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/bestiary/$zombieId': typeof BestiaryZombieIdRoute
+  '/dev/break-ui': typeof DevBreakUiRoute
   '/maps/$mapId': typeof MapsMapIdRoute
   '/newsletter/unsubscribe': typeof NewsletterUnsubscribeRouteWithChildren
   '/bestiary/': typeof BestiaryIndexRoute
@@ -275,6 +284,7 @@ export interface FileRouteTypes {
     | '/side-quests'
     | '/sitemap.xml'
     | '/bestiary/$zombieId'
+    | '/dev/break-ui'
     | '/maps/$mapId'
     | '/newsletter/unsubscribe'
     | '/bestiary/'
@@ -299,6 +309,7 @@ export interface FileRouteTypes {
     | '/robots.txt'
     | '/sitemap.xml'
     | '/bestiary/$zombieId'
+    | '/dev/break-ui'
     | '/maps/$mapId'
     | '/bestiary'
     | '/main-quests'
@@ -327,6 +338,7 @@ export interface FileRouteTypes {
     | '/side-quests'
     | '/sitemap.xml'
     | '/bestiary/$zombieId'
+    | '/dev/break-ui'
     | '/maps/$mapId'
     | '/newsletter/unsubscribe'
     | '/bestiary/'
@@ -356,6 +368,7 @@ export interface RootRouteChildren {
   RobotsDottxtRoute: typeof RobotsDottxtRoute
   SideQuestsRoute: typeof SideQuestsRouteWithChildren
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
+  DevBreakUiRoute: typeof DevBreakUiRoute
   NewsletterUnsubscribeRoute: typeof NewsletterUnsubscribeRouteWithChildren
   ApiNewsletterSubscribeRoute: typeof ApiNewsletterSubscribeRoute
   ApiNewsletterUnsubscribeRoute: typeof ApiNewsletterUnsubscribeRoute
@@ -441,6 +454,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/bestiary/$zombieId'
       preLoaderRoute: typeof BestiaryZombieIdRouteImport
       parentRoute: typeof BestiaryRoute
+    }
+    '/dev/break-ui': {
+      id: '/dev/break-ui'
+      path: '/dev/break-ui'
+      fullPath: '/dev/break-ui'
+      preLoaderRoute: typeof DevBreakUiRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/main-quests/': {
       id: '/main-quests/'
@@ -651,6 +671,7 @@ const rootRouteChildren: RootRouteChildren = {
   RobotsDottxtRoute: RobotsDottxtRoute,
   SideQuestsRoute: SideQuestsRouteWithChildren,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
+  DevBreakUiRoute: DevBreakUiRoute,
   NewsletterUnsubscribeRoute: NewsletterUnsubscribeRouteWithChildren,
   ApiNewsletterSubscribeRoute: ApiNewsletterSubscribeRoute,
   ApiNewsletterUnsubscribeRoute: ApiNewsletterUnsubscribeRoute,

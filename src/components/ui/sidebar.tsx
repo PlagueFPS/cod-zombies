@@ -86,12 +86,20 @@ function SidebarProvider({
 		[setOpenProp, open],
 	)
 
-	const toggleSidebar = React.useCallback(
-		() => (isMobile ? setOpenMobile(open => !open) : setOpen(open => !open)),
-		[isMobile, setOpen, setOpenMobile],
-	)
+	// A keyboard toggle snaps; only a click slides the sidebar.
+	const [instant, setInstant] = React.useState(false)
 
-	useHotkey("Mod+B", () => toggleSidebar())
+	const toggleSidebar = React.useCallback(() => {
+		setInstant(false)
+
+		if (isMobile) setOpenMobile(open => !open)
+		else setOpen(open => !open)
+	}, [isMobile, setOpen, setOpenMobile])
+
+	useHotkey("Mod+B", () => {
+		toggleSidebar()
+		setInstant(true)
+	})
 
 	const state = open ? "expanded" : "collapsed"
 
@@ -112,6 +120,7 @@ function SidebarProvider({
 		<SidebarContext.Provider value={contextValue}>
 			<div
 				data-slot="sidebar-wrapper"
+				data-instant={instant || undefined}
 				style={
 					// SAFETY: CSS custom properties are valid inline style keys omitted from React.CSSProperties.
 					{
@@ -201,7 +210,7 @@ function Sidebar({
 			<div
 				data-slot="sidebar-gap"
 				className={cn(
-					"relative w-(--sidebar-width) bg-transparent transition-[width] duration-200 ease-linear",
+					"relative w-(--sidebar-width) bg-transparent transition-[width] duration-200 ease-out group-data-instant/sidebar-wrapper:transition-none motion-reduce:transition-none",
 					"group-data-[collapsible=offcanvas]:w-0",
 					"group-data-[side=right]:rotate-180",
 					variant === "floating" || variant === "inset"
@@ -213,7 +222,7 @@ function Sidebar({
 				data-slot="sidebar-container"
 				data-side={side}
 				className={cn(
-					"fixed inset-y-0 z-10 hidden h-svh w-(--sidebar-width) transition-[left,right,width] duration-200 ease-linear data-[side=left]:left-0 data-[side=left]:group-data-[collapsible=offcanvas]:left-[calc(var(--sidebar-width)*-1)] data-[side=right]:right-0 data-[side=right]:group-data-[collapsible=offcanvas]:right-[calc(var(--sidebar-width)*-1)] md:flex",
+					"fixed inset-y-0 z-10 hidden h-svh w-(--sidebar-width) transition-[translate,width] duration-200 ease-out group-data-instant/sidebar-wrapper:transition-none data-[side=left]:left-0 data-[side=left]:group-data-[collapsible=offcanvas]:-translate-x-full data-[side=right]:right-0 data-[side=right]:group-data-[collapsible=offcanvas]:translate-x-full motion-reduce:transition-none md:flex",
 					variant === "floating" || variant === "inset"
 						? "p-2 group-data-[collapsible=icon]:w-[calc(var(--sidebar-width-icon)+(--spacing(4))+2px)]"
 						: "group-data-[collapsible=icon]:w-(--sidebar-width-icon) group-data-[side=left]:border-r group-data-[side=right]:border-l",

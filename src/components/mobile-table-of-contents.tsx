@@ -31,14 +31,17 @@ export function MobileTableOfContents({
 	}
 
 	return (
-		<div className="sticky top-16 z-50 block w-full bg-background/90 backdrop-blur-xs supports-backdrop-filter:backdrop-blur-xs xl:hidden">
+		<div className="sticky top-16 z-50 w-full bg-background/90 backdrop-blur-xs xl:hidden">
 			<Collapsible open={open} onOpenChange={setOpen}>
 				<CollapsibleTrigger className="w-full">
 					<div className="relative flex w-full flex-col items-center p-3">
 						<div className="flex w-full items-center gap-1 overflow-hidden">
 							<h3 className="truncate font-bold">{currentHeading?.text || "Introduction"}</h3>
 							<ChevronDown
-								className={cn("ml-auto size-5 shrink-0 transition-all", { "rotate-180": open })}
+								className={cn(
+									"ml-auto size-5 shrink-0 transition-transform duration-200 ease-out motion-reduce:transition-none",
+									{ "rotate-180": open },
+								)}
 							/>
 						</div>
 						<Progress

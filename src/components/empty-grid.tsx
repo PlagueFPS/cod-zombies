@@ -1,6 +1,15 @@
+import { Link, useRouterState } from "@tanstack/react-router"
 import { Match, String as Str } from "effect"
 import { BookIcon, BrainIcon, MapIcon, StoneIcon } from "lucide-react"
-import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty"
+import { Button } from "@/components/ui/button"
+import {
+	Empty,
+	EmptyContent,
+	EmptyDescription,
+	EmptyHeader,
+	EmptyMedia,
+	EmptyTitle,
+} from "@/components/ui/empty"
 
 interface EmptyGridProps {
 	type: "Quest" | "Zombie" | "Relic" | "Map"
@@ -10,6 +19,8 @@ interface EmptyGridProps {
 }
 
 export function EmptyGrid({ type, title, description, className }: EmptyGridProps) {
+	const hasFilters = useRouterState({ select: s => Str.isNonEmpty(s.location.searchStr) })
+
 	return (
 		<Empty className={className}>
 			<EmptyHeader>
@@ -25,9 +36,22 @@ export function EmptyGrid({ type, title, description, className }: EmptyGridProp
 				<EmptyTitle>{title || `No ${type}s Found`}</EmptyTitle>
 				<EmptyDescription>
 					{description ||
-						`No ${Str.toLowerCase(type)}s match the selected filters. Reset the filters or select different filters.`}
+						`No ${Str.toLowerCase(type)}s match the selected filters. Clear the filters or try different ones.`}
 				</EmptyDescription>
 			</EmptyHeader>
+			{hasFilters ? (
+				<EmptyContent>
+					{/* Same page with no search params: clears every filter, sort and page at once. */}
+					<Button
+						variant="outline"
+						size="sm"
+						nativeButton={false}
+						render={<Link to="." search={{}} />}
+					>
+						Clear filters
+					</Button>
+				</EmptyContent>
+			) : null}
 		</Empty>
 	)
 }

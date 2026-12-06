@@ -6,6 +6,15 @@ export const SITE_TITLE = "Call of Duty: Zombies Guides"
 export const SITE_DESCRIPTION =
 	"Detailed Main/Side Quest and Cursed Relic step-by-step guides, Interactive Maps, a complete Bestiary, and more."
 
+/** Status bar and browser chrome colors; each matches `--background` for its theme. */
+export const THEME_COLORS = { light: "#ffffff", dark: "#0a0a0a" } as const
+
+/**
+ * A chosen light or dark theme adds this unconditional `theme-color` meta first in `<head>`, where it
+ * wins over the per-scheme pair. It lives outside React so hydration never sees a changed attribute.
+ */
+export const THEME_COLOR_OVERRIDE_ID = "theme-color-override"
+
 /** Canonical public origin for absolute URLs (Open Graph, sitemap, emails). */
 export const SITE_ORIGIN = "https://www.codzombiesguides.com"
 

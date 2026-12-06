@@ -16,6 +16,7 @@ describe("getLastModified", () => {
 		expect(result).toStrictEqual({
 			lastModified: mockDate.getTime(),
 			lastModifiedFormatted: mockDate.toLocaleDateString(undefined, DATE_OPTIONS),
+			lastModifiedRelative: "1 minute ago",
 		})
 	})
 })

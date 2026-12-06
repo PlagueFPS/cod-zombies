@@ -8,14 +8,22 @@ import {
 	Scripts,
 	ScriptOnce,
 	createRootRouteWithContext,
+	useMatches,
 } from "@tanstack/react-router"
 import { TanStackRouterDevtoolsPanel } from "@tanstack/react-router-devtools"
-import { Predicate } from "effect"
+import { cn } from "cn"
+import { Array as Arr, Predicate } from "effect"
 import { lazy, Suspense } from "react"
 import { Footer } from "@/components/footer"
 import { Header } from "@/components/header"
 import { Toaster } from "@/components/ui/sonner"
-import { IN_DEVELOPMENT, SITE_DESCRIPTION, SITE_TITLE } from "@/utils/constants"
+import {
+	IN_DEVELOPMENT,
+	SITE_DESCRIPTION,
+	SITE_TITLE,
+	THEME_COLOR_OVERRIDE_ID,
+	THEME_COLORS,
+} from "@/utils/constants"
 import appCss from "@/globals.css?url"
 
 /** Dev-only: dynamic import so `react-scan` is omitted from production bundles. */
@@ -31,9 +39,11 @@ export const Route = createRootRouteWithContext<RouterContext>()({
 	head: ({ loaderData }) => ({
 		meta: [
 			{ charSet: "utf-8" },
-			{ name: "viewport", content: "width=device-width, initial-scale=1.0" },
-			{ name: "theme-color", content: "#ffffff", media: "(prefers-color-scheme: light)" },
-			{ name: "theme-color", content: "#09090b", media: "(prefers-color-scheme: dark)" },
+			{
+				name: "viewport",
+				content: "width=device-width, initial-scale=1.0, interactive-widget=resizes-content",
+			},
+			{ name: "color-scheme", content: "light dark" },
 			{ title: SITE_TITLE },
 			{ name: "description", content: SITE_DESCRIPTION },
 			{ name: "creator", content: "Angel Pichardo" },
@@ -85,23 +95,53 @@ const themeScript = `
       const isDark = theme === 'dark' ||
         (theme === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
       document.documentElement.classList.toggle('dark', isDark);
+      if (theme !== 'system') {
+        var m = document.createElement('meta');
+        m.id = '${THEME_COLOR_OVERRIDE_ID}';
+        m.name = 'theme-color';
+        m.content = isDark ? '${THEME_COLORS.dark}' : '${THEME_COLORS.light}';
+        document.head.prepend(m);
+      }
     } catch (e) {}
   })();
 `
 
 function RootLayout() {
+	// A canvas route fills the screen under the header. A not-found or error page under it
+	// renders as a normal page, so it keeps the footer. Check `error` as well as `status`:
+	// while hydrating, a not-found match is still "pending" but already carries its error,
+	// and the client must agree with the server's HTML.
+	const isCanvas = useMatches({
+		select: matches =>
+			Arr.some(
+				matches,
+				match =>
+					match.staticData.canvas === true &&
+					Predicate.isNullish(match.error) &&
+					match.status !== "notFound" &&
+					match.status !== "error",
+			),
+	})
+
 	return (
 		<html lang="en" suppressHydrationWarning>
 			<head>
 				<HeadContent />
+				{/* Outside `head()`: the router keeps one meta per name, which dropped the light tag. */}
+				<meta
+					name="theme-color"
+					content={THEME_COLORS.light}
+					media="(prefers-color-scheme: light)"
+				/>
+				<meta name="theme-color" content={THEME_COLORS.dark} media="(prefers-color-scheme: dark)" />
 				<ScriptOnce>{themeScript}</ScriptOnce>
 			</head>
-			<body className="flex min-h-screen flex-col">
+			<body className={cn("flex min-h-svh flex-col", { "h-svh": isCanvas })}>
 				<Header />
-				<main className="mt-10 mb-4 grow">
+				<main className={cn("grow", isCanvas ? "relative min-h-0" : "mt-10 mb-4")}>
 					<Outlet />
 				</main>
-				<Footer />
+				{!isCanvas && <Footer />}
 				<Toaster richColors position="top-center" closeButton />
 				<Scripts />
 				{IN_DEVELOPMENT && (

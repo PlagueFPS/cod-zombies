@@ -10,7 +10,7 @@ export function ExternalLink({
 			{...props}
 			target="_blank"
 			rel="noopener noreferrer"
-			className={cn("text-primary transition-all hover:underline", className)}
+			className={cn("text-primary hover:underline", className)}
 		>
 			{children}
 		</a>

@@ -173,7 +173,7 @@ function SideQuestGuide() {
 								</div>
 							</div>
 						</div>
-						<div className="relative mt-8 mb-4 flex w-full max-w-7xl flex-col justify-center gap-2 border-b-2 px-4 md:mt-16 md:gap-4 md:px-8 md:pb-6">
+						<div className="relative mt-8 mb-10 flex w-full max-w-7xl flex-col justify-center gap-2 border-b-2 px-4 md:mt-16 md:gap-4 md:px-8 md:pb-6">
 							<div className="flex w-full flex-col-reverse items-start justify-between gap-4 md:flex-row md:items-center md:gap-0">
 								<h2 className="text-gradient pb-2 text-3xl font-extrabold md:text-4xl lg:text-5xl dark:dark-text-gradient">
 									{quest.title}
@@ -184,13 +184,19 @@ function SideQuestGuide() {
 									<Badge tone="brand">{game.title}</Badge>
 								</div>
 							</div>
-							<div className="flex items-center justify-between text-sm text-muted-foreground">
-								<div className="flex w-full flex-col-reverse items-start justify-center gap-2 pb-6 md:flex-row md:items-center md:pb-0">
+							{/* Cards clamp this to three lines, so the guide shows it in full. */}
+							<p className="-mt-1 text-base text-pretty text-muted-foreground md:-mt-2 md:max-w-2xl">
+								{quest.description}
+							</p>
+							{/* Share sits beside the metadata: top right on mobile, end of the row on desktop. */}
+							<div className="mt-4 flex items-start justify-between gap-4 pb-6 text-sm text-muted-foreground md:mt-0 md:items-center md:pb-0">
+								<div className="flex flex-col items-start gap-2 md:flex-row md:items-center">
 									<div className="flex items-center gap-1">
 										<Calendar className="size-4" />
 										<LastUpdatedDisplay
 											lastModified={meta.lastModified}
 											lastModifiedFormatted={meta.lastModifiedFormatted}
+											lastModifiedRelative={meta.lastModifiedRelative}
 										/>
 									</div>
 									<span className="hidden md:inline">&bull;</span>
@@ -198,11 +204,8 @@ function SideQuestGuide() {
 										<Clock className="size-4" />
 										<span>{meta.timeToRead} min read</span>
 									</div>
-									<ShareButton
-										url={shareUrl}
-										className="w-fit text-muted-foreground md:mb-0 md:ml-auto"
-									/>
 								</div>
+								<ShareButton url={shareUrl} className="-my-1.5 w-fit md:my-0" />
 							</div>
 						</div>
 						<div
@@ -252,7 +255,7 @@ function PrevOrNextQuestCard({ quest, prev }: PrevOrNextCard) {
 				questId: quest.id,
 			}}
 			className={cn(
-				"group w-full max-w-sm overflow-hidden rounded-lg border-2 shadow-sm transition-transform will-change-transform hover:-translate-y-2 hover:outline-2 hover:outline-primary focus-visible:-translate-y-2 focus-visible:outline-2 focus-visible:outline-primary lg:max-w-xl dark:shadow-none",
+				"group w-full max-w-sm overflow-hidden rounded-lg border-2 shadow-sm transition-transform duration-200 ease-out hover:outline-2 hover:outline-primary focus-visible:outline-2 focus-visible:outline-primary motion-reduce:transition-none lg:max-w-xl dark:shadow-none pointer-coarse:active:scale-[0.98] motion-safe:pointer-fine:hover:-translate-y-1",
 				{
 					"pointer-events-none opacity-50": isComingSoon,
 				},
@@ -290,7 +293,7 @@ function PrevOrNextQuestCard({ quest, prev }: PrevOrNextCard) {
 				<div className="relative z-20 flex h-full w-full flex-col justify-center gap-2 px-4 pt-4 xl:pt-6">
 					<h3
 						className={cn(
-							"text-xl font-semibold transition-colors will-change-transform group-hover:text-primary group-focus-visible:text-primary",
+							"text-xl font-semibold transition-colors group-hover:text-primary group-focus-visible:text-primary",
 							{
 								truncate: quest.title.length > 20,
 							},

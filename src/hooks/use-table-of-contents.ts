@@ -1,6 +1,6 @@
 import type { Heading } from "@/components/table-of-contents"
 import { Array as Arr, Option, Predicate } from "effect"
-import { useEffect, useRef, useState } from "react"
+import { useEffect, useState } from "react"
 /**
  * @param `headings` - array of headings to observe
  * @param `articleId` - id of the parent wrapper of the headings
@@ -12,59 +12,52 @@ import { useEffect, useRef, useState } from "react"
 export const useTableOfContents = (headings: Heading[], articleId: string) => {
 	const [activeHeading, setActiveHeading] = useState("")
 	const [progress, setProgress] = useState(0)
-	const articleRef = useRef<HTMLElement | null>(null)
 
 	const currentHeading = Option.getOrUndefined(
 		Arr.findFirst(headings, heading => heading.id === activeHeading),
 	)
 
 	useEffect(() => {
-		articleRef.current = document.getElementById(articleId)
-	}, [articleId])
+		// The active heading is the last one above this line. Recomputed on every scroll frame, so
+		// scrolling up and anchor jumps that skip sections can't leave a stale heading behind.
+		const article = document.getElementById(articleId)
+		let frame = 0
 
-	useEffect(() => {
-		const handleScroll = () => {
-			if (!(Predicate.isNotNullish(articleRef.current) && Predicate.isTruthy(articleRef.current)))
-				return
+		const update = () => {
+			frame = 0
+			const line = window.innerHeight * 0.25
 
-			const totalHeight = articleRef.current.scrollHeight - window.innerHeight
-			const scrollPosition = window.scrollY
-			const currentProgress = Math.max(Math.round((scrollPosition / totalHeight) * 100), 0)
-			const progress = Math.min(currentProgress, 100)
+			const active = Arr.reduce(headings, "", (current, heading) => {
+				const element = document.getElementById(heading.id)
 
-			setProgress(progress)
-		}
-
-		window.addEventListener("scroll", handleScroll)
-
-		return () => window.removeEventListener("scroll", handleScroll)
-	}, [])
-
-	useEffect(() => {
-		const handleIntersection = (entries: IntersectionObserverEntry[]) => {
-			Arr.forEach(entries, entry => {
-				if (entry.isIntersecting) {
-					setActiveHeading(entry.target.id)
-				}
+				return Predicate.isNotNull(element) && element.getBoundingClientRect().top <= line
+					? heading.id
+					: current
 			})
+
+			setActiveHeading(active)
+
+			if (Predicate.isNull(article)) return
+
+			const totalHeight = article.scrollHeight - window.innerHeight
+
+			setProgress(Math.min(Math.max(Math.round((window.scrollY / totalHeight) * 100), 0), 100))
 		}
 
-		const observer = new IntersectionObserver(handleIntersection, {
-			root: null,
-			rootMargin: "0px 0px -75% 0px",
-			threshold: 0.75,
-		})
+		const schedule = () => {
+			if (frame === 0) frame = requestAnimationFrame(update)
+		}
 
-		Arr.forEach(headings, heading => {
-			const element = document.getElementById(heading.id)
+		update()
+		window.addEventListener("scroll", schedule, { passive: true })
+		window.addEventListener("resize", schedule)
 
-			if (Predicate.isNotNullish(element) && Predicate.isTruthy(element)) {
-				observer.observe(element)
-			}
-		})
-
-		return () => observer.disconnect()
-	}, [headings])
+		return () => {
+			cancelAnimationFrame(frame)
+			window.removeEventListener("scroll", schedule)
+			window.removeEventListener("resize", schedule)
+		}
+	}, [headings, articleId])
 
 	return { activeHeading, currentHeading, progress }
 }

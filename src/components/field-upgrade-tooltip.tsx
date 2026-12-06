@@ -12,7 +12,7 @@ import {
 	type FieldUpgradeKey,
 	getFieldUpgradeByKey,
 } from "@/data/field-upgrades"
-import { useIsMobile } from "@/hooks/use-mobile"
+import { useCanHover } from "@/hooks/use-mobile"
 
 interface FieldUpgradeTooltipProps {
 	fieldUpgradeKey: RegistryKeyInput<FieldUpgradeKey>
@@ -20,7 +20,7 @@ interface FieldUpgradeTooltipProps {
 }
 
 export default function FieldUpgradeTooltip({ fieldUpgradeKey, game }: FieldUpgradeTooltipProps) {
-	const isMobile = useIsMobile(640)
+	const canHover = useCanHover()
 	const fieldUpgrade = getFieldUpgradeByKey(fieldUpgradeKey, game)
 
 	if (Option.isNone(fieldUpgrade)) {
@@ -29,14 +29,14 @@ export default function FieldUpgradeTooltip({ fieldUpgradeKey, game }: FieldUpgr
 		return "[MISSING_FIELD_UPGRADE]"
 	}
 
-	if (!isMobile)
+	if (canHover)
 		return (
 			<HoverCard>
 				<HoverCardTrigger className="group relative inline-flex cursor-default items-baseline justify-center gap-1 align-baseline">
 					<IconImage
 						featuredImage={fieldUpgrade.value.image}
 						alt={`${fieldUpgrade.value.title} Image`}
-						width={64}
+						width={24}
 						height={24}
 						sizes="64px"
 						className="my-auto h-[1.35em] w-auto"
@@ -57,7 +57,7 @@ export default function FieldUpgradeTooltip({ fieldUpgradeKey, game }: FieldUpgr
 				<IconImage
 					featuredImage={fieldUpgrade.value.image}
 					alt={`${fieldUpgrade.value.title} Image`}
-					width={64}
+					width={24}
 					height={24}
 					sizes="64px"
 					className="my-auto h-[1.35em] w-auto"
@@ -100,7 +100,7 @@ const FieldUpgradeTooltipContent = ({
 				<IconImage
 					featuredImage={fieldUpgrade.image}
 					alt={`${fieldUpgrade.title} Image`}
-					width={64}
+					width={80}
 					height={80}
 					sizes="64px"
 					className="relative z-10 h-20 w-auto p-2"

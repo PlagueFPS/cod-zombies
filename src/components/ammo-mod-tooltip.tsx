@@ -8,7 +8,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { Separator } from "@/components/ui/separator"
 import { type AmmoMod, type AmmoModKey, getAmmoModByKey } from "@/data/ammo-mods"
 import { type Augment, getAugmentByKey } from "@/data/augments"
-import { useIsMobile } from "@/hooks/use-mobile"
+import { useCanHover } from "@/hooks/use-mobile"
 
 interface AmmoModTooltipProps {
 	ammoModKey: RegistryKeyInput<AmmoModKey>
@@ -16,7 +16,7 @@ interface AmmoModTooltipProps {
 }
 
 export default function AmmoModTooltip({ ammoModKey, game }: AmmoModTooltipProps) {
-	const isMobile = useIsMobile(640)
+	const canHover = useCanHover()
 	const ammoMod = getAmmoModByKey(ammoModKey, game)
 
 	if (Option.isNone(ammoMod)) {
@@ -25,7 +25,7 @@ export default function AmmoModTooltip({ ammoModKey, game }: AmmoModTooltipProps
 		return "[MISSING_AMMO_MOD]"
 	}
 
-	if (!isMobile)
+	if (canHover)
 		return (
 			<HoverCard>
 				<HoverCardTrigger className="group relative cursor-default">

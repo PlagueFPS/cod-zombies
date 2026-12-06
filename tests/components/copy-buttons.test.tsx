@@ -20,8 +20,10 @@ describe("copy buttons", () => {
 	let root: Root
 
 	beforeEach(() => {
-		// Below 640px the weapon build opens on click.
-		window.innerWidth = 400
+		// A touch screen (no hover) gets the tap-to-open popover.
+		vi.stubGlobal("matchMedia", (media: string) =>
+			Object.assign(new EventTarget(), { matches: false, media, onchange: null }),
+		)
 		vi.spyOn(toast, "success")
 		vi.spyOn(toast, "error")
 		container = document.createElement("div")
@@ -38,13 +40,17 @@ describe("copy buttons", () => {
 
 	const render = (ui: ReactNode) => act(async () => root.render(ui))
 
+	const buttonText = () => container.querySelector("button")?.textContent
+
 	test.each(failures)("solver button reports failure when %s", async (_, clipboard) => {
 		setClipboard(clipboard)
 		await render(<CopyCodeButton value="123" />)
 		await click("Copy code")
 
-		expect(container.textContent).toBe("Copy")
-		expect(toast.error).toHaveBeenCalledOnce()
+		// The button shows the result itself; no toast.
+		expect(buttonText()).toBe("Failed")
+		expect(container.querySelector('[role="status"]')?.textContent).toBe("Couldn't copy")
+		expect(toast.error).not.toHaveBeenCalled()
 	})
 
 	test("solver button shows Copied after a successful write", async () => {
@@ -54,7 +60,8 @@ describe("copy buttons", () => {
 		await click("Copy code")
 
 		expect(writeText).toHaveBeenCalledWith("123")
-		expect(container.textContent).toBe("Copied")
+		expect(buttonText()).toBe("Copied")
+		expect(container.querySelector('[role="status"]')?.textContent).toBe("Copied")
 		expect(toast.error).not.toHaveBeenCalled()
 	})
 
@@ -62,10 +69,12 @@ describe("copy buttons", () => {
 		setClipboard(clipboard)
 		await render(<WeaponBuildTooltip weaponBuildKey="ds20-mirage" />)
 		await act(async () => container.querySelector("button")?.click())
-		await click("Copy to clipboard")
+		await click("Copy build code")
 
+		// The button shows the result itself; no toast.
+		expect(statusText()).toBe("Couldn't copy the build code")
 		expect(toast.success).not.toHaveBeenCalled()
-		expect(toast.error).toHaveBeenCalledOnce()
+		expect(toast.error).not.toHaveBeenCalled()
 	})
 
 	test("weapon build confirms a successful write", async () => {
@@ -73,16 +82,23 @@ describe("copy buttons", () => {
 		setClipboard({ writeText })
 		await render(<WeaponBuildTooltip weaponBuildKey="ds20-mirage" />)
 		await act(async () => container.querySelector("button")?.click())
-		await click("Copy to clipboard")
+		await click("Copy build code")
 
 		expect(writeText).toHaveBeenCalledWith("A05-AV3ET-NQL93-1")
-		expect(toast.success).toHaveBeenCalledOnce()
+		expect(statusText()).toBe("Build code copied")
+		expect(toast.success).not.toHaveBeenCalled()
 		expect(toast.error).not.toHaveBeenCalled()
 	})
 })
 
 function setClipboard(clipboard: ClipboardWriter | undefined) {
 	Object.defineProperty(navigator, "clipboard", { value: clipboard, configurable: true })
+}
+
+function statusText() {
+	return document.body.querySelector(
+		'[data-slot="hover-card-content"] [role="status"], [data-slot="popover-content"] [role="status"]',
+	)?.textContent
 }
 
 async function click(label: string) {

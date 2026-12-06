@@ -25,7 +25,7 @@ export function QuestPageLoader({ mainQuest, links }: IQuestPageLoader) {
 								</div>
 							</div>
 
-							<div className="relative z-20 mx-auto mt-8 mb-4 flex max-w-7xl flex-col justify-center gap-2 border-b-2 px-4 md:mt-16 md:gap-4 md:px-8 md:pb-6">
+							<div className="relative z-20 mx-auto mt-8 mb-10 flex max-w-7xl flex-col justify-center gap-2 border-b-2 px-4 md:mt-16 md:gap-4 md:px-8 md:pb-6">
 								<div className="flex w-full flex-col-reverse items-start justify-between gap-4 md:flex-row md:items-center md:gap-0">
 									<Skeleton className="h-6 w-1/3 pb-2 sm:h-7 md:h-9 lg:h-12" />
 									<div className="flex w-fit items-center justify-center gap-4">
@@ -35,8 +35,12 @@ export function QuestPageLoader({ mainQuest, links }: IQuestPageLoader) {
 										<Skeleton className="h-6 w-24 badge-brand" />
 									</div>
 								</div>
-								<div className="flex items-center justify-between">
-									<div className="flex flex-col-reverse items-start justify-center gap-2 pb-6 md:flex-row md:pb-0">
+								<div className="-mt-1 flex max-w-2xl flex-col gap-2 md:-mt-2">
+									<Skeleton className="h-5 w-full" />
+									<Skeleton className="h-5 w-2/3" />
+								</div>
+								<div className="mt-4 flex items-start justify-between gap-4 pb-6 md:mt-0 md:items-center md:pb-0">
+									<div className="flex flex-col items-start gap-2 md:flex-row md:items-center">
 										<div className="flex items-center gap-1 text-muted-foreground">
 											<Calendar className="size-4" />
 											<span>Updated:</span>
@@ -61,14 +65,14 @@ export function QuestPageLoader({ mainQuest, links }: IQuestPageLoader) {
 										size={"icon"}
 										disabled
 										aria-disabled
-										className="mb-2 ml-auto animate-pulse text-muted-foreground md:mb-0"
+										className="-my-1.5 animate-pulse text-muted-foreground md:my-0"
 									>
 										<span className="sr-only">Share</span>
 										<Share2 className="h-4 w-4" />
 									</Button>
 								</div>
 							</div>
-							<Skeleton className="mx-auto h-[150svh] w-full max-w-[80ch] dark:bg-accent/50" />
+							<Skeleton className="mx-auto h-[150svh] w-full max-w-212 dark:bg-accent/50" />
 						</div>
 					</div>
 					<TableOfContentsLoader />

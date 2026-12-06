@@ -61,7 +61,7 @@ export function RelicCard({ relic, priority, fetchPriority }: RelicCardProps) {
 			>
 				<Card
 					className={cn(
-						`relative h-full animate-fade-in cursor-pointer overflow-hidden shadow-xl transition-transform group-hover:scale-105 group-hover:outline-2 group-hover:outline-primary group-focus-visible:scale-105 group-focus-visible:outline-2 group-focus-visible:outline-primary dark:shadow-none`,
+						`relative h-full cursor-pointer overflow-hidden shadow-xl transition-transform duration-200 ease-out group-hover:outline-2 group-hover:outline-primary group-focus-visible:outline-2 group-focus-visible:outline-primary motion-reduce:transition-none dark:shadow-none pointer-coarse:group-active:scale-[0.98] motion-safe:pointer-fine:group-hover:scale-[1.02]`,
 						{ "opacity-75 dark:opacity-50": disabled },
 					)}
 				>
@@ -86,15 +86,13 @@ export function RelicCard({ relic, priority, fetchPriority }: RelicCardProps) {
 								}
 								fetchPriority={fetchPriority}
 								sizes="272px"
-								className="size-40 object-contain transition-transform group-hover:scale-110"
+								className="size-40 object-contain transition-transform duration-200 ease-out motion-safe:pointer-fine:group-hover:scale-105"
 							/>
 						</div>
 						<div className="space-y-3">
-							<CardTitle className="text-xl leading-tight transition-colors">
-								{relic.title}
-							</CardTitle>
+							<CardTitle className="text-xl leading-tight">{relic.title}</CardTitle>
 							<Separator className="opacity-50" />
-							<CardDescription className="leading-relaxed text-foreground/85">
+							<CardDescription className="line-clamp-3 leading-relaxed text-foreground/85">
 								{relic.description}
 							</CardDescription>
 						</div>

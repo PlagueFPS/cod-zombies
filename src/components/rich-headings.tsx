@@ -18,10 +18,10 @@ function HeadingLink({
 	return (
 		<CustomLink
 			{...omitUndefined({ hash: id })}
-			className="group flex w-fit items-center justify-center gap-4 no-underline transition-all hover:text-primary"
+			className="group flex w-fit items-center justify-center gap-4 no-underline transition-colors hover:text-primary"
 		>
 			<span>{children}</span>
-			<span className="hidden shrink-0 text-primary transition-all group-hover:block">
+			<span className="hidden shrink-0 text-primary group-hover:block">
 				<LinkSVG className={iconClassName} />
 			</span>
 		</CustomLink>

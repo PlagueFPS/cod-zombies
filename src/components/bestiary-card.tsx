@@ -53,7 +53,7 @@ export function BestiaryCard({ zombie, priority, fetchPriority }: IBestiaryCard)
 			>
 				<Card
 					className={cn(
-						`relative h-full animate-fade-in cursor-pointer overflow-hidden shadow-xl transition-transform group-hover:scale-105 group-hover:outline-2 group-hover:outline-primary group-focus-visible:scale-105 group-focus-visible:outline-2 group-focus-visible:outline-primary dark:shadow-none`,
+						`relative h-full cursor-pointer overflow-hidden shadow-xl transition-transform duration-200 ease-out group-hover:outline-2 group-hover:outline-primary group-focus-visible:outline-2 group-focus-visible:outline-primary motion-reduce:transition-none dark:shadow-none pointer-coarse:group-active:scale-[0.98] motion-safe:pointer-fine:group-hover:scale-[1.02]`,
 						{ "opacity-75 dark:opacity-50": applyClasses },
 					)}
 				>
@@ -88,7 +88,9 @@ export function BestiaryCard({ zombie, priority, fetchPriority }: IBestiaryCard)
 						<CardTitle className="text-xl group-hover:text-primary-gradient group-focus-visible:text-primary-gradient">
 							{zombie.title}
 						</CardTitle>
-						<CardDescription className="text-foreground/85">{zombie.description}</CardDescription>
+						<CardDescription className="line-clamp-3 shrink-0 text-foreground/85">
+							{zombie.description}
+						</CardDescription>
 					</CardHeader>
 				</Card>
 			</CustomLink>

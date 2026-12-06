@@ -10,6 +10,8 @@ export interface LastUpdatedDisplayProps {
 	lastModified: number
 	/** Preformatted calendar date from `getLastModified` (tooltip / title). */
 	lastModifiedFormatted: string
+	/** Relative time from the server; shown until the client recomputes it, so the text keeps its width. */
+	lastModifiedRelative: string
 	/** Visible prefix before the relative time (default "Updated"). */
 	label?: string
 	className?: string
@@ -18,10 +20,11 @@ export interface LastUpdatedDisplayProps {
 export function LastUpdatedDisplay({
 	lastModified,
 	lastModifiedFormatted,
+	lastModifiedRelative,
 	label = "Updated",
 	className,
 }: LastUpdatedDisplayProps) {
-	const [relative, setRelative] = useState<string | null>(null)
+	const [relative, setRelative] = useState(lastModifiedRelative)
 
 	const absoluteDate = Str.trim(lastModifiedFormatted)
 	const iso = dateFrom(lastModified).toISOString()
@@ -66,7 +69,7 @@ export function LastUpdatedDisplay({
 				<span className="flex items-center justify-center gap-1 whitespace-nowrap">
 					{label}:
 					<time dateTime={iso} className="tabular-nums">
-						{relative ?? absoluteDate}
+						{relative}
 					</time>
 				</span>
 			</TooltipTrigger>

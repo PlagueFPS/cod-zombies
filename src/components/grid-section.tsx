@@ -29,7 +29,6 @@ export function GridSection({
 						{
 							"text-xl": mobileTitleSize === "sm",
 							"text-2xl": mobileTitleSize === "md",
-							"text-3xl": mobileTitleSize === "lg",
 						},
 					)}
 				>
@@ -41,7 +40,7 @@ export function GridSection({
 						className="group inline-flex items-center gap-1 font-medium text-muted-foreground transition-colors hover:text-primary"
 					>
 						View All
-						<ArrowRightIcon className="size-4 transition-transform group-hover:translate-x-1" />
+						<ArrowRightIcon className="size-4 transition-transform duration-150 ease-out motion-safe:group-hover:translate-x-1" />
 					</CustomLink>
 				) : null}
 			</div>

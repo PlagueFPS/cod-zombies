@@ -127,8 +127,9 @@ function RelicGuide() {
 		<section className="mx-auto -mt-10 md:py-12 xl:mt-0">
 			<div className="flex w-full flex-col xl:flex-row-reverse">
 				<TableOfContents headings={meta.headings} className="m-0 -mt-10" />
-				<article className="mx-auto max-w-4xl space-y-8">
-					<header className="relative mt-16 space-y-6 border-b pb-8 text-center xl:mt-0">
+				{/* Wide enough for images to break out of the prose, like the guides. The header and links keep the narrower column. */}
+				<article className="mx-auto w-full max-w-6xl min-w-0 space-y-8">
+					<header className="relative mx-4 mt-16 max-w-4xl space-y-6 border-b pb-8 text-center lg:mx-auto xl:mt-0">
 						<div className="mx-auto size-64 rounded-lg bg-muted dark:bg-accent/30">
 							<FeaturedImage
 								featuredImage={relic.image}
@@ -168,16 +169,17 @@ function RelicGuide() {
 									<LastUpdatedDisplay
 										lastModified={meta.lastModified}
 										lastModifiedFormatted={meta.lastModifiedFormatted}
+										lastModifiedRelative={meta.lastModifiedRelative}
 									/>
 								</span>
-								<span className="inline">&bull;</span>
-								<span className="inline-flex items-center gap-1 text-sm text-muted-foreground">
+								<span>&bull;</span>
+								<span className="inline-flex items-center gap-1">
 									<Clock className="size-4" />
 									<span>{meta.timeToRead} min read</span>
 								</span>
 								<span className="hidden md:inline">&bull;</span>
 								<CompletionTimeDisplay timeRange={relic.estimatedTimeMins} />
-								<span className="inline">&bull;</span>
+								<span>&bull;</span>
 								<ShareButton url={`${serverUrl}/relics/${game.id}/${relic.id}`} className="w-fit" />
 							</div>
 						</div>
@@ -185,14 +187,14 @@ function RelicGuide() {
 
 					<div
 						id="body"
-						className={cn("typeset relative mx-auto w-full max-w-[80ch] px-4", richStyles.body)}
+						className={cn("typeset relative w-full px-4", richStyles.body, richStyles.guide)}
 					>
 						<RichBlockquote>
 							<b>Effect:</b> {relic.description}
 						</RichBlockquote>
 						<MdxContent Component={component.Component} />
 					</div>
-					<div className="mt-8 flex w-full items-center justify-evenly gap-4">
+					<div className="mx-auto mt-8 flex w-full max-w-4xl items-center justify-evenly gap-4 px-4">
 						{Predicate.isNotNullish(prev) && Predicate.isTruthy(prev) ? (
 							<PrevOrNextRelicCard relic={prev} prev />
 						) : null}
@@ -211,7 +213,7 @@ interface PrevOrNextRelicCardProps {
 	prev?: boolean
 }
 
-function PrevOrNextRelicCard({ relic, prev }: PrevOrNextRelicCardProps) {
+function PrevOrNextRelicCard({ relic, prev = false }: PrevOrNextRelicCardProps) {
 	// SAFETY: If we have a relic, we have a map for that relic
 	// similarily, if we have a map, we have a game for that map
 	const map = getMapByKey(relic.map).pipe(Option.getOrThrow)
@@ -221,21 +223,18 @@ function PrevOrNextRelicCard({ relic, prev }: PrevOrNextRelicCardProps) {
 		<CustomLink
 			to="/relics/$gameId/$relicId"
 			params={{ gameId: game.id, relicId: relic.id }}
-			className={cn(buttonVariants({ variant: "outline" }), "group w-fit hover:text-primary")}
+			className={cn(
+				buttonVariants({ variant: "outline" }),
+				"group w-fit gap-1 hover:text-primary focus-visible:text-primary",
+			)}
 		>
-			<span className="flex items-center justify-between transition-colors group-focus-visible:text-primary">
-				{Predicate.isNotNullish(prev) && Predicate.isTruthy(prev) ? (
-					<span className="inline-flex items-center justify-center gap-1">
-						<ChevronLeft className="transition-all group-hover:-translate-x-1 group-focus-visible:-translate-x-1" />
-						<span>{relic.title}</span>
-					</span>
-				) : (
-					<span className="inline-flex items-center justify-center gap-1">
-						<span className="ml-auto">{relic.title}</span>
-						<ChevronRight className="transition-all group-hover:translate-x-1 group-focus-visible:translate-x-1" />
-					</span>
-				)}
-			</span>
+			{prev && (
+				<ChevronLeft className="transition-transform duration-150 ease-out motion-safe:group-hover:-translate-x-1" />
+			)}
+			<span>{relic.title}</span>
+			{!prev && (
+				<ChevronRight className="transition-transform duration-150 ease-out motion-safe:group-hover:translate-x-1" />
+			)}
 		</CustomLink>
 	)
 }
@@ -275,7 +274,7 @@ function RelicPending() {
 								<span>Updated:</span>
 								<Skeleton className="h-5 w-32" />
 							</span>
-							<span className="inline">&bull;</span>
+							<span>&bull;</span>
 							<span className="inline-flex items-center gap-1 text-sm text-muted-foreground">
 								<Clock className="size-4" />
 								<Skeleton className="h-5 w-20" />
@@ -284,34 +283,18 @@ function RelicPending() {
 					</div>
 				</header>
 
-				<div className="relative mx-auto w-full max-w-[80ch] space-y-4 px-4">
+				<div className="relative mx-auto w-full max-w-176 space-y-4 px-4">
 					<Skeleton className="h-[50svh] w-full" />
 				</div>
 
 				<div className="mt-8 flex w-full items-center justify-evenly gap-4">
-					<Button variant="outline" disabled aria-disabled>
-						<div className="group w-fit">
-							<article className="flex h-full items-center">
-								<div className="mt-auto flex items-center justify-between">
-									<span className="inline-flex items-center justify-center gap-1">
-										<ChevronLeft className="size-4" />
-										<Skeleton className="h-5 w-24" />
-									</span>
-								</div>
-							</article>
-						</div>
+					<Button variant="outline" disabled aria-disabled className="gap-1">
+						<ChevronLeft className="size-4" />
+						<Skeleton className="h-5 w-24" />
 					</Button>
-					<Button variant="outline" disabled aria-disabled>
-						<div className="group w-fit">
-							<article className="flex h-full items-center">
-								<div className="mt-auto flex items-center justify-between">
-									<span className="inline-flex items-center justify-center gap-1">
-										<Skeleton className="h-5 w-24" />
-										<ChevronRight className="size-4" />
-									</span>
-								</div>
-							</article>
-						</div>
+					<Button variant="outline" disabled aria-disabled className="gap-1">
+						<Skeleton className="h-5 w-24" />
+						<ChevronRight className="size-4" />
 					</Button>
 				</div>
 			</article>
