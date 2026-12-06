@@ -114,8 +114,11 @@
 			text-decoration-line: underline;
 			text-decoration-color: color-mix(in oklab, currentColor 30%, transparent);
 		}
-		&:where(a:hover) {
-			text-decoration-color: currentColor;
+		/* Gated so a tapped link doesn't keep its hover underline on touch screens. */
+		@media (hover: hover) and (pointer: fine) {
+			&:where(a:hover) {
+				text-decoration-color: currentColor;
+			}
 		}
 		&:where(a:focus-visible) {
 			outline: 2px solid var(--color-ring, currentColor);

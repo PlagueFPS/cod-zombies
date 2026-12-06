@@ -23,47 +23,47 @@ export const useTableOfContents = (headings: Heading[], articleId: string) => {
 	}, [articleId])
 
 	useEffect(() => {
-		const handleScroll = () => {
-			if (!(Predicate.isNotNullish(articleRef.current) && Predicate.isTruthy(articleRef.current)))
-				return
+		// The active heading is the last one above this line. Recomputed on every scroll frame, so
+		// scrolling up and anchor jumps that skip sections can't leave a stale heading behind.
+		const activationLine = () => window.innerHeight * 0.25
+		let frame = 0
 
-			const totalHeight = articleRef.current.scrollHeight - window.innerHeight
-			const scrollPosition = window.scrollY
-			const currentProgress = Math.max(Math.round((scrollPosition / totalHeight) * 100), 0)
-			const progress = Math.min(currentProgress, 100)
+		const update = () => {
+			frame = 0
+			const line = activationLine()
 
-			setProgress(progress)
-		}
+			const active = Arr.reduce(headings, "", (current, heading) => {
+				const element = document.getElementById(heading.id)
 
-		window.addEventListener("scroll", handleScroll)
-
-		return () => window.removeEventListener("scroll", handleScroll)
-	}, [])
-
-	useEffect(() => {
-		const handleIntersection = (entries: IntersectionObserverEntry[]) => {
-			Arr.forEach(entries, entry => {
-				if (entry.isIntersecting) {
-					setActiveHeading(entry.target.id)
-				}
+				return Predicate.isNotNull(element) && element.getBoundingClientRect().top <= line
+					? heading.id
+					: current
 			})
+
+			setActiveHeading(active)
+
+			const article = articleRef.current
+
+			if (Predicate.isNull(article)) return
+
+			const totalHeight = article.scrollHeight - window.innerHeight
+			const currentProgress = Math.max(Math.round((window.scrollY / totalHeight) * 100), 0)
+			setProgress(Math.min(currentProgress, 100))
 		}
 
-		const observer = new IntersectionObserver(handleIntersection, {
-			root: null,
-			rootMargin: "0px 0px -75% 0px",
-			threshold: 0.75,
-		})
+		const schedule = () => {
+			if (frame === 0) frame = requestAnimationFrame(update)
+		}
 
-		Arr.forEach(headings, heading => {
-			const element = document.getElementById(heading.id)
+		update()
+		window.addEventListener("scroll", schedule, { passive: true })
+		window.addEventListener("resize", schedule)
 
-			if (Predicate.isNotNullish(element) && Predicate.isTruthy(element)) {
-				observer.observe(element)
-			}
-		})
-
-		return () => observer.disconnect()
+		return () => {
+			cancelAnimationFrame(frame)
+			window.removeEventListener("scroll", schedule)
+			window.removeEventListener("resize", schedule)
+		}
 	}, [headings])
 
 	return { activeHeading, currentHeading, progress }

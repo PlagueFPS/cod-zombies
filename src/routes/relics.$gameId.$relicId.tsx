@@ -168,6 +168,7 @@ function RelicGuide() {
 									<LastUpdatedDisplay
 										lastModified={meta.lastModified}
 										lastModifiedFormatted={meta.lastModifiedFormatted}
+										lastModifiedRelative={meta.lastModifiedRelative}
 									/>
 								</span>
 								<span className="inline">&bull;</span>
@@ -185,7 +186,7 @@ function RelicGuide() {
 
 					<div
 						id="body"
-						className={cn("typeset relative mx-auto w-full max-w-[80ch] px-4", richStyles.body)}
+						className={cn("typeset relative mx-auto w-full max-w-212 px-4", richStyles.body)}
 					>
 						<RichBlockquote>
 							<b>Effect:</b> {relic.description}
@@ -226,13 +227,13 @@ function PrevOrNextRelicCard({ relic, prev }: PrevOrNextRelicCardProps) {
 			<span className="flex items-center justify-between transition-colors group-focus-visible:text-primary">
 				{Predicate.isNotNullish(prev) && Predicate.isTruthy(prev) ? (
 					<span className="inline-flex items-center justify-center gap-1">
-						<ChevronLeft className="transition-all group-hover:-translate-x-1 group-focus-visible:-translate-x-1" />
+						<ChevronLeft className="transition-transform duration-150 ease-out motion-safe:group-hover:-translate-x-1" />
 						<span>{relic.title}</span>
 					</span>
 				) : (
 					<span className="inline-flex items-center justify-center gap-1">
 						<span className="ml-auto">{relic.title}</span>
-						<ChevronRight className="transition-all group-hover:translate-x-1 group-focus-visible:translate-x-1" />
+						<ChevronRight className="transition-transform duration-150 ease-out motion-safe:group-hover:translate-x-1" />
 					</span>
 				)}
 			</span>
@@ -284,7 +285,7 @@ function RelicPending() {
 					</div>
 				</header>
 
-				<div className="relative mx-auto w-full max-w-[80ch] space-y-4 px-4">
+				<div className="relative mx-auto w-full max-w-212 space-y-4 px-4">
 					<Skeleton className="h-[50svh] w-full" />
 				</div>
 

@@ -1,6 +1,7 @@
 import { useForm } from "@tanstack/react-form"
 import { useHotkey } from "@tanstack/react-hotkeys"
 import { useServerFn } from "@tanstack/react-start"
+import { cn } from "cn"
 import { useRef, useTransition } from "react"
 import { toast } from "sonner"
 import { Shortcut } from "@/components/shortcut"
@@ -76,6 +77,7 @@ export function NewsletterForm() {
 											<InputGroupInput
 												required
 												type="email"
+												autoComplete="email"
 												placeholder="you@example.com"
 												ref={inputRef}
 												id={field.name}
@@ -99,14 +101,11 @@ export function NewsletterForm() {
 															/>
 														}
 													>
-														{isPending ? (
-															<>
-																<Spinner />
-																Subscribing
-															</>
-														) : (
-															"Subscribe"
-														)}
+														{/* The label keeps its place while pending and the spinner sits over it, so the button never resizes. */}
+														<span className="relative inline-flex items-center justify-center">
+															<span className={cn({ invisible: isPending })}>Subscribe</span>
+															{isPending && <Spinner className="absolute" />}
+														</span>
 													</TooltipTrigger>
 													<TooltipContent side="top" sideOffset={6}>
 														<div className="flex items-center gap-1">

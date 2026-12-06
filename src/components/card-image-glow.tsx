@@ -1,4 +1,6 @@
 import { cn } from "cn"
+import { Array as Arr } from "effect"
+import { getImageVariants } from "@/lib/generate-img-attrs"
 import { variantWebPath } from "@/lib/image-variant-paths"
 
 interface CardImageGlowProps {
@@ -10,9 +12,11 @@ interface CardImageGlowProps {
 /**
  * Dark-mode decorative glow without a second `<img>` download/decode.
  * Uses a CSS background of the small responsive variant only when `.dark` is active.
+ * Images without a generated 384px variant (small sources, `/relics`) use the source itself.
  */
 export function CardImageGlow({ src, className }: CardImageGlowProps) {
-	const glowSrc = variantWebPath(src, 384)
+	const hasSmallVariant = Arr.contains(getImageVariants(src)?.widths ?? [], 384)
+	const glowSrc = hasSmallVariant ? variantWebPath(src, 384) : src
 
 	return (
 		<div

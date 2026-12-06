@@ -38,7 +38,10 @@ export function MobileTableOfContents({
 						<div className="flex w-full items-center gap-1 overflow-hidden">
 							<h3 className="truncate font-bold">{currentHeading?.text || "Introduction"}</h3>
 							<ChevronDown
-								className={cn("ml-auto size-5 shrink-0 transition-all", { "rotate-180": open })}
+								className={cn(
+									"ml-auto size-5 shrink-0 transition-transform duration-200 ease-out motion-reduce:transition-none",
+									{ "rotate-180": open },
+								)}
 							/>
 						</div>
 						<Progress

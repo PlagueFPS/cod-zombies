@@ -73,6 +73,9 @@ export function GridPagination({ from, page, totalCount, pageSize }: IGridPagina
 		return items
 	}
 
+	// Nothing to page through.
+	if (totalCount === 0) return null
+
 	return (
 		<ButtonGroup className="mx-auto">
 			<ButtonGroup>

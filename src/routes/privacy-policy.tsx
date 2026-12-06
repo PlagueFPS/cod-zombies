@@ -93,10 +93,11 @@ function PrivacyPolicy() {
 							<LastUpdatedDisplay
 								lastModified={meta.lastModified}
 								lastModifiedFormatted={meta.lastModifiedFormatted}
+								lastModifiedRelative={meta.lastModifiedRelative}
 								className="text-sm text-muted-foreground"
 							/>
 						</div>
-						<div className={cn("typeset relative mx-auto max-w-[80ch] px-4", richStyles.body)}>
+						<div className={cn("typeset relative mx-auto max-w-212 px-4", richStyles.body)}>
 							<MdxContent Component={component.Component} />
 						</div>
 					</section>
@@ -125,7 +126,7 @@ function PrivacyPolicyPending() {
 								Last Updated: {<Skeleton className="inline-block h-2.5 w-20" />}
 							</span>
 						</div>
-						<Skeleton className="h-[150dvh] w-full max-w-[80ch] dark:bg-accent/50" />
+						<Skeleton className="h-[150dvh] w-full max-w-212 dark:bg-accent/50" />
 					</section>
 				</div>
 			</div>

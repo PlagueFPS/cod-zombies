@@ -130,7 +130,7 @@ function InteractiveMapPage() {
 
 	return (
 		<MapSettingsProvider>
-			<SidebarProvider defaultOpen={sidebarState}>
+			<SidebarProvider defaultOpen={sidebarState} className="relative">
 				<MapSidebar groups={groups} maps={maps} mapLayers={config.layers} />
 				<div className="-mt-10 h-svh w-svw">
 					<CustomSideBarTrigger className={cn({ "top-18": config.layers.length === 1 })} />

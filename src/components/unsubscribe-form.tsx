@@ -72,6 +72,7 @@ export function UnsubscribeForm() {
 									<Input
 										required
 										type="email"
+										autoComplete="email"
 										placeholder="you@example.com"
 										id={field.name}
 										name={field.name}

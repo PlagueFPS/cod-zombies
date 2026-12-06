@@ -6,14 +6,8 @@ import { ExternalLink } from "@/components/external-link"
 import { RichBlockquote } from "@/components/rich-blockquote"
 import { Heading2, Heading3, Heading4 } from "@/components/rich-headings"
 import { OrderedList, UnorderedList } from "@/components/rich-text-lists"
-import {
-	Table,
-	TableBody,
-	TableCell,
-	TableHead,
-	TableHeader,
-	TableRow,
-} from "@/components/ui/table"
+import { ScrollArea } from "@/components/ui/scroll-area"
+import { TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { omitUndefined } from "@/utils/omit-undefined"
 import { isInternalHref, slugify } from "@/utils/shared-functions"
 import { CustomLink } from "./custom-link"
@@ -69,8 +63,13 @@ export const mdxComponents: MDXComponents = {
 	),
 
 	table: ({ children, ...props }: ComponentPropsWithoutRef<"table">) => (
-		<div className="my-8 overflow-x-auto rounded-lg border shadow-xl dark:shadow-none">
-			<Table {...props}>{children}</Table>
+		<div className="my-8 overflow-hidden rounded-lg border shadow-xl dark:shadow-none">
+			{/* Fades whichever edge has more columns past it, a quiet hint on phones that the table scrolls. */}
+			<ScrollArea scrollFade>
+				<table data-slot="table" className="w-full caption-bottom text-sm" {...props}>
+					{children}
+				</table>
+			</ScrollArea>
 		</div>
 	),
 	thead: ({ children, ...props }: ComponentPropsWithoutRef<"thead">) => (

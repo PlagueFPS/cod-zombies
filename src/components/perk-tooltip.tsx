@@ -51,7 +51,7 @@ const PerkTrigger = ({ perk }: { perk: Perk }) => (
 		<IconImage
 			featuredImage={perk.image}
 			alt={`${perk.title} Image`}
-			width={64}
+			width={24}
 			height={24}
 			sizes="64px"
 			className="my-auto h-[1.35em] w-auto"
@@ -89,7 +89,7 @@ const PerkTooltipContent = ({
 				<IconImage
 					featuredImage={perk.image}
 					alt={`${perk.title} Image`}
-					width={64}
+					width={80}
 					height={80}
 					sizes="64px"
 					className="relative z-10 h-20 w-auto p-2"

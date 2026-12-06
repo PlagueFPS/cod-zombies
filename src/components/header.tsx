@@ -39,7 +39,7 @@ export function Header() {
 							activeOptions={{ exact: true, includeHash: true, includeSearch: false }}
 							activeProps={{ className: "text-primary" }}
 							aria-label={`Go to ${route.title} page`}
-							className="flex items-center justify-center gap-2 text-foreground/80 transition-all hover:text-foreground"
+							className="flex items-center justify-center gap-2 text-foreground/80 transition-colors hover:text-foreground"
 						>
 							<span className="font-medium">{route.title}</span>
 						</CustomLink>

@@ -9,9 +9,11 @@ import { useTheme } from "@/contexts/theme-provider"
 
 interface ThemeToggleProps {
 	className?: string
+	/** Off for a second copy (the mobile menu), so T doesn't toggle twice. @default true */
+	hotkey?: boolean
 }
 
-export function ThemeToggle({ className }: ThemeToggleProps) {
+export function ThemeToggle({ className, hotkey = true }: ThemeToggleProps) {
 	const { resolvedTheme, setTheme } = useTheme()
 
 	const handleThemeToggle = () => {
@@ -27,22 +29,18 @@ export function ThemeToggle({ className }: ThemeToggleProps) {
 		document.startViewTransition(flip)
 	}
 
-	useHotkey("T", () => handleThemeToggle(), { requireReset: true })
+	useHotkey("T", () => handleThemeToggle(), { requireReset: true, enabled: hotkey })
 
 	return (
-		<div className="flex w-fit p-0.5">
+		<div className={cn("flex w-fit p-0.5", className)}>
 			<Tooltip>
 				<TooltipTrigger
 					render={<Button variant="outline" size="icon" type="button" />}
 					onClick={handleThemeToggle}
 					aria-label="Toggle Theme; keyboard shortcut is T"
-					className={cn("size-8 cursor-pointer", className)}
+					className="size-8 cursor-pointer"
 				>
-					{resolvedTheme === "dark" ? (
-						<Sun className="size-4 transition-all" />
-					) : (
-						<Moon className="size-4 transition-all" />
-					)}
+					{resolvedTheme === "dark" ? <Sun className="size-4" /> : <Moon className="size-4" />}
 				</TooltipTrigger>
 				<TooltipContent sideOffset={5} className="flex items-center justify-center gap-2">
 					<Shortcut shortcut="T" size="sm" variant="outline" />

@@ -24,7 +24,7 @@ interface IPrevOrNextCardLoader {
 
 function PrevOrNextCardLoader({ prev, type }: IPrevOrNextCardLoader) {
 	return (
-		<div className="group w-full max-w-sm overflow-hidden rounded-lg border transition-all hover:-translate-y-2 hover:border-primary xl:max-w-full">
+		<div className="group w-full max-w-sm overflow-hidden rounded-lg border xl:max-w-full">
 			<article
 				className={cn(
 					"relative flex h-full flex-col items-center overflow-hidden p-2 xl:h-48 xl:flex-row dark:shadow-none",
@@ -46,13 +46,10 @@ function PrevOrNextCardLoader({ prev, type }: IPrevOrNextCardLoader) {
 					<Skeleton className="h-4 w-full" />
 					<Skeleton className="h-4 w-full" />
 					<div
-						className={cn(
-							"mt-auto flex items-center pb-4 transition-all group-hover:text-primary",
-							{
-								"xl:-ml-2": prev,
-								"xl:-mr-2": !(Predicate.isNotNullish(prev) && Predicate.isTruthy(prev)),
-							},
-						)}
+						className={cn("mt-auto flex items-center pb-4", {
+							"xl:-ml-2": prev,
+							"xl:-mr-2": !(Predicate.isNotNullish(prev) && Predicate.isTruthy(prev)),
+						})}
 					>
 						{Predicate.isNotNullish(prev) && Predicate.isTruthy(prev) ? (
 							<>

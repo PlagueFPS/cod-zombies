@@ -1,9 +1,10 @@
+import { Link } from "@tanstack/react-router"
 import { Array as Arr } from "effect"
 import { MenuIcon } from "lucide-react"
-import { CustomLink } from "@/components/custom-link"
 import { Image } from "@/components/image"
 import { LazyFeedbackForm } from "@/components/lazy-feedback-form"
 import { Socials } from "@/components/socials"
+import { ThemeToggle } from "@/components/theme-toggle"
 import { Button } from "@/components/ui/button"
 import DonateButton from "@/components/ui/donate-button"
 import { Item, ItemContent, ItemTitle } from "@/components/ui/item"
@@ -25,42 +26,49 @@ export function MobileNav() {
 				<MenuIcon className="size-6 text-muted-foreground" />
 			</SheetTrigger>
 			<SheetContent showCloseButton={false}>
+				<ThemeToggle hotkey={false} className="absolute top-3 right-3" />
 				<SheetHeader className="w-full">
-					<SheetClose>
-						<CustomLink
-							to="/"
-							aria-label="Go to Home Page"
-							className="flex flex-col items-center justify-center gap-2"
-						>
-							<Image
-								src="/logo.webp"
-								height={128}
-								width={128}
-								alt="Call of Duty: Zombies Guides Logo"
-								className="size-10 rounded"
+					{/* Each close renders as the link itself, so there's one tab stop and no button-in-link nesting. */}
+					<SheetClose
+						render={
+							<Link
+								to="/"
+								aria-label="Go to Home Page"
+								className="flex flex-col items-center justify-center gap-2"
 							/>
-							<div className="text-center text-2xl font-extrabold">
-								<span className="text-gradient dark:dark-text-gradient">COD:</span>
-								<span className="text-primary-gradient"> ZG</span>
-							</div>
-						</CustomLink>
+						}
+					>
+						<Image
+							src="/logo.webp"
+							height={128}
+							width={128}
+							alt="Call of Duty: Zombies Guides Logo"
+							className="size-10 rounded"
+						/>
+						<div className="text-center text-2xl font-extrabold">
+							<span className="text-gradient dark:dark-text-gradient">COD:</span>
+							<span className="text-primary-gradient"> ZG</span>
+						</div>
 					</SheetClose>
 					<Separator className="mx-auto mt-4 w-4/5!" />
 				</SheetHeader>
 				<nav className="flex w-full flex-col items-center justify-center gap-2 px-6">
 					{Arr.map(NAV_ROUTES, route => (
-						<SheetClose key={route.id} className="w-full">
-							<Item>
-								<CustomLink
+						<SheetClose
+							key={route.id}
+							render={
+								<Link
 									to={route.href}
 									activeProps={{ className: "text-primary" }}
 									aria-label={`Navigate to ${route.title} page`}
-									className="flex w-full items-center gap-2"
-								>
-									<ItemContent>
-										<ItemTitle className="text-lg text-muted-foreground">{route.title}</ItemTitle>
-									</ItemContent>
-								</CustomLink>
+									className="w-full"
+								/>
+							}
+						>
+							<Item>
+								<ItemContent>
+									<ItemTitle className="text-lg text-muted-foreground">{route.title}</ItemTitle>
+								</ItemContent>
 							</Item>
 						</SheetClose>
 					))}

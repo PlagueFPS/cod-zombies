@@ -19,7 +19,6 @@ import {
 	DropdownMenuItem,
 	DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
-import { useIsMobile } from "@/hooks/use-mobile"
 import { omitUndefined } from "@/utils/omit-undefined"
 
 export interface Link {
@@ -67,18 +66,45 @@ export function trailAfterHome(
 }
 
 export function Breadcrumbs({ links, className }: BreadcrumbsProps) {
-	const isMobile = useIsMobile(640)
-	const showEllipsis = links.length >= 3 && isMobile
+	const canCollapse = links.length >= 3
 	const lastLen = links.at(-1)?.title.length ?? 0
 	const collapseAggressive = lastLen >= LONG_LAST_LABEL_CHARS
+	const menuLinks = collapseAggressive ? links.slice(0, -1) : links.slice(1, -1)
 
-	const menuLinks =
-		showEllipsis && collapseAggressive ? links.slice(0, -1) : showEllipsis ? links.slice(1, -1) : []
-
-	const trailPieces = trailAfterHome(links, showEllipsis, collapseAggressive)
-
+	// Both trails are in the server HTML and a CSS breakpoint at `sm` picks one, so hydration never re-flows the trail.
 	return (
 		<Breadcrumb className={cn("mr-auto", className)}>
+			{canCollapse ? (
+				<>
+					<TrailList
+						className="sm:hidden"
+						pieces={trailAfterHome(links, true, collapseAggressive)}
+						menuLinks={menuLinks}
+					/>
+					<TrailList
+						className="hidden sm:block"
+						pieces={trailAfterHome(links, false, collapseAggressive)}
+						menuLinks={[]}
+					/>
+				</>
+			) : (
+				<TrailList pieces={trailAfterHome(links, false, collapseAggressive)} menuLinks={[]} />
+			)}
+		</Breadcrumb>
+	)
+}
+
+function TrailList({
+	pieces,
+	menuLinks,
+	className,
+}: {
+	pieces: TrailPiece[]
+	menuLinks: Link[]
+	className?: string
+}) {
+	return (
+		<div className={className}>
 			<BreadcrumbList>
 				<BreadcrumbItem>
 					<BreadcrumbLink
@@ -93,7 +119,7 @@ export function Breadcrumbs({ links, className }: BreadcrumbsProps) {
 						}
 					/>
 				</BreadcrumbItem>
-				{Arr.map(trailPieces, entry => (
+				{Arr.map(pieces, entry => (
 					<Fragment
 						key={
 							entry.kind === "link" ? `${entry.link.href}-${entry.link.title}` : "trail-ellipsis"
@@ -123,7 +149,7 @@ export function Breadcrumbs({ links, className }: BreadcrumbsProps) {
 					</Fragment>
 				))}
 			</BreadcrumbList>
-		</Breadcrumb>
+		</div>
 	)
 }
 

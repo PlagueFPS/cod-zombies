@@ -15,7 +15,13 @@ import { lazy, Suspense } from "react"
 import { Footer } from "@/components/footer"
 import { Header } from "@/components/header"
 import { Toaster } from "@/components/ui/sonner"
-import { IN_DEVELOPMENT, SITE_DESCRIPTION, SITE_TITLE } from "@/utils/constants"
+import {
+	IN_DEVELOPMENT,
+	SITE_DESCRIPTION,
+	SITE_TITLE,
+	THEME_COLOR_OVERRIDE_ID,
+	THEME_COLORS,
+} from "@/utils/constants"
 import appCss from "@/globals.css?url"
 
 /** Dev-only: dynamic import so `react-scan` is omitted from production bundles. */
@@ -31,9 +37,11 @@ export const Route = createRootRouteWithContext<RouterContext>()({
 	head: ({ loaderData }) => ({
 		meta: [
 			{ charSet: "utf-8" },
-			{ name: "viewport", content: "width=device-width, initial-scale=1.0" },
-			{ name: "theme-color", content: "#ffffff", media: "(prefers-color-scheme: light)" },
-			{ name: "theme-color", content: "#09090b", media: "(prefers-color-scheme: dark)" },
+			{
+				name: "viewport",
+				content: "width=device-width, initial-scale=1.0, interactive-widget=resizes-content",
+			},
+			{ name: "color-scheme", content: "light dark" },
 			{ title: SITE_TITLE },
 			{ name: "description", content: SITE_DESCRIPTION },
 			{ name: "creator", content: "Angel Pichardo" },
@@ -85,6 +93,13 @@ const themeScript = `
       const isDark = theme === 'dark' ||
         (theme === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
       document.documentElement.classList.toggle('dark', isDark);
+      if (theme !== 'system') {
+        var m = document.createElement('meta');
+        m.id = '${THEME_COLOR_OVERRIDE_ID}';
+        m.name = 'theme-color';
+        m.content = isDark ? '${THEME_COLORS.dark}' : '${THEME_COLORS.light}';
+        document.head.prepend(m);
+      }
     } catch (e) {}
   })();
 `
@@ -94,9 +109,16 @@ function RootLayout() {
 		<html lang="en" suppressHydrationWarning>
 			<head>
 				<HeadContent />
+				{/* Outside `head()`: the router keeps one meta per name, which dropped the light tag. */}
+				<meta
+					name="theme-color"
+					content={THEME_COLORS.light}
+					media="(prefers-color-scheme: light)"
+				/>
+				<meta name="theme-color" content={THEME_COLORS.dark} media="(prefers-color-scheme: dark)" />
 				<ScriptOnce>{themeScript}</ScriptOnce>
 			</head>
-			<body className="flex min-h-screen flex-col">
+			<body className="flex min-h-svh flex-col">
 				<Header />
 				<main className="mt-10 mb-4 grow">
 					<Outlet />

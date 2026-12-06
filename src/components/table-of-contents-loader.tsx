@@ -33,7 +33,7 @@ export function TableOfContentsLoader() {
 							{"Introduction"}
 						</Button>
 					</div>
-					<ScrollArea className="grid max-h-[50vh] grid-rows-[1fr] gap-1 overflow-hidden transition-all duration-300">
+					<ScrollArea className="grid max-h-[50vh] grid-rows-[1fr] gap-1 overflow-hidden">
 						<ul className="flex flex-col gap-3 overflow-hidden py-4 pl-1 text-sm font-semibold text-foreground/90">
 							{Array.from({ length: 15 }, (_, i) => (
 								<li key={`toc-loader-${i + 1}`}>

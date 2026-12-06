@@ -113,8 +113,9 @@ export default function MapSidebar({
 
 	const countLocationsInLayer = (marker: string) => countLocations(mapMarkers, marker)
 
+	// Absolute, not fixed: it scrolls away with the map so it never covers the footer.
 	return (
-		<Sidebar side="left" collapsible="offcanvas" className="mt-16">
+		<Sidebar side="left" collapsible="offcanvas" className="md:absolute md:-top-10">
 			<SidebarHeader className="border-b bg-background">
 				<SidebarMenu className="gap-4">
 					<SidebarMenuItem className="mt-1 flex items-start gap-2">
@@ -192,7 +193,7 @@ export default function MapSidebar({
 								className="mb-2 cursor-pointer hover:bg-accent/50"
 							>
 								<span>General</span>
-								<ChevronDown className="ml-auto transition-transform group-data-[state=open]/collapsible:rotate-180" />
+								<ChevronDown className="ml-auto transition-transform group-data-open/collapsible:rotate-180" />
 							</SidebarGroupLabel>
 							<CollapsibleContent>
 								<SidebarGroupContent>
@@ -218,7 +219,7 @@ export default function MapSidebar({
 								className="mb-2 cursor-pointer hover:bg-accent/50"
 							>
 								<span>Equipment</span>
-								<ChevronDown className="ml-auto transition-transform group-data-[state=open]/collapsible:rotate-180" />
+								<ChevronDown className="ml-auto transition-transform group-data-open/collapsible:rotate-180" />
 							</SidebarGroupLabel>
 							<CollapsibleContent>
 								<SidebarGroupContent>
@@ -244,7 +245,7 @@ export default function MapSidebar({
 								className="mb-2 cursor-pointer hover:bg-accent/50"
 							>
 								<span>Upgrades</span>
-								<ChevronDown className="ml-auto transition-transform group-data-[state=open]/collapsible:rotate-180" />
+								<ChevronDown className="ml-auto transition-transform group-data-open/collapsible:rotate-180" />
 							</SidebarGroupLabel>
 							<CollapsibleContent>
 								<SidebarGroupContent>
@@ -270,7 +271,7 @@ export default function MapSidebar({
 								className="mb-2 cursor-pointer hover:bg-accent/50"
 							>
 								<span>Objectives</span>
-								<ChevronDown className="ml-auto transition-transform group-data-[state=open]/collapsible:rotate-180" />
+								<ChevronDown className="ml-auto transition-transform group-data-open/collapsible:rotate-180" />
 							</SidebarGroupLabel>
 							<CollapsibleContent>
 								<SidebarGroupContent>
@@ -296,7 +297,7 @@ export default function MapSidebar({
 								className="mb-2 cursor-pointer hover:bg-accent/50"
 							>
 								<span>Transportation</span>
-								<ChevronDown className="ml-auto transition-transform group-data-[state=open]/collapsible:rotate-180" />
+								<ChevronDown className="ml-auto transition-transform group-data-open/collapsible:rotate-180" />
 							</SidebarGroupLabel>
 							<CollapsibleContent>
 								<SidebarGroupContent>
@@ -322,7 +323,7 @@ export default function MapSidebar({
 								className="mb-2 cursor-pointer hover:bg-accent/50"
 							>
 								<span>Intel</span>
-								<ChevronDown className="ml-auto transition-transform group-data-[state=open]/collapsible:rotate-180" />
+								<ChevronDown className="ml-auto transition-transform group-data-open/collapsible:rotate-180" />
 							</SidebarGroupLabel>
 							<CollapsibleContent>
 								<SidebarGroupContent>

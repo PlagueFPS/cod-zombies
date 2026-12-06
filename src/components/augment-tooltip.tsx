@@ -66,7 +66,7 @@ const AugmentTrigger = ({ augment }: { augment: Augment }) => (
 		<IconImage
 			featuredImage={augment.image}
 			alt={`${augment.title} Image`}
-			width={64}
+			width={24}
 			height={24}
 			sizes="64px"
 			className="my-auto h-[1.35em] w-auto"

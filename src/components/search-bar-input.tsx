@@ -110,8 +110,10 @@ export function SearchBarInput() {
 			</CommandDialogTrigger>
 			<CommandDialogPopup>
 				<Command items={searchItems}>
-					<CommandInput placeholder="Search quests, relics, zombies, maps" />
-					<CommandPanel className={cn({ "min-h-81.25": isPending })}>
+					<CommandInput placeholder="Search quests, relics, zombies, maps" enterKeyHint="search" />
+					{/* One height for loading, results, and no results, so the footer never moves while typing. */}
+					{/* On touch the footer is hidden, so the panel takes the rounded bottom it gets when there's no footer. */}
+					<CommandPanel className="h-81.25 pointer-coarse:-mb-px pointer-coarse:rounded-b-2xl pointer-coarse:[clip-path:inset(0_1px_1px_1px_round_0_0_calc(var(--radius-2xl)-1px)_calc(var(--radius-2xl)-1px))]">
 						<CommandEmpty>{getEmptyMessage({ isPending, isError })}</CommandEmpty>
 						<CommandList>
 							{(group: SearchItem, index: number) => (
@@ -144,7 +146,7 @@ export function SearchBarInput() {
 							)}
 						</CommandList>
 					</CommandPanel>
-					<CommandFooter>
+					<CommandFooter className="pointer-coarse:hidden">
 						<div className="flex items-center gap-4">
 							<div className="flex items-center gap-2">
 								<Shortcut size="sm" variant="outline">

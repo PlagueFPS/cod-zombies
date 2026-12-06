@@ -81,7 +81,7 @@ const WeaponBuildTooltipContent = ({ weaponBuild }: { weaponBuild: WeaponBuild }
 							alt={weaponBuild.title}
 							sizes="140px"
 							width={140}
-							height={80}
+							height={70}
 							withLoader
 							className="h-auto w-full object-cover"
 						/>
