@@ -22,6 +22,9 @@ export const MIN_ZOOM = -2
 
 export const MAX_ZOOM = 3
 
+/** How far one press of an arrow key or a pan button moves the map, in screen pixels. */
+export const PAN_STEP_PX = 80
+
 const WHOLE_ZOOM_TOLERANCE = 1e-6
 
 export const scaleOf = (zoom: number): number => 2 ** zoom

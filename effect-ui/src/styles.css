@@ -75,6 +75,46 @@ button.map-marker {
 	border-bottom-color: transparent;
 	border-right-color: transparent;
 }
+.map-popup-arrow[data-side="left"] {
+	right: -9px;
+	border-bottom-color: transparent;
+	border-left-color: transparent;
+}
+.map-popup-arrow[data-side="right"] {
+	left: -9px;
+	border-top-color: transparent;
+	border-right-color: transparent;
+}
+/* A popup whose marker has left the screen would point at nothing. */
+[data-anchor-hidden] {
+	visibility: hidden;
+}
+/* Two rings, so focus shows over light and dark parts of the map alike. */
+:is(.map-viewport, .map-controls, .map-layer-link, .map-marker):focus-visible {
+	outline: 2px solid var(--color-background);
+	box-shadow: 0 0 0 4px var(--color-foreground);
+}
+.map-viewport:focus-visible {
+	outline-offset: -4px;
+	box-shadow: inset 0 0 0 4px var(--color-foreground);
+}
+.map-controls {
+	display: flex;
+	flex-direction: column;
+	gap: 0.25rem;
+}
+.map-control[aria-disabled="true"] {
+	opacity: 0.5;
+	cursor: not-allowed;
+}
+.map-layer-link {
+	color: var(--color-muted-foreground);
+}
+.map-layer-link[data-active] {
+	background: var(--color-accent);
+	color: var(--color-foreground);
+	font-weight: 700;
+}
 .map-control {
 	display: grid;
 	place-items: center;

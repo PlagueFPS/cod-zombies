@@ -3,6 +3,8 @@ import { Mount } from "effect/ui"
 import { sharpenerFor } from "./sharpen"
 import {
 	MapView,
+	PAN_STEP_PX,
+	centered,
 	dragBy,
 	interpolate,
 	sameView,
@@ -30,7 +32,8 @@ const MIN_GLIDE_PX_PER_MS = 0.15
 
 const GLIDE_DECAY_PER_MS = 0.995
 
-const KEY_DRAG_PX = 80
+// How far from the viewport's edges a focused marker must sit, clear of the controls.
+const REVEAL_MARGIN_PX = 96
 
 // A release this long after the last move is a stop, not a fling.
 const FLING_WINDOW_MS = 80
@@ -363,13 +366,14 @@ export const DriveMap = Mount.makeStream(
 						animateTo(zoomToNextWholeLevel(from, direction, { dx: 0, dy: 0 }, image))
 
 					const actions = new Map([
-						["ArrowLeft", () => drag(KEY_DRAG_PX, 0)],
-						["ArrowRight", () => drag(-KEY_DRAG_PX, 0)],
-						["ArrowUp", () => drag(0, KEY_DRAG_PX)],
-						["ArrowDown", () => drag(0, -KEY_DRAG_PX)],
+						["ArrowLeft", () => drag(PAN_STEP_PX, 0)],
+						["ArrowRight", () => drag(-PAN_STEP_PX, 0)],
+						["ArrowUp", () => drag(0, PAN_STEP_PX)],
+						["ArrowDown", () => drag(0, -PAN_STEP_PX)],
 						["+", () => zoom(1)],
 						["=", () => zoom(1)],
 						["-", () => zoom(-1)],
+						["0", () => animateTo(centered(image))],
 					])
 
 					const action = actions.get(event.key)
@@ -377,6 +381,25 @@ export const DriveMap = Mount.makeStream(
 					if (action === undefined) return
 					event.preventDefault()
 					action()
+				}
+
+				// Keeps a marker reached with Tab clear of the edges and the controls over them.
+				const revealFocused = (event: FocusEvent) => {
+					if (!(event.target instanceof Element) || event.target === node) return
+					const box = node.getBoundingClientRect()
+					const rect = event.target.getBoundingClientRect()
+					const x = rect.left + rect.width / 2
+					const y = rect.top + rect.height / 2
+
+					const inside =
+						x > box.left + REVEAL_MARGIN_PX &&
+						x < box.right - REVEAL_MARGIN_PX &&
+						y > box.top + REVEAL_MARGIN_PX &&
+						y < box.bottom - REVEAL_MARGIN_PX
+
+					if (inside) return
+					const { dx, dy } = offsetOf(x, y)
+					animateTo(dragBy(view, { dx: -dx, dy: -dy }, image))
 				}
 
 				// WebKit doesn't focus a tapped button. It focuses the viewport, which
@@ -401,6 +424,7 @@ export const DriveMap = Mount.makeStream(
 						node.addEventListener("wheel", onWheel, { passive: false })
 						node.addEventListener("dblclick", onDoubleClick)
 						node.addEventListener("keydown", onKeyDown)
+						node.addEventListener("focusin", revealFocused)
 					}),
 					() =>
 						Effect.sync(() => {
@@ -416,6 +440,7 @@ export const DriveMap = Mount.makeStream(
 							node.removeEventListener("wheel", onWheel)
 							node.removeEventListener("dblclick", onDoubleClick)
 							node.removeEventListener("keydown", onKeyDown)
+							node.removeEventListener("focusin", revealFocused)
 						}),
 				)
 

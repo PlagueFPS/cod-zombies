@@ -1,18 +1,23 @@
 import type { MapConfigLayer } from "@/data/interactive-map"
 import type { Location, MapMarker } from "@/map-configs/markers"
-import { Option, Schema } from "effect"
+import { Array as Arr, Option, Schema } from "effect"
 import { Head, Mount, UiSchema } from "effect/ui"
 import { Html } from "effect/ui/html"
-import { Popover, PopoverTrigger } from "effect/ui/kit"
+import { NavigationLinks, Popover, PopoverTrigger, Toolbar } from "effect/ui/kit"
 import layerSizes from "virtual:map-layer-sizes"
 import { markerIconSize } from "@/map-state/markers"
 import { layerHref } from "../routes"
 import { DriveMap } from "./drive-map"
 import { MapId, allLayers, layerOf, maps, type LayerRef } from "./maps"
 import {
+	MAX_ZOOM,
+	MIN_ZOOM,
 	MapView,
+	PAN_STEP_PX,
 	centered,
 	clampView,
+	dragBy,
+	scaleOf,
 	viewStyle,
 	zoomToNextWholeLevel,
 	type ImageSize,
@@ -22,22 +27,43 @@ const ICON_SIZE = 32
 
 const POPUP_ID = "map-marker-popup"
 
+const HELP_ID = "map-keyboard-help"
+
 const CENTER = { dx: 0, dy: 0 }
 
 interface Place {
 	readonly key: string
 	readonly marker: MapMarker
 	readonly location: Location
+	readonly title: string
+	/** The title, numbered when it repeats in the layer, so each button's name is its own. */
+	readonly name: string
+	readonly description: string
 }
 
-const placesOf = (layer: MapConfigLayer): ReadonlyArray<Place> =>
-	layer.markers.flatMap(marker =>
+const placesOf = (layer: MapConfigLayer): ReadonlyArray<Place> => {
+	const places = layer.markers.flatMap(marker =>
 		marker.locations.map((location, index) => ({
 			key: `${layer.id}-${marker.id}-${index}`,
 			marker,
 			location,
+			title: location.title || marker.title,
+			description: location.description || marker.description,
 		})),
 	)
+
+	const totals = Arr.groupBy(places, place => place.title)
+	const seen = new Map<string, number>()
+
+	return places.map(place => {
+		const total = totals[place.title]?.length ?? 1
+		const nth = (seen.get(place.title) ?? 0) + 1
+
+		seen.set(place.title, nth)
+
+		return { ...place, name: total === 1 ? place.title : `${place.title} (${nth} of ${total})` }
+	})
+}
 
 const sharperOf = (layer: MapConfigLayer) => layerSizes[layer.image]?.sharper ?? null
 
@@ -60,8 +86,8 @@ const sizeOf = (layer: MapConfigLayer): ImageSize => {
 
 const MapMessage = UiSchema.TaggedEnum({
 	SettledView: { view: MapView },
-	ClickedZoomIn: {},
-	ClickedZoomOut: {},
+	ClickedZoom: { direction: Schema.Literals([1, -1]) },
+	ClickedPan: { dx: Schema.Finite, dy: Schema.Finite },
 	ClickedReset: {},
 	RequestedOpenPlace: { key: Schema.NullOr(Schema.String) },
 	RequestedClosePlace: {},
@@ -76,14 +102,12 @@ export const MapPage = Html.component({
 	init: $ => ({ view: centered(sizeOf(layerOf($.props))), openPlace: null }),
 	update: {
 		SettledView: ($, { view }) => $.evolve({ view }),
-		ClickedZoomIn: $ =>
+		ClickedZoom: ($, { direction }) =>
 			$.evolve({
-				view: zoomToNextWholeLevel($.model.view, 1, CENTER, sizeOf(layerOf($.props))),
+				view: zoomToNextWholeLevel($.model.view, direction, CENTER, sizeOf(layerOf($.props))),
 			}),
-		ClickedZoomOut: $ =>
-			$.evolve({
-				view: zoomToNextWholeLevel($.model.view, -1, CENTER, sizeOf(layerOf($.props))),
-			}),
+		ClickedPan: ($, offset) =>
+			$.evolve({ view: dragBy($.model.view, offset, sizeOf(layerOf($.props))) }),
 		ClickedReset: $ => $.evolve({ view: centered(sizeOf(layerOf($.props))) }),
 		RequestedOpenPlace: ($, { key }) => {
 			const layer = layerOf($.props)
@@ -112,13 +136,13 @@ export const MapPage = Html.component({
 		const places = placesOf(layer)
 		const open = places.find(p => p.key === model.openPlace)
 
-		const marker = ({ key, marker, location }: Place) => {
+		const marker = ({ key, marker, location, name }: Place) => {
 			const position = `left:${location.x * 100}%;top:${location.y * 100}%`
 
 			if (marker.type === "label") {
 				return h.span
 					.class(
-						"map-marker map-label rounded bg-black/25 px-2 py-1 text-sm whitespace-nowrap text-white shadow-lg",
+						"map-marker map-label rounded bg-black/60 px-2 py-1 text-sm whitespace-nowrap text-white shadow-lg",
 					)
 					.attr("style", position)
 					.children(marker.title)
@@ -130,7 +154,7 @@ export const MapPage = Html.component({
 			return PopoverTrigger(h, {
 				element: h.button
 					.attr("id", key)
-					.attr("aria-label", location.title || marker.title)
+					.attr("aria-label", name)
 					.class("map-marker cursor-pointer")
 					.attr("style", position),
 				props: { open: model.openPlace === key, popupId: POPUP_ID },
@@ -151,32 +175,115 @@ export const MapPage = Html.component({
 
 			if (refs.length < 2) return null
 
-			return h.nav
-				.class("absolute top-8 left-4 z-10 flex gap-1 rounded-md bg-background p-1 shadow-lg")
-				.attr("aria-label", "Map layers")
-				.children(
-					...refs.map(ref => {
-						const current = ref.layerId === h.props.layerId
-
-						return h.a
-							.class(
-								current
-									? "rounded px-3 py-1 text-sm font-bold bg-accent"
-									: "rounded px-3 py-1 text-sm text-muted-foreground",
-							)
-							.attr("href", layerHref(ref))
-							.attr("aria-current", current ? "page" : undefined)
-							.children(layerOf(ref).title)
-					}),
-				)
+			return NavigationLinks(h, {
+				view: links =>
+					links
+						.root(h.nav.class("absolute top-8 left-4 z-10").attr("aria-label", "Map layers"))
+						.children(
+							links.list(h.ul.class("flex gap-1 rounded-md bg-background p-1 shadow-lg")).children(
+								...refs.map(ref =>
+									links.item(h.li.key(ref.layerId)).children(
+										links
+											.link({
+												element: h.a
+													.class("map-layer-link rounded px-3 py-1 text-sm")
+													.attr("href", layerHref(ref)),
+												active: ref.layerId === h.props.layerId,
+											})
+											.children(layerOf(ref).title),
+									),
+								),
+							),
+						),
+			})
 		}
 
-		return h.main.class("relative h-dvh w-full overflow-hidden bg-accent").children(
+		const controls = [
+			{
+				value: "zoom-in",
+				label: "Zoom in",
+				icon: "+",
+				message: MapMessage.ClickedZoom({ direction: 1 }),
+				disabled: model.view.zoom >= MAX_ZOOM,
+			},
+			{
+				value: "zoom-out",
+				label: "Zoom out",
+				icon: "−",
+				message: MapMessage.ClickedZoom({ direction: -1 }),
+				disabled: model.view.zoom <= MIN_ZOOM,
+			},
+			{ value: "reset", label: "Reset zoom", icon: "⟲", message: MapMessage.ClickedReset() },
+			{
+				value: "pan-up",
+				label: "Pan up",
+				icon: "↑",
+				message: MapMessage.ClickedPan({ dx: 0, dy: PAN_STEP_PX }),
+			},
+			{
+				value: "pan-left",
+				label: "Pan left",
+				icon: "←",
+				message: MapMessage.ClickedPan({ dx: PAN_STEP_PX, dy: 0 }),
+			},
+			{
+				value: "pan-right",
+				label: "Pan right",
+				icon: "→",
+				message: MapMessage.ClickedPan({ dx: -PAN_STEP_PX, dy: 0 }),
+			},
+			{
+				value: "pan-down",
+				label: "Pan down",
+				icon: "↓",
+				message: MapMessage.ClickedPan({ dx: 0, dy: -PAN_STEP_PX }),
+			},
+		]
+
+		const toolbar = Toolbar(h, {
+			props: {
+				orientation: "vertical",
+				items: controls.map(({ value, disabled }) => ({ value, disabled })),
+			},
+			view: tools =>
+				tools
+					.root(
+						h.div
+							.class("map-controls absolute top-8 right-4 z-10")
+							.attr("aria-label", "Map controls"),
+					)
+					.children(
+						...controls.map(({ value, label, icon, message }) =>
+							tools
+								.button({
+									element: h.button
+										.class("map-control")
+										.attr("aria-label", label)
+										.on("click", message),
+									value,
+								})
+								.children(icon),
+						),
+					),
+		})
+
+		return h.main.class("relative h-dvh w-full overflow-clip bg-accent").children(
+			h.h1.class("sr-only").children(pageTitle(h.props)),
+			layerSwitcher(),
+			toolbar,
+			h.p
+				.class("sr-only")
+				.attr("id", HELP_ID)
+				.children(
+					"Drag to pan, scroll or pinch to zoom. With the map focused, the arrow keys pan, plus and minus zoom, and 0 resets. Tab moves through the markers.",
+				),
 			h.div
 				.class("map-viewport absolute inset-0")
 				.attr("tabindex", "0")
-				.attr("role", "application")
-				.attr("aria-label", `${pageTitle(h.props)}. Drag to pan, scroll or pinch to zoom.`)
+				.attr("role", "region")
+				.attr("aria-roledescription", "map")
+				.attr("aria-label", pageTitle(h.props))
+				.attr("aria-describedby", HELP_ID)
 				.attr("style", viewStyle(model.view, size))
 				.onMount(
 					DriveMap({
@@ -201,26 +308,10 @@ export const MapPage = Html.component({
 					),
 					h.div.class("map-markers").children(...places.map(marker)),
 				),
-			layerSwitcher(),
-			h.div
-				.class("absolute top-8 right-4 z-10 flex flex-col gap-1")
-				.children(
-					h.button
-						.class("map-control")
-						.attr("aria-label", "Zoom In")
-						.on("click", MapMessage.ClickedZoomIn())
-						.children("+"),
-					h.button
-						.class("map-control")
-						.attr("aria-label", "Zoom Out")
-						.on("click", MapMessage.ClickedZoomOut())
-						.children("−"),
-					h.button
-						.class("map-control")
-						.attr("aria-label", "Reset Zoom")
-						.on("click", MapMessage.ClickedReset())
-						.children("⟲"),
-				),
+			h.p
+				.class("sr-only")
+				.attr("role", "status")
+				.children(`Zoom ${Math.round(scaleOf(model.view.zoom) * 100)}%`),
 			Popover(h, {
 				props: {
 					open: open !== undefined,
@@ -248,20 +339,18 @@ export const MapPage = Html.component({
 									.children(
 										popover.arrow(h.div).class("map-popup-arrow"),
 										popover
-											.title(h.h3)
-											.class("text-lg font-extrabold")
-											.children(open === undefined ? "" : open.location.title || open.marker.title),
+											.title(h.h2)
+											.class("px-6 text-lg font-extrabold")
+											.children(open?.title ?? ""),
 										popover
 											.description(h.p)
 											.class("px-2 text-sm text-foreground/90")
-											.children(
-												open === undefined
-													? ""
-													: open.location.description || open.marker.description,
-											),
+											.children(open?.description ?? ""),
 										popover
 											.close(h.button)
-											.class("absolute top-2 right-3 text-muted-foreground")
+											.class(
+												"absolute top-1 right-1 grid size-9 place-items-center rounded text-xl text-muted-foreground",
+											)
 											.attr("aria-label", "Close")
 											.children("×"),
 									),
