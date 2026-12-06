@@ -91,11 +91,21 @@ const tiled = (stage: HTMLElement, layer: SharpenLayer, sharper: SharperSource):
 					img.draggable = false
 					img.decoding = "async"
 					img.style.cssText = `left:${rect.left / factor}px;top:${rect.top / factor}px;width:${rect.width / factor}px;height:${rect.height / factor}px;z-index:${level}`
-					img.addEventListener("load", () => {
-						tile.loaded = true
-						prune()
-					})
 					img.src = tileUrl(layer.image, sharper.version, level, col, row)
+					// Ready once decoded, so pruning the old level never shows a blank frame. A tile
+					// that fails counts as ready too, without its image, so it can't hold the old
+					// level forever. The base image shows through where it was.
+					img.decode().then(
+						() => {
+							tile.loaded = true
+							prune()
+						},
+						() => {
+							tile.loaded = true
+							img.remove()
+							prune()
+						},
+					)
 					container.append(img)
 					tiles.set(key, tile)
 				}

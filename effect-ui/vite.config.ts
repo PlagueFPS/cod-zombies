@@ -123,7 +123,8 @@ const mapLayerTiles = (): Plugin => {
 	const levels = new Map<string, Promise<{ data: Buffer; info: OutputInfo }>>()
 
 	const levelPixels = (layer: LayerImage & { sharper: SharperSource }, level: number) => {
-		const key = `${layer.sharper.src}#${level}`
+		// The version keys the cache, so a replaced source never serves the old pixels.
+		const key = `${layer.sharper.src}@${layer.sharper.version}#${level}`
 		const cached = levels.get(key)
 
 		if (cached) return cached
@@ -169,11 +170,18 @@ const mapLayerTiles = (): Plugin => {
 					.then(layers => {
 						const layer = withSharper(layers.get(`${base}.webp`))
 
-						if (
-							!layer ||
-							layer.sharper.version !== version ||
-							Number(level) > maxLevelOf(layer.width, layer.sharper)
-						) {
+						// Serve exactly the tiles the build writes.
+						const exists =
+							layer !== undefined &&
+							layer.sharper.version === version &&
+							allTiles(layer, layer.sharper).some(
+								tile =>
+									tile.level === Number(level) &&
+									tile.col === Number(col) &&
+									tile.row === Number(row),
+							)
+
+						if (!exists || layer === undefined) {
 							res.statusCode = 404
 							res.end()
 

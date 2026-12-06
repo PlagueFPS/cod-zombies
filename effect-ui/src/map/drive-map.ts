@@ -32,6 +32,12 @@ const GLIDE_DECAY_PER_MS = 0.995
 
 const KEY_DRAG_PX = 80
 
+// A release this long after the last move is a stop, not a fling.
+const FLING_WINDOW_MS = 80
+
+// Caps a frame's step, so a frame after a stall doesn't jump.
+const MAX_FRAME_MS = 50
+
 interface Sample {
 	readonly x: number
 	readonly y: number
@@ -79,6 +85,10 @@ export const DriveMap = Mount.makeStream(
 			Effect.fnUntraced(function* (queue) {
 				let image: ImageSize = { width: initial.width, height: initial.height }
 				let view = initial.view
+				// The last view the page knows about, from a settle or from its args.
+				let reported = initial.view
+				// Where the running animation ends, so a key pressed mid-animation steps from there.
+				let goal: View | null = null
 				let frame = 0
 				let wheelTimer: ReturnType<typeof setTimeout> | undefined
 				let restTimer: ReturnType<typeof setTimeout> | undefined
@@ -129,55 +139,72 @@ export const DriveMap = Mount.makeStream(
 
 				place(view)
 
-				const settle = () => Queue.offerUnsafe(queue, view)
+				// Tells the page the view, once per change. Safe to call after any gesture ends,
+				// including one cut short.
+				const settle = () => {
+					if (sameView(view, reported)) return
+					reported = view
+					Queue.offerUnsafe(queue, view)
+				}
 
 				const stop = () => {
 					cancelAnimationFrame(frame)
 					clearTimeout(wheelTimer)
+					goal = null
 				}
 
-				const animateTo = (target: View, report: boolean) => {
+				/** Runs `step` once a frame with the time since the last one, until it returns false. */
+				const everyFrame = (step: (dt: number) => boolean) => {
+					let last: number | undefined
+
+					const tick = (now: number) => {
+						const dt = Math.min(MAX_FRAME_MS, Math.max(0, now - (last ?? now)))
+						last = now
+
+						if (step(dt)) frame = requestAnimationFrame(tick)
+						else settle()
+					}
+
+					frame = requestAnimationFrame(tick)
+				}
+
+				const animateTo = (target: View) => {
 					stop()
 
 					if (reducedMotion.matches) {
 						write(target)
-
-						if (report) settle()
+						settle()
 
 						return
 					}
 
 					const from = view
-					const start = performance.now()
+					let elapsed = 0
+					goal = target
 
-					const step = (now: number) => {
-						const t = Math.min(1, (now - start) / ANIMATION_MS)
+					everyFrame(dt => {
+						elapsed += dt
+						const t = Math.min(1, elapsed / ANIMATION_MS)
 						write(interpolate(from, target, easeOut(t)))
 
-						if (t < 1) frame = requestAnimationFrame(step)
-						else if (report) settle()
-					}
+						if (t === 1) goal = null
 
-					frame = requestAnimationFrame(step)
+						return t < 1
+					})
 				}
 
-				const glide = (vx: number, vy: number) => {
-					let last = performance.now()
-
-					const step = (now: number) => {
-						const dt = now - last
-						last = now
+				const glide = (vx: number, vy: number) =>
+					everyFrame(dt => {
 						const decay = GLIDE_DECAY_PER_MS ** dt
 						vx *= decay
 						vy *= decay
-						write(dragBy(view, { dx: vx * dt, dy: vy * dt }, image))
+						const next = dragBy(view, { dx: vx * dt, dy: vy * dt }, image)
+						// At the edge of the image the view stops changing before the speed runs out.
+						const moving = !sameView(next, view)
+						write(next)
 
-						if (Math.hypot(vx, vy) > 0.02) frame = requestAnimationFrame(step)
-						else settle()
-					}
-
-					frame = requestAnimationFrame(step)
-				}
+						return moving && Math.hypot(vx, vy) > 0.02
+					})
 
 				const offsetOf = (clientX: number, clientY: number): OffsetFromCenter => {
 					const box = node.getBoundingClientRect()
@@ -192,10 +219,13 @@ export const DriveMap = Mount.makeStream(
 				let travelled = 0
 				let dragThreshold = MOUSE_DRAG_THRESHOLD_PX
 				let samples: Array<Sample> = []
+				// The click that ends a drag, which must not reach the marker under the pointer.
+				let swallowClick = false
 
 				const onPointerDown = (event: PointerEvent) => {
 					if (event.pointerType === "mouse" && event.button !== 0) return
 					stop()
+					swallowClick = false
 					pointers.set(event.pointerId, { x: event.clientX, y: event.clientY })
 
 					if (pointers.size === 1) {
@@ -264,23 +294,35 @@ export const DriveMap = Mount.makeStream(
 					}
 
 					delete node.dataset.dragging
-
-					if (travelled <= dragThreshold) return
+					swallowClick = travelled > dragThreshold
 					const first = samples[0]
 					const last = samples.at(-1)
-					const dt = first !== undefined && last !== undefined ? last.t - first.t : 0
-					const vx = dt > 0 && first && last ? (last.x - first.x) / dt : 0
-					const vy = dt > 0 && first && last ? (last.y - first.y) / dt : 0
 
-					if (!reducedMotion.matches && Math.hypot(vx, vy) > MIN_GLIDE_PX_PER_MS) glide(vx, vy)
+					const fling =
+						swallowClick &&
+						event.type === "pointerup" &&
+						!reducedMotion.matches &&
+						first !== undefined &&
+						last !== undefined &&
+						last.t > first.t &&
+						event.timeStamp - last.t < FLING_WINDOW_MS
+							? {
+									vx: (last.x - first.x) / (last.t - first.t),
+									vy: (last.y - first.y) / (last.t - first.t),
+								}
+							: null
+
+					if (fling !== null && Math.hypot(fling.vx, fling.vy) > MIN_GLIDE_PX_PER_MS)
+						glide(fling.vx, fling.vy)
 					else settle()
 				}
 
 				const swallowClickAfterDrag = (event: MouseEvent) => {
-					if (travelled > dragThreshold) {
-						event.stopPropagation()
-						event.preventDefault()
-					}
+					// A click from Enter or Space has no pointer behind it.
+					if (!swallowClick || event.detail === 0) return
+					swallowClick = false
+					event.stopPropagation()
+					event.preventDefault()
 				}
 
 				const onWheel = (event: WheelEvent) => {
@@ -300,24 +342,25 @@ export const DriveMap = Mount.makeStream(
 				}
 
 				const onDoubleClick = (event: MouseEvent) => {
+					if (event.target instanceof Element && event.target.closest("button") !== null) return
 					animateTo(
 						zoomToNextWholeLevel(
-							view,
+							goal ?? view,
 							event.shiftKey ? -1 : 1,
 							offsetOf(event.clientX, event.clientY),
 							image,
 						),
-						true,
 					)
 				}
 
 				const onKeyDown = (event: KeyboardEvent) => {
-					if (event.target !== node) return
+					if (event.target !== node || event.ctrlKey || event.metaKey || event.altKey) return
+					const from = goal ?? view
 
-					const drag = (dx: number, dy: number) => animateTo(dragBy(view, { dx, dy }, image), true)
+					const drag = (dx: number, dy: number) => animateTo(dragBy(from, { dx, dy }, image))
 
 					const zoom = (direction: 1 | -1) =>
-						animateTo(zoomToNextWholeLevel(view, direction, { dx: 0, dy: 0 }, image), true)
+						animateTo(zoomToNextWholeLevel(from, direction, { dx: 0, dy: 0 }, image))
 
 					const actions = new Map([
 						["ArrowLeft", () => drag(KEY_DRAG_PX, 0)],
@@ -381,7 +424,9 @@ export const DriveMap = Mount.makeStream(
 						image = { width: args.width, height: args.height }
 						markersScale = Number.NaN
 
-						if (!sameView(args.view, view)) animateTo(args.view, false)
+						reported = args.view
+
+						if (!sameView(args.view, goal ?? view)) animateTo(args.view)
 					}),
 				).pipe(Effect.forkScoped)
 			}),

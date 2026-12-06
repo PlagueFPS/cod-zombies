@@ -50,7 +50,12 @@ export const App = Html.component({
 	subscriptions: ({ model }) => [
 		Router.subscription(AppRoute, model.route, route => AppMessage.ChangedRoute({ route })),
 	],
-	head: () => [Head.titleTemplate(title => `${title} | COD Zombies`), HtmlHead.lang("en")],
+	head: () => [
+		Head.titleTemplate(title => `${title} | COD Zombies`),
+		// Used only when no page below sets a title, as on a 404. The template doesn't apply.
+		Head.title("Not found | COD Zombies"),
+		HtmlHead.lang("en"),
+	],
 	view: (h, { route }) =>
 		AppRoute.match(route, {
 			Home: () => HomePage(h, { key: "home" }),

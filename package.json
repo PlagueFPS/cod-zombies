@@ -31,7 +31,8 @@
 		"broadcast": "bun scripts/send-broadcast.ts",
 		"effect-ui:dev": "vp dev effect-ui --config effect-ui/vite.config.ts",
 		"effect-ui:build": "vp build effect-ui --config effect-ui/vite.config.ts",
-		"effect-ui:preview": "wrangler dev --config effect-ui/dist/server/wrangler.json --port 8790"
+		"effect-ui:preview": "wrangler dev --config effect-ui/dist/server/wrangler.json --port 8790",
+		"effect-ui:test:e2e": "playwright test -c effect-ui/playwright.config.ts"
 	},
 	"dependencies": {
 		"@base-ui/react": "1.8.0",
