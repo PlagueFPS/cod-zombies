@@ -1,8 +1,8 @@
 import type { RegistryKeyInput } from "@/data/registry-helpers"
-import { Option, Array as Arr } from "effect"
-import { Check, Copy } from "lucide-react"
-import { useState } from "react"
-import { toast } from "sonner"
+import { cn } from "cn"
+import { Effect, Fiber, Option, Array as Arr } from "effect"
+import { Check, Copy, X } from "lucide-react"
+import { useEffect, useState } from "react"
 import IconImage from "@/components/icon-image"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -54,22 +54,34 @@ export default function WeaponBuildTooltip({
 	)
 }
 
+const SWAP =
+	"transition-[opacity,scale,filter] duration-200 ease-out motion-reduce:transition-opacity"
+
+const SWAP_HIDDEN = "opacity-0 scale-75 blur-[2px] motion-reduce:scale-100 motion-reduce:blur-none"
+
+type CopyStatus = "idle" | "copied" | "failed"
+
 const WeaponBuildTooltipContent = ({ weaponBuild }: { weaponBuild: WeaponBuild }) => {
-	const [copied, setCopied] = useState(false)
+	// The button is its own feedback, like Copy URL: the icon swaps to show the result instead of a toast.
+	const [status, setStatus] = useState<CopyStatus>("idle")
 
 	const handleCopy = async () => {
 		if (Option.isNone(weaponBuild.buildCode)) return
-		const success = await copyTextToClipboard(weaponBuild.buildCode.value)
-
-		if (!success) {
-			toast.error("Failed to copy build code.", { duration: 1500, position: "top-center" })
-
-			return
-		}
-
-		toast.success("Build Code Copied to Clipboard!", { duration: 1500, position: "top-center" })
-		setCopied(true)
+		const copied = await copyTextToClipboard(weaponBuild.buildCode.value)
+		setStatus(copied ? "copied" : "failed")
 	}
+
+	useEffect(() => {
+		if (status === "idle") return
+
+		const fiber = Effect.runFork(
+			Effect.sleep("3 seconds").pipe(Effect.andThen(Effect.sync(() => setStatus("idle")))),
+		)
+
+		return () => {
+			Effect.runSync(Fiber.interrupt(fiber))
+		}
+	}, [status])
 
 	return (
 		<div className="w-full rounded-md bg-card/80">
@@ -105,14 +117,30 @@ const WeaponBuildTooltipContent = ({ weaponBuild }: { weaponBuild: WeaponBuild }
 									variant="ghost"
 									size="sm"
 									onClick={handleCopy}
-									className="h-7 w-7 rounded-md p-0 text-brand-foreground hover:text-primary"
+									aria-label="Copy build code"
+									className={cn("h-7 w-7 rounded-md p-0 text-brand-foreground hover:text-primary", {
+										"text-success hover:text-success": status === "copied",
+										"text-destructive hover:text-destructive": status === "failed",
+									})}
 								>
-									{copied ? (
-										<Check className="h-3.5 w-3.5 text-success" />
-									) : (
-										<Copy aria-label="Copy to clipboard" className="h-3.5 w-3.5" />
-									)}
+									{/* The icons share one grid cell and crossfade, matching Copy URL. */}
+									<span className="inline-grid *:[grid-area:1/1]">
+										<Copy className={cn("size-3.5", SWAP, { [SWAP_HIDDEN]: status !== "idle" })} />
+										<Check
+											className={cn("size-3.5", SWAP, { [SWAP_HIDDEN]: status !== "copied" })}
+										/>
+										<X className={cn("size-3.5", SWAP, { [SWAP_HIDDEN]: status !== "failed" })} />
+									</span>
 								</Button>
+								<span role="status" className="sr-only">
+									{
+										{
+											idle: "",
+											copied: "Build code copied",
+											failed: "Couldn't copy the build code",
+										}[status]
+									}
+								</span>
 							</div>
 						</div>
 					),
