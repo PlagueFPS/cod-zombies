@@ -33,9 +33,9 @@ const mapLayerSizes = (): Plugin => {
 			const root = path.join(publicDir, "layers")
 
 			const files = new Set(
-				(await readdir(root, { recursive: true }))
-					.filter(file => file.endsWith(".webp"))
-					.map(file => file.split(path.sep).join("/")),
+				(await readdir(root, { recursive: true })).flatMap(file =>
+					file.endsWith(".webp") ? [file.split(path.sep).join("/")] : [],
+				),
 			)
 
 			// A layer's `name@2x.webp` sibling, when present, is a sharper copy for high zoom.
