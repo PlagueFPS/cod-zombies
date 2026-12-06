@@ -108,13 +108,16 @@ const themeScript = `
 
 function RootLayout() {
 	// A canvas route fills the screen under the header. A not-found or error page under it
-	// renders as a normal page, so it keeps the footer.
+	// renders as a normal page, so it keeps the footer. Check `error` as well as `status`:
+	// while hydrating, a not-found match is still "pending" but already carries its error,
+	// and the client must agree with the server's HTML.
 	const isCanvas = useMatches({
 		select: matches =>
 			Arr.some(
 				matches,
 				match =>
 					match.staticData.canvas === true &&
+					Predicate.isNullish(match.error) &&
 					match.status !== "notFound" &&
 					match.status !== "error",
 			),

@@ -127,8 +127,9 @@ function RelicGuide() {
 		<section className="mx-auto -mt-10 md:py-12 xl:mt-0">
 			<div className="flex w-full flex-col xl:flex-row-reverse">
 				<TableOfContents headings={meta.headings} className="m-0 -mt-10" />
-				<article className="mx-auto max-w-4xl space-y-8">
-					<header className="relative mt-16 space-y-6 border-b pb-8 text-center xl:mt-0">
+				{/* Wide enough for images to break out of the prose, like the guides. The header and links keep the narrower column. */}
+				<article className="mx-auto w-full max-w-6xl min-w-0 space-y-8">
+					<header className="relative mx-auto mt-16 max-w-4xl space-y-6 border-b pb-8 text-center xl:mt-0">
 						<div className="mx-auto size-64 rounded-lg bg-muted dark:bg-accent/30">
 							<FeaturedImage
 								featuredImage={relic.image}
@@ -186,14 +187,18 @@ function RelicGuide() {
 
 					<div
 						id="body"
-						className={cn("typeset relative mx-auto w-full max-w-212 px-4", richStyles.body)}
+						className={cn(
+							"typeset relative mx-auto w-full px-4",
+							richStyles.body,
+							richStyles.guide,
+						)}
 					>
 						<RichBlockquote>
 							<b>Effect:</b> {relic.description}
 						</RichBlockquote>
 						<MdxContent Component={component.Component} />
 					</div>
-					<div className="mt-8 flex w-full items-center justify-evenly gap-4">
+					<div className="mx-auto mt-8 flex w-full max-w-4xl items-center justify-evenly gap-4">
 						{Predicate.isNotNullish(prev) && Predicate.isTruthy(prev) ? (
 							<PrevOrNextRelicCard relic={prev} prev />
 						) : null}
@@ -285,7 +290,7 @@ function RelicPending() {
 					</div>
 				</header>
 
-				<div className="relative mx-auto w-full max-w-212 space-y-4 px-4">
+				<div className="relative mx-auto w-full max-w-176 space-y-4 px-4">
 					<Skeleton className="h-[50svh] w-full" />
 				</div>
 

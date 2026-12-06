@@ -97,7 +97,13 @@ function PrivacyPolicy() {
 								className="text-sm text-muted-foreground"
 							/>
 						</div>
-						<div className={cn("typeset relative mx-auto max-w-212 px-4", richStyles.body)}>
+						<div
+							className={cn(
+								"typeset relative mx-auto w-full max-w-6xl px-4",
+								richStyles.body,
+								richStyles.guide,
+							)}
+						>
 							<MdxContent Component={component.Component} />
 						</div>
 					</section>
@@ -126,7 +132,7 @@ function PrivacyPolicyPending() {
 								Last Updated: {<Skeleton className="inline-block h-2.5 w-20" />}
 							</span>
 						</div>
-						<Skeleton className="h-[150dvh] w-full max-w-212 dark:bg-accent/50" />
+						<Skeleton className="h-[150dvh] w-full max-w-176 dark:bg-accent/50" />
 					</section>
 				</div>
 			</div>
