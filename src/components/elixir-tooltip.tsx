@@ -3,10 +3,8 @@ import { cn } from "cn"
 import { Option } from "effect"
 import { ElixirRarityBadge } from "@/components/custom-badges"
 import IconImage from "@/components/icon-image"
-import { HoverCard, HoverCardContent, HoverCardTrigger } from "@/components/ui/hover-card"
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
+import { ResponsiveHoverCard } from "@/components/responsive-hover-card"
 import { type Elixir, type ElixirKey, type ElixirRarity, getElixirByKey } from "@/data/elixirs"
-import { useCanHover } from "@/hooks/use-mobile"
 import { classTable } from "@/lib/class-table"
 
 interface ElixirTooltipProps {
@@ -14,7 +12,6 @@ interface ElixirTooltipProps {
 }
 
 export default function ElixirTooltip({ elixirKey }: ElixirTooltipProps) {
-	const canHover = useCanHover()
 	const elixir = getElixirByKey(elixirKey)
 
 	if (Option.isNone(elixir)) {
@@ -23,39 +20,14 @@ export default function ElixirTooltip({ elixirKey }: ElixirTooltipProps) {
 		return "[MISSING_ELIXIR]"
 	}
 
-	if (canHover)
-		return (
-			<HoverCard>
-				<HoverCardTrigger className="group relative inline-flex cursor-default items-baseline justify-center align-baseline">
-					<ElixirTrigger elixir={elixir.value} />
-				</HoverCardTrigger>
-				<HoverCardContent
-					side="top"
-					className={cn(
-						"w-sm p-0 text-brand-foreground shadow-xs",
-						rarityTone[elixir.value.rarity].frame,
-					)}
-				>
-					<ElixirTooltipContent elixir={elixir.value} />
-				</HoverCardContent>
-			</HoverCard>
-		)
-
 	return (
-		<Popover>
-			<PopoverTrigger className="group relative inline-flex cursor-default items-baseline justify-center align-baseline">
-				<ElixirTrigger elixir={elixir.value} />
-			</PopoverTrigger>
-			<PopoverContent
-				side="top"
-				className={cn(
-					"w-sm p-0 text-brand-foreground shadow-xs",
-					rarityTone[elixir.value.rarity].frame,
-				)}
-			>
-				<ElixirTooltipContent elixir={elixir.value} />
-			</PopoverContent>
-		</Popover>
+		<ResponsiveHoverCard
+			trigger={<ElixirTrigger elixir={elixir.value} />}
+			variant="inline"
+			className={cn("p-0 text-brand-foreground shadow-xs", rarityTone[elixir.value.rarity].frame)}
+		>
+			<ElixirTooltipContent elixir={elixir.value} />
+		</ResponsiveHoverCard>
 	)
 }
 

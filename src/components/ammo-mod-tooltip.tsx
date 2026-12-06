@@ -3,12 +3,10 @@ import type { RegistryKeyInput } from "@/data/registry-helpers"
 import { Array as Arr, Option, Predicate, Result } from "effect"
 import AugmentTooltip from "@/components/augment-tooltip"
 import IconImage from "@/components/icon-image"
-import { HoverCard, HoverCardContent, HoverCardTrigger } from "@/components/ui/hover-card"
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
+import { ResponsiveHoverCard } from "@/components/responsive-hover-card"
 import { Separator } from "@/components/ui/separator"
 import { type AmmoMod, type AmmoModKey, getAmmoModByKey } from "@/data/ammo-mods"
 import { type Augment, getAugmentByKey } from "@/data/augments"
-import { useCanHover } from "@/hooks/use-mobile"
 
 interface AmmoModTooltipProps {
 	ammoModKey: RegistryKeyInput<AmmoModKey>
@@ -16,7 +14,6 @@ interface AmmoModTooltipProps {
 }
 
 export default function AmmoModTooltip({ ammoModKey, game }: AmmoModTooltipProps) {
-	const canHover = useCanHover()
 	const ammoMod = getAmmoModByKey(ammoModKey, game)
 
 	if (Option.isNone(ammoMod)) {
@@ -25,27 +22,10 @@ export default function AmmoModTooltip({ ammoModKey, game }: AmmoModTooltipProps
 		return "[MISSING_AMMO_MOD]"
 	}
 
-	if (canHover)
-		return (
-			<HoverCard>
-				<HoverCardTrigger className="group relative cursor-default">
-					<AmmoModTrigger ammoMod={ammoMod.value} />
-				</HoverCardTrigger>
-				<HoverCardContent side="top" className="w-sm">
-					<AmmoModTooltipContent ammoMod={ammoMod.value} game={game} />
-				</HoverCardContent>
-			</HoverCard>
-		)
-
 	return (
-		<Popover>
-			<PopoverTrigger className="group relative cursor-default items-baseline justify-center align-baseline">
-				<AmmoModTrigger ammoMod={ammoMod.value} />
-			</PopoverTrigger>
-			<PopoverContent side="top" className="w-sm border-2">
-				<AmmoModTooltipContent ammoMod={ammoMod.value} game={game} />
-			</PopoverContent>
-		</Popover>
+		<ResponsiveHoverCard trigger={<AmmoModTrigger ammoMod={ammoMod.value} />}>
+			<AmmoModTooltipContent ammoMod={ammoMod.value} game={game} />
+		</ResponsiveHoverCard>
 	)
 }
 

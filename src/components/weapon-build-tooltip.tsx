@@ -24,7 +24,7 @@ export default function WeaponBuildTooltip({
 
 	return (
 		<ResponsiveHoverCard
-			variant="inline"
+			variant="inlineTight"
 			trigger={
 				<span className="text-center text-brand-foreground underline decoration-brand decoration-dotted underline-offset-4 group-hover:no-underline">
 					{weaponBuild.value.title}

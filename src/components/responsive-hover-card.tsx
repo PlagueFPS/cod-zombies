@@ -4,7 +4,8 @@ import { HoverCard, HoverCardContent, HoverCardTrigger } from "@/components/ui/h
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 import { useCanHover } from "@/hooks/use-mobile"
 
-type TriggerVariant = "default" | "inline" | "inlineWide"
+/** `inline` lays the trigger out as an inline flex row; the others add a gap. */
+type TriggerVariant = "default" | "inline" | "inlineTight" | "inlineWide"
 
 interface ResponsiveHoverCardProps {
 	trigger: ReactNode
@@ -25,7 +26,7 @@ export function ResponsiveHoverCard({
 
 	const triggerClassName = cn("group relative cursor-default", {
 		"inline-flex items-baseline justify-center align-baseline": variant !== "default",
-		"gap-0.5": variant === "inline",
+		"gap-0.5": variant === "inlineTight",
 		"gap-1": variant === "inlineWide",
 	})
 
