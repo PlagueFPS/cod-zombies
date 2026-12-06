@@ -27,7 +27,7 @@ export default function CustomMarker({ id, marker, position, children }: CustomM
 				iconRef.current.className =
 					"custom-marker flex items-center justify-center whitespace-nowrap text-sm text-white"
 				iconRef.current.innerHTML = `
-						<span class="rounded bg-black/25 px-2 py-1 shadow-lg">${marker.title}</span>
+						<span class="map-label px-2 py-1">${marker.title}</span>
 					`
 			} else {
 				iconRef.current.id = id
