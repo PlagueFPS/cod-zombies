@@ -1,16 +1,18 @@
 import { PreviewCard as PreviewCardPrimitive } from "@base-ui/react/preview-card"
 import { cn } from "cn"
 import { Effect, Fiber, Predicate } from "effect"
-import { useSyncExternalStore } from "react"
+import { useEffect, useRef, useSyncExternalStore } from "react"
 
 /*
  * Base UI's preview card has no delay group, so this one is shared by every hover card.
- * Once a card has opened, the next one opens at once if the pointer reaches it within
- * WARM_WINDOW, so scanning a row of guide tooltips doesn't wait on each one.
+ * While any card is open, and for WARM_WINDOW after the last one closes, the next card
+ * opens at once, so scanning a row of guide tooltips doesn't wait on each one.
  */
 const WARM_WINDOW = "400 millis"
 
 let isWarm = false
+
+let openCards = 0
 
 let coolDown: Fiber.Fiber<void> | undefined
 
@@ -29,26 +31,33 @@ const subscribeWarm = (listener: () => void) => {
 	return () => listeners.delete(listener)
 }
 
-const useIsWarm = () =>
-	useSyncExternalStore(
-		subscribeWarm,
-		() => isWarm,
-		() => false,
-	)
-
 function HoverCard({ onOpenChange, ...props }: PreviewCardPrimitive.Root.Props) {
+	const isOpen = useRef(false)
+
+	// Counts open cards, so a card that finishes closing doesn't cool the group while another is open.
+	const track = (open: boolean) => {
+		if (isOpen.current === open) return
+
+		isOpen.current = open
+		openCards += open ? 1 : -1
+
+		if (Predicate.isNotUndefined(coolDown)) Effect.runFork(Fiber.interrupt(coolDown))
+
+		if (openCards > 0) setWarm(true)
+		else
+			coolDown = Effect.runFork(
+				Effect.sleep(WARM_WINDOW).pipe(Effect.andThen(Effect.sync(() => setWarm(false)))),
+			)
+	}
+
+	// A card unmounted while open (e.g. on navigation) must not stay counted.
+	useEffect(() => () => track(false), [])
+
 	return (
 		<PreviewCardPrimitive.Root
 			data-slot="hover-card"
 			onOpenChange={(open, details) => {
-				if (Predicate.isNotUndefined(coolDown)) Effect.runFork(Fiber.interrupt(coolDown))
-
-				if (open) setWarm(true)
-				else
-					coolDown = Effect.runFork(
-						Effect.sleep(WARM_WINDOW).pipe(Effect.andThen(Effect.sync(() => setWarm(false)))),
-					)
-
+				track(open)
 				onOpenChange?.(open, details)
 			}}
 			{...props}
@@ -57,7 +66,11 @@ function HoverCard({ onOpenChange, ...props }: PreviewCardPrimitive.Root.Props) 
 }
 
 function HoverCardTrigger({ delay = 200, ...props }: PreviewCardPrimitive.Trigger.Props) {
-	const warm = useIsWarm()
+	const warm = useSyncExternalStore(
+		subscribeWarm,
+		() => isWarm,
+		() => false,
+	)
 
 	return (
 		<PreviewCardPrimitive.Trigger

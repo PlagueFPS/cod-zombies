@@ -53,6 +53,7 @@ export function TableOfContents({ headings, className }: TableOfContentsProps) {
 								render={<Button variant="ghost" size="sm" />}
 								onClick={() => setIsExpanded(!isExpanded)}
 								aria-label={isExpanded ? "Collapse table of contents" : "Expand table of contents"}
+								aria-expanded={isExpanded}
 								className="w-full justify-between hover:dark:bg-input/30"
 							>
 								<h3 className="text-sm font-medium text-muted-foreground">CURRENT SECTION</h3>
@@ -72,24 +73,23 @@ export function TableOfContents({ headings, className }: TableOfContentsProps) {
 							variant={"ghost"}
 							className="w-full justify-start truncate rounded-sm bg-accent font-medium dark:bg-input/30"
 							onClick={() => setIsExpanded(!isExpanded)}
+							aria-expanded={isExpanded}
 						>
 							<span className="truncate">{currentHeading?.text || "Introduction"}</span>
 						</Button>
 					</div>
+					{/* Collapsed to zero height, so inert keeps its links out of the tab order. */}
 					<ScrollArea
 						scrollFade
+						inert={!isExpanded}
 						className={cn(
 							"grid max-h-[50vh] grid-rows-[1fr] gap-1 transition-[grid-template-rows] duration-200 ease-out motion-reduce:transition-none",
 							{
-								"grid-rows-[0fr] pb-0": !isExpanded,
+								"grid-rows-[0fr]": !isExpanded,
 							},
 						)}
 					>
-						<ul
-							className={cn("flex flex-col gap-3 py-4 text-sm font-semibold text-foreground/90", {
-								"border-none": !isExpanded,
-							})}
-						>
+						<ul className="flex flex-col gap-3 py-4 text-sm font-semibold text-foreground/90">
 							{Arr.map(headings, heading => (
 								<li
 									key={`desktop-toc-${heading.id}`}

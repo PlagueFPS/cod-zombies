@@ -10,7 +10,7 @@ import { NAV_ROUTES } from "@/utils/nav-routes"
 
 export function Header() {
 	return (
-		<header className="sticky top-0 z-50 w-full border-b bg-background/90 backdrop-blur-xs supports-backdrop-filter:backdrop-blur-xs">
+		<header className="sticky top-0 z-50 w-full border-b bg-background/90 backdrop-blur-xs">
 			<div className="container flex h-16 w-full items-center bg-transparent px-4">
 				<CustomLink
 					to="/"

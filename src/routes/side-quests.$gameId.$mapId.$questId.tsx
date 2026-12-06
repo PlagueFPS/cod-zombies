@@ -185,7 +185,7 @@ function SideQuestGuide() {
 								</div>
 							</div>
 							{/* Cards clamp this to three lines, so the guide shows it in full. */}
-							<p className="-mt-1 max-w-212 text-base text-pretty text-muted-foreground md:-mt-2 md:max-w-2xl">
+							<p className="-mt-1 text-base text-pretty text-muted-foreground md:-mt-2 md:max-w-2xl">
 								{quest.description}
 							</p>
 							{/* Share sits beside the metadata: top right on mobile, end of the row on desktop. */}
@@ -205,10 +205,7 @@ function SideQuestGuide() {
 										<span>{meta.timeToRead} min read</span>
 									</div>
 								</div>
-								<ShareButton
-									url={shareUrl}
-									className="-my-1.5 w-fit shrink-0 text-muted-foreground md:my-0"
-								/>
+								<ShareButton url={shareUrl} className="-my-1.5 w-fit md:my-0" />
 							</div>
 						</div>
 						<div

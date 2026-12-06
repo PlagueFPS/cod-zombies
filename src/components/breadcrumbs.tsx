@@ -48,7 +48,7 @@ export function trailAfterHome(
 		return Arr.map(links, link => ({ kind: "link" as const, link }))
 	}
 
-	if (showEllipsis && links.length < 3) {
+	if (links.length < 3) {
 		console.warn("`trailAfterHome` called with `showEllipsis` but `links` has less than 3 items")
 
 		return []
@@ -67,89 +67,79 @@ export function trailAfterHome(
 
 export function Breadcrumbs({ links, className }: BreadcrumbsProps) {
 	const canCollapse = links.length >= 3
-	const lastLen = links.at(-1)?.title.length ?? 0
-	const collapseAggressive = lastLen >= LONG_LAST_LABEL_CHARS
+	const collapseAggressive = (links.at(-1)?.title.length ?? 0) >= LONG_LAST_LABEL_CHARS
 	const menuLinks = collapseAggressive ? links.slice(0, -1) : links.slice(1, -1)
 
 	// Both trails are in the server HTML and a CSS breakpoint at `sm` picks one, so hydration never re-flows the trail.
 	return (
 		<Breadcrumb className={cn("mr-auto", className)}>
-			{canCollapse ? (
-				<>
-					<TrailList
-						className="sm:hidden"
-						pieces={trailAfterHome(links, true, collapseAggressive)}
-						menuLinks={menuLinks}
-					/>
-					<TrailList
-						className="hidden sm:block"
-						pieces={trailAfterHome(links, false, collapseAggressive)}
-						menuLinks={[]}
-					/>
-				</>
-			) : (
-				<TrailList pieces={trailAfterHome(links, false, collapseAggressive)} menuLinks={[]} />
+			{canCollapse && (
+				<TrailList
+					className="sm:hidden"
+					pieces={trailAfterHome(links, true, collapseAggressive)}
+					menuLinks={menuLinks}
+				/>
 			)}
+			<TrailList
+				className={cn({ "hidden sm:flex": canCollapse })}
+				pieces={trailAfterHome(links, false, false)}
+			/>
 		</Breadcrumb>
 	)
 }
 
 function TrailList({
 	pieces,
-	menuLinks,
+	menuLinks = [],
 	className,
 }: {
 	pieces: TrailPiece[]
-	menuLinks: Link[]
+	menuLinks?: Link[]
 	className?: string
 }) {
 	return (
-		<div className={className}>
-			<BreadcrumbList>
-				<BreadcrumbItem>
-					<BreadcrumbLink
-						render={
-							<CustomLink
-								to="/"
-								activeOptions={{ exact: true, includeHash: true }}
-								activeProps={{ className: "text-primary" }}
-							>
-								Home
-							</CustomLink>
-						}
-					/>
-				</BreadcrumbItem>
-				{Arr.map(pieces, entry => (
-					<Fragment
-						key={
-							entry.kind === "link" ? `${entry.link.href}-${entry.link.title}` : "trail-ellipsis"
-						}
-					>
-						<BreadcrumbSeparator>
-							<Slash />
-						</BreadcrumbSeparator>
-						<BreadcrumbItem>
-							{entry.kind === "link" ? (
-								<BreadcrumbLink
-									render={
-										<CustomLink
-											to={entry.link.href}
-											{...omitUndefined({ search: entry.link.search })}
-											activeOptions={{ exact: true, includeSearch: false }}
-											activeProps={{ className: "text-primary" }}
-										>
-											{entry.link.title}
-										</CustomLink>
-									}
-								/>
-							) : (
-								<CustomEllipsis menuLinks={menuLinks} />
-							)}
-						</BreadcrumbItem>
-					</Fragment>
-				))}
-			</BreadcrumbList>
-		</div>
+		<BreadcrumbList className={className}>
+			<BreadcrumbItem>
+				<BreadcrumbLink
+					render={
+						<CustomLink
+							to="/"
+							activeOptions={{ exact: true, includeHash: true }}
+							activeProps={{ className: "text-primary" }}
+						>
+							Home
+						</CustomLink>
+					}
+				/>
+			</BreadcrumbItem>
+			{Arr.map(pieces, entry => (
+				<Fragment
+					key={entry.kind === "link" ? `${entry.link.href}-${entry.link.title}` : "trail-ellipsis"}
+				>
+					<BreadcrumbSeparator>
+						<Slash />
+					</BreadcrumbSeparator>
+					<BreadcrumbItem>
+						{entry.kind === "link" ? (
+							<BreadcrumbLink
+								render={
+									<CustomLink
+										to={entry.link.href}
+										{...omitUndefined({ search: entry.link.search })}
+										activeOptions={{ exact: true, includeSearch: false }}
+										activeProps={{ className: "text-primary" }}
+									>
+										{entry.link.title}
+									</CustomLink>
+								}
+							/>
+						) : (
+							<CustomEllipsis menuLinks={menuLinks} />
+						)}
+					</BreadcrumbItem>
+				</Fragment>
+			))}
+		</BreadcrumbList>
 	)
 }
 

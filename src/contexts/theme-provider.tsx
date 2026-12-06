@@ -37,10 +37,8 @@ const ssrResolvedPlaceholder = Match.type<Theme>().pipe(
 	Match.exhaustive,
 )
 
-function applyThemeToDocument(theme: Theme) {
-	const isDark =
-		theme === "dark" ||
-		(theme === "system" && window.matchMedia("(prefers-color-scheme: dark)").matches)
+function applyThemeToDocument(theme: Theme, resolved: "light" | "dark") {
+	const isDark = resolved === "dark"
 
 	const root = document.documentElement
 	root.classList.add("theme-switching")
@@ -60,7 +58,7 @@ function applyThemeToDocument(theme: Theme) {
 	const meta = override ?? document.createElement("meta")
 	meta.id = THEME_COLOR_OVERRIDE_ID
 	meta.setAttribute("name", "theme-color")
-	meta.setAttribute("content", isDark ? THEME_COLORS.dark : THEME_COLORS.light)
+	meta.setAttribute("content", THEME_COLORS[resolved])
 
 	if (Predicate.isNull(override)) document.head.prepend(meta)
 }
@@ -86,8 +84,10 @@ export function ThemeProvider({
 
 	useLayoutEffect(() => {
 		const sync = (next: Theme) => {
-			applyThemeToDocument(next)
-			setResolvedTheme(resolvedFromTheme(next))
+			const resolved = resolvedFromTheme(next)
+
+			applyThemeToDocument(next, resolved)
+			setResolvedTheme(resolved)
 		}
 
 		if (isFirstLayout.current) {

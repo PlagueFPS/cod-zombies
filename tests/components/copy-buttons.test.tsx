@@ -38,13 +38,17 @@ describe("copy buttons", () => {
 
 	const render = (ui: ReactNode) => act(async () => root.render(ui))
 
+	const buttonText = () => container.querySelector("button")?.textContent
+
 	test.each(failures)("solver button reports failure when %s", async (_, clipboard) => {
 		setClipboard(clipboard)
 		await render(<CopyCodeButton value="123" />)
 		await click("Copy code")
 
-		expect(container.textContent).toBe("Copy")
-		expect(toast.error).toHaveBeenCalledOnce()
+		// The button shows the result itself; no toast.
+		expect(buttonText()).toBe("Failed")
+		expect(container.querySelector('[role="status"]')?.textContent).toBe("Couldn't copy")
+		expect(toast.error).not.toHaveBeenCalled()
 	})
 
 	test("solver button shows Copied after a successful write", async () => {
@@ -54,7 +58,8 @@ describe("copy buttons", () => {
 		await click("Copy code")
 
 		expect(writeText).toHaveBeenCalledWith("123")
-		expect(container.textContent).toBe("Copied")
+		expect(buttonText()).toBe("Copied")
+		expect(container.querySelector('[role="status"]')?.textContent).toBe("Copied")
 		expect(toast.error).not.toHaveBeenCalled()
 	})
 

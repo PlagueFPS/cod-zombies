@@ -3,13 +3,6 @@
  * Production builds return 404 from `beforeLoad`, and prerender skips `/dev/*`.
  * Open `/dev/break-ui?data=worst`.
  */
-import type {
-	EncodedInteractiveMap,
-	EncodedMapEntry,
-	EncodedRelic,
-	EncodedSideQuest,
-	EncodedZombie,
-} from "@/utils/rsc-wire"
 import { createFileRoute, notFound, useNavigate } from "@tanstack/react-router"
 import { cn } from "cn"
 import { Array as Arr, Effect, Option, Schema, String as Str } from "effect"
@@ -45,36 +38,22 @@ const SearchSchema = Schema.Struct({
 	),
 })
 
-const LABELS: Record<Dataset, string> = {
-	demo: "Demo data",
-	worst: "Worst case",
-	empty: "Empty",
-	one: "One",
-}
-
-interface Fixture {
-	mainQuests: EncodedMapEntry[]
-	sideQuests: EncodedSideQuest[]
-	relics: EncodedRelic[]
-	zombies: EncodedZombie[]
-	maps: EncodedInteractiveMap[]
-	crumbLeaf: string
-	totalCount: number
-}
-
 /** The longest real map description; every description is unbounded in the registries. */
 const LONGEST_MAP_DESCRIPTION =
 	"A secluded facility harboring a secretive operation. A colonel determined to achieve his mission no matter the cost. Infiltrate the Soviet complex and extract the lost soul who could lead to Requiem's salvation – or Omega's supremacy. This is the only way."
 
-const demoFixture = (): Fixture => ({
-	mainQuests: Arr.map(getMapsWithMainQuest().slice(0, 4), encodeMap),
-	sideQuests: Arr.map(getSideQuests().slice(0, 4), encodeSideQuest),
-	relics: Arr.map(getRelics().slice(0, 4), encodeRelic),
-	zombies: Arr.map(getZombies().slice(0, 4), encodeZombie),
-	maps: Arr.map(getInteractiveMaps().slice(0, 3), encodeInteractiveMap),
-	crumbLeaf: "Warden",
-	totalCount: 40,
+/** The first `count` real entries of each registry (at most 3 maps). */
+const sliceDemo = (count: number, crumbLeaf: string, totalCount: number) => ({
+	mainQuests: Arr.map(getMapsWithMainQuest().slice(0, count), encodeMap),
+	sideQuests: Arr.map(getSideQuests().slice(0, count), encodeSideQuest),
+	relics: Arr.map(getRelics().slice(0, count), encodeRelic),
+	zombies: Arr.map(getZombies().slice(0, count), encodeZombie),
+	maps: Arr.map(getInteractiveMaps().slice(0, Math.min(count, 3)), encodeInteractiveMap),
+	crumbLeaf,
+	totalCount,
 })
+
+type Fixture = ReturnType<typeof sliceDemo>
 
 /**
  * Real registry entries with their strings and optional fields pushed to the worst realistic value.
@@ -165,35 +144,11 @@ const worstFixture = (): Fixture => {
 	}
 }
 
-const emptyFixture = (): Fixture => ({
-	mainQuests: [],
-	sideQuests: [],
-	relics: [],
-	zombies: [],
-	maps: [],
-	crumbLeaf: "",
-	totalCount: 0,
-})
-
-const oneFixture = (): Fixture => {
-	const demo = demoFixture()
-
-	return {
-		mainQuests: demo.mainQuests.slice(0, 1),
-		sideQuests: demo.sideQuests.slice(0, 1),
-		relics: demo.relics.slice(0, 1),
-		zombies: demo.zombies.slice(0, 1),
-		maps: demo.maps.slice(0, 1),
-		crumbLeaf: "W",
-		totalCount: 1,
-	}
-}
-
-const FIXTURES: Record<Dataset, () => Fixture> = {
-	demo: demoFixture,
-	worst: worstFixture,
-	empty: emptyFixture,
-	one: oneFixture,
+const FIXTURES: Record<Dataset, { label: string; build: () => Fixture }> = {
+	demo: { label: "Demo data", build: () => sliceDemo(4, "Warden", 40) },
+	worst: { label: "Worst case", build: worstFixture },
+	empty: { label: "Empty", build: () => sliceDemo(0, "", 0) },
+	one: { label: "One", build: () => sliceDemo(1, "W", 1) },
 }
 
 export const Route = createFileRoute("/dev/break-ui")({
@@ -208,10 +163,10 @@ export const Route = createFileRoute("/dev/break-ui")({
 function BreakUiPage() {
 	const { data = "demo" } = Route.useSearch()
 	const navigate = useNavigate({ from: "/dev/break-ui" })
-	const fixture = FIXTURES[data]()
+	const fixture = FIXTURES[data].build()
 
 	return (
-		<div className="container mx-auto flex flex-col gap-16 px-4 py-8 pb-32">
+		<div className="container flex flex-col gap-16 px-4 pt-8 pb-32">
 			{Str.isNonEmpty(fixture.crumbLeaf) ? (
 				<Breadcrumbs
 					links={[
@@ -245,7 +200,7 @@ function BreakUiPage() {
 			<div
 				role="radiogroup"
 				aria-label="Fixture"
-				className="fixed bottom-4 left-1/2 z-50 flex -translate-x-1/2 gap-0.5 rounded-full bg-secondary p-0.5 font-sans text-xs text-secondary-foreground shadow"
+				className="fixed bottom-4 left-1/2 z-50 flex -translate-x-1/2 gap-0.5 rounded-full bg-secondary p-0.5 text-xs text-secondary-foreground shadow"
 			>
 				{Arr.map(DATASETS, d => (
 					<button
@@ -258,7 +213,7 @@ function BreakUiPage() {
 							"bg-background shadow-sm": d === data,
 						})}
 					>
-						{LABELS[d]}
+						{FIXTURES[d].label}
 					</button>
 				))}
 			</div>

@@ -26,9 +26,10 @@ export function MobileNav() {
 				<MenuIcon className="size-6 text-muted-foreground" />
 			</SheetTrigger>
 			<SheetContent showCloseButton={false}>
-				<SheetHeader className="w-full">
+				<SheetHeader>
 					{/* Each close renders as the link itself, so there's one tab stop and no button-in-link nesting. */}
 					<SheetClose
+						nativeButton={false}
 						render={
 							<Link
 								to="/"
@@ -51,9 +52,10 @@ export function MobileNav() {
 					</SheetClose>
 					<Separator className="mx-auto mt-4 w-4/5!" />
 				</SheetHeader>
-				<nav className="flex w-full flex-col items-center justify-center gap-2 px-6">
+				<nav className="flex flex-col items-center justify-center gap-2 px-6">
 					{Arr.map(NAV_ROUTES, route => (
 						<SheetClose
+							nativeButton={false}
 							key={route.id}
 							render={
 								<Link
@@ -73,7 +75,7 @@ export function MobileNav() {
 					))}
 				</nav>
 				<Separator className="mx-auto mt-auto w-4/5!" />
-				<SheetFooter className="mt-0 mb-4 flex w-full flex-col items-center justify-center gap-4">
+				<SheetFooter className="mt-0 mb-4 items-center justify-center gap-4">
 					<div className="flex w-full items-center justify-evenly gap-3">
 						<LazyFeedbackForm />
 						<DonateButton />

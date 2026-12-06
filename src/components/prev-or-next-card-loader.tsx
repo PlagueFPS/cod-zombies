@@ -1,5 +1,4 @@
 import { cn } from "cn"
-import { Predicate } from "effect"
 import { ChevronLeft, ChevronRight } from "lucide-react"
 import ImageLoader from "@/components/image-loader"
 import { Skeleton } from "@/components/ui/skeleton"
@@ -22,9 +21,9 @@ interface IPrevOrNextCardLoader {
 	type: "Quest" | "Zombie"
 }
 
-function PrevOrNextCardLoader({ prev, type }: IPrevOrNextCardLoader) {
+function PrevOrNextCardLoader({ prev = false, type }: IPrevOrNextCardLoader) {
 	return (
-		<div className="group w-full max-w-sm overflow-hidden rounded-lg border xl:max-w-full">
+		<div className="w-full max-w-sm overflow-hidden rounded-lg border xl:max-w-full">
 			<article
 				className={cn(
 					"relative flex h-full flex-col items-center overflow-hidden p-2 xl:h-48 xl:flex-row dark:shadow-none",
@@ -48,10 +47,10 @@ function PrevOrNextCardLoader({ prev, type }: IPrevOrNextCardLoader) {
 					<div
 						className={cn("mt-auto flex items-center pb-4", {
 							"xl:-ml-2": prev,
-							"xl:-mr-2": !(Predicate.isNotNullish(prev) && Predicate.isTruthy(prev)),
+							"xl:-mr-2": !prev,
 						})}
 					>
-						{Predicate.isNotNullish(prev) && Predicate.isTruthy(prev) ? (
+						{prev ? (
 							<>
 								<ChevronLeft />
 								<span>Previous {type}</span>

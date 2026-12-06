@@ -82,11 +82,11 @@ function PrivacyPolicy() {
 				<div className="flex w-full grow flex-col-reverse justify-center xl:flex-row">
 					<section className="flex w-full max-w-7xl flex-col items-center justify-center">
 						<div className="relative mt-4 w-full xl:my-6">
-							<div className="absolute -top-10 left-0 z-30 flex w-full justify-center pl-4 xl:pl-0">
+							<div className="absolute inset-x-0 -top-10 z-30 mx-auto flex max-w-184 px-4">
 								<Breadcrumbs links={[{ title: "Privacy Policy", href: `/privacy-policy` }]} />
 							</div>
 						</div>
-						<div className="mb-4 flex w-full flex-col items-start justify-center border-b-2 px-4 pb-6 md:gap-4 md:px-8">
+						<div className="mb-4 flex w-full max-w-184 flex-col items-start justify-center border-b-2 px-4 pb-6 md:gap-4">
 							<h2 className="text-gradient pb-2 text-4xl font-extrabold md:text-5xl lg:text-6xl dark:dark-text-gradient">
 								Privacy Policy
 							</h2>
@@ -120,11 +120,11 @@ function PrivacyPolicyPending() {
 				<div className="flex w-full grow flex-col-reverse justify-center xl:flex-row">
 					<section className="flex w-full max-w-7xl flex-col items-center justify-center">
 						<div className="relative mt-4 w-full xl:my-6">
-							<div className="absolute -top-10 left-0 z-30 flex w-full justify-center pl-4 xl:pl-0">
+							<div className="absolute inset-x-0 -top-10 z-30 mx-auto flex max-w-184 px-4">
 								<Breadcrumbs links={[{ title: "Privacy Policy", href: `/privacy-policy` }]} />
 							</div>
 						</div>
-						<div className="mb-4 flex w-full flex-col items-start justify-center border-b-2 px-4 pb-6 md:gap-4 md:px-8">
+						<div className="mb-4 flex w-full max-w-184 flex-col items-start justify-center border-b-2 px-4 pb-6 md:gap-4">
 							<h2 className="text-gradient pb-2 text-4xl font-extrabold md:text-5xl lg:text-6xl dark:dark-text-gradient">
 								Privacy Policy
 							</h2>

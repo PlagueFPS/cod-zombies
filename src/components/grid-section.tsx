@@ -29,7 +29,6 @@ export function GridSection({
 						{
 							"text-xl": mobileTitleSize === "sm",
 							"text-2xl": mobileTitleSize === "md",
-							"text-3xl": mobileTitleSize === "lg",
 						},
 					)}
 				>

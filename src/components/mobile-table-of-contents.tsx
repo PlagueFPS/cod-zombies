@@ -31,7 +31,7 @@ export function MobileTableOfContents({
 	}
 
 	return (
-		<div className="sticky top-16 z-50 block w-full bg-background/90 backdrop-blur-xs supports-backdrop-filter:backdrop-blur-xs xl:hidden">
+		<div className="sticky top-16 z-50 w-full bg-background/90 backdrop-blur-xs xl:hidden">
 			<Collapsible open={open} onOpenChange={setOpen}>
 				<CollapsibleTrigger className="w-full">
 					<div className="relative flex w-full flex-col items-center p-3">

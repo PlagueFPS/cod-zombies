@@ -1,8 +1,8 @@
 import type { RegistryKeyInput } from "@/data/registry-helpers"
 import { cn } from "cn"
-import { Effect, Fiber, Option, Array as Arr } from "effect"
-import { Check, Copy, X } from "lucide-react"
-import { useEffect, useState } from "react"
+import { Option, Array as Arr } from "effect"
+import { Copy } from "lucide-react"
+import { CopyStatusIcon, useCopyStatus } from "@/components/copy-feedback"
 import IconImage from "@/components/icon-image"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -10,7 +10,6 @@ import { HoverCard, HoverCardContent, HoverCardTrigger } from "@/components/ui/h
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 import { getWeaponBuildByKey, type WeaponBuild, type WeaponBuildKey } from "@/data/weapon-builds"
 import { useIsMobile } from "@/hooks/use-mobile"
-import { copyTextToClipboard } from "@/utils/shared-functions"
 
 export default function WeaponBuildTooltip({
 	weaponBuildKey,
@@ -54,34 +53,12 @@ export default function WeaponBuildTooltip({
 	)
 }
 
-const SWAP =
-	"transition-[opacity,scale,filter] duration-200 ease-out motion-reduce:transition-opacity"
-
-const SWAP_HIDDEN = "opacity-0 scale-75 blur-[2px] motion-reduce:scale-100 motion-reduce:blur-none"
-
-type CopyStatus = "idle" | "copied" | "failed"
-
 const WeaponBuildTooltipContent = ({ weaponBuild }: { weaponBuild: WeaponBuild }) => {
 	// The button is its own feedback, like Copy URL: the icon swaps to show the result instead of a toast.
-	const [status, setStatus] = useState<CopyStatus>("idle")
-
-	const handleCopy = async () => {
-		if (Option.isNone(weaponBuild.buildCode)) return
-		const copied = await copyTextToClipboard(weaponBuild.buildCode.value)
-		setStatus(copied ? "copied" : "failed")
-	}
-
-	useEffect(() => {
-		if (status === "idle") return
-
-		const fiber = Effect.runFork(
-			Effect.sleep("3 seconds").pipe(Effect.andThen(Effect.sync(() => setStatus("idle")))),
-		)
-
-		return () => {
-			Effect.runSync(Fiber.interrupt(fiber))
-		}
-	}, [status])
+	const { status, copy, announcement } = useCopyStatus({
+		copied: "Build code copied",
+		failed: "Couldn't copy the build code",
+	})
 
 	return (
 		<div className="w-full rounded-md bg-card/80">
@@ -116,30 +93,21 @@ const WeaponBuildTooltipContent = ({ weaponBuild }: { weaponBuild: WeaponBuild }
 								<Button
 									variant="ghost"
 									size="sm"
-									onClick={handleCopy}
+									onClick={() => copy(buildCode)}
 									aria-label="Copy build code"
-									className={cn("h-7 w-7 rounded-md p-0 text-brand-foreground hover:text-primary", {
-										"text-success hover:text-success": status === "copied",
-										"text-destructive hover:text-destructive": status === "failed",
-									})}
+									className={cn(
+										// The hit area grows to 44px on touch without changing the button's size.
+										"relative h-7 w-7 rounded-md p-0 text-brand-foreground hover:text-primary pointer-coarse:after:absolute pointer-coarse:after:top-1/2 pointer-coarse:after:left-1/2 pointer-coarse:after:size-11 pointer-coarse:after:-translate-1/2",
+										{
+											"text-success hover:text-success": status === "copied",
+											"text-destructive hover:text-destructive": status === "failed",
+										},
+									)}
 								>
-									{/* The icons share one grid cell and crossfade, matching Copy URL. */}
-									<span className="inline-grid *:[grid-area:1/1]">
-										<Copy className={cn("size-3.5", SWAP, { [SWAP_HIDDEN]: status !== "idle" })} />
-										<Check
-											className={cn("size-3.5", SWAP, { [SWAP_HIDDEN]: status !== "copied" })}
-										/>
-										<X className={cn("size-3.5", SWAP, { [SWAP_HIDDEN]: status !== "failed" })} />
-									</span>
+									<CopyStatusIcon status={status} icon={Copy} className="size-3.5" />
 								</Button>
 								<span role="status" className="sr-only">
-									{
-										{
-											idle: "",
-											copied: "Build code copied",
-											failed: "Couldn't copy the build code",
-										}[status]
-									}
+									{announcement}
 								</span>
 							</div>
 						</div>

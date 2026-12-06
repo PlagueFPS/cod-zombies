@@ -65,7 +65,7 @@ export function QuestPageLoader({ mainQuest, links }: IQuestPageLoader) {
 										size={"icon"}
 										disabled
 										aria-disabled
-										className="-my-1.5 shrink-0 animate-pulse text-muted-foreground md:my-0"
+										className="-my-1.5 animate-pulse text-muted-foreground md:my-0"
 									>
 										<span className="sr-only">Share</span>
 										<Share2 className="h-4 w-4" />

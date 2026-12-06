@@ -92,7 +92,7 @@ export function RelicCard({ relic, priority, fetchPriority }: RelicCardProps) {
 						<div className="space-y-3">
 							<CardTitle className="text-xl leading-tight">{relic.title}</CardTitle>
 							<Separator className="opacity-50" />
-							<CardDescription className="line-clamp-3 shrink-0 leading-relaxed text-foreground/85">
+							<CardDescription className="line-clamp-3 leading-relaxed text-foreground/85">
 								{relic.description}
 							</CardDescription>
 						</div>

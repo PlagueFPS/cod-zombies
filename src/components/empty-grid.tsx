@@ -42,7 +42,12 @@ export function EmptyGrid({ type, title, description, className }: EmptyGridProp
 			{hasFilters ? (
 				<EmptyContent>
 					{/* Same page with no search params: clears every filter, sort and page at once. */}
-					<Button variant="outline" size="sm" render={<Link to="." search={{}} />}>
+					<Button
+						variant="outline"
+						size="sm"
+						nativeButton={false}
+						render={<Link to="." search={{}} />}
+					>
 						Clear filters
 					</Button>
 				</EmptyContent>

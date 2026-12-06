@@ -115,7 +115,7 @@ export default function MapSidebar({
 
 	// Absolute in the map's box, so it spans exactly the area under the header.
 	return (
-		<Sidebar side="left" collapsible="offcanvas" className="md:absolute md:inset-y-0 md:h-full">
+		<Sidebar side="left" collapsible="offcanvas" className="absolute h-full">
 			<SidebarHeader className="border-b bg-background">
 				<SidebarMenu className="gap-4">
 					<SidebarMenuItem className="mt-1 flex items-start gap-2">
@@ -341,7 +341,7 @@ export default function MapSidebar({
 					</Collapsible>
 				)}
 			</SidebarContent>
-			<SidebarFooter className="mb-16 border-t bg-background">
+			<SidebarFooter className="border-t bg-background">
 				<SidebarMenu className="py-4">
 					<SidebarMenuItem>
 						<Socials className="justify-evenly">
