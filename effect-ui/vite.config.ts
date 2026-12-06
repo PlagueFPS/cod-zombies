@@ -3,8 +3,16 @@ import path from "node:path"
 import { cloudflare } from "@cloudflare/vite-plugin"
 import tailwindcss from "@tailwindcss/vite"
 import { plugin as htmlServer } from "effect/ui/html/HtmlServerVite"
-import sharp from "sharp"
+import sharp, { type OutputInfo } from "sharp"
 import { defineConfig, type Plugin } from "vite-plus"
+import {
+	allTiles,
+	levelSize,
+	maxLevelOf,
+	tileRect,
+	tileUrl,
+	type SharperSource,
+} from "./src/map/tiles"
 
 const effectEntries = [
 	"effect",
@@ -22,6 +30,46 @@ const effectEntries = [
 
 const publicDir = path.resolve(import.meta.dirname, "../public")
 
+interface LayerImage {
+	readonly width: number
+	readonly height: number
+	readonly sharper?: SharperSource
+}
+
+/** Every layer image by URL. A `name@2x.webp` sibling is its sharper source for high zoom. */
+const readLayers = async (): Promise<Map<string, LayerImage>> => {
+	const root = path.join(publicDir, "layers")
+
+	const files = new Set(
+		(await readdir(root, { recursive: true })).flatMap(file =>
+			file.endsWith(".webp") ? [file.split(path.sep).join("/")] : [],
+		),
+	)
+
+	const layers = new Map<string, LayerImage>()
+
+	for (const file of files) {
+		if (file.endsWith("@2x.webp")) continue
+		const { width, height } = await sharp(path.join(root, file)).metadata()
+		const sharperFile = file.replace(/\.webp$/, "@2x.webp")
+
+		if (!files.has(sharperFile)) {
+			layers.set(`/layers/${file}`, { width, height })
+			continue
+		}
+
+		const sharper = await sharp(path.join(root, sharperFile)).metadata()
+
+		layers.set(`/layers/${file}`, {
+			width,
+			height,
+			sharper: { src: `/layers/${sharperFile}`, width: sharper.width, height: sharper.height },
+		})
+	}
+
+	return layers
+}
+
 const mapLayerSizes = (): Plugin => {
 	const id = "virtual:map-layer-sizes"
 
@@ -30,30 +78,105 @@ const mapLayerSizes = (): Plugin => {
 		resolveId: source => (source === id ? `\0${id}` : undefined),
 		async load(resolved) {
 			if (resolved !== `\0${id}`) return undefined
-			const root = path.join(publicDir, "layers")
+			const layers = await readLayers()
 
-			const files = new Set(
-				(await readdir(root, { recursive: true })).flatMap(file =>
-					file.endsWith(".webp") ? [file.split(path.sep).join("/")] : [],
-				),
-			)
+			for (const [url, layer] of layers) {
+				this.addWatchFile(path.join(publicDir, url))
 
-			// A layer's `name@2x.webp` sibling, when present, is a sharper copy for high zoom.
-			const sizes: Record<string, { width: number; height: number; sharper?: string }> = {}
-
-			for (const file of files) {
-				if (file.endsWith("@2x.webp")) continue
-				const absolute = path.join(root, file)
-				this.addWatchFile(absolute)
-				const { width, height } = await sharp(absolute).metadata()
-				const sharper = file.replace(/\.webp$/, "@2x.webp")
-
-				sizes[`/layers/${file}`] = files.has(sharper)
-					? { width, height, sharper: `/layers/${sharper}` }
-					: { width, height }
+				if (layer.sharper) this.addWatchFile(path.join(publicDir, layer.sharper.src))
 			}
 
-			return `export default ${JSON.stringify(sizes)}`
+			return `export default ${JSON.stringify(Object.fromEntries(layers))}`
+		},
+	}
+}
+
+const TILE_PATH = /^\/map-tiles(\/layers\/.+)\/(\d+)\/(\d+)-(\d+)\.webp$/
+
+/**
+ * Cuts each sharper source into the tiles `tiles.ts` describes. Dev serves a tile when it
+ * is first asked for. The client build writes every tile.
+ */
+const mapLayerTiles = (): Plugin => {
+	const levels = new Map<string, Promise<{ data: Buffer; info: OutputInfo }>>()
+
+	const levelPixels = (layer: LayerImage & { sharper: SharperSource }, level: number) => {
+		const key = `${layer.sharper.src}#${level}`
+		const cached = levels.get(key)
+
+		if (cached) return cached
+
+		const pixels = sharp(path.join(publicDir, layer.sharper.src))
+			.resize(levelSize(layer.width, level), levelSize(layer.height, level))
+			.raw()
+			.toBuffer({ resolveWithObject: true })
+
+		levels.set(key, pixels)
+
+		return pixels
+	}
+
+	const encodeTile = async (
+		layer: LayerImage & { sharper: SharperSource },
+		level: number,
+		col: number,
+		row: number,
+	) => {
+		const { data, info } = await levelPixels(layer, level)
+		const rect = tileRect(info.width, info.height, col, row)
+
+		return sharp(data, { raw: { width: info.width, height: info.height, channels: info.channels } })
+			.extract(rect)
+			.webp({ quality: 80 })
+			.toBuffer()
+	}
+
+	const withSharper = (layer: LayerImage | undefined) =>
+		layer?.sharper ? { ...layer, sharper: layer.sharper } : undefined
+
+	return {
+		name: "map-layer-tiles",
+		configureServer(server) {
+			server.middlewares.use((req, res, next) => {
+				const match = TILE_PATH.exec(req.url?.split("?")[0] ?? "")
+
+				if (!match) return next()
+				const [, base = "", level, col, row] = match
+
+				readLayers()
+					.then(layers => {
+						const layer = withSharper(layers.get(`${base}.webp`))
+
+						if (!layer || Number(level) > maxLevelOf(layer.width, layer.sharper)) {
+							res.statusCode = 404
+							res.end()
+
+							return
+						}
+
+						return encodeTile(layer, Number(level), Number(col), Number(row)).then(tile => {
+							res.setHeader("Content-Type", "image/webp")
+							res.end(tile)
+						})
+					})
+					.catch(next)
+			})
+		},
+		async generateBundle() {
+			if (this.environment.name !== "client") return
+
+			for (const [url, image] of await readLayers()) {
+				const layer = withSharper(image)
+
+				if (!layer) continue
+
+				for (const { level, col, row } of allTiles(layer, layer.sharper))
+					this.emitFile({
+						type: "asset",
+						fileName: tileUrl(url, level, col, row).slice(1),
+						source: await encodeTile(layer, level, col, row),
+					})
+			}
 		},
 	}
 }
@@ -91,6 +214,7 @@ export default defineConfig({
 	plugins: [
 		tailwindcss(),
 		mapLayerSizes(),
+		mapLayerTiles(),
 		renderInWorkerd(htmlServer({ entry: "/src/entry.server.ts", serverOutDir: "dist/server" })),
 		cloudflare({ viteEnvironment: { name: "ssr" } }),
 	],

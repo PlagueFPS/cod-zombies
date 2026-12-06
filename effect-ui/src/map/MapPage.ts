@@ -9,6 +9,7 @@ import { markerIconSize } from "@/map-state/markers"
 import { layerHref } from "../routes"
 import { DriveMap } from "./drive-map"
 import { MapId, allLayers, layerOf, maps, type LayerRef } from "./maps"
+import { Sharpen } from "./sharpen"
 import {
 	MapView,
 	centered,
@@ -39,7 +40,7 @@ const placesOf = (layer: MapConfigLayer): ReadonlyArray<Place> =>
 		})),
 	)
 
-const sharperOf = (layer: MapConfigLayer): string | null => layerSizes[layer.image]?.sharper ?? null
+const sharperOf = (layer: MapConfigLayer) => layerSizes[layer.image]?.sharper ?? null
 
 const pageTitle = (ref: LayerRef): string => {
 	const map = maps[ref.mapId]
@@ -69,7 +70,7 @@ const MapMessage = UiSchema.TaggedEnum({
 
 export const MapPage = Html.component({
 	name: "MapPage",
-	props: Schema.Struct({ mapId: MapId, layerId: Schema.String }),
+	props: Schema.Struct({ mapId: MapId, layerId: Schema.String, sharpen: Sharpen }),
 	model: Schema.Struct({ view: MapView, openPlace: Schema.NullOr(Schema.String) }),
 	message: MapMessage,
 }).make({
@@ -164,7 +165,7 @@ export const MapPage = Html.component({
 									? "rounded px-3 py-1 text-sm font-bold bg-accent"
 									: "rounded px-3 py-1 text-sm text-muted-foreground",
 							)
-							.attr("href", layerHref(ref))
+							.attr("href", layerHref(ref, h.props.sharpen))
 							.attr("aria-current", current ? "page" : undefined)
 							.children(layerOf(ref).title)
 					}),
@@ -183,7 +184,9 @@ export const MapPage = Html.component({
 						view: model.view,
 						width: size.width,
 						height: size.height,
+						image: layer.image,
 						sharper: sharperOf(layer),
+						sharpen: h.props.sharpen,
 					}).pipe(Mount.map(view => MapMessage.SettledView({ view }))),
 				)
 				.children(
@@ -196,6 +199,7 @@ export const MapPage = Html.component({
 							draggable: "false",
 							fetchpriority: "high",
 						}),
+						h.div.class("map-tiles"),
 					),
 					h.div.class("map-markers").children(...places.map(marker)),
 				),

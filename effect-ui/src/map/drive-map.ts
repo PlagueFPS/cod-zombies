@@ -1,5 +1,6 @@
 import { Effect, Match, Queue, Schema, Stream } from "effect"
 import { Mount } from "effect/ui"
+import { Sharpen, sharpenerFor } from "./sharpen"
 import {
 	MapView,
 	dragBy,
@@ -62,7 +63,11 @@ export const DriveMap = Mount.makeStream(
 			view: MapView,
 			width: Schema.Number,
 			height: Schema.Number,
-			sharper: Schema.NullOr(Schema.String),
+			image: Schema.String,
+			sharper: Schema.NullOr(
+				Schema.Struct({ src: Schema.String, width: Schema.Number, height: Schema.Number }),
+			),
+			sharpen: Sharpen,
 		},
 	},
 	(node: HTMLElement, initial, changes) =>
@@ -83,32 +88,18 @@ export const DriveMap = Mount.makeStream(
 
 				let markersScale = Number.NaN
 
-				// The sharper copy, until it starts loading. It loads once the base image
-				// has fewer pixels than the screen shows it at, and replaces the base only
-				// after it decodes, so the map never shows a blank frame.
-				let sharper = initial.sharper
+				const sharpen = sharpenerFor(initial.sharpen, stage, initial)
+				let viewport = { width: node.clientWidth, height: node.clientHeight }
 
-				const sharpenIfStretched = (scale: number) => {
-					const img = stage.querySelector("img")
-
-					if (sharper === null || img === null || scale * window.devicePixelRatio <= 1) return
-					const src = sharper
-					const full = new Image()
-
-					sharper = null
-					full.src = src
-					full.decode().then(
-						() => {
-							img.src = src
-						},
-						() => undefined,
-					)
-				}
+				const resizes = new ResizeObserver(() => {
+					viewport = { width: node.clientWidth, height: node.clientHeight }
+					sharpen(view, viewport)
+				})
 
 				const place = (next: View) => {
 					const scale = scaleOf(next.zoom)
 
-					sharpenIfStretched(scale)
+					sharpen(next, viewport)
 
 					stage.style.transform = stageTransform(next)
 					markers.style.transform = layerTranslate(next)
@@ -350,6 +341,7 @@ export const DriveMap = Mount.makeStream(
 
 				yield* Effect.acquireRelease(
 					Effect.sync(() => {
+						resizes.observe(node)
 						node.addEventListener("mousedown", focusPressedButton)
 						node.addEventListener("pointerdown", onPointerDown)
 						node.addEventListener("pointermove", onPointerMove)
@@ -364,6 +356,7 @@ export const DriveMap = Mount.makeStream(
 						Effect.sync(() => {
 							stop()
 							clearTimeout(restTimer)
+							resizes.disconnect()
 							node.removeEventListener("mousedown", focusPressedButton)
 							node.removeEventListener("pointerdown", onPointerDown)
 							node.removeEventListener("pointermove", onPointerMove)

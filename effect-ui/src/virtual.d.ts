@@ -1,6 +1,13 @@
 declare module "virtual:map-layer-sizes" {
 	const sizes: Readonly<
-		Record<string, { readonly width: number; readonly height: number; readonly sharper?: string }>
+		Record<
+			string,
+			{
+				readonly width: number
+				readonly height: number
+				readonly sharper?: { readonly src: string; readonly width: number; readonly height: number }
+			}
+		>
 	>
 
 	export default sizes

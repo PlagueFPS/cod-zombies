@@ -80,3 +80,13 @@ button.map-marker {
 	background: var(--color-background);
 	font-size: 1.25rem;
 }
+
+.map-tiles {
+	position: absolute;
+	inset: 0;
+}
+
+.map-tiles > img {
+	position: absolute;
+	max-width: none;
+}
