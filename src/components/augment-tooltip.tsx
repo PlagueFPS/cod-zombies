@@ -5,10 +5,8 @@ import { cn } from "cn"
 import { Predicate, Option } from "effect"
 import { TypeBadge } from "@/components/custom-badges"
 import IconImage from "@/components/icon-image"
-import { HoverCard, HoverCardContent, HoverCardTrigger } from "@/components/ui/hover-card"
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
+import { ResponsiveHoverCard } from "@/components/responsive-hover-card"
 import { getAugmentByKey } from "@/data/augments"
-import { useCanHover } from "@/hooks/use-mobile"
 
 interface AugmentTooltipPropsWithKey {
 	augmentKey: RegistryKeyInput<AugmentKey>
@@ -25,8 +23,6 @@ type AugmentTooltipProps = (AugmentTooltipPropsWithKey | AugmentTooltipPropsWith
 }
 
 export default function AugmentTooltip(props: AugmentTooltipProps) {
-	const canHover = useCanHover()
-
 	const augment = Predicate.isNotUndefined(props.augmentKey)
 		? getAugmentByKey(props.augmentKey, props.game)
 		: Option.fromUndefinedOr(props.augment)
@@ -37,27 +33,10 @@ export default function AugmentTooltip(props: AugmentTooltipProps) {
 		return "[MISSING_AUGMENT]"
 	}
 
-	if (canHover)
-		return (
-			<HoverCard>
-				<HoverCardTrigger className="group relative cursor-default">
-					<AugmentTrigger augment={augment.value} />
-				</HoverCardTrigger>
-				<HoverCardContent side="top" className="w-sm p-0">
-					<AugmentTooltipContent augment={augment.value} />
-				</HoverCardContent>
-			</HoverCard>
-		)
-
 	return (
-		<Popover>
-			<PopoverTrigger className="group relative cursor-default">
-				<AugmentTrigger augment={augment.value} />
-			</PopoverTrigger>
-			<PopoverContent side="top" className="w-sm p-0">
-				<AugmentTooltipContent augment={augment.value} />
-			</PopoverContent>
-		</Popover>
+		<ResponsiveHoverCard trigger={<AugmentTrigger augment={augment.value} />} className="p-0">
+			<AugmentTooltipContent augment={augment.value} />
+		</ResponsiveHoverCard>
 	)
 }
 
@@ -93,7 +72,6 @@ const AugmentTooltipContent = ({ augment }: { augment: Augment }) => (
 		})}
 	>
 		<div className="relative flex items-center justify-center">
-			<div className="absolute top-0 right-0 bottom-0 left-0 z-9 mx-auto w-20 rounded-full" />
 			<IconImage
 				featuredImage={augment.image}
 				alt={`${augment.title} Image`}

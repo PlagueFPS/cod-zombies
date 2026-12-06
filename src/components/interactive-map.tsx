@@ -2,7 +2,7 @@ import "leaflet/dist/leaflet.css"
 import "@/styles/leaflet-overrides.css"
 import type { Location, MapMarker, MarkerCategory } from "@/map-configs/markers"
 import { cn } from "cn"
-import { Match, Option, Array as Arr, Predicate } from "effect"
+import { Option, Array as Arr, Predicate } from "effect"
 import { CRS, LatLng, LatLngBounds, type LeafletMouseEvent } from "leaflet"
 import { RotateCcw, ZoomIn, ZoomOut } from "lucide-react"
 import { useEffect, useMemo, useState } from "react"
@@ -141,65 +141,38 @@ function MapController({ imageDimensions }: MapController) {
 		map.setView(imageCenter(imageDimensions.value), 0, { animate: false })
 	}
 
-	const handleZoomIn = () => {
-		map.zoomIn()
-	}
-
-	const handleZoomOut = () => {
-		map.zoomOut()
-	}
-
-	const handleReset = () => {
-		if (Option.isNone(imageDimensions)) return
-		map.setView(imageCenter(imageDimensions.value), 0)
-	}
+	const controls = [
+		{ label: "Zoom In", Icon: ZoomIn, onClick: () => map.zoomIn() },
+		{ label: "Zoom Out", Icon: ZoomOut, onClick: () => map.zoomOut() },
+		{
+			label: "Reset Zoom",
+			Icon: RotateCcw,
+			onClick: () => {
+				if (Option.isSome(imageDimensions)) map.setView(imageCenter(imageDimensions.value), 0)
+			},
+		},
+	]
 
 	return (
 		<ButtonGroup
 			orientation="vertical"
-			className={cn(
-				"absolute top-8 right-4 z-1000 w-10 rounded-md bg-background md:w-fit lg:right-8",
-			)}
+			className="absolute top-8 right-4 z-1000 w-10 rounded-md bg-background md:w-fit lg:right-8"
 		>
-			<Tooltip>
-				<TooltipTrigger
-					render={<Button variant="outline" size="icon-lg" />}
-					onClick={handleZoomIn}
-					aria-label="Zoom In"
-					className="w-full"
-				>
-					<ZoomIn className="size-4" />
-				</TooltipTrigger>
-				<TooltipContent side="left" sideOffset={5} className="z-999">
-					Zoom In
-				</TooltipContent>
-			</Tooltip>
-			<Tooltip>
-				<TooltipTrigger
-					render={<Button variant="outline" size="icon-lg" />}
-					onClick={handleZoomOut}
-					aria-label="Zoom Out"
-					className="w-full"
-				>
-					<ZoomOut className="size-4" />
-				</TooltipTrigger>
-				<TooltipContent side="left" sideOffset={5} className="z-999">
-					Zoom Out
-				</TooltipContent>
-			</Tooltip>
-			<Tooltip>
-				<TooltipTrigger
-					render={<Button variant="outline" size="icon-lg" />}
-					onClick={handleReset}
-					aria-label="Reset Zoom"
-					className="w-full"
-				>
-					<RotateCcw className="size-4" />
-				</TooltipTrigger>
-				<TooltipContent side="left" sideOffset={5} className="z-999">
-					Reset Zoom
-				</TooltipContent>
-			</Tooltip>
+			{Arr.map(controls, ({ label, Icon, onClick }) => (
+				<Tooltip key={label}>
+					<TooltipTrigger
+						render={<Button variant="outline" size="icon-lg" />}
+						onClick={onClick}
+						aria-label={label}
+						className="w-full"
+					>
+						<Icon className="size-4" />
+					</TooltipTrigger>
+					<TooltipContent side="left" sideOffset={5} className="z-999">
+						{label}
+					</TooltipContent>
+				</Tooltip>
+			))}
 			<MapSettingsPanel />
 		</ButtonGroup>
 	)
@@ -217,21 +190,9 @@ const markerTextTone = classTable({
 function CustomPopup({ marker, location }: { marker: MapMarker; location: Location }) {
 	const { settings } = useMapSettings()
 
-	const getClassName = () => {
-		if (settings.popups.disableGradients) {
-			return "custom-popup"
-		}
-
-		return Match.value(marker.category).pipe(
-			Match.when("general", () => "custom-popup general-popup"),
-			Match.when("equipment", () => "custom-popup equipment-popup"),
-			Match.when("upgrades", () => "custom-popup upgrades-popup"),
-			Match.when("objectives", () => "custom-popup objectives-popup"),
-			Match.when("transportation", () => "custom-popup transportation-popup"),
-			Match.when("intel", () => "custom-popup intel-popup"),
-			Match.exhaustive,
-		)
-	}
+	// Plain CSS from leaflet-overrides.css: each category has a gradient, e.g. `.general-popup`.
+	const getClassName = () =>
+		settings.popups.disableGradients ? "custom-popup" : `custom-popup ${marker.category}-popup`
 
 	return (
 		<Popup className={getClassName()}>

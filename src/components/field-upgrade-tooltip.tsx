@@ -3,8 +3,7 @@ import type { RegistryKeyInput } from "@/data/registry-helpers"
 import { Array as Arr, Option, Predicate, Result } from "effect"
 import AugmentTooltip from "@/components/augment-tooltip"
 import IconImage from "@/components/icon-image"
-import { HoverCard, HoverCardContent, HoverCardTrigger } from "@/components/ui/hover-card"
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
+import { ResponsiveHoverCard } from "@/components/responsive-hover-card"
 import { Separator } from "@/components/ui/separator"
 import { getAugmentByKey } from "@/data/augments"
 import {
@@ -12,7 +11,6 @@ import {
 	type FieldUpgradeKey,
 	getFieldUpgradeByKey,
 } from "@/data/field-upgrades"
-import { useCanHover } from "@/hooks/use-mobile"
 
 interface FieldUpgradeTooltipProps {
 	fieldUpgradeKey: RegistryKeyInput<FieldUpgradeKey>
@@ -20,7 +18,6 @@ interface FieldUpgradeTooltipProps {
 }
 
 export default function FieldUpgradeTooltip({ fieldUpgradeKey, game }: FieldUpgradeTooltipProps) {
-	const canHover = useCanHover()
 	const fieldUpgrade = getFieldUpgradeByKey(fieldUpgradeKey, game)
 
 	if (Option.isNone(fieldUpgrade)) {
@@ -29,10 +26,11 @@ export default function FieldUpgradeTooltip({ fieldUpgradeKey, game }: FieldUpgr
 		return "[MISSING_FIELD_UPGRADE]"
 	}
 
-	if (canHover)
-		return (
-			<HoverCard>
-				<HoverCardTrigger className="group relative inline-flex cursor-default items-baseline justify-center gap-1 align-baseline">
+	return (
+		<ResponsiveHoverCard
+			variant="inlineWide"
+			trigger={
+				<>
 					<IconImage
 						featuredImage={fieldUpgrade.value.image}
 						alt={`${fieldUpgrade.value.title} Image`}
@@ -44,32 +42,11 @@ export default function FieldUpgradeTooltip({ fieldUpgradeKey, game }: FieldUpgr
 					<span className="text-center text-tooltip-foreground underline decoration-tooltip-foreground decoration-dotted underline-offset-4 group-hover:no-underline">
 						{fieldUpgrade.value.title}
 					</span>
-				</HoverCardTrigger>
-				<HoverCardContent side="top" className="w-sm">
-					{<FieldUpgradeTooltipContent fieldUpgrade={fieldUpgrade.value} game={game} />}
-				</HoverCardContent>
-			</HoverCard>
-		)
-
-	return (
-		<Popover>
-			<PopoverTrigger className="group relative inline-flex cursor-default items-baseline justify-center gap-1 align-baseline">
-				<IconImage
-					featuredImage={fieldUpgrade.value.image}
-					alt={`${fieldUpgrade.value.title} Image`}
-					width={24}
-					height={24}
-					sizes="64px"
-					className="my-auto h-[1.35em] w-auto"
-				/>
-				<span className="text-center text-tooltip-foreground underline decoration-tooltip-foreground decoration-dotted underline-offset-4 group-hover:no-underline">
-					{fieldUpgrade.value.title}
-				</span>
-			</PopoverTrigger>
-			<PopoverContent side="top" className="w-sm">
-				{<FieldUpgradeTooltipContent fieldUpgrade={fieldUpgrade.value} game={game} />}
-			</PopoverContent>
-		</Popover>
+				</>
+			}
+		>
+			<FieldUpgradeTooltipContent fieldUpgrade={fieldUpgrade.value} game={game} />
+		</ResponsiveHoverCard>
 	)
 }
 
@@ -96,7 +73,6 @@ const FieldUpgradeTooltipContent = ({
 	return (
 		<div className="relative flex w-full flex-col rounded-md px-4 py-2">
 			<div className="relative flex items-center justify-center">
-				<div className="absolute top-0 right-0 bottom-0 left-0 z-9 mx-auto w-20 rounded-full" />
 				<IconImage
 					featuredImage={fieldUpgrade.image}
 					alt={`${fieldUpgrade.title} Image`}

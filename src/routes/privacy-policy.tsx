@@ -1,3 +1,4 @@
+import type { ReactNode } from "react"
 import { useSuspenseQuery } from "@tanstack/react-query"
 import { createFileRoute } from "@tanstack/react-router"
 import { cn } from "cn"
@@ -77,43 +78,45 @@ function PrivacyPolicy() {
 	)
 
 	return (
-		<article className="flex w-full justify-center">
-			<div className="mx-auto flex w-full max-w-(--desktop) flex-col items-center justify-start xl:mx-4">
-				<div className="flex w-full grow flex-col-reverse justify-center xl:flex-row">
-					<section className="flex w-full max-w-7xl flex-col items-center justify-center">
-						<div className="relative mt-4 w-full xl:my-6">
-							<div className="absolute inset-x-0 -top-10 z-30 mx-auto flex max-w-184 px-4">
-								<Breadcrumbs links={[{ title: "Privacy Policy", href: `/privacy-policy` }]} />
-							</div>
-						</div>
-						<div className="mb-4 flex w-full max-w-184 flex-col items-start justify-center border-b-2 px-4 pb-6 md:gap-4">
-							<h2 className="text-gradient pb-2 text-4xl font-extrabold md:text-5xl lg:text-6xl dark:dark-text-gradient">
-								Privacy Policy
-							</h2>
-							<LastUpdatedDisplay
-								lastModified={meta.lastModified}
-								lastModifiedFormatted={meta.lastModifiedFormatted}
-								lastModifiedRelative={meta.lastModifiedRelative}
-								className="text-sm text-muted-foreground"
-							/>
-						</div>
-						<div
-							className={cn(
-								"typeset relative mx-auto w-full max-w-6xl px-4",
-								richStyles.body,
-								richStyles.guide,
-							)}
-						>
-							<MdxContent Component={component.Component} />
-						</div>
-					</section>
-				</div>
+		<PrivacyPolicyShell
+			updated={
+				<LastUpdatedDisplay
+					lastModified={meta.lastModified}
+					lastModifiedFormatted={meta.lastModifiedFormatted}
+					lastModifiedRelative={meta.lastModifiedRelative}
+					className="text-sm text-muted-foreground"
+				/>
+			}
+		>
+			<div
+				className={cn(
+					"typeset relative mx-auto w-full max-w-6xl px-4",
+					richStyles.body,
+					richStyles.guide,
+				)}
+			>
+				<MdxContent Component={component.Component} />
 			</div>
-		</article>
+		</PrivacyPolicyShell>
 	)
 }
 
 function PrivacyPolicyPending() {
+	return (
+		<PrivacyPolicyShell
+			updated={
+				<span className="text-sm text-muted-foreground">
+					Last Updated: {<Skeleton className="inline-block h-2.5 w-20" />}
+				</span>
+			}
+		>
+			<Skeleton className="h-[150dvh] w-full max-w-176 dark:bg-accent/50" />
+		</PrivacyPolicyShell>
+	)
+}
+
+/** The page and title block, shared by the loaded page and its skeleton. */
+function PrivacyPolicyShell({ updated, children }: { updated: ReactNode; children: ReactNode }) {
 	return (
 		<article className="flex w-full justify-center">
 			<div className="mx-auto flex w-full max-w-(--desktop) flex-col items-center justify-start xl:mx-4">
@@ -128,11 +131,9 @@ function PrivacyPolicyPending() {
 							<h2 className="text-gradient pb-2 text-4xl font-extrabold md:text-5xl lg:text-6xl dark:dark-text-gradient">
 								Privacy Policy
 							</h2>
-							<span className="text-sm text-muted-foreground">
-								Last Updated: {<Skeleton className="inline-block h-2.5 w-20" />}
-							</span>
+							{updated}
 						</div>
-						<Skeleton className="h-[150dvh] w-full max-w-176 dark:bg-accent/50" />
+						{children}
 					</section>
 				</div>
 			</div>
