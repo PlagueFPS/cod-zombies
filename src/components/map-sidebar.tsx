@@ -113,9 +113,9 @@ export default function MapSidebar({
 
 	const countLocationsInLayer = (marker: string) => countLocations(mapMarkers, marker)
 
-	// Absolute, not fixed: it scrolls away with the map so it never covers the footer.
+	// Absolute in the map's box, so it spans exactly the area under the header.
 	return (
-		<Sidebar side="left" collapsible="offcanvas" className="md:absolute md:-top-10">
+		<Sidebar side="left" collapsible="offcanvas" className="md:absolute md:inset-y-0 md:h-full">
 			<SidebarHeader className="border-b bg-background">
 				<SidebarMenu className="gap-4">
 					<SidebarMenuItem className="mt-1 flex items-start gap-2">

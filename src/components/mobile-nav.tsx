@@ -26,7 +26,6 @@ export function MobileNav() {
 				<MenuIcon className="size-6 text-muted-foreground" />
 			</SheetTrigger>
 			<SheetContent showCloseButton={false}>
-				<ThemeToggle hotkey={false} className="absolute top-3 right-3" />
 				<SheetHeader className="w-full">
 					{/* Each close renders as the link itself, so there's one tab stop and no button-in-link nesting. */}
 					<SheetClose
@@ -75,6 +74,11 @@ export function MobileNav() {
 				</nav>
 				<Separator className="mx-auto mt-auto w-4/5!" />
 				<SheetFooter className="mt-0 mb-4 flex w-full flex-col items-center justify-center gap-4">
+					{/* A labeled settings row, apart from the nav links and the outbound buttons below it. */}
+					<div className="flex w-full items-center justify-between px-6">
+						<span className="text-sm text-muted-foreground">Theme</span>
+						<ThemeToggle hotkey={false} />
+					</div>
 					<div className="flex w-full items-center justify-evenly gap-3">
 						<LazyFeedbackForm />
 						<DonateButton />

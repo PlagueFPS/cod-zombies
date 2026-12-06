@@ -8,9 +8,11 @@ import {
 	Scripts,
 	ScriptOnce,
 	createRootRouteWithContext,
+	useMatches,
 } from "@tanstack/react-router"
 import { TanStackRouterDevtoolsPanel } from "@tanstack/react-router-devtools"
-import { Predicate } from "effect"
+import { cn } from "cn"
+import { Array as Arr, Predicate } from "effect"
 import { lazy, Suspense } from "react"
 import { Footer } from "@/components/footer"
 import { Header } from "@/components/header"
@@ -105,6 +107,19 @@ const themeScript = `
 `
 
 function RootLayout() {
+	// A canvas route fills the screen under the header. A not-found or error page under it
+	// renders as a normal page, so it keeps the footer.
+	const isCanvas = useMatches({
+		select: matches =>
+			Arr.some(
+				matches,
+				match =>
+					match.staticData.canvas === true &&
+					match.status !== "notFound" &&
+					match.status !== "error",
+			),
+	})
+
 	return (
 		<html lang="en" suppressHydrationWarning>
 			<head>
@@ -118,12 +133,12 @@ function RootLayout() {
 				<meta name="theme-color" content={THEME_COLORS.dark} media="(prefers-color-scheme: dark)" />
 				<ScriptOnce>{themeScript}</ScriptOnce>
 			</head>
-			<body className="flex min-h-svh flex-col">
+			<body className={cn("flex min-h-svh flex-col", { "h-svh": isCanvas })}>
 				<Header />
-				<main className="mt-10 mb-4 grow">
+				<main className={cn("grow", isCanvas ? "relative min-h-0" : "mt-10 mb-4")}>
 					<Outlet />
 				</main>
-				<Footer />
+				{!isCanvas && <Footer />}
 				<Toaster richColors position="top-center" closeButton />
 				<Scripts />
 				{IN_DEVELOPMENT && (

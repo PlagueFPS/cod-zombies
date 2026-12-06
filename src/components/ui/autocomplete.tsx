@@ -1,4 +1,5 @@
 import { Autocomplete as AutocompletePrimitive } from "@base-ui/react/autocomplete"
+import { ScrollArea as ScrollAreaPrimitive } from "@base-ui/react/scroll-area"
 import { cn } from "cn"
 import { ChevronsUpDownIcon, XIcon } from "lucide-react"
 import { Input } from "@/components/ui/input"
@@ -173,11 +174,21 @@ function AutocompleteValue({ ...props }: AutocompletePrimitive.Value.Props) {
 function AutocompleteList({ className, ...props }: AutocompletePrimitive.List.Props) {
 	return (
 		<ScrollArea scrollbarGutter scrollFade>
-			<AutocompletePrimitive.List
-				className={cn("not-empty:scroll-py-1 not-empty:p-1 in-data-has-overflow-y:pe-3", className)}
-				data-slot="autocomplete-list"
-				{...props}
-			/>
+			{/*
+			 * Content is watched for size changes, so the edge fades update once the results render.
+			 * Without it the fades were only measured after an opening animation, and the search
+			 * dialog opens instantly.
+			 */}
+			<ScrollAreaPrimitive.Content>
+				<AutocompletePrimitive.List
+					className={cn(
+						"not-empty:scroll-py-1 not-empty:p-1 in-data-has-overflow-y:pe-3",
+						className,
+					)}
+					data-slot="autocomplete-list"
+					{...props}
+				/>
+			</ScrollAreaPrimitive.Content>
 		</ScrollArea>
 	)
 }

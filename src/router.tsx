@@ -85,3 +85,13 @@ export function getRouter() {
 
 	return router
 }
+
+declare module "@tanstack/react-router" {
+	interface StaticDataRouteOption {
+		/**
+		 * The page is a full-screen canvas under the header, like the interactive map:
+		 * the root layout drops the footer and the page margins for it.
+		 */
+		canvas?: boolean
+	}
+}

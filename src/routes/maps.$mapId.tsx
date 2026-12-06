@@ -34,6 +34,8 @@ const getSidebarState = createServerFn().handler(async () => {
 
 export const Route = createFileRoute("/maps/$mapId")({
 	ssr: "data-only",
+	// The map is the whole page: no footer, no margins (see RootLayout).
+	staticData: { canvas: true },
 	validateSearch: StandardInteractiveMapSearchParamsSchema,
 	// Only the layer picks the data. Other search params must not make a filter change wait for it.
 	loaderDeps: ({ search }) => ({ layer: search.layer }),
@@ -130,9 +132,9 @@ function InteractiveMapPage() {
 
 	return (
 		<MapSettingsProvider>
-			<SidebarProvider defaultOpen={sidebarState} className="relative">
+			<SidebarProvider defaultOpen={sidebarState} className="relative h-full min-h-0">
 				<MapSidebar groups={groups} maps={maps} mapLayers={config.layers} />
-				<div className="-mt-10 h-svh w-svw">
+				<div className="h-full w-svw">
 					<CustomSideBarTrigger className={cn({ "top-18": config.layers.length === 1 })} />
 					<RemoveScroll>
 						<InteractiveMap currentLayer={currentLayer} />
@@ -145,7 +147,7 @@ function InteractiveMapPage() {
 
 function InteractiveMapPending() {
 	return (
-		<div className="flex">
+		<div className="flex h-full">
 			<SidebarLoader />
 			<InteractiveMapLoader />
 		</div>
