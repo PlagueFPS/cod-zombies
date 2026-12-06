@@ -19,6 +19,8 @@ interface QuestGuideLayoutProps {
 	breadcrumbs: Link[]
 	image: ImagePaths
 	title: string
+	/** Alt text for the hero image; defaults to the title. */
+	imageAlt?: string | undefined
 	description: string
 	/** Badges beside the title. */
 	badges: ReactNode
@@ -35,6 +37,7 @@ export function QuestGuideLayout({
 	breadcrumbs,
 	image,
 	title,
+	imageAlt,
 	description,
 	badges,
 	meta,
@@ -56,7 +59,7 @@ export function QuestGuideLayout({
 							<div className="relative mx-auto max-w-7xl">
 								<FeaturedImage
 									featuredImage={image}
-									alt={title}
+									alt={imageAlt ?? title}
 									width={1280}
 									height={720}
 									sizes="(max-width: 1280px) 100vw, 1280px"

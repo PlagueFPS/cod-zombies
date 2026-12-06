@@ -28,6 +28,7 @@ export default function FateAndFortuneCardTooltip({ cardKey }: FateAndFortuneCar
 
 	return (
 		<GuideTooltip
+			label={card.value.title}
 			trigger={<FateAndFortuneCardTrigger card={card.value} />}
 			variant="inline"
 			className={cn("p-0 text-brand-foreground shadow-xs", toneOf(card.value).frame)}

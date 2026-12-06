@@ -30,6 +30,7 @@ export default function GobblegumTooltip({ gobblegumKey, game }: GobblegumToolti
 
 	return (
 		<GuideTooltip
+			label={gobblegum.value.title}
 			trigger={<GobblegumTrigger gobblegum={gobblegum.value} />}
 			className={cn(
 				"border-brand/30 bg-background p-0 text-brand-foreground shadow-xs",

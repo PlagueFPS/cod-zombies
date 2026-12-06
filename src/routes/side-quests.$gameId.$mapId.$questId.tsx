@@ -128,6 +128,7 @@ function SideQuestGuide() {
 				},
 			]}
 			image={map.image}
+			imageAlt={map.title}
 			title={quest.title}
 			description={quest.description}
 			badges={

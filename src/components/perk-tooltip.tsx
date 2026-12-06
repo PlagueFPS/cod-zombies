@@ -23,7 +23,7 @@ export default function PerkTooltip({ perkKey, game }: PerkTooltipProps) {
 	}
 
 	return (
-		<GuideTooltip trigger={<PerkTrigger perk={perk.value} />}>
+		<GuideTooltip label={perk.value.title} trigger={<PerkTrigger perk={perk.value} />}>
 			<PerkTooltipContent perk={perk.value} game={game} />
 		</GuideTooltip>
 	)

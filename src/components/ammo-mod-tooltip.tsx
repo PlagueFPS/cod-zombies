@@ -23,7 +23,7 @@ export default function AmmoModTooltip({ ammoModKey, game }: AmmoModTooltipProps
 	}
 
 	return (
-		<GuideTooltip trigger={<AmmoModTrigger ammoMod={ammoMod.value} />}>
+		<GuideTooltip label={ammoMod.value.title} trigger={<AmmoModTrigger ammoMod={ammoMod.value} />}>
 			<AmmoModTooltipContent ammoMod={ammoMod.value} game={game} />
 		</GuideTooltip>
 	)

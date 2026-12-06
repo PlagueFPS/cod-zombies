@@ -37,6 +37,7 @@ export default function ZombieTooltip({ zombieKey, game }: ZombieTooltipProps) {
 
 	return (
 		<GuideTooltip
+			label={zombie.value.title}
 			trigger={<ZombieTrigger zombie={zombie.value} />}
 			variant="inline"
 			className={cn("bg-background p-0", typeRingTone[zombie.value.type])}

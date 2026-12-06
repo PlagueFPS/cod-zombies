@@ -22,6 +22,7 @@ export default function ElixirTooltip({ elixirKey }: ElixirTooltipProps) {
 
 	return (
 		<GuideTooltip
+			label={elixir.value.title}
 			trigger={<ElixirTrigger elixir={elixir.value} />}
 			variant="inline"
 			className={cn("p-0 text-brand-foreground shadow-xs", rarityTone[elixir.value.rarity].frame)}

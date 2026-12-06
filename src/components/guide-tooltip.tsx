@@ -56,6 +56,8 @@ type TriggerVariant = "default" | "inline" | "inlineTight" | "inlineWide"
 
 interface GuideTooltipProps {
 	trigger: ReactNode
+	/** Names the card's dialog for screen readers, e.g. the perk's title. */
+	label: string
 	children: ReactNode
 	/** Classes for the card, after `w-sm`. */
 	className?: string
@@ -68,6 +70,7 @@ interface GuideTooltipProps {
  */
 export function GuideTooltip({
 	trigger,
+	label,
 	children,
 	className,
 	variant = "default",
@@ -100,7 +103,15 @@ export function GuideTooltip({
 			>
 				{trigger}
 			</PopoverTrigger>
-			<PopoverContent side="top" className={cn("w-sm", className)}>
+			<PopoverContent
+				side="top"
+				aria-label={label}
+				// With nothing focusable inside, Enter focuses the card itself, so it needs its own focus outline.
+				className={cn(
+					"w-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary focus-visible:outline-solid",
+					className,
+				)}
+			>
 				{children}
 			</PopoverContent>
 		</Popover>

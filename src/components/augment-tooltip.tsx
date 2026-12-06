@@ -34,7 +34,11 @@ export default function AugmentTooltip(props: AugmentTooltipProps) {
 	}
 
 	return (
-		<GuideTooltip trigger={<AugmentTrigger augment={augment.value} />} className="p-0">
+		<GuideTooltip
+			label={augment.value.title}
+			trigger={<AugmentTrigger augment={augment.value} />}
+			className="p-0"
+		>
 			<AugmentTooltipContent augment={augment.value} />
 		</GuideTooltip>
 	)

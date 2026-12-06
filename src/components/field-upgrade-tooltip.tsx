@@ -28,6 +28,7 @@ export default function FieldUpgradeTooltip({ fieldUpgradeKey, game }: FieldUpgr
 
 	return (
 		<GuideTooltip
+			label={fieldUpgrade.value.title}
 			variant="inlineWide"
 			trigger={
 				<>
