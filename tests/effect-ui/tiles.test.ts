@@ -3,11 +3,9 @@ import { TILE_OVERLAP, allTiles, maxLevelOf, tileRect } from "../../effect-ui/sr
 
 const base = { width: 2048, height: 2048 }
 
-const sharper = { src: "/layers/x@2x.webp", version: "v", width: 4096, height: 4096 }
-
 describe("allTiles", () => {
 	test("covers every pixel of each level with no gaps", () => {
-		const tiles = allTiles(base, sharper)
+		const tiles = allTiles(base, maxLevelOf(2048, 4096))
 		const covered = new Uint8Array(4096 * 4096)
 
 		for (const { rect } of tiles)
@@ -18,8 +16,8 @@ describe("allTiles", () => {
 	})
 
 	test("makes no levels when the source is no larger than the base", () => {
-		expect(allTiles(base, { ...sharper, width: 2048, height: 2048 })).toEqual([])
-		expect(maxLevelOf(2048, { ...sharper, width: 8192, height: 8192 })).toBe(2)
+		expect(allTiles(base, maxLevelOf(2048, 2048))).toEqual([])
+		expect(maxLevelOf(2048, 8192)).toBe(2)
 	})
 })
 

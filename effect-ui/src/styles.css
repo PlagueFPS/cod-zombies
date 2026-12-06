@@ -17,23 +17,20 @@
 }
 .map-stage,
 .map-markers {
+	--map-translate: translate(
+		calc(var(--map-x) * var(--map-scale) * -1px),
+		calc(var(--map-y) * var(--map-scale) * -1px)
+	);
 	position: absolute;
 	left: 50%;
 	top: 50%;
 	transform-origin: 0 0;
-	transform: translate(
-		calc(var(--map-x) * var(--map-scale) * -1px),
-		calc(var(--map-y) * var(--map-scale) * -1px)
-	);
+	transform: var(--map-translate);
 }
 .map-stage {
 	width: calc(var(--map-w) * 1px);
 	height: calc(var(--map-h) * 1px);
-	transform: translate(
-			calc(var(--map-x) * var(--map-scale) * -1px),
-			calc(var(--map-y) * var(--map-scale) * -1px)
-		)
-		scale(var(--map-scale));
+	transform: var(--map-translate) scale(var(--map-scale));
 }
 .map-markers {
 	width: calc(var(--map-w) * var(--map-scale) * 1px);

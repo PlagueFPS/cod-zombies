@@ -1,12 +1,13 @@
 import { Option, Schema } from "effect"
 import { Route } from "effect/ui"
-import { findLayer, isFirstLayer, type LayerRef } from "./map/maps"
+import { MapId, findLayer, isFirstLayer, type LayerRef } from "./map/maps"
 
+// A `mapId` that isn't a map fails to decode, so the path falls through to `NotFound`.
 export const AppRoute = Route.union({
 	Home: Route.make("/"),
-	Map: Route.make("/maps/:mapId", { params: { mapId: Schema.String } }),
+	Map: Route.make("/maps/:mapId", { params: { mapId: MapId } }),
 	MapLayer: Route.make("/maps/:mapId/:layerId", {
-		params: { mapId: Schema.String, layerId: Schema.String },
+		params: { mapId: MapId, layerId: Schema.String },
 	}),
 	NotFound: Route.make("/*"),
 })

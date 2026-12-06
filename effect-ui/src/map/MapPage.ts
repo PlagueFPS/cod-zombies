@@ -42,8 +42,8 @@ interface Place {
 }
 
 const placesOf = (layer: MapConfigLayer): ReadonlyArray<Place> => {
-	const places = layer.markers.flatMap(marker =>
-		marker.locations.map((location, index) => ({
+	const places = Arr.flatMap(layer.markers, marker =>
+		Arr.map(marker.locations, (location, index) => ({
 			key: `${layer.id}-${marker.id}-${index}`,
 			marker,
 			location,
@@ -55,7 +55,7 @@ const placesOf = (layer: MapConfigLayer): ReadonlyArray<Place> => {
 	const totals = Arr.groupBy(places, place => place.title)
 	const seen = new Map<string, number>()
 
-	return places.map(place => {
+	return Arr.map(places, place => {
 		const total = totals[place.title]?.length ?? 1
 		const nth = (seen.get(place.title) ?? 0) + 1
 
@@ -65,7 +65,7 @@ const placesOf = (layer: MapConfigLayer): ReadonlyArray<Place> => {
 	})
 }
 
-const sharperOf = (layer: MapConfigLayer) => layerSizes[layer.image]?.sharper ?? null
+const tilesOf = (layer: MapConfigLayer) => layerSizes[layer.image]?.tiles ?? null
 
 const pageTitle = (ref: LayerRef): string => {
 	const map = maps[ref.mapId]
@@ -111,21 +111,26 @@ export const MapPage = Html.component({
 		ClickedReset: $ => $.evolve({ view: centered(sizeOf(layerOf($.props))) }),
 		RequestedOpenPlace: ($, { key }) => {
 			const layer = layerOf($.props)
-			const place = placesOf(layer).find(p => p.key === key)
-
-			if (place === undefined) return $.model
 			const size = sizeOf(layer)
 
-			const view = clampView(
+			return Option.match(
+				Arr.findFirst(placesOf(layer), p => p.key === key),
 				{
-					centerX: place.location.x * size.width,
-					centerY: place.location.y * size.height,
-					zoom: $.model.view.zoom,
+					onNone: () => $.model,
+					onSome: ({ key, location }) =>
+						$.evolve({
+							openPlace: key,
+							view: clampView(
+								{
+									centerX: location.x * size.width,
+									centerY: location.y * size.height,
+									zoom: $.model.view.zoom,
+								},
+								size,
+							),
+						}),
 				},
-				size,
 			)
-
-			return $.evolve({ openPlace: place.key, view })
 		},
 		RequestedClosePlace: $ => $.evolve({ openPlace: null }),
 	},
@@ -134,7 +139,7 @@ export const MapPage = Html.component({
 		const layer = layerOf(h.props)
 		const size = sizeOf(layer)
 		const places = placesOf(layer)
-		const open = places.find(p => p.key === model.openPlace)
+		const open = Option.getOrUndefined(Arr.findFirst(places, p => p.key === model.openPlace))
 
 		const marker = ({ key, marker, location, name }: Place) => {
 			const position = `left:${location.x * 100}%;top:${location.y * 100}%`
@@ -181,7 +186,7 @@ export const MapPage = Html.component({
 						.root(h.nav.class("absolute top-8 left-4 z-10").attr("aria-label", "Map layers"))
 						.children(
 							links.list(h.ul.class("flex gap-1 rounded-md bg-background p-1 shadow-lg")).children(
-								...refs.map(ref =>
+								...Arr.map(refs, ref =>
 									links.item(h.li.key(ref.layerId)).children(
 										links
 											.link({
@@ -243,7 +248,7 @@ export const MapPage = Html.component({
 		const toolbar = Toolbar(h, {
 			props: {
 				orientation: "vertical",
-				items: controls.map(({ value, disabled }) => ({ value, disabled })),
+				items: Arr.map(controls, ({ value, disabled }) => ({ value, disabled })),
 			},
 			view: tools =>
 				tools
@@ -253,7 +258,7 @@ export const MapPage = Html.component({
 							.attr("aria-label", "Map controls"),
 					)
 					.children(
-						...controls.map(({ value, label, icon, message }) =>
+						...Arr.map(controls, ({ value, label, icon, message }) =>
 							tools
 								.button({
 									element: h.button
@@ -291,7 +296,7 @@ export const MapPage = Html.component({
 						width: size.width,
 						height: size.height,
 						image: layer.image,
-						sharper: sharperOf(layer),
+						tiles: tilesOf(layer),
 					}).pipe(Mount.map(view => MapMessage.SettledView({ view }))),
 				)
 				.children(
@@ -306,7 +311,7 @@ export const MapPage = Html.component({
 						}),
 						h.div.class("map-tiles"),
 					),
-					h.div.class("map-markers").children(...places.map(marker)),
+					h.div.class("map-markers").children(...Arr.map(places, marker)),
 				),
 			h.p
 				.class("sr-only")

@@ -117,6 +117,17 @@ test.describe("behavior", () => {
 		await expect(page).toHaveTitle(/Mars/)
 	})
 
+	test("map pages return 200, and unknown maps or layers 404", async ({ request }) => {
+		const status = async (path: string) => (await request.get(path)).status()
+
+		expect(await status("/maps/terminus")).toBe(200)
+		expect(await status("/maps/astra-malorum/mars")).toBe(200)
+		expect(await status("/maps/nope")).toBe(404)
+		expect(await status("/maps/terminus/nope")).toBe(404)
+		// The first layer lives at the map's own URL only.
+		expect(await status("/maps/astra-malorum/main-map")).toBe(404)
+	})
+
 	test("zooming in loads the tiles on screen", async ({ page }) => {
 		await open(page, "/maps/astra-malorum")
 		await viewport(page).focus()

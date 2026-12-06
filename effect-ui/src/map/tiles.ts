@@ -1,3 +1,5 @@
+import { Schema, String as Str } from "effect"
+
 /**
  * Tiles of a layer's sharper source. Level 0 is the base image, drawn whole.
  * Level `n` is the source scaled to `base × 2^n`, cut into squares of
@@ -8,13 +10,13 @@ export const TILE_SIZE = 512
 
 export const TILE_OVERLAP = 1
 
-export interface SharperSource {
-	readonly src: string
-	/** A hash of the source file. Tile URLs include it, so browsers can cache tiles forever. */
-	readonly version: string
-	readonly width: number
-	readonly height: number
-}
+/**
+ * What the browser needs to draw a layer's tiles: `version`, a hash of the source file that
+ * tile URLs include, so browsers can cache tiles forever, and the deepest level there is.
+ */
+export const TileSet = Schema.Struct({ version: Schema.String, maxLevel: Schema.Finite })
+
+export type TileSet = typeof TileSet.Type
 
 /** A rectangle in the pixels of one level's full-size image. */
 export interface TileRect {
@@ -25,8 +27,8 @@ export interface TileRect {
 }
 
 /** The deepest level the sharper source fills, 0 when it is no larger than the base. */
-export const maxLevelOf = (baseWidth: number, sharper: SharperSource): number =>
-	Math.max(0, Math.floor(Math.log2(sharper.width / baseWidth)))
+export const maxLevelOf = (baseWidth: number, sourceWidth: number): number =>
+	Math.max(0, Math.floor(Math.log2(sourceWidth / baseWidth)))
 
 export const levelSize = (base: number, level: number): number => base * 2 ** level
 
@@ -54,13 +56,13 @@ export const tileUrl = (
 	level: number,
 	col: number,
 	row: number,
-): string => `/map-tiles/${version}${image.replace(/\.webp$/, "")}/${level}/${col}-${row}.webp`
+): string => `/map-tiles/${version}${Str.replace(/\.webp$/, "")(image)}/${level}/${col}-${row}.webp`
 
 /** Every tile of every level, for the build to write. */
-export const allTiles = (base: { width: number; height: number }, sharper: SharperSource) => {
+export const allTiles = (base: { width: number; height: number }, maxLevel: number) => {
 	const tiles: Array<{ level: number; col: number; row: number; rect: TileRect }> = []
 
-	for (let level = 1; level <= maxLevelOf(base.width, sharper); level++) {
+	for (let level = 1; level <= maxLevel; level++) {
 		const width = levelSize(base.width, level)
 		const height = levelSize(base.height, level)
 

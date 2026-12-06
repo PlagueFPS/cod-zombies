@@ -1,9 +1,9 @@
-import { Schema } from "effect"
+import { Number as Num, Schema } from "effect"
 
 export const MapView = Schema.Struct({
-	centerX: Schema.Number,
-	centerY: Schema.Number,
-	zoom: Schema.Number,
+	centerX: Schema.Finite,
+	centerY: Schema.Finite,
+	zoom: Schema.Finite,
 })
 
 export type MapView = typeof MapView.Type
@@ -29,12 +29,12 @@ const WHOLE_ZOOM_TOLERANCE = 1e-6
 
 export const scaleOf = (zoom: number): number => 2 ** zoom
 
-const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value))
+const clampZoom = Num.clamp({ minimum: MIN_ZOOM, maximum: MAX_ZOOM })
 
 export const clampView = (view: MapView, image: ImageSize): MapView => ({
-	centerX: clamp(view.centerX, 0, image.width),
-	centerY: clamp(view.centerY, 0, image.height),
-	zoom: clamp(view.zoom, MIN_ZOOM, MAX_ZOOM),
+	centerX: Num.clamp(view.centerX, { minimum: 0, maximum: image.width }),
+	centerY: Num.clamp(view.centerY, { minimum: 0, maximum: image.height }),
+	zoom: clampZoom(view.zoom),
 })
 
 export const centered = (image: ImageSize, zoom = 0): MapView => ({
@@ -58,7 +58,7 @@ export const zoomAround = (
 	anchor: OffsetFromCenter,
 	image: ImageSize,
 ): MapView => {
-	const next = clamp(zoom, MIN_ZOOM, MAX_ZOOM)
+	const next = clampZoom(zoom)
 	const before = scaleOf(view.zoom)
 	const after = scaleOf(next)
 
@@ -106,6 +106,3 @@ export const layerTranslate = (view: MapView): string => {
 
 	return `translate(${-view.centerX * scale}px, ${-view.centerY * scale}px)`
 }
-
-export const stageTransform = (view: MapView): string =>
-	`${layerTranslate(view)} scale(${scaleOf(view.zoom)})`

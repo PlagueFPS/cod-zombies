@@ -1,16 +1,17 @@
-import { Effect, Match, Queue, Schema, Stream } from "effect"
+import { Array as Arr, Effect, Option, Queue, Schema, Stream } from "effect"
 import { Mount } from "effect/ui"
+import { HtmlSubscription } from "effect/ui/html"
 import { sharpenerFor } from "./sharpen"
+import { TileSet } from "./tiles"
 import {
 	MapView,
 	PAN_STEP_PX,
 	centered,
 	dragBy,
 	interpolate,
-	sameView,
 	layerTranslate,
+	sameView,
 	scaleOf,
-	stageTransform,
 	zoomAround,
 	zoomToNextWholeLevel,
 	type ImageSize,
@@ -24,22 +25,47 @@ const TOUCH_DRAG_THRESHOLD_PX = 10
 
 const ANIMATION_MS = 250
 
-const WHEEL_SETTLE_MS = 150
-
-const REST_MS = 150
+// How long the map stays still before it counts as at rest. Tiles load then, and a wheel
+// zoom, which has no end event, reports its view.
+const REST = "150 millis"
 
 const MIN_GLIDE_PX_PER_MS = 0.15
 
 const GLIDE_DECAY_PER_MS = 0.995
-
-// How far from the viewport's edges a focused marker must sit, clear of the controls.
-const REVEAL_MARGIN_PX = 96
 
 // A release this long after the last move is a stop, not a fling.
 const FLING_WINDOW_MS = 80
 
 // Caps a frame's step, so a frame after a stall doesn't jump.
 const MAX_FRAME_MS = 50
+
+// How far from the viewport's edges a focused marker must sit, clear of the controls.
+const REVEAL_MARGIN_PX = 96
+
+const REDUCED_MOTION = "(prefers-reduced-motion: reduce)"
+
+const CENTER = { dx: 0, dy: 0 }
+
+// Pixels per wheel delta, by `deltaMode`: pixels, lines, pages.
+const WHEEL_UNIT_PX = [1, 16, 400]
+
+const pan = (dx: number, dy: number) => (from: View, image: ImageSize) =>
+	dragBy(from, { dx, dy }, image)
+
+const zoom = (direction: 1 | -1) => (from: View, image: ImageSize) =>
+	zoomToNextWholeLevel(from, direction, CENTER, image)
+
+/** The view each key moves to, from where the map is or is heading. */
+const KEY_ACTIONS = new Map<string, (from: View, image: ImageSize) => View>([
+	["ArrowLeft", pan(PAN_STEP_PX, 0)],
+	["ArrowRight", pan(-PAN_STEP_PX, 0)],
+	["ArrowUp", pan(0, PAN_STEP_PX)],
+	["ArrowDown", pan(0, -PAN_STEP_PX)],
+	["+", zoom(1)],
+	["=", zoom(1)],
+	["-", zoom(-1)],
+	["0", (_, image) => centered(image)],
+])
 
 interface Sample {
 	readonly x: number
@@ -49,64 +75,42 @@ interface Sample {
 
 const easeOut = (t: number) => 1 - (1 - t) ** 3
 
-const PX_PER_WHEEL_LINE = 16
-
-const PX_PER_WHEEL_PAGE = 400
-
-const DELTA_MODE_LINE = 1
-
-const DELTA_MODE_PAGE = 2
-
-const wheelPixels = (event: WheelEvent) =>
-	event.deltaY *
-	Match.value(event.deltaMode).pipe(
-		Match.when(DELTA_MODE_LINE, () => PX_PER_WHEEL_LINE),
-		Match.when(DELTA_MODE_PAGE, () => PX_PER_WHEEL_PAGE),
-		Match.orElse(() => 1),
-	)
-
 export const DriveMap = Mount.makeStream(
 	"DriveMap",
 	{
 		args: {
 			view: MapView,
-			width: Schema.Number,
-			height: Schema.Number,
+			width: Schema.Finite,
+			height: Schema.Finite,
 			image: Schema.String,
-			sharper: Schema.NullOr(
-				Schema.Struct({
-					src: Schema.String,
-					version: Schema.String,
-					width: Schema.Number,
-					height: Schema.Number,
-				}),
-			),
+			tiles: Schema.NullOr(TileSet),
 		},
 	},
 	(node: HTMLElement, initial, changes) =>
 		Stream.callback<View>(
 			Effect.fnUntraced(function* (queue) {
-				let image: ImageSize = { width: initial.width, height: initial.height }
-				let view = initial.view
-				// The last view the page knows about, from a settle or from its args.
-				let reported = initial.view
-				// Where the running animation ends, so a key pressed mid-animation steps from there.
-				let goal: View | null = null
-				let frame = 0
-				let wheelTimer: ReturnType<typeof setTimeout> | undefined
-				let restTimer: ReturnType<typeof setTimeout> | undefined
-				const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)")
-
+				const media = yield* HtmlSubscription.MediaQueries
+				const reducedMotion = () => media.matches(REDUCED_MOTION) === true
+				const image = { width: initial.width, height: initial.height }
 				const stage = node.querySelector<HTMLElement>(":scope > .map-stage")
 				const markers = node.querySelector<HTMLElement>(":scope > .map-markers")
 
 				if (stage === null || markers === null)
 					return yield* Effect.die(new Error("DriveMap needs .map-stage and .map-markers"))
 
+				let view = initial.view
+				// The last view the page knows about, from a settle or from its args.
+				let reported = initial.view
+				// Where the running animation ends, so a key pressed mid-animation steps from there.
+				let goal: View | null = null
+				// The pending animation frame, 0 when nothing animates.
+				let frame = 0
 				let markersScale = Number.NaN
-
-				const sharpen = sharpenerFor(stage, initial)
 				let viewport = { width: node.clientWidth, height: node.clientHeight }
+				const pointers = new Map<number, { x: number; y: number }>()
+				const sharpen = sharpenerFor(stage, initial)
+				// One item per write. Debounced, it marks the map at rest.
+				const moves = yield* Queue.sliding<void>(1)
 
 				const resizes = new ResizeObserver(() => {
 					viewport = { width: node.clientWidth, height: node.clientHeight }
@@ -115,11 +119,11 @@ export const DriveMap = Mount.makeStream(
 
 				const place = (next: View) => {
 					const scale = scaleOf(next.zoom)
+					const translate = layerTranslate(next)
 
 					sharpen(next, viewport, next.zoom !== view.zoom)
-
-					stage.style.transform = stageTransform(next)
-					markers.style.transform = layerTranslate(next)
+					stage.style.transform = `${translate} scale(${scale})`
+					markers.style.transform = translate
 
 					if (scale !== markersScale) {
 						markers.style.width = `${image.width * scale}px`
@@ -133,11 +137,7 @@ export const DriveMap = Mount.makeStream(
 				const write = (next: View) => {
 					place(next)
 					node.dataset.moving = ""
-					clearTimeout(restTimer)
-					restTimer = setTimeout(() => {
-						delete node.dataset.moving
-						sharpen(view, viewport, false)
-					}, REST_MS)
+					Queue.offerUnsafe(moves, undefined)
 				}
 
 				place(view)
@@ -150,9 +150,16 @@ export const DriveMap = Mount.makeStream(
 					Queue.offerUnsafe(queue, view)
 				}
 
+				const rest = () => {
+					delete node.dataset.moving
+					sharpen(view, viewport, false)
+
+					if (pointers.size === 0 && frame === 0) settle()
+				}
+
 				const stop = () => {
 					cancelAnimationFrame(frame)
-					clearTimeout(wheelTimer)
+					frame = 0
 					goal = null
 				}
 
@@ -164,8 +171,14 @@ export const DriveMap = Mount.makeStream(
 						const dt = Math.min(MAX_FRAME_MS, Math.max(0, now - (last ?? now)))
 						last = now
 
-						if (step(dt)) frame = requestAnimationFrame(tick)
-						else settle()
+						if (step(dt)) {
+							frame = requestAnimationFrame(tick)
+
+							return
+						}
+
+						frame = 0
+						settle()
 					}
 
 					frame = requestAnimationFrame(tick)
@@ -174,7 +187,7 @@ export const DriveMap = Mount.makeStream(
 				const animateTo = (target: View) => {
 					stop()
 
-					if (reducedMotion.matches) {
+					if (reducedMotion()) {
 						write(target)
 						settle()
 
@@ -218,12 +231,30 @@ export const DriveMap = Mount.makeStream(
 					}
 				}
 
-				const pointers = new Map<number, { x: number; y: number }>()
 				let travelled = 0
 				let dragThreshold = MOUSE_DRAG_THRESHOLD_PX
 				let samples: Array<Sample> = []
 				// The click that ends a drag, which must not reach the marker under the pointer.
 				let swallowClick = false
+
+				/** The speed to glide at after a release, or null when the release was a stop. */
+				const flingOf = (event: PointerEvent) => {
+					const first = samples[0]
+					const last = samples.at(-1)
+
+					if (
+						event.type !== "pointerup" ||
+						reducedMotion() ||
+						first === undefined ||
+						last === undefined ||
+						last.t <= first.t ||
+						event.timeStamp - last.t >= FLING_WINDOW_MS
+					)
+						return null
+					const dt = last.t - first.t
+
+					return { vx: (last.x - first.x) / dt, vy: (last.y - first.y) / dt }
+				}
 
 				const onPointerDown = (event: PointerEvent) => {
 					if (event.pointerType === "mouse" && event.button !== 0) return
@@ -250,18 +281,22 @@ export const DriveMap = Mount.makeStream(
 						const dy = current.y - previous.y
 						travelled += Math.hypot(dx, dy)
 
-						// Capture only once it's a drag, so a tap still clicks the marker under it.
-						if (travelled > dragThreshold && !node.hasPointerCapture(event.pointerId)) {
-							node.setPointerCapture(event.pointerId)
-							node.dataset.dragging = ""
+						if (travelled > dragThreshold) {
+							// Capture only once it's a drag, so a tap still clicks the marker under it.
+							if (!node.hasPointerCapture(event.pointerId)) {
+								node.setPointerCapture(event.pointerId)
+								node.dataset.dragging = ""
+							}
+
+							write(dragBy(view, { dx, dy }, image))
 						}
 
-						if (travelled > dragThreshold) write(dragBy(view, { dx, dy }, image))
-						samples.push({ ...current, t: event.timeStamp })
-
-						if (samples.length > 6) samples.shift()
+						samples = [...samples.slice(-5), { ...current, t: event.timeStamp }]
 					} else if (pointers.size === 2) {
-						const other = [...pointers].find(([id]) => id !== event.pointerId)?.[1]
+						const other = Arr.findFirst(pointers, ([id]) => id !== event.pointerId).pipe(
+							Option.map(([, point]) => point),
+							Option.getOrUndefined,
+						)
 
 						if (other === undefined) return
 
@@ -298,22 +333,7 @@ export const DriveMap = Mount.makeStream(
 
 					delete node.dataset.dragging
 					swallowClick = travelled > dragThreshold
-					const first = samples[0]
-					const last = samples.at(-1)
-
-					const fling =
-						swallowClick &&
-						event.type === "pointerup" &&
-						!reducedMotion.matches &&
-						first !== undefined &&
-						last !== undefined &&
-						last.t > first.t &&
-						event.timeStamp - last.t < FLING_WINDOW_MS
-							? {
-									vx: (last.x - first.x) / (last.t - first.t),
-									vy: (last.y - first.y) / (last.t - first.t),
-								}
-							: null
+					const fling = swallowClick ? flingOf(event) : null
 
 					if (fling !== null && Math.hypot(fling.vx, fling.vy) > MIN_GLIDE_PX_PER_MS)
 						glide(fling.vx, fling.vy)
@@ -333,54 +353,30 @@ export const DriveMap = Mount.makeStream(
 					stop()
 					// Trackpad pinches arrive as wheel events with `ctrlKey` set.
 					const rate = event.ctrlKey ? 0.01 : 0.002
+					const pixels = event.deltaY * (WHEEL_UNIT_PX[event.deltaMode] ?? 1)
 					write(
 						zoomAround(
 							view,
-							view.zoom - wheelPixels(event) * rate,
+							view.zoom - pixels * rate,
 							offsetOf(event.clientX, event.clientY),
 							image,
 						),
 					)
-					wheelTimer = setTimeout(settle, WHEEL_SETTLE_MS)
 				}
 
 				const onDoubleClick = (event: MouseEvent) => {
 					if (event.target instanceof Element && event.target.closest("button") !== null) return
-					animateTo(
-						zoomToNextWholeLevel(
-							goal ?? view,
-							event.shiftKey ? -1 : 1,
-							offsetOf(event.clientX, event.clientY),
-							image,
-						),
-					)
+					const anchor = offsetOf(event.clientX, event.clientY)
+					animateTo(zoomToNextWholeLevel(goal ?? view, event.shiftKey ? -1 : 1, anchor, image))
 				}
 
 				const onKeyDown = (event: KeyboardEvent) => {
 					if (event.target !== node || event.ctrlKey || event.metaKey || event.altKey) return
-					const from = goal ?? view
-
-					const drag = (dx: number, dy: number) => animateTo(dragBy(from, { dx, dy }, image))
-
-					const zoom = (direction: 1 | -1) =>
-						animateTo(zoomToNextWholeLevel(from, direction, { dx: 0, dy: 0 }, image))
-
-					const actions = new Map([
-						["ArrowLeft", () => drag(PAN_STEP_PX, 0)],
-						["ArrowRight", () => drag(-PAN_STEP_PX, 0)],
-						["ArrowUp", () => drag(0, PAN_STEP_PX)],
-						["ArrowDown", () => drag(0, -PAN_STEP_PX)],
-						["+", () => zoom(1)],
-						["=", () => zoom(1)],
-						["-", () => zoom(-1)],
-						["0", () => animateTo(centered(image))],
-					])
-
-					const action = actions.get(event.key)
+					const action = KEY_ACTIONS.get(event.key)
 
 					if (action === undefined) return
 					event.preventDefault()
-					action()
+					animateTo(action(goal ?? view, image))
 				}
 
 				// Keeps a marker reached with Tab clear of the edges and the controls over them.
@@ -412,43 +408,35 @@ export const DriveMap = Mount.makeStream(
 					button.focus({ preventScroll: true })
 				}
 
-				yield* Effect.acquireRelease(
+				// Aborted when the mount's scope closes, which removes every listener.
+				const signal = yield* Effect.abortSignal
+				resizes.observe(node)
+				node.addEventListener("mousedown", focusPressedButton, { signal })
+				node.addEventListener("pointerdown", onPointerDown, { signal })
+				node.addEventListener("pointermove", onPointerMove, { signal })
+				node.addEventListener("pointerup", onPointerUp, { signal })
+				node.addEventListener("pointercancel", onPointerUp, { signal })
+				node.addEventListener("click", swallowClickAfterDrag, { capture: true, signal })
+				node.addEventListener("wheel", onWheel, { passive: false, signal })
+				node.addEventListener("dblclick", onDoubleClick, { signal })
+				node.addEventListener("keydown", onKeyDown, { signal })
+				node.addEventListener("focusin", revealFocused, { signal })
+
+				yield* Effect.addFinalizer(() =>
 					Effect.sync(() => {
-						resizes.observe(node)
-						node.addEventListener("mousedown", focusPressedButton)
-						node.addEventListener("pointerdown", onPointerDown)
-						node.addEventListener("pointermove", onPointerMove)
-						node.addEventListener("pointerup", onPointerUp)
-						node.addEventListener("pointercancel", onPointerUp)
-						node.addEventListener("click", swallowClickAfterDrag, true)
-						node.addEventListener("wheel", onWheel, { passive: false })
-						node.addEventListener("dblclick", onDoubleClick)
-						node.addEventListener("keydown", onKeyDown)
-						node.addEventListener("focusin", revealFocused)
+						stop()
+						resizes.disconnect()
 					}),
-					() =>
-						Effect.sync(() => {
-							stop()
-							clearTimeout(restTimer)
-							resizes.disconnect()
-							node.removeEventListener("mousedown", focusPressedButton)
-							node.removeEventListener("pointerdown", onPointerDown)
-							node.removeEventListener("pointermove", onPointerMove)
-							node.removeEventListener("pointerup", onPointerUp)
-							node.removeEventListener("pointercancel", onPointerUp)
-							node.removeEventListener("click", swallowClickAfterDrag, true)
-							node.removeEventListener("wheel", onWheel)
-							node.removeEventListener("dblclick", onDoubleClick)
-							node.removeEventListener("keydown", onKeyDown)
-							node.removeEventListener("focusin", revealFocused)
-						}),
+				)
+
+				yield* Stream.fromQueue(moves).pipe(
+					Stream.debounce(REST),
+					Stream.runForEach(() => Effect.sync(rest)),
+					Effect.forkScoped,
 				)
 
 				yield* Stream.runForEach(changes, args =>
 					Effect.sync(() => {
-						image = { width: args.width, height: args.height }
-						markersScale = Number.NaN
-
 						reported = args.view
 
 						if (!sameView(args.view, goal ?? view)) animateTo(args.view)

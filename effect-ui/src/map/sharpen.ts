@@ -1,31 +1,14 @@
-import {
-	TILE_SIZE,
-	levelSize,
-	maxLevelOf,
-	tileCount,
-	tileRect,
-	tileUrl,
-	type SharperSource,
-} from "./tiles"
-import { scaleOf, type MapView } from "./view"
+import { Array as Arr } from "effect"
+import { TILE_SIZE, levelSize, tileCount, tileRect, tileUrl, type TileSet } from "./tiles"
+import { scaleOf, type ImageSize, type MapView } from "./view"
 
-export interface SharpenLayer {
+export interface SharpenLayer extends ImageSize {
 	readonly image: string
-	readonly width: number
-	readonly height: number
-	readonly sharper: SharperSource | null
-}
-
-interface Viewport {
-	readonly width: number
-	readonly height: number
+	readonly tiles: TileSet | null
 }
 
 /** `zooming` is true while the zoom changes from frame to frame, during a zoom animation or a pinch. */
-export type Sharpener = (view: MapView, viewport: Viewport, zooming: boolean) => void
-
-/** Screen pixels per base image pixel. Above 1, the base image is stretched. */
-const densityOf = (view: MapView): number => scaleOf(view.zoom) * window.devicePixelRatio
+export type Sharpener = (view: MapView, viewport: ImageSize, zooming: boolean) => void
 
 interface Tile {
 	readonly img: HTMLImageElement
@@ -33,11 +16,15 @@ interface Tile {
 	loaded: boolean
 }
 
-const tiled = (stage: HTMLElement, layer: SharpenLayer, sharper: SharperSource): Sharpener => {
+const tiled = (
+	stage: HTMLElement,
+	layer: SharpenLayer,
+	{ version, maxLevel }: TileSet,
+): Sharpener => {
 	const container = stage.querySelector<HTMLElement>(":scope > .map-tiles")
 
 	if (container === null) return () => undefined
-	const maxLevel = maxLevelOf(layer.width, sharper)
+	const pixelRatio = stage.ownerDocument.defaultView?.devicePixelRatio ?? 1
 	const tiles = new Map<string, Tile>()
 	let level = 0
 	let wanted = new Set<string>()
@@ -45,7 +32,7 @@ const tiled = (stage: HTMLElement, layer: SharpenLayer, sharper: SharperSource):
 	// Tiles of an old level stay until the current level's tiles have all loaded,
 	// so a level change never falls back to the blurry base image.
 	const prune = () => {
-		const complete = [...wanted].every(key => tiles.get(key)?.loaded === true)
+		const complete = Arr.every([...wanted], key => tiles.get(key)?.loaded === true)
 
 		for (const [key, tile] of tiles) {
 			if (wanted.has(key) || (tile.level !== level && !complete)) continue
@@ -55,7 +42,8 @@ const tiled = (stage: HTMLElement, layer: SharpenLayer, sharper: SharperSource):
 	}
 
 	return (view, viewport, zooming) => {
-		level = Math.min(maxLevel, Math.max(0, Math.ceil(Math.log2(densityOf(view)))))
+		// Screen pixels per base pixel. Each level doubles the pixels, so it covers one doubling.
+		level = Math.min(maxLevel, Math.max(0, Math.ceil(Math.log2(scaleOf(view.zoom) * pixelRatio))))
 		wanted = new Set()
 
 		if (level > 0) {
@@ -91,7 +79,7 @@ const tiled = (stage: HTMLElement, layer: SharpenLayer, sharper: SharperSource):
 					img.draggable = false
 					img.decoding = "async"
 					img.style.cssText = `left:${rect.left / factor}px;top:${rect.top / factor}px;width:${rect.width / factor}px;height:${rect.height / factor}px;z-index:${level}`
-					img.src = tileUrl(layer.image, sharper.version, level, col, row)
+					img.src = tileUrl(layer.image, version, level, col, row)
 					// Ready once decoded, so pruning the old level never shows a blank frame. A tile
 					// that fails counts as ready too, without its image, so it can't hold the old
 					// level forever. The base image shows through where it was.
@@ -120,4 +108,4 @@ const tiled = (stage: HTMLElement, layer: SharpenLayer, sharper: SharperSource):
  * zoom needs, over the base image. Does nothing for a layer without a sharper source.
  */
 export const sharpenerFor = (stage: HTMLElement, layer: SharpenLayer): Sharpener =>
-	layer.sharper === null ? () => undefined : tiled(stage, layer, layer.sharper)
+	layer.tiles === null ? () => undefined : tiled(stage, layer, layer.tiles)

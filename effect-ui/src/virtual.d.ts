@@ -1,18 +1,8 @@
 declare module "virtual:map-layer-sizes" {
+	import type { TileSet } from "./map/tiles"
+
 	const sizes: Readonly<
-		Record<
-			string,
-			{
-				readonly width: number
-				readonly height: number
-				readonly sharper?: {
-					readonly src: string
-					readonly version: string
-					readonly width: number
-					readonly height: number
-				}
-			}
-		>
+		Record<string, { readonly width: number; readonly height: number; readonly tiles?: TileSet }>
 	>
 
 	export default sizes
