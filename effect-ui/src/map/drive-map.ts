@@ -57,7 +57,14 @@ const wheelPixels = (event: WheelEvent) =>
 
 export const DriveMap = Mount.makeStream(
 	"DriveMap",
-	{ args: { view: MapView, width: Schema.Number, height: Schema.Number } },
+	{
+		args: {
+			view: MapView,
+			width: Schema.Number,
+			height: Schema.Number,
+			sharper: Schema.NullOr(Schema.String),
+		},
+	},
 	(node: HTMLElement, initial, changes) =>
 		Stream.callback<View>(
 			Effect.fnUntraced(function* (queue) {
@@ -76,8 +83,32 @@ export const DriveMap = Mount.makeStream(
 
 				let markersScale = Number.NaN
 
+				// The sharper copy, until it starts loading. It loads once the base image
+				// has fewer pixels than the screen shows it at, and replaces the base only
+				// after it decodes, so the map never shows a blank frame.
+				let sharper = initial.sharper
+
+				const sharpenIfStretched = (scale: number) => {
+					const img = stage.querySelector("img")
+
+					if (sharper === null || img === null || scale * window.devicePixelRatio <= 1) return
+					const src = sharper
+					const full = new Image()
+
+					sharper = null
+					full.src = src
+					full.decode().then(
+						() => {
+							img.src = src
+						},
+						() => undefined,
+					)
+				}
+
 				const place = (next: View) => {
 					const scale = scaleOf(next.zoom)
+
+					sharpenIfStretched(scale)
 
 					stage.style.transform = stageTransform(next)
 					markers.style.transform = layerTranslate(next)

@@ -32,17 +32,25 @@ const mapLayerSizes = (): Plugin => {
 			if (resolved !== `\0${id}`) return undefined
 			const root = path.join(publicDir, "layers")
 
-			const files = (await readdir(root, { recursive: true })).filter(file =>
-				file.endsWith(".webp"),
+			const files = new Set(
+				(await readdir(root, { recursive: true }))
+					.filter(file => file.endsWith(".webp"))
+					.map(file => file.split(path.sep).join("/")),
 			)
 
-			const sizes: Record<string, { width: number; height: number }> = {}
+			// A layer's `name@2x.webp` sibling, when present, is a sharper copy for high zoom.
+			const sizes: Record<string, { width: number; height: number; sharper?: string }> = {}
 
 			for (const file of files) {
+				if (file.endsWith("@2x.webp")) continue
 				const absolute = path.join(root, file)
 				this.addWatchFile(absolute)
 				const { width, height } = await sharp(absolute).metadata()
-				sizes[`/layers/${file.split(path.sep).join("/")}`] = { width, height }
+				const sharper = file.replace(/\.webp$/, "@2x.webp")
+
+				sizes[`/layers/${file}`] = files.has(sharper)
+					? { width, height, sharper: `/layers/${sharper}` }
+					: { width, height }
 			}
 
 			return `export default ${JSON.stringify(sizes)}`

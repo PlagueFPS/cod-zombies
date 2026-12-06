@@ -39,6 +39,8 @@ const placesOf = (layer: MapConfigLayer): ReadonlyArray<Place> =>
 		})),
 	)
 
+const sharperOf = (layer: MapConfigLayer): string | null => layerSizes[layer.image]?.sharper ?? null
+
 const pageTitle = (ref: LayerRef): string => {
 	const map = maps[ref.mapId]
 	const layer = layerOf(ref)
@@ -177,9 +179,12 @@ export const MapPage = Html.component({
 				.attr("aria-label", `${pageTitle(h.props)}. Drag to pan, scroll or pinch to zoom.`)
 				.attr("style", viewStyle(model.view, size))
 				.onMount(
-					DriveMap({ view: model.view, width: size.width, height: size.height }).pipe(
-						Mount.map(view => MapMessage.SettledView({ view })),
-					),
+					DriveMap({
+						view: model.view,
+						width: size.width,
+						height: size.height,
+						sharper: sharperOf(layer),
+					}).pipe(Mount.map(view => MapMessage.SettledView({ view }))),
 				)
 				.children(
 					h.div.class("map-stage").children(
