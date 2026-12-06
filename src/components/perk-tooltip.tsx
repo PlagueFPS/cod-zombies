@@ -8,7 +8,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { Separator } from "@/components/ui/separator"
 import { type Augment, getAugmentByKey } from "@/data/augments"
 import { getPerkByKey, type Perk, type PerkKey } from "@/data/perks"
-import { useIsMobile } from "@/hooks/use-mobile"
+import { useCanHover } from "@/hooks/use-mobile"
 
 interface PerkTooltipProps {
 	perkKey: RegistryKeyInput<PerkKey>
@@ -16,7 +16,7 @@ interface PerkTooltipProps {
 }
 
 export default function PerkTooltip({ perkKey, game }: PerkTooltipProps) {
-	const isMobile = useIsMobile(640)
+	const canHover = useCanHover()
 	const perk = getPerkByKey(perkKey, game)
 
 	if (Option.isNone(perk)) {
@@ -25,7 +25,7 @@ export default function PerkTooltip({ perkKey, game }: PerkTooltipProps) {
 		return "[MISSING_PERK]"
 	}
 
-	return !isMobile ? (
+	return canHover ? (
 		<HoverCard>
 			<HoverCardTrigger className="group relative cursor-default">
 				<PerkTrigger perk={perk.value} />

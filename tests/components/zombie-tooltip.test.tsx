@@ -8,7 +8,7 @@ import {
 } from "@tanstack/react-router"
 import { act, type ComponentProps } from "react"
 import { createRoot, type Root } from "react-dom/client"
-import { afterEach, beforeEach, describe, expect, test } from "vite-plus/test"
+import { afterEach, beforeEach, describe, expect, test, vi } from "vite-plus/test"
 import ZombieTooltip from "@/components/zombie-tooltip"
 
 const router = createRouter({
@@ -21,8 +21,10 @@ describe("ZombieTooltip", () => {
 	let root: Root
 
 	beforeEach(() => {
-		// Below 640px the tooltip opens on click.
-		window.innerWidth = 400
+		// A touch screen (no hover) gets the tap-to-open popover.
+		vi.stubGlobal("matchMedia", (media: string) =>
+			Object.assign(new EventTarget(), { matches: false, media, onchange: null }),
+		)
 		container = document.createElement("div")
 		document.body.appendChild(container)
 		root = createRoot(container)

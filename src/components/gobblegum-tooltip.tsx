@@ -13,7 +13,7 @@ import {
 	type GobblegumType,
 	getGobblegumByKey,
 } from "@/data/gobblegum"
-import { useIsMobile } from "@/hooks/use-mobile"
+import { useCanHover } from "@/hooks/use-mobile"
 import { classTable } from "@/lib/class-table"
 
 interface GobblegumTooltipProps {
@@ -22,7 +22,7 @@ interface GobblegumTooltipProps {
 }
 
 export default function GobblegumTooltip({ gobblegumKey, game }: GobblegumTooltipProps) {
-	const isMobile = useIsMobile(640)
+	const canHover = useCanHover()
 	const gobblegum = getGobblegumByKey(gobblegumKey, game)
 
 	if (Option.isNone(gobblegum)) {
@@ -31,7 +31,7 @@ export default function GobblegumTooltip({ gobblegumKey, game }: GobblegumToolti
 		return "[MISSING_GOBBLEGUM]"
 	}
 
-	if (!isMobile)
+	if (canHover)
 		return (
 			<HoverCard>
 				<HoverCardTrigger className="group relative cursor-default">

@@ -20,8 +20,10 @@ describe("copy buttons", () => {
 	let root: Root
 
 	beforeEach(() => {
-		// Below 640px the weapon build opens on click.
-		window.innerWidth = 400
+		// A touch screen (no hover) gets the tap-to-open popover.
+		vi.stubGlobal("matchMedia", (media: string) =>
+			Object.assign(new EventTarget(), { matches: false, media, onchange: null }),
+		)
 		vi.spyOn(toast, "success")
 		vi.spyOn(toast, "error")
 		container = document.createElement("div")

@@ -14,7 +14,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { resolveGameVariantOption } from "@/data/registry-helpers"
 import { getWeakPointByKey } from "@/data/weak-points"
 import { getZombieByKey } from "@/data/zombies"
-import { useIsMobile } from "@/hooks/use-mobile"
+import { useCanHover } from "@/hooks/use-mobile"
 import { classTable } from "@/lib/class-table"
 
 interface ZombieTooltipProps {
@@ -24,7 +24,7 @@ interface ZombieTooltipProps {
 }
 
 export default function ZombieTooltip({ zombieKey, game }: ZombieTooltipProps) {
-	const isMobile = useIsMobile(640)
+	const canHover = useCanHover()
 	const baseZombie = getZombieByKey(zombieKey)
 
 	const contextGame =
@@ -38,7 +38,7 @@ export default function ZombieTooltip({ zombieKey, game }: ZombieTooltipProps) {
 		return "[MISSING_ZOMBIE]"
 	}
 
-	if (!isMobile) {
+	if (canHover) {
 		return (
 			<HoverCard>
 				<HoverCardTrigger className="relative inline-flex cursor-default items-baseline justify-center align-baseline">

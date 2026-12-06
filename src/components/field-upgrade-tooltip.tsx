@@ -12,7 +12,7 @@ import {
 	type FieldUpgradeKey,
 	getFieldUpgradeByKey,
 } from "@/data/field-upgrades"
-import { useIsMobile } from "@/hooks/use-mobile"
+import { useCanHover } from "@/hooks/use-mobile"
 
 interface FieldUpgradeTooltipProps {
 	fieldUpgradeKey: RegistryKeyInput<FieldUpgradeKey>
@@ -20,7 +20,7 @@ interface FieldUpgradeTooltipProps {
 }
 
 export default function FieldUpgradeTooltip({ fieldUpgradeKey, game }: FieldUpgradeTooltipProps) {
-	const isMobile = useIsMobile(640)
+	const canHover = useCanHover()
 	const fieldUpgrade = getFieldUpgradeByKey(fieldUpgradeKey, game)
 
 	if (Option.isNone(fieldUpgrade)) {
@@ -29,7 +29,7 @@ export default function FieldUpgradeTooltip({ fieldUpgradeKey, game }: FieldUpgr
 		return "[MISSING_FIELD_UPGRADE]"
 	}
 
-	if (!isMobile)
+	if (canHover)
 		return (
 			<HoverCard>
 				<HoverCardTrigger className="group relative inline-flex cursor-default items-baseline justify-center gap-1 align-baseline">

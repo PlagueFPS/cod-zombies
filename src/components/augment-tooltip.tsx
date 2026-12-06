@@ -8,7 +8,7 @@ import IconImage from "@/components/icon-image"
 import { HoverCard, HoverCardContent, HoverCardTrigger } from "@/components/ui/hover-card"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 import { getAugmentByKey } from "@/data/augments"
-import { useIsMobile } from "@/hooks/use-mobile"
+import { useCanHover } from "@/hooks/use-mobile"
 
 interface AugmentTooltipPropsWithKey {
 	augmentKey: RegistryKeyInput<AugmentKey>
@@ -25,7 +25,7 @@ type AugmentTooltipProps = (AugmentTooltipPropsWithKey | AugmentTooltipPropsWith
 }
 
 export default function AugmentTooltip(props: AugmentTooltipProps) {
-	const isMobile = useIsMobile(640)
+	const canHover = useCanHover()
 
 	const augment = Predicate.isNotUndefined(props.augmentKey)
 		? getAugmentByKey(props.augmentKey, props.game)
@@ -37,7 +37,7 @@ export default function AugmentTooltip(props: AugmentTooltipProps) {
 		return "[MISSING_AUGMENT]"
 	}
 
-	if (!isMobile)
+	if (canHover)
 		return (
 			<HoverCard>
 				<HoverCardTrigger className="group relative cursor-default">

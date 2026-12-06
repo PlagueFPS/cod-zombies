@@ -9,14 +9,14 @@ import { Button } from "@/components/ui/button"
 import { HoverCard, HoverCardContent, HoverCardTrigger } from "@/components/ui/hover-card"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 import { getWeaponBuildByKey, type WeaponBuild, type WeaponBuildKey } from "@/data/weapon-builds"
-import { useIsMobile } from "@/hooks/use-mobile"
+import { useCanHover } from "@/hooks/use-mobile"
 
 export default function WeaponBuildTooltip({
 	weaponBuildKey,
 }: {
 	weaponBuildKey: RegistryKeyInput<WeaponBuildKey>
 }) {
-	const isMobile = useIsMobile(640)
+	const canHover = useCanHover()
 	const weaponBuild = getWeaponBuildByKey(weaponBuildKey)
 
 	if (Option.isNone(weaponBuild)) {
@@ -25,7 +25,7 @@ export default function WeaponBuildTooltip({
 		return "[MISSING_WEAPON_BUILD]"
 	}
 
-	if (!isMobile)
+	if (canHover)
 		return (
 			<HoverCard>
 				<HoverCardTrigger className="group relative inline-flex cursor-default items-baseline justify-center gap-0.5 align-baseline">

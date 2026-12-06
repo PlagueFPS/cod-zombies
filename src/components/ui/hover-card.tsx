@@ -65,7 +65,12 @@ function HoverCard({ onOpenChange, ...props }: PreviewCardPrimitive.Root.Props) 
 	)
 }
 
-function HoverCardTrigger({ delay = 200, ...props }: PreviewCardPrimitive.Trigger.Props) {
+// A button by default: Base UI's `<a>` has no href, so keyboard users couldn't focus it to open the card.
+function HoverCardTrigger({
+	delay = 200,
+	render = <button type="button" />,
+	...props
+}: PreviewCardPrimitive.Trigger.Props) {
 	const warm = useSyncExternalStore(
 		subscribeWarm,
 		() => isWarm,
@@ -76,6 +81,7 @@ function HoverCardTrigger({ delay = 200, ...props }: PreviewCardPrimitive.Trigge
 		<PreviewCardPrimitive.Trigger
 			data-slot="hover-card-trigger"
 			delay={warm ? 0 : delay}
+			render={render}
 			{...props}
 		/>
 	)
