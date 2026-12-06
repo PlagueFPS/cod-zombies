@@ -9,7 +9,6 @@ import { markerIconSize } from "@/map-state/markers"
 import { layerHref } from "../routes"
 import { DriveMap } from "./drive-map"
 import { MapId, allLayers, layerOf, maps, type LayerRef } from "./maps"
-import { Sharpen } from "./sharpen"
 import {
 	MapView,
 	centered,
@@ -70,7 +69,7 @@ const MapMessage = UiSchema.TaggedEnum({
 
 export const MapPage = Html.component({
 	name: "MapPage",
-	props: Schema.Struct({ mapId: MapId, layerId: Schema.String, sharpen: Sharpen }),
+	props: Schema.Struct({ mapId: MapId, layerId: Schema.String }),
 	model: Schema.Struct({ view: MapView, openPlace: Schema.NullOr(Schema.String) }),
 	message: MapMessage,
 }).make({
@@ -165,7 +164,7 @@ export const MapPage = Html.component({
 									? "rounded px-3 py-1 text-sm font-bold bg-accent"
 									: "rounded px-3 py-1 text-sm text-muted-foreground",
 							)
-							.attr("href", layerHref(ref, h.props.sharpen))
+							.attr("href", layerHref(ref))
 							.attr("aria-current", current ? "page" : undefined)
 							.children(layerOf(ref).title)
 					}),
@@ -186,7 +185,6 @@ export const MapPage = Html.component({
 						height: size.height,
 						image: layer.image,
 						sharper: sharperOf(layer),
-						sharpen: h.props.sharpen,
 					}).pipe(Mount.map(view => MapMessage.SettledView({ view }))),
 				)
 				.children(

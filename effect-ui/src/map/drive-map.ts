@@ -1,6 +1,6 @@
 import { Effect, Match, Queue, Schema, Stream } from "effect"
 import { Mount } from "effect/ui"
-import { Sharpen, sharpenerFor } from "./sharpen"
+import { sharpenerFor } from "./sharpen"
 import {
 	MapView,
 	dragBy,
@@ -72,7 +72,6 @@ export const DriveMap = Mount.makeStream(
 					height: Schema.Number,
 				}),
 			),
-			sharpen: Sharpen,
 		},
 	},
 	(node: HTMLElement, initial, changes) =>
@@ -93,7 +92,7 @@ export const DriveMap = Mount.makeStream(
 
 				let markersScale = Number.NaN
 
-				const sharpen = sharpenerFor(initial.sharpen, stage, initial)
+				const sharpen = sharpenerFor(stage, initial)
 				let viewport = { width: node.clientWidth, height: node.clientHeight }
 
 				const resizes = new ResizeObserver(() => {

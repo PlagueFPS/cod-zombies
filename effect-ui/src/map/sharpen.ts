@@ -1,4 +1,3 @@
-import { Schema } from "effect"
 import {
 	TILE_SIZE,
 	levelSize,
@@ -9,19 +8,6 @@ import {
 	type SharperSource,
 } from "./tiles"
 import { scaleOf, type MapView } from "./view"
-
-/**
- * How the map replaces the base image with sharper pixels as it zooms in.
- *
- * - `swap`: load the whole sharper source as soon as the base image is stretched.
- * - `gated`: the same, but only after the first zoom in, and never on devices
- *   that report 2 GB of memory or less.
- * - `tiles`: load only the tiles of the sharper source that are on screen, at
- *   the level the zoom needs.
- */
-export const Sharpen = Schema.Literals(["swap", "gated", "tiles"])
-
-export type Sharpen = typeof Sharpen.Type
 
 export interface SharpenLayer {
 	readonly image: string
@@ -40,41 +26,6 @@ export type Sharpener = (view: MapView, viewport: Viewport, zooming: boolean) =>
 
 /** Screen pixels per base image pixel. Above 1, the base image is stretched. */
 const densityOf = (view: MapView): number => scaleOf(view.zoom) * window.devicePixelRatio
-
-const LOW_MEMORY_GB = 2
-
-const lowMemory = (): boolean => {
-	// Chrome-only. Safari leaves it undefined.
-	// SAFETY: `deviceMemory` is missing from the DOM types, and the optional type covers browsers without it.
-	const memory = (navigator as Navigator & { deviceMemory?: number }).deviceMemory
-
-	return memory !== undefined && memory <= LOW_MEMORY_GB
-}
-
-const swapWhen = (
-	stage: HTMLElement,
-	sharper: SharperSource,
-	ready: (view: MapView) => boolean,
-): Sharpener => {
-	let pending = true
-
-	return view => {
-		const img = stage.querySelector(":scope > img")
-
-		if (!pending || !(img instanceof HTMLImageElement) || !ready(view)) return
-		pending = false
-		const full = new Image()
-
-		full.src = sharper.src
-		// Swap only after the decode, so the map never shows a blank frame.
-		full.decode().then(
-			() => {
-				img.src = sharper.src
-			},
-			() => undefined,
-		)
-	}
-}
 
 interface Tile {
 	readonly img: HTMLImageElement
@@ -154,17 +105,9 @@ const tiled = (stage: HTMLElement, layer: SharpenLayer, sharper: SharperSource):
 	}
 }
 
-export const sharpenerFor = (mode: Sharpen, stage: HTMLElement, layer: SharpenLayer): Sharpener => {
-	const { sharper } = layer
-
-	if (sharper === null) return () => undefined
-
-	switch (mode) {
-		case "swap":
-			return swapWhen(stage, sharper, view => densityOf(view) > 1)
-		case "gated":
-			return swapWhen(stage, sharper, view => view.zoom > 0 && densityOf(view) > 1 && !lowMemory())
-		case "tiles":
-			return tiled(stage, layer, sharper)
-	}
-}
+/**
+ * Draws the tiles of the layer's sharper source that are on screen, at the level the
+ * zoom needs, over the base image. Does nothing for a layer without a sharper source.
+ */
+export const sharpenerFor = (stage: HTMLElement, layer: SharpenLayer): Sharpener =>
+	layer.sharper === null ? () => undefined : tiled(stage, layer, layer.sharper)

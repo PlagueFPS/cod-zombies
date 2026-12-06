@@ -3,7 +3,7 @@ import { Head, Router, UiSchema } from "effect/ui"
 import { Html, HtmlHead } from "effect/ui/html"
 import { MapPage } from "./map/MapPage"
 import { MapId, allLayers, maps } from "./map/maps"
-import { AppRoute, layerHref, mapOfRoute } from "./routes"
+import { AppRoute, layerHref, layerOfRoute } from "./routes"
 
 const notFound = <M>(h: Html.H<M>) => h.main.children(h.h1("Not found"))
 
@@ -32,10 +32,9 @@ const HomePage = Html.component({
 })
 
 const mapPage = <M>(h: Html.H<M>, route: typeof AppRoute.Type) =>
-	Option.match(mapOfRoute(route), {
+	Option.match(layerOfRoute(route), {
 		onNone: () => notFound(h),
-		onSome: ({ ref, sharpen }) =>
-			MapPage(h, { key: AppRoute.printPath(route), props: { ...ref, sharpen } }),
+		onSome: ref => MapPage(h, { key: AppRoute.printPath(route), props: ref }),
 	})
 
 const AppMessage = UiSchema.TaggedEnum({ ChangedRoute: { route: AppRoute } })
@@ -57,8 +56,6 @@ export const App = Html.component({
 			Home: () => HomePage(h, { key: "home" }),
 			Map: route => mapPage(h, route),
 			MapLayer: route => mapPage(h, route),
-			TrialMap: route => mapPage(h, route),
-			TrialMapLayer: route => mapPage(h, route),
 			NotFound: () => notFound(h),
 		}),
 })
