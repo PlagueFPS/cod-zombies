@@ -2,13 +2,11 @@ import type { GameKey } from "@/data/games"
 import type { RegistryKeyInput } from "@/data/registry-helpers"
 import { Array as Arr, Option, Predicate, Result } from "effect"
 import AugmentTooltip from "@/components/augment-tooltip"
+import { GuideTooltip } from "@/components/guide-tooltip"
 import IconImage from "@/components/icon-image"
-import { HoverCard, HoverCardContent, HoverCardTrigger } from "@/components/ui/hover-card"
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 import { Separator } from "@/components/ui/separator"
 import { type AmmoMod, type AmmoModKey, getAmmoModByKey } from "@/data/ammo-mods"
 import { type Augment, getAugmentByKey } from "@/data/augments"
-import { useCanHover } from "@/hooks/use-mobile"
 
 interface AmmoModTooltipProps {
 	ammoModKey: RegistryKeyInput<AmmoModKey>
@@ -16,7 +14,6 @@ interface AmmoModTooltipProps {
 }
 
 export default function AmmoModTooltip({ ammoModKey, game }: AmmoModTooltipProps) {
-	const canHover = useCanHover()
 	const ammoMod = getAmmoModByKey(ammoModKey, game)
 
 	if (Option.isNone(ammoMod)) {
@@ -25,27 +22,10 @@ export default function AmmoModTooltip({ ammoModKey, game }: AmmoModTooltipProps
 		return "[MISSING_AMMO_MOD]"
 	}
 
-	if (canHover)
-		return (
-			<HoverCard>
-				<HoverCardTrigger className="group relative cursor-default">
-					<AmmoModTrigger ammoMod={ammoMod.value} />
-				</HoverCardTrigger>
-				<HoverCardContent side="top" className="w-sm">
-					<AmmoModTooltipContent ammoMod={ammoMod.value} game={game} />
-				</HoverCardContent>
-			</HoverCard>
-		)
-
 	return (
-		<Popover>
-			<PopoverTrigger className="group relative cursor-default items-baseline justify-center align-baseline">
-				<AmmoModTrigger ammoMod={ammoMod.value} />
-			</PopoverTrigger>
-			<PopoverContent side="top" className="w-sm border-2">
-				<AmmoModTooltipContent ammoMod={ammoMod.value} game={game} />
-			</PopoverContent>
-		</Popover>
+		<GuideTooltip label={ammoMod.value.title} trigger={<AmmoModTrigger ammoMod={ammoMod.value} />}>
+			<AmmoModTooltipContent ammoMod={ammoMod.value} game={game} />
+		</GuideTooltip>
 	)
 }
 
@@ -88,7 +68,6 @@ const AmmoModTooltipContent = ({
 	return (
 		<div className="relative flex w-full flex-col rounded-md px-4 py-2">
 			<div className="relative flex items-center justify-center">
-				<div className="absolute top-0 right-0 bottom-0 left-0 z-9 mx-auto w-20 rounded-full" />
 				<IconImage
 					featuredImage={ammoMod.image}
 					alt={`${ammoMod.title} Image`}

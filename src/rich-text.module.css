@@ -3,26 +3,14 @@
 	--typeset-size: calc(1rem / 1.125);
 }
 
-@media (min-width: 48rem) {
-	.body {
-		--typeset-size: 1rem;
-	}
-}
-
 .body * {
 	max-width: 90vw;
 }
 
-.body h2 {
+.body :is(h2, h3, h4, h5, h6) {
 	position: relative;
 }
 
-.body h3,
-.body h4,
-.body h5,
-.body h6 {
-	position: relative;
-}
 .body p {
 	color: color-mix(in oklab, var(--color-foreground) 90%, transparent);
 }
@@ -32,14 +20,12 @@
 	text-decoration-color: currentColor;
 }
 
-.body b,
-.body strong {
+.body :is(b, strong) {
 	font-weight: 800;
 }
 
 .body blockquote p {
-	margin-top: 0;
-	margin-bottom: 0;
+	margin-block: 0;
 	font-style: italic;
 	color: var(--color-blockquote-foreground);
 }
@@ -48,8 +34,7 @@
 	font-style: italic;
 }
 
-.body ul li::marker,
-.body ol li::marker {
+.body :is(ul, ol) li::marker {
 	font-weight: 800;
 }
 
@@ -67,6 +52,11 @@
 }
 
 @media (min-width: 48rem) {
+	/* .body first, so .guide wins on guide pages, which have both. */
+	.body {
+		--typeset-size: 1rem;
+	}
+
 	.guide {
 		--typeset-size: 1.125rem;
 		--typeset-leading: 1.75;

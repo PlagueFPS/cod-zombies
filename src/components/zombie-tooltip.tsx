@@ -7,14 +7,12 @@ import { AlertTriangle, ExternalLinkIcon, Target } from "lucide-react"
 import AmmoModTooltip from "@/components/ammo-mod-tooltip"
 import { TypeBadge } from "@/components/custom-badges"
 import { CustomLink } from "@/components/custom-link"
+import { GuideTooltip } from "@/components/guide-tooltip"
 import IconImage from "@/components/icon-image"
 import { Badge } from "@/components/ui/badge"
-import { HoverCard, HoverCardContent, HoverCardTrigger } from "@/components/ui/hover-card"
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 import { resolveGameVariantOption } from "@/data/registry-helpers"
 import { getWeakPointByKey } from "@/data/weak-points"
 import { getZombieByKey } from "@/data/zombies"
-import { useCanHover } from "@/hooks/use-mobile"
 import { classTable } from "@/lib/class-table"
 
 interface ZombieTooltipProps {
@@ -24,7 +22,6 @@ interface ZombieTooltipProps {
 }
 
 export default function ZombieTooltip({ zombieKey, game }: ZombieTooltipProps) {
-	const canHover = useCanHover()
 	const baseZombie = getZombieByKey(zombieKey)
 
 	const contextGame =
@@ -38,34 +35,15 @@ export default function ZombieTooltip({ zombieKey, game }: ZombieTooltipProps) {
 		return "[MISSING_ZOMBIE]"
 	}
 
-	if (canHover) {
-		return (
-			<HoverCard>
-				<HoverCardTrigger className="relative inline-flex cursor-default items-baseline justify-center align-baseline">
-					<ZombieTrigger zombie={zombie.value} />
-				</HoverCardTrigger>
-				<HoverCardContent
-					side="top"
-					className={cn("w-sm bg-background p-0", typeRingTone[zombie.value.type])}
-				>
-					<ZombieTooltipContent zombie={zombie.value} game={contextGame} />
-				</HoverCardContent>
-			</HoverCard>
-		)
-	}
-
 	return (
-		<Popover>
-			<PopoverTrigger className="relative inline-flex cursor-default items-baseline justify-center align-baseline">
-				<ZombieTrigger zombie={zombie.value} />
-			</PopoverTrigger>
-			<PopoverContent
-				side="top"
-				className={cn("w-sm bg-background p-0", typeRingTone[zombie.value.type])}
-			>
-				<ZombieTooltipContent zombie={zombie.value} game={contextGame} />
-			</PopoverContent>
-		</Popover>
+		<GuideTooltip
+			label={zombie.value.title}
+			trigger={<ZombieTrigger zombie={zombie.value} />}
+			variant="inline"
+			className={cn("bg-background p-0", typeRingTone[zombie.value.type])}
+		>
+			<ZombieTooltipContent zombie={zombie.value} game={contextGame} />
+		</GuideTooltip>
 	)
 }
 

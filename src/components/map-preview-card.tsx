@@ -2,9 +2,9 @@ import type { InteractiveMap } from "@/data/interactive-map"
 import type { PreviewCard } from "@/types/preview-card"
 import { cn } from "cn"
 import { Option, Predicate } from "effect"
-import { ComingSoonBadge, NewBadge } from "@/components/custom-badges"
 import { CustomLink } from "@/components/custom-link"
 import { FeaturedImage } from "@/components/featured-image"
+import { getCardState } from "@/components/preview-card-frame"
 import { Badge } from "@/components/ui/badge"
 import { getGameByKey } from "@/data/games"
 
@@ -16,22 +16,7 @@ export function MapPreviewCard({ map, priority }: IMapPreviewCard) {
 	// SAFETY: map.game is guaranteed to be a valid game key
 	const game = getGameByKey(map.game).pipe(Option.getOrThrow)
 
-	const { disabled, tabIndex, stateBadge } = Option.match(map.state, {
-		onNone: () => ({
-			disabled: false,
-			tabIndex: 0,
-			stateBadge: null,
-		}),
-		onSome: state => {
-			const isComingSoon = state === "Coming Soon"
-
-			return {
-				disabled: isComingSoon,
-				tabIndex: isComingSoon ? -1 : 0,
-				stateBadge: isComingSoon ? <ComingSoonBadge /> : <NewBadge />,
-			}
-		},
-	})
+	const { disabled, tabIndex, stateBadge } = getCardState(map.state)
 
 	return (
 		<CustomLink

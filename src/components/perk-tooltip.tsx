@@ -2,13 +2,11 @@ import type { GameKey } from "@/data/games"
 import type { RegistryKeyInput } from "@/data/registry-helpers"
 import { Array as Arr, Option, Predicate, Result } from "effect"
 import AugmentTooltip from "@/components/augment-tooltip"
+import { GuideTooltip } from "@/components/guide-tooltip"
 import IconImage from "@/components/icon-image"
-import { HoverCard, HoverCardContent, HoverCardTrigger } from "@/components/ui/hover-card"
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 import { Separator } from "@/components/ui/separator"
 import { type Augment, getAugmentByKey } from "@/data/augments"
 import { getPerkByKey, type Perk, type PerkKey } from "@/data/perks"
-import { useCanHover } from "@/hooks/use-mobile"
 
 interface PerkTooltipProps {
 	perkKey: RegistryKeyInput<PerkKey>
@@ -16,7 +14,6 @@ interface PerkTooltipProps {
 }
 
 export default function PerkTooltip({ perkKey, game }: PerkTooltipProps) {
-	const canHover = useCanHover()
 	const perk = getPerkByKey(perkKey, game)
 
 	if (Option.isNone(perk)) {
@@ -25,24 +22,10 @@ export default function PerkTooltip({ perkKey, game }: PerkTooltipProps) {
 		return "[MISSING_PERK]"
 	}
 
-	return canHover ? (
-		<HoverCard>
-			<HoverCardTrigger className="group relative cursor-default">
-				<PerkTrigger perk={perk.value} />
-			</HoverCardTrigger>
-			<HoverCardContent side="top" className="w-sm">
-				<PerkTooltipContent perk={perk.value} game={game} />
-			</HoverCardContent>
-		</HoverCard>
-	) : (
-		<Popover>
-			<PopoverTrigger className="group relative cursor-default">
-				<PerkTrigger perk={perk.value} />
-			</PopoverTrigger>
-			<PopoverContent side="top" className="w-sm">
-				<PerkTooltipContent perk={perk.value} game={game} />
-			</PopoverContent>
-		</Popover>
+	return (
+		<GuideTooltip label={perk.value.title} trigger={<PerkTrigger perk={perk.value} />}>
+			<PerkTooltipContent perk={perk.value} game={game} />
+		</GuideTooltip>
 	)
 }
 
@@ -85,7 +68,6 @@ const PerkTooltipContent = ({
 	return (
 		<div className="relative flex w-full flex-col rounded-md px-4 py-2">
 			<div className="relative flex items-center justify-center">
-				<div className="absolute top-0 right-0 bottom-0 left-0 z-9 mx-auto w-20 rounded-full" />
 				<IconImage
 					featuredImage={perk.image}
 					alt={`${perk.title} Image`}

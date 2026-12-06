@@ -5,11 +5,6 @@
 	font-family: var(--font-geist) !important;
 }
 
-.custom-marker-container {
-	background: transparent !important;
-	border: none !important;
-}
-
 /*
  * Area labels sit under markers on purpose. A dark halo keeps each letter readable on any
  * part of the map, so a marker covering part of a label reads as layering, not a collision.
@@ -47,34 +42,29 @@
 	color: var(--color-muted-foreground) !important;
 }
 
+/* The wrapper rule above keeps the background colour under each category gradient. */
 .custom-popup.general-popup .leaflet-popup-content-wrapper {
-	background: var(--background-image-gobblegum-rare) !important;
-	background-color: var(--color-background) !important;
+	background-image: var(--background-image-gobblegum-rare) !important;
 }
 
 .custom-popup.equipment-popup .leaflet-popup-content-wrapper {
-	background: var(--background-image-equipment) !important;
-	background-color: var(--color-background) !important;
+	background-image: var(--background-image-equipment) !important;
 }
 
 .custom-popup.upgrades-popup .leaflet-popup-content-wrapper {
-	background: var(--background-image-gobblegum-immediate) !important;
-	background-color: var(--color-background) !important;
+	background-image: var(--background-image-gobblegum-immediate) !important;
 }
 
 .custom-popup.objectives-popup .leaflet-popup-content-wrapper {
-	background: var(--background-image-objectives) !important;
-	background-color: var(--color-background) !important;
+	background-image: var(--background-image-objectives) !important;
 }
 
 .custom-popup.transportation-popup .leaflet-popup-content-wrapper {
-	background: var(--background-image-gobblegum-time-based) !important;
-	background-color: var(--color-background) !important;
+	background-image: var(--background-image-gobblegum-time-based) !important;
 }
 
 .custom-popup.intel-popup .leaflet-popup-content-wrapper {
-	background: var(--background-image-gobblegum-player-activated) !important;
-	background-color: var(--color-background) !important;
+	background-image: var(--background-image-gobblegum-player-activated) !important;
 }
 
 .leaflet-div-icon {

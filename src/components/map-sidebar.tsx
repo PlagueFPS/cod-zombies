@@ -59,6 +59,16 @@ interface IMapSidebar {
 	mapLayers: EncodedMapConfigLayer[]
 }
 
+/** Sidebar sections in order. General and Equipment show whenever they have markers; the rest only when the layer has some. */
+const SIDEBAR_GROUPS = [
+	{ category: "general", alwaysShow: true },
+	{ category: "equipment", alwaysShow: true },
+	{ category: "upgrades", alwaysShow: false },
+	{ category: "objectives", alwaysShow: false },
+	{ category: "transportation", alwaysShow: false },
+	{ category: "intel", alwaysShow: false },
+] as const satisfies ReadonlyArray<{ category: MarkerCategory; alwaysShow: boolean }>
+
 export default function MapSidebar({
 	groups,
 	maps: encodedMaps,
@@ -185,161 +195,37 @@ export default function MapSidebar({
 					</SidebarMenuButton>
 				</SidebarMenu>
 
-				{groups.general.size > 0 && (
-					<Collapsible defaultOpen className="group/collapsible">
-						<SidebarGroup>
-							<SidebarGroupLabel
-								render={<CollapsibleTrigger />}
-								className="mb-2 cursor-pointer hover:bg-accent/50"
-							>
-								<span>General</span>
-								<ChevronDown className="ml-auto transition-transform group-data-open/collapsible:rotate-180" />
-							</SidebarGroupLabel>
-							<CollapsibleContent>
-								<SidebarGroupContent>
-									<SidebarMenu className="gap-1">
-										{markerGroupItems(groups.general, "general", existsInLayer, {
-											mapMarkers,
-											isIncluded,
-											toggleExclude,
-											countLocationsInLayer,
-										})}
-									</SidebarMenu>
-								</SidebarGroupContent>
-							</CollapsibleContent>
-						</SidebarGroup>
-					</Collapsible>
-				)}
+				{Arr.map(SIDEBAR_GROUPS, ({ category, alwaysShow }) => {
+					const markers = groups[category]
 
-				{groups.equipment.size > 0 && (
-					<Collapsible defaultOpen className="group/collapsible">
-						<SidebarGroup>
-							<SidebarGroupLabel
-								render={<CollapsibleTrigger />}
-								className="mb-2 cursor-pointer hover:bg-accent/50"
-							>
-								<span>Equipment</span>
-								<ChevronDown className="ml-auto transition-transform group-data-open/collapsible:rotate-180" />
-							</SidebarGroupLabel>
-							<CollapsibleContent>
-								<SidebarGroupContent>
-									<SidebarMenu className="gap-1">
-										{markerGroupItems(groups.equipment, "equipment", existsInLayer, {
-											mapMarkers,
-											isIncluded,
-											toggleExclude,
-											countLocationsInLayer,
-										})}
-									</SidebarMenu>
-								</SidebarGroupContent>
-							</CollapsibleContent>
-						</SidebarGroup>
-					</Collapsible>
-				)}
+					if (markers.size === 0 || !(alwaysShow || isGroupInLayer(category))) return null
 
-				{groups.upgrades.size > 0 && isGroupInLayer("upgrades") && (
-					<Collapsible defaultOpen className="group/collapsible">
-						<SidebarGroup>
-							<SidebarGroupLabel
-								render={<CollapsibleTrigger />}
-								className="mb-2 cursor-pointer hover:bg-accent/50"
-							>
-								<span>Upgrades</span>
-								<ChevronDown className="ml-auto transition-transform group-data-open/collapsible:rotate-180" />
-							</SidebarGroupLabel>
-							<CollapsibleContent>
-								<SidebarGroupContent>
-									<SidebarMenu className="gap-1">
-										{markerGroupItems(groups.upgrades, "upgrades", existsInLayer, {
-											mapMarkers,
-											isIncluded,
-											toggleExclude,
-											countLocationsInLayer,
-										})}
-									</SidebarMenu>
-								</SidebarGroupContent>
-							</CollapsibleContent>
-						</SidebarGroup>
-					</Collapsible>
-				)}
-
-				{groups.objectives.size > 0 && isGroupInLayer("objectives") && (
-					<Collapsible defaultOpen className="group/collapsible">
-						<SidebarGroup>
-							<SidebarGroupLabel
-								render={<CollapsibleTrigger />}
-								className="mb-2 cursor-pointer hover:bg-accent/50"
-							>
-								<span>Objectives</span>
-								<ChevronDown className="ml-auto transition-transform group-data-open/collapsible:rotate-180" />
-							</SidebarGroupLabel>
-							<CollapsibleContent>
-								<SidebarGroupContent>
-									<SidebarMenu className="gap-1">
-										{markerGroupItems(groups.objectives, "objectives", existsInLayer, {
-											mapMarkers,
-											isIncluded,
-											toggleExclude,
-											countLocationsInLayer,
-										})}
-									</SidebarMenu>
-								</SidebarGroupContent>
-							</CollapsibleContent>
-						</SidebarGroup>
-					</Collapsible>
-				)}
-
-				{groups.transportation.size > 0 && isGroupInLayer("transportation") && (
-					<Collapsible defaultOpen className="group/collapsible">
-						<SidebarGroup>
-							<SidebarGroupLabel
-								render={<CollapsibleTrigger />}
-								className="mb-2 cursor-pointer hover:bg-accent/50"
-							>
-								<span>Transportation</span>
-								<ChevronDown className="ml-auto transition-transform group-data-open/collapsible:rotate-180" />
-							</SidebarGroupLabel>
-							<CollapsibleContent>
-								<SidebarGroupContent>
-									<SidebarMenu className="gap-1">
-										{markerGroupItems(groups.transportation, "transportation", existsInLayer, {
-											mapMarkers,
-											isIncluded,
-											toggleExclude,
-											countLocationsInLayer,
-										})}
-									</SidebarMenu>
-								</SidebarGroupContent>
-							</CollapsibleContent>
-						</SidebarGroup>
-					</Collapsible>
-				)}
-
-				{groups.intel.size > 0 && isGroupInLayer("intel") && (
-					<Collapsible defaultOpen className="group/collapsible">
-						<SidebarGroup>
-							<SidebarGroupLabel
-								render={<CollapsibleTrigger />}
-								className="mb-2 cursor-pointer hover:bg-accent/50"
-							>
-								<span>Intel</span>
-								<ChevronDown className="ml-auto transition-transform group-data-open/collapsible:rotate-180" />
-							</SidebarGroupLabel>
-							<CollapsibleContent>
-								<SidebarGroupContent>
-									<SidebarMenu className="gap-1">
-										{markerGroupItems(groups.intel, "intel", existsInLayer, {
-											mapMarkers,
-											isIncluded,
-											toggleExclude,
-											countLocationsInLayer,
-										})}
-									</SidebarMenu>
-								</SidebarGroupContent>
-							</CollapsibleContent>
-						</SidebarGroup>
-					</Collapsible>
-				)}
+					return (
+						<Collapsible key={category} defaultOpen className="group/collapsible">
+							<SidebarGroup>
+								<SidebarGroupLabel
+									render={<CollapsibleTrigger />}
+									className="mb-2 cursor-pointer hover:bg-accent/50"
+								>
+									<span>{capitalize(category)}</span>
+									<ChevronDown className="ml-auto transition-transform group-data-open/collapsible:rotate-180" />
+								</SidebarGroupLabel>
+								<CollapsibleContent>
+									<SidebarGroupContent>
+										<SidebarMenu className="gap-1">
+											{markerGroupItems(markers, category, existsInLayer, {
+												mapMarkers,
+												isIncluded,
+												toggleExclude,
+												countLocationsInLayer,
+											})}
+										</SidebarMenu>
+									</SidebarGroupContent>
+								</CollapsibleContent>
+							</SidebarGroup>
+						</Collapsible>
+					)
+				})}
 			</SidebarContent>
 			<SidebarFooter className="border-t bg-background">
 				<SidebarMenu className="py-4">

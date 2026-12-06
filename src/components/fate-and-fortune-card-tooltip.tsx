@@ -2,9 +2,8 @@ import type { RegistryKeyInput } from "@/data/registry-helpers"
 import { cn } from "cn"
 import { Option, Predicate } from "effect"
 import { FateAndFortuneRarityBadge, FateAndFortuneTypeBadge } from "@/components/custom-badges"
+import { GuideTooltip } from "@/components/guide-tooltip"
 import IconImage from "@/components/icon-image"
-import { HoverCard, HoverCardContent, HoverCardTrigger } from "@/components/ui/hover-card"
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 import {
 	type FateAndFortuneCard,
 	type FateAndFortuneCardKey,
@@ -12,7 +11,6 @@ import {
 	type FateAndFortuneCardType,
 	getFateAndFortuneCardByKey,
 } from "@/data/fate-and-fortune-cards"
-import { useCanHover } from "@/hooks/use-mobile"
 import { classTable } from "@/lib/class-table"
 
 interface FateAndFortuneCardTooltipProps {
@@ -20,7 +18,6 @@ interface FateAndFortuneCardTooltipProps {
 }
 
 export default function FateAndFortuneCardTooltip({ cardKey }: FateAndFortuneCardTooltipProps) {
-	const canHover = useCanHover()
 	const card = getFateAndFortuneCardByKey(cardKey)
 
 	if (Option.isNone(card)) {
@@ -29,33 +26,15 @@ export default function FateAndFortuneCardTooltip({ cardKey }: FateAndFortuneCar
 		return "[MISSING_FATE_AND_FORTUNE_CARD]"
 	}
 
-	if (canHover)
-		return (
-			<HoverCard>
-				<HoverCardTrigger className="group relative inline-flex cursor-default items-baseline justify-center align-baseline">
-					<FateAndFortuneCardTrigger card={card.value} />
-				</HoverCardTrigger>
-				<HoverCardContent
-					side="top"
-					className={cn("w-sm p-0 text-brand-foreground shadow-xs", toneOf(card.value).frame)}
-				>
-					<FateAndFortuneCardTooltipContent card={card.value} />
-				</HoverCardContent>
-			</HoverCard>
-		)
-
 	return (
-		<Popover>
-			<PopoverTrigger className="group relative inline-flex cursor-default items-baseline justify-center align-baseline">
-				<FateAndFortuneCardTrigger card={card.value} />
-			</PopoverTrigger>
-			<PopoverContent
-				side="top"
-				className={cn("w-sm p-0 text-brand-foreground shadow-xs", toneOf(card.value).frame)}
-			>
-				<FateAndFortuneCardTooltipContent card={card.value} />
-			</PopoverContent>
-		</Popover>
+		<GuideTooltip
+			label={card.value.title}
+			trigger={<FateAndFortuneCardTrigger card={card.value} />}
+			variant="inline"
+			className={cn("p-0 text-brand-foreground shadow-xs", toneOf(card.value).frame)}
+		>
+			<FateAndFortuneCardTooltipContent card={card.value} />
+		</GuideTooltip>
 	)
 }
 
@@ -74,7 +53,6 @@ const FateAndFortuneCardTooltipContent = ({ card }: { card: FateAndFortuneCard }
 				<FateAndFortuneTypeBadge type={card.type} className="absolute top-4 right-4" />
 			) : null}
 			<div className="relative flex items-center justify-center">
-				<div className="absolute top-0 right-0 bottom-0 left-0 z-9 mx-auto w-20 rounded-full" />
 				<IconImage
 					featuredImage={card.image}
 					alt={`${card.title} Image`}

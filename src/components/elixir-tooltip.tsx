@@ -2,11 +2,9 @@ import type { RegistryKeyInput } from "@/data/registry-helpers"
 import { cn } from "cn"
 import { Option } from "effect"
 import { ElixirRarityBadge } from "@/components/custom-badges"
+import { GuideTooltip } from "@/components/guide-tooltip"
 import IconImage from "@/components/icon-image"
-import { HoverCard, HoverCardContent, HoverCardTrigger } from "@/components/ui/hover-card"
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 import { type Elixir, type ElixirKey, type ElixirRarity, getElixirByKey } from "@/data/elixirs"
-import { useCanHover } from "@/hooks/use-mobile"
 import { classTable } from "@/lib/class-table"
 
 interface ElixirTooltipProps {
@@ -14,7 +12,6 @@ interface ElixirTooltipProps {
 }
 
 export default function ElixirTooltip({ elixirKey }: ElixirTooltipProps) {
-	const canHover = useCanHover()
 	const elixir = getElixirByKey(elixirKey)
 
 	if (Option.isNone(elixir)) {
@@ -23,39 +20,15 @@ export default function ElixirTooltip({ elixirKey }: ElixirTooltipProps) {
 		return "[MISSING_ELIXIR]"
 	}
 
-	if (canHover)
-		return (
-			<HoverCard>
-				<HoverCardTrigger className="group relative inline-flex cursor-default items-baseline justify-center align-baseline">
-					<ElixirTrigger elixir={elixir.value} />
-				</HoverCardTrigger>
-				<HoverCardContent
-					side="top"
-					className={cn(
-						"w-sm p-0 text-brand-foreground shadow-xs",
-						rarityTone[elixir.value.rarity].frame,
-					)}
-				>
-					<ElixirTooltipContent elixir={elixir.value} />
-				</HoverCardContent>
-			</HoverCard>
-		)
-
 	return (
-		<Popover>
-			<PopoverTrigger className="group relative inline-flex cursor-default items-baseline justify-center align-baseline">
-				<ElixirTrigger elixir={elixir.value} />
-			</PopoverTrigger>
-			<PopoverContent
-				side="top"
-				className={cn(
-					"w-sm p-0 text-brand-foreground shadow-xs",
-					rarityTone[elixir.value.rarity].frame,
-				)}
-			>
-				<ElixirTooltipContent elixir={elixir.value} />
-			</PopoverContent>
-		</Popover>
+		<GuideTooltip
+			label={elixir.value.title}
+			trigger={<ElixirTrigger elixir={elixir.value} />}
+			variant="inline"
+			className={cn("p-0 text-brand-foreground shadow-xs", rarityTone[elixir.value.rarity].frame)}
+		>
+			<ElixirTooltipContent elixir={elixir.value} />
+		</GuideTooltip>
 	)
 }
 
@@ -68,7 +41,6 @@ const ElixirTooltipContent = ({ elixir }: { elixir: Elixir }) => (
 	>
 		<ElixirRarityBadge rarity={elixir.rarity} className="absolute top-4 left-4" />
 		<div className="relative flex items-center justify-center">
-			<div className="absolute top-0 right-0 bottom-0 left-0 z-9 mx-auto w-20 rounded-full" />
 			<IconImage
 				featuredImage={elixir.image}
 				alt={`${elixir.title} Image`}

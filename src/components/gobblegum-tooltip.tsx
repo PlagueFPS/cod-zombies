@@ -3,9 +3,8 @@ import type { RegistryKeyInput } from "@/data/registry-helpers"
 import { cn } from "cn"
 import { Option } from "effect"
 import { RarityBadge } from "@/components/custom-badges"
+import { GuideTooltip } from "@/components/guide-tooltip"
 import IconImage from "@/components/icon-image"
-import { HoverCard, HoverCardContent, HoverCardTrigger } from "@/components/ui/hover-card"
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 import {
 	type Gobblegum,
 	type GobblegumKey,
@@ -13,7 +12,6 @@ import {
 	type GobblegumType,
 	getGobblegumByKey,
 } from "@/data/gobblegum"
-import { useCanHover } from "@/hooks/use-mobile"
 import { classTable } from "@/lib/class-table"
 
 interface GobblegumTooltipProps {
@@ -22,7 +20,6 @@ interface GobblegumTooltipProps {
 }
 
 export default function GobblegumTooltip({ gobblegumKey, game }: GobblegumTooltipProps) {
-	const canHover = useCanHover()
 	const gobblegum = getGobblegumByKey(gobblegumKey, game)
 
 	if (Option.isNone(gobblegum)) {
@@ -31,39 +28,17 @@ export default function GobblegumTooltip({ gobblegumKey, game }: GobblegumToolti
 		return "[MISSING_GOBBLEGUM]"
 	}
 
-	if (canHover)
-		return (
-			<HoverCard>
-				<HoverCardTrigger className="group relative cursor-default">
-					<GobblegumTrigger gobblegum={gobblegum.value} />
-				</HoverCardTrigger>
-				<HoverCardContent
-					side="top"
-					className={cn(
-						"w-sm border-brand/30 bg-background p-0 text-brand-foreground shadow-xs",
-						toneOf(gobblegum.value).frame,
-					)}
-				>
-					<GobblegumTooltipContent gobblegum={gobblegum.value} />
-				</HoverCardContent>
-			</HoverCard>
-		)
-
 	return (
-		<Popover>
-			<PopoverTrigger className="group relative cursor-default">
-				<GobblegumTrigger gobblegum={gobblegum.value} />
-			</PopoverTrigger>
-			<PopoverContent
-				side="top"
-				className={cn(
-					"w-sm border-brand/30 bg-background p-0 text-brand-foreground shadow-xs",
-					toneOf(gobblegum.value).frame,
-				)}
-			>
-				<GobblegumTooltipContent gobblegum={gobblegum.value} />
-			</PopoverContent>
-		</Popover>
+		<GuideTooltip
+			label={gobblegum.value.title}
+			trigger={<GobblegumTrigger gobblegum={gobblegum.value} />}
+			className={cn(
+				"border-brand/30 bg-background p-0 text-brand-foreground shadow-xs",
+				toneOf(gobblegum.value).frame,
+			)}
+		>
+			<GobblegumTooltipContent gobblegum={gobblegum.value} />
+		</GuideTooltip>
 	)
 }
 
@@ -99,7 +74,6 @@ const GobblegumTooltipContent = ({ gobblegum }: { gobblegum: Gobblegum }) => (
 			{gobblegum.type}
 		</RarityBadge>
 		<div className="relative flex items-center justify-center">
-			<div className="absolute top-0 right-0 bottom-0 left-0 z-9 mx-auto w-20 rounded-full" />
 			<IconImage
 				featuredImage={gobblegum.image}
 				alt={`${gobblegum.title} Image`}

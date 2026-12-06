@@ -7,8 +7,6 @@ import { Array as Arr, Match, Option, Predicate } from "effect"
 import {
 	AlertTriangle,
 	BookOpen,
-	ChevronLeft,
-	ChevronRight,
 	Eye,
 	Footprints,
 	Gamepad2,
@@ -23,12 +21,12 @@ import AmmoModTooltip from "@/components/ammo-mod-tooltip"
 import { Breadcrumbs, type Link } from "@/components/breadcrumbs"
 import { CardImageGlow } from "@/components/card-image-glow"
 import { ComingSoonBadge, NewBadge, RangeBadge, TypeBadge } from "@/components/custom-badges"
-import { CustomLink } from "@/components/custom-link"
 import { FeaturedImage } from "@/components/featured-image"
 import ImageLoader from "@/components/image-loader"
 import { LastUpdatedDisplay } from "@/components/last-updated-display"
 import { MdxContent } from "@/components/mdx-content"
 import NotFoundContent from "@/components/not-found-content"
+import { PrevOrNextCard } from "@/components/prev-or-next-card"
 import PrevOrNextLoader from "@/components/prev-or-next-card-loader"
 import { ShareButton } from "@/components/share-button"
 import { Badge } from "@/components/ui/badge"
@@ -468,89 +466,32 @@ interface PrevOrNextZombieCardProps {
 }
 
 function PrevOrNextZombieCard({ zombie, prev }: PrevOrNextZombieCardProps) {
-	const alt = `${zombie.title} image`
-
 	// SAFETY: If we have a zombie, we have at least one map that zombie appears in
 	const firstAppearedIn = Arr.head(zombie.maps).pipe(
 		Option.flatMap(map => getMapByKey(map)),
 		Option.getOrThrow,
 	)
 
-	const isComingSoon = zombie.state === "Coming Soon"
-
 	return (
-		<CustomLink
+		<PrevOrNextCard
 			to="/bestiary/$zombieId"
 			params={{ zombieId: zombie.id }}
-			className={cn(
-				"group w-full max-w-sm overflow-hidden rounded-lg border-2 shadow-sm transition-transform duration-200 ease-out hover:outline-2 hover:outline-primary focus-visible:outline-2 focus-visible:outline-primary motion-reduce:transition-none xl:max-w-full dark:shadow-none pointer-coarse:active:scale-[0.98] motion-safe:pointer-fine:hover:-translate-y-1",
-				{
-					"pointer-events-none opacity-50": isComingSoon,
-				},
-			)}
-			tabIndex={isComingSoon ? -1 : 0}
-			aria-disabled={isComingSoon}
-			disabled={isComingSoon}
-		>
-			<article
-				className={cn("relative flex h-full flex-col items-center px-2 py-4 xl:h-48 xl:flex-row", {
-					"xl:flex-row-reverse": prev,
-				})}
-			>
-				<div
-					className={cn("absolute top-2 right-2 z-50 flex w-fit items-center justify-center gap-1")}
-				>
-					{isComingSoon ? <ComingSoonBadge /> : zombie.state === "New" ? <NewBadge /> : null}
+			title={zombie.title}
+			description={zombie.description}
+			image={zombie.image}
+			imageAlt={`${zombie.title} image`}
+			state={zombie.state}
+			badges={
+				<>
 					<TypeBadge type={zombie.type} />
 					<Badge tone="map">{firstAppearedIn.title}</Badge>
-				</div>
-				<CardImageGlow src={zombie.image} className="scale-110 opacity-35" />
-				<div className="relative z-20 flex h-full w-full max-w-sm items-center justify-center overflow-hidden rounded-lg">
-					<FeaturedImage
-						featuredImage={zombie.image}
-						alt={alt}
-						width={384}
-						height={176}
-						sizes="(max-width: 1280px) 320px, 384px"
-						className="h-full rounded-lg object-cover object-top"
-					/>
-				</div>
-				<div className="relative z-20 flex h-full w-full flex-col justify-center gap-2 px-4 pt-4 xl:pt-6">
-					<h3
-						className={cn(
-							"text-xl font-semibold transition-colors group-hover:text-primary group-focus-visible:text-primary",
-							{
-								truncate: zombie.title.length > 20,
-							},
-						)}
-					>
-						{zombie.title}
-					</h3>
-					<p className="line-clamp-3 text-sm text-ellipsis">{zombie.description}</p>
-					<div
-						className={cn(
-							"mt-auto flex items-center pb-2 transition-colors group-hover:text-primary group-focus-visible:text-primary",
-							{
-								"xl:-ml-2": prev,
-								"xl:-mr-2": !(Predicate.isNotNullish(prev) && Predicate.isTruthy(prev)),
-							},
-						)}
-					>
-						{Predicate.isNotNullish(prev) && Predicate.isTruthy(prev) ? (
-							<>
-								<ChevronLeft />
-								<span>Previous Zombie</span>
-							</>
-						) : (
-							<>
-								<span className="ml-auto">Next Zombie</span>
-								<ChevronRight />
-							</>
-						)}
-					</div>
-				</div>
-			</article>
-		</CustomLink>
+				</>
+			}
+			noun="Zombie"
+			prev={prev}
+			className="xl:max-w-full"
+			imageClassName="object-top"
+		/>
 	)
 }
 

@@ -13,7 +13,6 @@ import { isInternalHref, slugify } from "@/utils/shared-functions"
 import { CustomLink } from "./custom-link"
 
 export const mdxComponents: MDXComponents = {
-	h1: ({ children, ...props }: ComponentPropsWithoutRef<"h1">) => <h1 {...props}>{children}</h1>,
 	h2: ({ children, ...props }: ComponentPropsWithoutRef<"h2">) => (
 		<Heading2 id={slugify(Predicate.isString(children) ? children : "")} {...props}>
 			{children}
@@ -77,9 +76,7 @@ export const mdxComponents: MDXComponents = {
 			{children}
 		</TableHeader>
 	),
-	tbody: ({ children, ...props }: ComponentPropsWithoutRef<"tbody">) => (
-		<TableBody {...props}>{children}</TableBody>
-	),
+	tbody: TableBody,
 	tr: ({ children, ...props }: ComponentPropsWithoutRef<"tr">) => (
 		<TableRow
 			className="in-[tbody]:text-brand-foreground in-[tbody]:odd:bg-brand-50 in-[tbody]:hover:bg-brand-100 dark:in-[tbody]:odd:bg-muted/10 dark:in-[tbody]:hover:bg-muted/50"
@@ -93,9 +90,7 @@ export const mdxComponents: MDXComponents = {
 			{children}
 		</TableHead>
 	),
-	td: ({ children, ...props }: ComponentPropsWithoutRef<"td">) => (
-		<TableCell {...props}>{children}</TableCell>
-	),
+	td: TableCell,
 }
 
 export function mergeMdxComponents(overrides?: MDXComponents): MDXComponents {
