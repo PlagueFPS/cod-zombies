@@ -1,3 +1,4 @@
+import type { InteractiveMapSummary } from "@/data/interactive-map"
 import type {
 	EncodedInteractiveMap,
 	EncodedMapEntry,
@@ -66,7 +67,13 @@ export function BestiarySection({ zombies }: { zombies: EncodedZombie[] }) {
 	)
 }
 
-export function MapsSection({ maps }: { maps: EncodedInteractiveMap[] }) {
+export function MapsSection({
+	maps,
+	summaries,
+}: {
+	maps: EncodedInteractiveMap[]
+	summaries: Record<string, InteractiveMapSummary>
+}) {
 	return (
 		<GridSection
 			title="Interactive Maps"
@@ -79,7 +86,7 @@ export function MapsSection({ maps }: { maps: EncodedInteractiveMap[] }) {
 					Browse our collection of interactive maps showcasing key spawn points, locations, and
 					more.
 				</p>
-				<HomeMapsPreviewGrid maps={maps} />
+				<HomeMapsPreviewGrid maps={maps} summaries={summaries} />
 			</div>
 		</GridSection>
 	)

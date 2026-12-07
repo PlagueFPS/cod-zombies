@@ -8,6 +8,7 @@ import {
 	RelicsSection,
 	SideQuestsSection,
 } from "@/components/home-sections"
+import { getInteractiveMapSummaries } from "@/data/server-functions/interactive-maps"
 import { HOME_PREVIEW_LIMIT, SITE_DESCRIPTION, SITE_TITLE } from "@/utils/constants"
 import {
 	encodeInteractiveMap,
@@ -25,12 +26,14 @@ export const Route = createFileRoute("/")({
 			{ getRelics },
 			{ getSideQuests },
 			{ getZombies },
+			mapSummaries,
 		] = await Promise.all([
 			import("../data/interactive-map"),
 			import("../data/maps"),
 			import("../data/relics"),
 			import("../data/side-quests"),
 			import("../data/zombies"),
+			getInteractiveMapSummaries(),
 		])
 
 		return {
@@ -40,6 +43,7 @@ export const Route = createFileRoute("/")({
 			relics: Arr.map(Arr.take(getRelics(), HOME_PREVIEW_LIMIT), encodeRelic),
 			zombies: Arr.map(Arr.take(getZombies(), HOME_PREVIEW_LIMIT), encodeZombie),
 			maps: Arr.map(Arr.take(getInteractiveMaps(), HOME_PREVIEW_LIMIT), encodeInteractiveMap),
+			mapSummaries,
 		}
 	},
 	head: ({ loaderData }) => ({
@@ -65,7 +69,7 @@ export const Route = createFileRoute("/")({
 })
 
 function Home() {
-	const { mainQuests, sideQuests, relics, zombies, maps } = Route.useLoaderData()
+	const { mainQuests, sideQuests, relics, zombies, maps, mapSummaries } = Route.useLoaderData()
 
 	return (
 		<div className="container flex flex-col items-center justify-center gap-12">
@@ -75,7 +79,7 @@ function Home() {
 				<SideQuestsSection quests={sideQuests} />
 				<RelicsSection relics={relics} />
 				<BestiarySection zombies={zombies} />
-				<MapsSection maps={maps} />
+				<MapsSection maps={maps} summaries={mapSummaries} />
 			</section>
 		</div>
 	)
