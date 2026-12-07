@@ -96,7 +96,7 @@ export function MapPreviewCard({ map, summary, priority }: IMapPreviewCard) {
 						</span>
 					),
 				})}
-				<span className="inline-flex items-center gap-1 font-medium text-brand-700 dark:text-brand-400">
+				<span className="inline-flex items-center gap-1 font-medium text-brand-600 dark:text-brand-500">
 					Open map
 					<ArrowRightIcon
 						aria-hidden

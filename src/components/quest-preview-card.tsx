@@ -62,8 +62,8 @@ export function QuestPreviewCard({ quest, priority, fetchPriority }: IQuestPrevi
 
 		if (isSideQuest(quest)) {
 			return (
-				<span className="inline-flex items-center gap-1.5 font-medium text-map-foreground dark:text-map">
-					<MapIcon aria-hidden className="size-3.5 text-map" />
+				<span className="inline-flex items-center gap-1.5 font-medium text-map-label">
+					<MapIcon aria-hidden className="size-3.5" />
 					{map?.title}
 				</span>
 			)

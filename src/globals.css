@@ -208,6 +208,8 @@ summary {
 		--brand-badge-border: var(--brand-400);
 		--map: var(--color-blue-600);
 		--map-foreground: var(--color-blue-700);
+		/* Map names on side quest cards: a stronger blue than `--map-foreground`. */
+		--map-label: var(--color-blue-600);
 		--map-badge-from: var(--color-blue-100);
 		--map-badge-to: var(--color-blue-200);
 		--map-badge-border: var(--color-blue-400);
@@ -353,6 +355,7 @@ summary {
 		--brand-badge-border: var(--brand-600);
 		--map: var(--color-blue-300);
 		--map-foreground: var(--color-blue-200);
+		--map-label: var(--color-blue-400);
 		--map-badge-from: var(--color-blue-800);
 		--map-badge-to: var(--color-blue-900);
 		--map-badge-border: var(--color-blue-600);
@@ -542,6 +545,7 @@ summary {
 	--color-brand-badge-border: var(--brand-badge-border);
 	--color-map: var(--map);
 	--color-map-foreground: var(--map-foreground);
+	--color-map-label: var(--map-label);
 	--color-map-badge-from: var(--map-badge-from);
 	--color-map-badge-to: var(--map-badge-to);
 	--color-map-badge-border: var(--map-badge-border);

@@ -72,7 +72,7 @@ export function ListingCard({
 							<div className="flex min-h-5 w-full items-center gap-2">
 								<span
 									className={cn(
-										"text-[11px] font-semibold tracking-[0.08em] text-brand-700 uppercase dark:text-brand-400",
+										"text-[11px] font-semibold tracking-[0.08em] text-brand-600 uppercase dark:text-brand-500",
 										dim,
 									)}
 								>
