@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import { it } from "@effect/vitest"
-import { Array as Arr, Effect, Option, Predicate } from "effect"
+import { Array as Arr, Effect, Layer, Option, Predicate, String as Str } from "effect"
 import { Router } from "effect/ui"
 import { HtmlLocator, HtmlPlay, Ssr } from "effect/ui/html/testing"
 import { Locator, TestHost } from "effect/ui/testing"
@@ -9,25 +9,56 @@ import { App } from "../../effect-ui/src/App"
 import { DriveMap, MapEvent } from "../../effect-ui/src/map/drive-map"
 import { MapPage } from "../../effect-ui/src/map/MapPage"
 import { MAX_ZOOM, MIN_ZOOM } from "../../effect-ui/src/map/view"
-import { AppRoute, isPage } from "../../effect-ui/src/routes"
+import { AppRoute, MapRoute, isPage, layerOfRoute } from "../../effect-ui/src/routes"
 
-const terminus = { mapId: "terminus", layerId: "terminus" } as const
+/** MapPage's props for a URL, as App passes them. */
+const pageAt = (url: string) => {
+	const route = Option.getOrThrow(AppRoute.parse(url))
+	const ref = Option.getOrThrow(layerOfRoute(route))
 
-const mars = { mapId: "astra-malorum", layerId: "mars" } as const
+	if (!MapRoute.guards.Map(route) && !MapRoute.guards.MapLayer(route)) throw new Error(url)
+
+	return { route, layerId: ref.layerId }
+}
+
+const terminus = pageAt("/maps/terminus")
+
+const mars = pageAt("/maps/astra-malorum/mars")
 
 const markers = Locator.and(Locator.tag("button"), Locator.className("map-marker"))
+
+const clusters = Locator.className("map-cluster")
+
+const namesOf = (nodes: ReadonlyArray<TestHost.TestNode>) =>
+	Arr.map(nodes, node =>
+		Predicate.isTagged(node, "Element") ? (node.attrs["aria-label"] ?? "") : "",
+	)
+
+/** A page on its own, with a Router at its URL for the filters it writes. */
+const pageLayer = (url: string) =>
+	Layer.mergeAll(TestHost.layer(), Router.memory({ routes: AppRoute, url }))
 
 const settled = (zoom: number) => MapEvent.Settled({ view: { centerX: 1024, centerY: 1024, zoom } })
 
 describe("MapPage", () => {
-	it.effect("every marker has a distinct name, and repeated names count from 1", () =>
+	it.effect("every marker and cluster has a distinct name", () =>
+		Effect.gen(function* () {
+			const play = yield* HtmlPlay.make(MapPage, terminus)
+			const names = namesOf(play.root.all(markers))
+
+			expect(play.root.all(clusters).length).toBeGreaterThan(0)
+			expect(new Set(names).size).toBe(names.length)
+		}).pipe(Effect.provide(pageLayer("/maps/terminus"))),
+	)
+
+	it.effect("at full zoom no marker is grouped, and repeated names count from 1", () =>
 		Effect.gen(function* () {
 			const play = yield* HtmlPlay.make(MapPage, terminus)
 
-			const names = Arr.map(play.root.all(markers), node =>
-				Predicate.isTagged(node, "Element") ? (node.attrs["aria-label"] ?? "") : "",
-			)
+			yield* play.mounted(DriveMap, settled(MAX_ZOOM))
+			const names = namesOf(play.root.all(markers))
 
+			expect(play.root.all(clusters)).toHaveLength(0)
 			expect(names.length).toBeGreaterThan(0)
 			expect(new Set(names).size).toBe(names.length)
 
@@ -39,7 +70,7 @@ describe("MapPage", () => {
 				for (let n = 1; n <= Number(match[2]); n++)
 					expect(names).toContain(`${match[1]} (${n} of ${match[2]})`)
 			}
-		}).pipe(Effect.provide(TestHost.layer())),
+		}).pipe(Effect.provide(pageLayer("/maps/terminus"))),
 	)
 
 	it.effect("the page has one h1, and the map is a focusable region that explains its keys", () =>
@@ -55,7 +86,7 @@ describe("MapPage", () => {
 			})
 
 			yield* play.expect(Locator.attr("id", "map-keyboard-help")).toHaveText(/arrow keys/)
-		}).pipe(Effect.provide(TestHost.layer())),
+		}).pipe(Effect.provide(pageLayer("/maps/terminus"))),
 	)
 
 	it.effect("the zoom buttons are enabled, except at the zoom limits", () =>
@@ -74,7 +105,7 @@ describe("MapPage", () => {
 			yield* play.mounted(DriveMap, settled(MAX_ZOOM))
 			yield* play.expect(zoomIn).toHaveAttribute("aria-disabled", "true")
 			yield* play.expect(zoomOut).toHaveAttribute("aria-disabled", false)
-		}).pipe(Effect.provide(TestHost.layer())),
+		}).pipe(Effect.provide(pageLayer("/maps/terminus"))),
 	)
 
 	it.effect("the layer switcher links each layer and marks the one on screen", () =>
@@ -89,15 +120,28 @@ describe("MapPage", () => {
 			yield* play
 				.expect(other)
 				.toHaveAttributes({ href: "/maps/astra-malorum/mars", "aria-current": "page" })
-		}).pipe(Effect.provide(TestHost.layer())),
+		}).pipe(Effect.provide(pageLayer("/maps/astra-malorum/mars"))),
 	)
 
 	it.effect("a map with one layer has no layer switcher", () =>
 		Effect.gen(function* () {
 			const play = yield* HtmlPlay.make(MapPage, terminus)
 
-			yield* play.expect(HtmlLocator.role("navigation", { name: "Map layers" })).toHaveCount(0)
-		}).pipe(Effect.provide(TestHost.layer())),
+			yield* play.expect(HtmlLocator.role("navigation", { name: "Layers" })).toHaveCount(0)
+		}).pipe(Effect.provide(pageLayer("/maps/terminus"))),
+	)
+
+	it.effect("the layer switcher lists all 11 layers of Reckoning in the sidebar", () =>
+		Effect.gen(function* () {
+			const url = "/maps/reckoning/t2-teleportation-lab"
+			const play = yield* HtmlPlay.make(MapPage, pageAt(url))
+			const layers = HtmlLocator.role("navigation", { name: "Layers" })
+
+			yield* play.expect(Locator.inside(layers, HtmlLocator.role("link"))).toHaveCount(11)
+			yield* play
+				.expect(HtmlLocator.role("link", { name: "T2 Teleportation Lab" }))
+				.toHaveAttribute("aria-current", "page")
+		}).pipe(Effect.provide(pageLayer("/maps/reckoning/t2-teleportation-lab"))),
 	)
 })
 
@@ -107,7 +151,7 @@ describe("server rendering", () => {
 			const result = yield* Ssr.ssr(MapPage, mars)
 
 			expect(result.html).not.toContain('id="map-marker-popup"')
-		}).pipe(Effect.provide(TestHost.layer())),
+		}).pipe(Effect.provide(pageLayer("/maps/astra-malorum/mars"))),
 	)
 
 	it.effect("an unknown page is titled Not found", () =>
@@ -136,4 +180,119 @@ describe("routes", () => {
 		expect(pageAt("/maps/astra-malorum/main-map")).toBe(false)
 		expect(pageAt("/nope")).toBe(false)
 	})
+})
+
+describe("filters in the URL", () => {
+	const app = (url: string) =>
+		Layer.mergeAll(TestHost.layer(), Router.memory({ routes: AppRoute, url }))
+
+	const perkSwitch = HtmlLocator.role("switch", { name: /^Perk/ })
+
+	const perks = Locator.and(
+		markers,
+		Locator.attr(
+			"aria-label",
+			/Juggernog|Speed Cola|Quick Revive|Stamin-Up|Deadshot|PhD|Elemental Pop|Mule Kick|Der Wunderfizz/,
+		),
+	)
+
+	const urlOf = Effect.gen(function* () {
+		const router = yield* Router.Router
+
+		return router.location().url
+	})
+
+	it.effect("a switch hides its markers and writes the filter to the URL", () =>
+		Effect.gen(function* () {
+			const play = yield* HtmlPlay.make(App, Router.props(AppRoute))
+
+			yield* play.mounted(DriveMap, settled(MAX_ZOOM))
+			yield* play.expect(perkSwitch).toHaveAttribute("aria-checked", "true")
+			expect(play.root.all(perks).length).toBeGreaterThan(0)
+
+			yield* play.click(perkSwitch)
+			yield* play.expect(perkSwitch).toHaveAttribute("aria-checked", "false")
+			expect(play.root.all(perks)).toHaveLength(0)
+			const filtered = yield* urlOf
+
+			expect(filtered).toBe("/maps/terminus?exclude=perk")
+
+			yield* play.click(perkSwitch)
+			const cleared = yield* urlOf
+
+			expect(cleared).toBe("/maps/terminus")
+		}).pipe(Effect.provide(app("/maps/terminus"))),
+	)
+
+	it.effect("hiding most markers lists the ones that show instead", () =>
+		Effect.gen(function* () {
+			const play = yield* HtmlPlay.make(App, Router.props(AppRoute))
+
+			yield* play.click("Hide all")
+			expect(play.root.all(markers)).toHaveLength(0)
+			yield* play.click(perkSwitch)
+			const included = yield* urlOf
+
+			expect(included).toBe("/maps/terminus?include=perk")
+
+			yield* play.click("Show all")
+			const cleared = yield* urlOf
+
+			expect(cleared).toBe("/maps/terminus")
+		}).pipe(Effect.provide(app("/maps/terminus"))),
+	)
+
+	it.effect("a shared link opens with its markers hidden", () =>
+		Effect.gen(function* () {
+			const play = yield* HtmlPlay.make(App, Router.props(AppRoute))
+
+			yield* play.mounted(DriveMap, settled(MAX_ZOOM))
+			yield* play.expect(perkSwitch).toHaveAttribute("aria-checked", "false")
+			expect(play.root.all(perks)).toHaveLength(0)
+		}).pipe(Effect.provide(app("/maps/terminus?exclude=perk"))),
+	)
+
+	it.effect("a link from the old site, with a JSON list, still opens filtered", () =>
+		Effect.gen(function* () {
+			const play = yield* HtmlPlay.make(App, Router.props(AppRoute))
+
+			yield* play.expect(perkSwitch).toHaveAttribute("aria-checked", "false")
+		}).pipe(Effect.provide(app(`/maps/terminus?exclude=${encodeURIComponent('["perk"]')}`))),
+	)
+
+	it.effect("the layer links keep the filters", () =>
+		Effect.gen(function* () {
+			const play = yield* HtmlPlay.make(App, Router.props(AppRoute))
+
+			yield* play
+				.expect(HtmlLocator.role("link", { name: "Mars" }))
+				.toHaveAttribute("href", "/maps/astra-malorum/mars?exclude=perk")
+		}).pipe(Effect.provide(app("/maps/astra-malorum?exclude=perk"))),
+	)
+
+	it.effect("the server renders a filtered link, and hydration adopts it", () =>
+		Effect.gen(function* () {
+			const route = Option.getOrThrow(AppRoute.parse("/maps/terminus?exclude=perk"))
+			const result = yield* Ssr.ssr(App, { route })
+
+			// Every switch is on but the one the link turned off.
+			expect(Str.split('aria-checked="false"')(result.html)).toHaveLength(2)
+		}).pipe(Effect.provide(app("/maps/terminus?exclude=perk"))),
+	)
+})
+
+describe("settings", () => {
+	it.effect("turning off grouping shows every marker on its own", () =>
+		Effect.gen(function* () {
+			localStorage.clear()
+			const play = yield* HtmlPlay.make(MapPage, terminus)
+
+			expect(play.root.all(clusters).length).toBeGreaterThan(0)
+			yield* play.click(HtmlLocator.role("button", { name: "Map settings" }))
+			yield* play.click(HtmlLocator.role("switch", { name: "Group nearby markers" }))
+			expect(play.root.all(clusters)).toHaveLength(0)
+			expect(localStorage.getItem("map-settings")).toContain('"groupMarkers":false')
+			localStorage.clear()
+		}).pipe(Effect.provide(pageLayer("/maps/terminus"))),
+	)
 })

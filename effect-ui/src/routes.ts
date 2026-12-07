@@ -1,21 +1,32 @@
 import { Option, Predicate, Schema } from "effect"
 import { Route } from "effect/ui"
+import { FilterIds, type FilterSearch } from "./map/filters"
 import { MapId, findLayer, isFirstLayer, type LayerRef } from "./map/maps"
+
+/** The marker filters, which every map page keeps in its URL so a link shows the same markers. */
+const filters = { include: FilterIds, exclude: FilterIds }
 
 // A `mapId` that isn't a map fails to decode, so the path falls through to `NotFound`.
 export const AppRoute = Route.union({
 	Home: Route.make("/"),
-	Map: Route.make("/maps/:mapId", { params: { mapId: MapId } }),
+	Map: Route.make("/maps/:mapId", { params: { mapId: MapId }, search: filters }),
 	MapLayer: Route.make("/maps/:mapId/:layerId", {
 		params: { mapId: MapId, layerId: Schema.String },
+		search: filters,
 	}),
 	NotFound: Route.make("/*"),
 })
 
-export const layerHref = (ref: LayerRef): string =>
+/** The routes of a map page, which writes its filters with `Router.patchSearch`. */
+export const MapRoute = AppRoute.subset(["Map", "MapLayer"])
+
+export type MapRoute = typeof MapRoute.Type
+
+/** A layer's URL. Its filters default to none, and switching layers passes the current ones. */
+export const layerHref = (ref: LayerRef, search: FilterSearch = {}): string =>
 	isFirstLayer(ref)
-		? AppRoute.Map.href({ params: { mapId: ref.mapId } })
-		: AppRoute.MapLayer.href({ params: ref })
+		? AppRoute.Map.href({ params: { mapId: ref.mapId }, search })
+		: AppRoute.MapLayer.href({ params: ref, search })
 
 /** The map layer a route shows, if the route is a map page and the layer exists. */
 export const layerOfRoute = (route: typeof AppRoute.Type): Option.Option<LayerRef> =>

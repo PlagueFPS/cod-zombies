@@ -1,0 +1,108 @@
+import type { MapConfigLayer } from "@/data/interactive-map"
+import type { Location, MapMarker, MarkerCategory } from "@/map-configs/markers"
+import { Array as Arr, Option, Record as Rec, String as Str } from "effect"
+import { markerFilterId } from "@/map-state/markers"
+
+/** One location of a marker on a layer. */
+export interface Place {
+	readonly key: string
+	readonly marker: MapMarker
+	readonly location: Location
+	/** The filter that shows or hides it. */
+	readonly filterId: string
+	readonly x: number
+	readonly y: number
+	readonly title: string
+	/** The title, numbered when it repeats in the layer, so each button's name is its own. */
+	readonly name: string
+	readonly description: string
+}
+
+export const isLabel = (place: Place): boolean => place.marker.type === "label"
+
+export const placesOf = (layer: MapConfigLayer): ReadonlyArray<Place> => {
+	const places = Arr.flatMap(layer.markers, marker =>
+		Arr.map(marker.locations, (location, index) => ({
+			key: `${layer.id}-${marker.id}-${index}`,
+			marker,
+			location,
+			filterId: markerFilterId(marker),
+			x: location.x,
+			y: location.y,
+			title: location.title || marker.title,
+			description: location.description || marker.description,
+		})),
+	)
+
+	// Labels have no button, so only buttons count toward a repeated name.
+	const buttons = Arr.filter(places, place => place.marker.type !== "label")
+
+	const names = new Map(
+		Arr.zip(
+			Arr.map(buttons, place => place.key),
+			numberRepeats(Arr.map(buttons, place => place.title)),
+		),
+	)
+
+	return Arr.map(places, place => ({ ...place, name: names.get(place.key) ?? place.title }))
+}
+
+/** Numbers each name that repeats, `Door (2 of 3)`, so every button's name is its own. */
+export const numberRepeats = (names: ReadonlyArray<string>): ReadonlyArray<string> => {
+	const totals = Arr.groupBy(names, name => name)
+	const seen = new Map<string, number>()
+
+	return Arr.map(names, name => {
+		const total = totals[name]?.length ?? 1
+
+		if (total === 1) return name
+		const nth = (seen.get(name) ?? 0) + 1
+
+		seen.set(name, nth)
+
+		return `${name} (${nth} of ${total})`
+	})
+}
+
+export const iconOf = (marker: MapMarker): string =>
+	Option.getOrElse(marker.icon, () => `/icons/${marker.category}/${marker.id}.webp`)
+
+/** The order the sidebar lists categories in. */
+export const CATEGORIES: ReadonlyArray<MarkerCategory> = [
+	"general",
+	"equipment",
+	"upgrades",
+	"objectives",
+	"transportation",
+	"intel",
+]
+
+/** A switch in the sidebar, which shows or hides every location its filter id covers. */
+export interface Filter {
+	readonly id: string
+	readonly title: string
+	/** A marker it covers, whose icon it shows. */
+	readonly marker: MapMarker
+	readonly count: number
+}
+
+const titleOf = (id: string, marker: MapMarker): string =>
+	marker.type === undefined ? marker.title : Str.capitalize(Str.replaceAll("-", " ")(id))
+
+/** A layer's filters by category, leaving out categories it has no markers in. */
+export const filtersOf = (
+	layer: MapConfigLayer,
+): ReadonlyArray<{ readonly category: MarkerCategory; readonly filters: ReadonlyArray<Filter> }> =>
+	Arr.flatMap(CATEGORIES, category => {
+		const markers = Arr.filter(layer.markers, marker => marker.category === category)
+		const byId = Arr.groupBy(markers, markerFilterId)
+
+		const filters = Arr.map(Rec.toEntries(byId), ([id, [first, ...rest]]) => ({
+			id,
+			title: titleOf(id, first),
+			marker: first,
+			count: Arr.reduce([first, ...rest], 0, (sum, marker) => sum + marker.locations.length),
+		}))
+
+		return filters.length === 0 ? [] : [{ category, filters }]
+	})

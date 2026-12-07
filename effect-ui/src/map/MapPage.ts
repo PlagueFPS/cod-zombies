@@ -1,56 +1,29 @@
 import type { MapConfigLayer } from "@/data/interactive-map"
-import type { Location, MapMarker } from "@/map-configs/markers"
 import { Array as Arr, Option, Schema } from "effect"
-import { Head, Mount, UiSchema, View } from "effect/ui"
-import { Html } from "effect/ui/html"
-import { NavigationLinks, Popover, PopoverTrigger, Toolbar } from "effect/ui/kit"
+import { AtomRegistry } from "effect/reactivity"
+import { Component, Head, Mount, UiSchema, View } from "effect/ui"
+import { Html, HtmlSubscription } from "effect/ui/html"
+import { Popover, PopoverTrigger, Toolbar } from "effect/ui/kit"
 import layerSizes from "virtual:map-layer-sizes"
 import { markerIconSize } from "@/map-state/markers"
-import { layerHref } from "../routes"
+import { MapRoute } from "../routes"
+import { boundsOf, centerOf, clusterPins } from "./cluster"
 import { DriveMap, MapEvent, POPUP_ID } from "./drive-map"
-import { MapId, allLayers, isFirstLayer, layerOf, maps, type LayerRef } from "./maps"
+import { filterIdsOf, hiddenOf } from "./filters"
+import { isFirstLayer, layerOf, maps, type LayerRef } from "./maps"
+import { MapSettingsDialog } from "./MapSettingsDialog"
+import { MapSidebar, SIDEBAR_ID } from "./MapSidebar"
+import { iconOf, isLabel, numberRepeats, placesOf, type Place } from "./places"
+import { Settings } from "./settings"
 import { MAX_ZOOM, MIN_ZOOM, MapView, centered, scaleOf, viewStyle } from "./view"
-
-const ICON_SIZE = 32
 
 const HELP_ID = "map-keyboard-help"
 
-interface Place {
-	readonly key: string
-	readonly marker: MapMarker
-	readonly location: Location
-	readonly title: string
-	/** The title, numbered when it repeats in the layer, so each button's name is its own. */
-	readonly name: string
-	readonly description: string
-}
+// The sidebar sits beside the map from this width, and over it below.
+const WIDE = "(min-width: 48rem)"
 
-const placesOf = (layer: MapConfigLayer): ReadonlyArray<Place> => {
-	const places = Arr.flatMap(layer.markers, marker =>
-		Arr.map(marker.locations, (location, index) => ({
-			key: `${layer.id}-${marker.id}-${index}`,
-			marker,
-			location,
-			title: location.title || marker.title,
-			description: location.description || marker.description,
-		})),
-	)
-
-	// Labels have no button, so only buttons count toward a repeated name.
-	const buttons = Arr.filter(places, place => place.marker.type !== "label")
-	const totals = Arr.groupBy(buttons, place => place.title)
-	const seen = new Map<string, number>()
-
-	return Arr.map(places, place => {
-		if (place.marker.type === "label") return { ...place, name: place.title }
-		const total = totals[place.title]?.length ?? 1
-		const nth = (seen.get(place.title) ?? 0) + 1
-
-		seen.set(place.title, nth)
-
-		return { ...place, name: total === 1 ? place.title : `${place.title} (${nth} of ${total})` }
-	})
-}
+// Markers closer than this on screen show as one button.
+const CLUSTER_RADIUS_PX = 40
 
 const pageTitle = (ref: LayerRef): string => {
 	const title = `${maps[ref.mapId].title} Interactive Map`
@@ -66,57 +39,98 @@ const sizeOf = (layer: MapConfigLayer) => {
 	return size
 }
 
+const refOf = (props: { readonly route: MapRoute; readonly layerId: string }): LayerRef => ({
+	mapId: props.route.params.mapId,
+	layerId: props.layerId,
+})
+
+const at = ({ x, y }: { readonly x: number; readonly y: number }) =>
+	`left:${x * 100}%;top:${y * 100}%`
+
+/** Names a cluster by what it holds. */
+const clusterName = (group: ReadonlyArray<Place>): string => {
+	const titles = Arr.dedupe(Arr.map(group, place => place.title))
+	const listed = titles.length > 3 ? [...Arr.take(titles, 3), `${titles.length - 3} more`] : titles
+
+	return `${group.length} markers: ${Arr.join(listed, ", ")}`
+}
+
 const MapMessage = UiSchema.TaggedEnum({
 	SettledView: { view: MapView },
 	RequestedOpenPlace: { key: Schema.NullOr(Schema.String) },
 	RequestedClosePlace: {},
+	ClickedSidebarToggle: {},
+	ChangedWidth: { wide: Schema.Boolean },
 })
 
-export const MapPage = Html.component({
+const MapPageNoDeps = Html.component({
 	name: "MapPage",
-	props: Schema.Struct({ mapId: MapId, layerId: Schema.String }),
-	model: Schema.Struct({ view: MapView, openPlace: Schema.NullOr(Schema.String) }),
+	props: Schema.Struct({ route: MapRoute, layerId: Schema.String }),
+	model: Schema.Struct({
+		view: MapView,
+		openPlace: Schema.NullOr(Schema.String),
+		/** Whether the reader opened or closed the sidebar, or null to follow the width. */
+		sidebar: Schema.NullOr(Schema.Boolean),
+		wide: Schema.Boolean,
+	}),
 	message: MapMessage,
+	reads: { settings: Settings },
 }).make({
-	init: $ => ({ view: centered(sizeOf(layerOf($.props))), openPlace: null }),
+	init: $ => ({
+		view: centered(sizeOf(layerOf(refOf($.props)))),
+		openPlace: null,
+		sidebar: null,
+		// The server can't know the width. It renders the wide layout, and CSS hides the sidebar
+		// on a narrow screen until the first media query match arrives.
+		wide: true,
+	}),
 	update: {
 		SettledView: ($, { view }) => $.evolve({ view }),
 		// DriveMap centers the opened marker, from the view on screen.
 		RequestedOpenPlace: ($, { key }) => $.evolve({ openPlace: key }),
 		RequestedClosePlace: $ => $.evolve({ openPlace: null }),
+		ClickedSidebarToggle: $ => $.evolve({ sidebar: !($.model.sidebar ?? $.model.wide) }),
+		ChangedWidth: ($, { wide }) => $.evolve({ wide }),
 	},
-	head: $ => [Head.title(pageTitle($.props))],
+	subscriptions: () => [
+		HtmlSubscription.onMediaQuery(WIDE, wide => MapMessage.ChangedWidth({ wide })),
+	],
+	head: $ => [Head.title(pageTitle(refOf($.props)))],
 	view: (h, model) => {
-		const layer = layerOf(h.props)
+		const ref = refOf(h.props)
+		const settings = h.reads.settings
+		const layer = layerOf(ref)
 		const size = sizeOf(layer)
-		const places = placesOf(layer)
+		const hidden = hiddenOf(h.props.route.search, filterIdsOf(layer.markers))
+		const places = Arr.filter(placesOf(layer), place => !hidden.has(place.filterId))
 		const open = Option.getOrUndefined(Arr.findFirst(places, p => p.key === model.openPlace))
+		const sidebarOpen = model.sidebar ?? model.wide
+		const scale = scaleOf(model.view.zoom)
+		const buttons = Arr.filter(places, place => !isLabel(place))
 
-		const marker = ({ key, marker, location, name }: Place) => {
-			const position = `left:${location.x * 100}%;top:${location.y * 100}%`
+		const label = (place: Place) =>
+			h.span
+				.key(place.key)
+				.class(
+					"map-marker map-label rounded bg-black/60 px-2 py-1 text-sm whitespace-nowrap text-white shadow-lg",
+				)
+				.attr("style", at(place))
+				.children(place.marker.title)
 
-			if (marker.type === "label") {
-				return h.span
-					.class(
-						"map-marker map-label rounded bg-black/60 px-2 py-1 text-sm whitespace-nowrap text-white shadow-lg",
-					)
-					.attr("style", position)
-					.children(marker.title)
-			}
-
-			const px = markerIconSize(marker, ICON_SIZE)
-			const src = Option.getOrElse(marker.icon, () => `/icons/${marker.category}/${marker.id}.webp`)
+		const marker = (place: Place) => {
+			const px = markerIconSize(place.marker, settings.iconSize)
 
 			return PopoverTrigger(h, {
 				element: h.button
-					.attr("id", key)
-					.attr("aria-label", name)
+					.key(place.key)
+					.attr("id", place.key)
+					.attr("aria-label", place.name)
 					.class("map-marker cursor-pointer")
-					.attr("style", position),
-				props: { open: model.openPlace === key, popupId: POPUP_ID },
+					.attr("style", at(place)),
+				props: { open: model.openPlace === place.key, popupId: POPUP_ID },
 			}).children(
 				h.img.attrs({
-					src,
+					src: iconOf(place.marker),
 					alt: "",
 					width: String(px),
 					height: String(px),
@@ -126,33 +140,47 @@ export const MapPage = Html.component({
 			)
 		}
 
-		const layerSwitcher = () => {
-			const refs = allLayers(h.props.mapId)
+		// DriveMap zooms to the box around a cluster's markers, then focuses its first one.
+		const cluster = (group: ReadonlyArray<Place>, first: Place, name: string) => {
+			const box = boundsOf(group, size)
 
-			if (refs.length < 2) return null
-
-			return NavigationLinks(h, {
-				view: links =>
-					links
-						.root(h.nav.class("absolute top-8 left-4 z-10").attr("aria-label", "Map layers"))
-						.children(
-							links.list(h.ul.class("flex gap-1 rounded-md bg-background p-1 shadow-lg")).children(
-								...Arr.map(refs, ref =>
-									links.item(h.li.key(ref.layerId)).children(
-										links
-											.link({
-												element: h.a
-													.class("map-layer-link inline-block rounded px-3 py-1 text-sm")
-													.attr("href", layerHref(ref)),
-												active: ref.layerId === h.props.layerId,
-											})
-											.children(layerOf(ref).title),
-									),
-								),
-							),
-						),
-			})
+			return h.button
+				.key(`cluster-${first.key}`)
+				.attr("id", `cluster-${first.key}`)
+				.class("map-marker map-cluster")
+				.attr("aria-label", name)
+				.attr("data-map-action", "fit")
+				.attr("data-map-box", `${box.minX},${box.minY},${box.maxX},${box.maxY}`)
+				.attr("data-map-focus", first.key)
+				.attr("style", `${at(centerOf(group))};--cluster-size:${settings.iconSize}px`)
+				.children(String(group.length))
 		}
+
+		// The open marker stays out of any cluster, so its popup keeps pointing at it.
+		const groups =
+			settings.groupMarkers && model.view.zoom < MAX_ZOOM
+				? [
+						...clusterPins(
+							Arr.filter(buttons, place => place.key !== model.openPlace),
+							size,
+							scale,
+							CLUSTER_RADIUS_PX,
+						),
+						...Arr.map(
+							Arr.filter(buttons, place => place.key === model.openPlace),
+							place => Arr.of(place),
+						),
+					]
+				: Arr.map(buttons, place => Arr.of(place))
+
+		const clusters = Arr.filter(groups, group => group.length > 1)
+		const clusterNames = numberRepeats(Arr.map(clusters, clusterName))
+
+		const pins = Arr.map(groups, group =>
+			group.length === 1
+				? marker(group[0])
+				: cluster(group, group[0], clusterNames[clusters.indexOf(group)] ?? ""),
+		)
 
 		const controls = [
 			{ value: "zoom-in", label: "Zoom in", icon: "+", disabled: model.view.zoom >= MAX_ZOOM },
@@ -192,102 +220,132 @@ export const MapPage = Html.component({
 					),
 		})
 
-		return h.main.class("relative h-dvh w-full overflow-clip bg-accent").children(
-			h.h1.class("sr-only").children(pageTitle(h.props)),
-			layerSwitcher(),
-			toolbar,
-			h.p
-				.class("sr-only")
-				.attr("id", HELP_ID)
-				.children(
-					"Drag to pan, scroll or pinch to zoom. With the map focused, the arrow keys pan, plus and minus zoom, and 0 resets. Tab moves through the markers.",
+		const popup = Popover(h, {
+			props: {
+				open: open !== undefined,
+				id: POPUP_ID,
+				triggerId: model.openPlace,
+				side: "top",
+				sideOffset: 12,
+				collisionPadding: 16,
+			},
+			onEmit: {
+				RequestedOpen: ({ triggerId }) => MapMessage.RequestedOpenPlace({ key: triggerId }),
+				RequestedClose: () => MapMessage.RequestedClosePlace(),
+				Settled: () => undefined,
+			},
+			view: popover =>
+				popover.portal(h.div)?.children(
+					popover.positioner(h.div).children(
+						popover
+							.popup(h.div)
+							.class(
+								"map-popup relative w-80 max-w-[calc(100vw-2rem)] rounded-md bg-background p-4 text-center shadow-lg ring-2 ring-border",
+							)
+							.attr("data-category", settings.popupColors ? open?.marker.category : undefined)
+							.attr("data-animate", settings.animatePopups ? "" : undefined)
+							.children(
+								popover.arrow(h.div).class("map-popup-arrow"),
+								h.p
+									.class("text-xs font-bold tracking-wide uppercase")
+									.children(open?.marker.category ?? ""),
+								popover
+									.title(h.h2)
+									.class("px-6 text-lg font-extrabold")
+									.children(open?.title ?? ""),
+								popover
+									.description(h.p)
+									.class("px-2 text-sm text-foreground/90")
+									.children(open?.description ?? ""),
+								popover
+									.close(h.button)
+									.class(
+										"map-popup-close absolute top-1 right-1 grid size-9 place-items-center rounded text-xl text-muted-foreground",
+									)
+									.attr("aria-label", "Close")
+									.children("×"),
+							),
+					),
+				) ?? View.text(""),
+		})
+
+		return h.div
+			.class("map-page")
+			.attr("data-sidebar", model.sidebar === null ? "auto" : sidebarOpen ? "open" : "closed")
+			.children(
+				h.div.class("map-page-actions").children(
+					h.button
+						.class("map-control")
+						.attr("aria-label", "Sidebar")
+						.attr("aria-controls", SIDEBAR_ID)
+						.attr("aria-expanded", sidebarOpen ? "true" : "false")
+						.on("click", MapMessage.ClickedSidebarToggle())
+						.children("☰"),
+					MapSettingsDialog(h, { key: "settings" }),
 				),
-			h.div
-				.class("map-viewport absolute inset-0")
-				.attr("tabindex", "0")
-				.attr("role", "region")
-				.attr("aria-roledescription", "map")
-				.attr("aria-label", pageTitle(h.props))
-				.attr("aria-describedby", HELP_ID)
-				.attr("style", viewStyle(model.view, size))
-				.onMount(
-					DriveMap({
-						view: model.view,
-						width: size.width,
-						height: size.height,
-						image: layer.image,
-						tiles: size.tiles ?? null,
-						openPlace: model.openPlace,
-					}).pipe(
-						Mount.map(
-							MapEvent.$match({
-								Settled: ({ view }) => MapMessage.SettledView({ view }),
-								LeftPopup: () => MapMessage.RequestedClosePlace(),
-							}),
+				MapSidebar(h, { key: "sidebar", props: { ...h.props, open: sidebarOpen } }),
+				h.main.class("relative h-dvh min-w-0 flex-1 overflow-clip bg-accent").children(
+					h.h1.class("sr-only").children(pageTitle(ref)),
+					toolbar,
+					h.p
+						.class("sr-only")
+						.attr("id", HELP_ID)
+						.children(
+							"Drag to pan, scroll or pinch to zoom. With the map focused, the arrow keys pan, plus and minus zoom, and 0 resets. Tab moves through the markers.",
 						),
-					),
-				)
-				.children(
-					h.div.class("map-stage").children(
-						h.img.attrs({
-							src: layer.image,
-							alt: "",
-							width: String(size.width),
-							height: String(size.height),
-							draggable: "false",
-							fetchpriority: "high",
-						}),
-						h.div.class("map-tiles"),
-					),
-					h.div.class("map-markers").children(...Arr.map(places, marker)),
-				),
-			h.p
-				.class("sr-only")
-				.attr("role", "status")
-				.children(`Zoom ${Math.round(scaleOf(model.view.zoom) * 100)}%`),
-			Popover(h, {
-				props: {
-					open: open !== undefined,
-					id: POPUP_ID,
-					triggerId: model.openPlace,
-					side: "top",
-					sideOffset: 12,
-					collisionPadding: 16,
-				},
-				onEmit: {
-					RequestedOpen: ({ triggerId }) => MapMessage.RequestedOpenPlace({ key: triggerId }),
-					RequestedClose: () => MapMessage.RequestedClosePlace(),
-					Settled: () => undefined,
-				},
-				view: popover =>
-					popover.portal(h.div)?.children(
-						popover.positioner(h.div).children(
-							popover
-								.popup(h.div)
-								.class(
-									"relative w-80 max-w-[calc(100vw-2rem)] rounded-md bg-background p-4 text-center shadow-lg ring-2 ring-border",
-								)
-								.children(
-									popover.arrow(h.div).class("map-popup-arrow"),
-									popover
-										.title(h.h2)
-										.class("px-6 text-lg font-extrabold")
-										.children(open?.title ?? ""),
-									popover
-										.description(h.p)
-										.class("px-2 text-sm text-foreground/90")
-										.children(open?.description ?? ""),
-									popover
-										.close(h.button)
-										.class(
-											"map-popup-close absolute top-1 right-1 grid size-9 place-items-center rounded text-xl text-muted-foreground",
-										)
-										.attr("aria-label", "Close")
-										.children("×"),
+					h.div
+						.class("map-viewport absolute inset-0")
+						.attr("tabindex", "0")
+						.attr("role", "region")
+						.attr("aria-roledescription", "map")
+						.attr("aria-label", pageTitle(ref))
+						.attr("aria-describedby", HELP_ID)
+						.attr("style", `${viewStyle(model.view, size)};--marker-opacity:${settings.opacity}`)
+						.onMount(
+							DriveMap({
+								view: model.view,
+								width: size.width,
+								height: size.height,
+								image: layer.image,
+								tiles: size.tiles ?? null,
+								openPlace: model.openPlace,
+								animateZoom: settings.animateZoom,
+								animateFlyTo: settings.animateFlyTo,
+							}).pipe(
+								Mount.map(
+									MapEvent.$match({
+										Settled: ({ view }) => MapMessage.SettledView({ view }),
+										LeftPopup: () => MapMessage.RequestedClosePlace(),
+									}),
 								),
+							),
+						)
+						.children(
+							h.div.class("map-stage").children(
+								h.img.attrs({
+									src: layer.image,
+									alt: "",
+									width: String(size.width),
+									height: String(size.height),
+									draggable: "false",
+									fetchpriority: "high",
+								}),
+								h.div.class("map-tiles"),
+							),
+							h.div
+								.class("map-markers")
+								.children(...Arr.map(Arr.filter(places, isLabel), label), ...pins),
 						),
-					) ?? View.text(""),
-			}),
-		)
+					h.p
+						.class("sr-only")
+						.attr("role", "status")
+						.children(`Zoom ${Math.round(scale * 100)}%`),
+					popup,
+				),
+			)
 	},
 })
+
+// Each page has its own registry. The server renders the default settings, and the browser
+// reads the saved ones.
+export const MapPage = MapPageNoDeps.pipe(Component.provide(AtomRegistry.layer))

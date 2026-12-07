@@ -13,6 +13,14 @@ export interface ImageSize {
 	readonly height: number
 }
 
+/** A box on the image, in image pixels. */
+export interface Box {
+	readonly minX: number
+	readonly minY: number
+	readonly maxX: number
+	readonly maxY: number
+}
+
 export interface OffsetFromCenter {
 	readonly dx: number
 	readonly dy: number
@@ -105,4 +113,30 @@ export const layerTranslate = (view: MapView): string => {
 	const scale = scaleOf(view.zoom)
 
 	return `translate(${-view.centerX * scale}px, ${-view.centerY * scale}px)`
+}
+
+/** How much of the viewport a fitted box fills, so its edges keep some room. */
+const FIT_FILL = 0.5
+
+/**
+ * The view that shows a box of the image, in image pixels, as large as fits. A box with no size,
+ * such as pins at one spot, zooms all the way in.
+ */
+export const fitBox = (box: Box, viewport: ImageSize, image: ImageSize): MapView => {
+	const width = box.maxX - box.minX
+	const height = box.maxY - box.minY
+
+	const scale = Math.min(
+		width > 0 ? (viewport.width * FIT_FILL) / width : Number.POSITIVE_INFINITY,
+		height > 0 ? (viewport.height * FIT_FILL) / height : Number.POSITIVE_INFINITY,
+	)
+
+	return clampView(
+		{
+			centerX: (box.minX + box.maxX) / 2,
+			centerY: (box.minY + box.maxY) / 2,
+			zoom: Number.isFinite(scale) ? Math.log2(scale) : MAX_ZOOM,
+		},
+		image,
+	)
 }

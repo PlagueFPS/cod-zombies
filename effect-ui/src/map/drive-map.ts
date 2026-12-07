@@ -1,4 +1,14 @@
-import { Array as Arr, Data, Effect, Number as Num, Option, Queue, Schema, Stream } from "effect"
+import {
+	Array as Arr,
+	Data,
+	Effect,
+	Number as Num,
+	Option,
+	Queue,
+	Schema,
+	Stream,
+	String as Str,
+} from "effect"
 import { Mount } from "effect/ui"
 import { HtmlSubscription } from "effect/ui/html"
 import { sharpenerFor } from "./sharpen"
@@ -9,6 +19,7 @@ import {
 	centered,
 	clampView,
 	dragBy,
+	fitBox,
 	interpolate,
 	layerTranslate,
 	sameView,
@@ -115,6 +126,10 @@ export const DriveMap = Mount.makeStream(
 			tiles: Schema.NullOr(TileSet),
 			/** The id of the marker whose popup is open. The map centers it when it opens. */
 			openPlace: Schema.NullOr(Schema.String),
+			/** Whether the controls, keys and clusters animate to their view. */
+			animateZoom: Schema.Boolean,
+			/** Whether the map glides to a marker that opens or takes focus. */
+			animateFlyTo: Schema.Boolean,
 		},
 	},
 	(node: HTMLElement, initial, changes) =>
@@ -141,6 +156,9 @@ export const DriveMap = Mount.makeStream(
 				let pointerFocus = false
 				// The marker whose popup is open.
 				let openPlace = initial.openPlace
+				let animate = { zoom: initial.animateZoom, flyTo: initial.animateFlyTo }
+				// The marker to focus once an expanded cluster has split, or null.
+				let focusAfterSplit: string | null = null
 				let markersScale = Number.NaN
 				let viewport = { width: node.clientWidth, height: node.clientHeight }
 				const pointers = new Map<number, { x: number; y: number }>()
@@ -214,10 +232,10 @@ export const DriveMap = Mount.makeStream(
 					})
 				}
 
-				const animateTo = (target: View) => {
+				const animateTo = (target: View, kind: "zoom" | "flyTo") => {
 					stop()
 
-					if (sameView(target, view) || reducedMotion()) {
+					if (sameView(target, view) || reducedMotion() || !animate[kind]) {
 						if (!sameView(target, view)) write(target)
 						settle()
 
@@ -400,7 +418,10 @@ export const DriveMap = Mount.makeStream(
 				const onDoubleClick = (event: MouseEvent) => {
 					if (event.target instanceof Element && event.target.closest("button") !== null) return
 					const anchor = offsetOf(event.clientX, event.clientY)
-					animateTo(zoomToNextWholeLevel(goal ?? view, event.shiftKey ? -1 : 1, anchor, image))
+					animateTo(
+						zoomToNextWholeLevel(goal ?? view, event.shiftKey ? -1 : 1, anchor, image),
+						"zoom",
+					)
 				}
 
 				const onKeyDown = (event: KeyboardEvent) => {
@@ -409,7 +430,7 @@ export const DriveMap = Mount.makeStream(
 
 					if (action === undefined) return
 					event.preventDefault()
-					animateTo(action(goal ?? view, image))
+					animateTo(action(goal ?? view, image), "zoom")
 				}
 
 				// The marker's offset is measured on the view on screen. A zoom still running keeps
@@ -419,7 +440,7 @@ export const DriveMap = Mount.makeStream(
 					const { dx, dy } = offsetOf(rect.left + rect.width / 2, rect.top + rect.height / 2)
 					const target = dragBy(view, { dx: -dx, dy: -dy }, image)
 
-					animateTo(clampView({ ...target, zoom: (goal ?? view).zoom }, image))
+					animateTo(clampView({ ...target, zoom: (goal ?? view).zoom }, image), "flyTo")
 				}
 
 				// Keeps a marker reached with the keyboard in view and on top of whatever covers the
@@ -448,16 +469,52 @@ export const DriveMap = Mount.makeStream(
 					if (!shown) centerOn(event.target)
 				}
 
+				// A cluster zooms to the box around its markers, then hands focus to the first one.
+				const expand = (cluster: Element) => {
+					const [minX, minY = minX, maxX = minX, maxY = minY] = Arr.map(
+						Str.split(",")(cluster.getAttribute("data-map-box") ?? ""),
+						Number,
+					)
+
+					focusAfterSplit =
+						cluster.contains(node.ownerDocument.activeElement) ||
+						cluster === node.ownerDocument.activeElement
+							? cluster.getAttribute("data-map-focus")
+							: null
+					animateTo(fitBox({ minX, minY, maxX, maxY }, viewport, image), "zoom")
+				}
+
 				// The zoom and pan controls sit beside the map, outside this node.
 				const onControl = (event: MouseEvent) => {
 					const control =
 						event.target instanceof Element ? event.target.closest("[data-map-action]") : null
 
-					const action = ACTIONS.get(control?.getAttribute("data-map-action") ?? "")
+					const name = control?.getAttribute("data-map-action") ?? ""
 
-					if (action === undefined || control?.getAttribute("aria-disabled") === "true") return
-					animateTo(action(goal ?? view, image))
+					if (control === null || control.getAttribute("aria-disabled") === "true") return
+
+					if (name === "fit") return expand(control)
+					const action = ACTIONS.get(name)
+
+					if (action !== undefined) animateTo(action(goal ?? view, image), "zoom")
 				}
+
+				// The page renders the split cluster after the map settles, which removes the focused
+				// button. Its first marker, or the smaller cluster that holds it, takes the focus.
+				const splits = new MutationObserver(() => {
+					if (focusAfterSplit === null) return
+
+					const active = node.ownerDocument.activeElement
+
+					if (active !== null && active !== node.ownerDocument.body && active.isConnected) return
+
+					const next =
+						node.ownerDocument.getElementById(focusAfterSplit) ??
+						node.ownerDocument.getElementById(`cluster-${focusAfterSplit}`)
+
+					focusAfterSplit = null
+					next?.focus({ preventScroll: true })
+				})
 
 				// The popup comes last in the page, so Tab out of it would skip to the end and
 				// Shift+Tab to the last marker. Either closes it, which returns focus to its marker.
@@ -490,6 +547,7 @@ export const DriveMap = Mount.makeStream(
 				// Aborted when the mount's scope closes, which removes every listener.
 				const signal = yield* Effect.abortSignal
 				resizes.observe(node)
+				splits.observe(markers, { childList: true })
 				node.addEventListener("mousedown", focusPressedButton, { signal })
 				node.addEventListener("pointerdown", onPointerDown, { signal })
 				node.addEventListener("pointermove", onPointerMove, { signal })
@@ -509,6 +567,7 @@ export const DriveMap = Mount.makeStream(
 					Effect.sync(() => {
 						stop()
 						resizes.disconnect()
+						splits.disconnect()
 					}),
 				)
 
@@ -521,6 +580,8 @@ export const DriveMap = Mount.makeStream(
 				// The page passes back the views this map settles, so only an opened popup is news.
 				yield* Stream.runForEach(changes, args =>
 					Effect.sync(() => {
+						animate = { zoom: args.animateZoom, flyTo: args.animateFlyTo }
+
 						if (args.openPlace === openPlace) return
 						const switched = openPlace !== null && args.openPlace !== null
 						openPlace = args.openPlace

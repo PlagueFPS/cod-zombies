@@ -13,5 +13,5 @@ export default layerHttp(App, {
 
 export const prerender = [
 	AppRoute.Home.href(),
-	...Arr.flatMap(MapId.literals, mapId => Arr.map(allLayers(mapId), layerHref)),
+	...Arr.flatMap(MapId.literals, mapId => Arr.map(allLayers(mapId), ref => layerHref(ref))),
 ]

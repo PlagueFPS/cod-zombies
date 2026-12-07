@@ -1,15 +1,18 @@
 import type { MapConfig, MapConfigLayer } from "@/data/interactive-map"
 import { Array as Arr, Option, Schema } from "effect"
 import { config as astraMalorum } from "@/map-configs/astra-malorum"
+import { config as reckoning } from "@/map-configs/reckoning"
 import { config as terminus } from "@/map-configs/terminus"
 
-export const MapId = Schema.Literals(["terminus", "astra-malorum"])
+export const MapId = Schema.Literals(["terminus", "astra-malorum", "reckoning"])
 
 export type MapId = typeof MapId.Type
 
 export const maps = {
 	terminus: { title: "Terminus", config: terminus },
 	"astra-malorum": { title: "Astra Malorum", config: astraMalorum },
+	// The map with the most layers, which the layer switcher has to fit.
+	reckoning: { title: "Reckoning", config: reckoning },
 } satisfies Record<MapId, { readonly title: string; readonly config: MapConfig }>
 
 /** A map's first layer has the map's own URL. Every other layer adds its id. */

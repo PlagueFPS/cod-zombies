@@ -35,24 +35,24 @@ const visibleMarkers = (page: Page, below = false) =>
 	page.evaluate(below => {
 		const box = document.querySelector(".map-viewport")!.getBoundingClientRect()
 
-		return [...document.querySelectorAll<HTMLButtonElement>("button.map-marker")].flatMap(
-			button => {
-				const rect = button.getBoundingClientRect()
+		return [
+			...document.querySelectorAll<HTMLButtonElement>("button.map-marker:not(.map-cluster)"),
+		].flatMap(button => {
+			const rect = button.getBoundingClientRect()
 
-				const usable =
-					rect.left > box.left + 200 &&
-					rect.right < box.right - 200 &&
-					rect.top > box.top + 150 &&
-					rect.bottom < box.bottom - 150 &&
-					(!below || rect.top > box.top + box.height / 2 + 40) &&
-					// Not covered by a neighboring marker.
-					document
-						.elementFromPoint(rect.left + rect.width / 2, rect.top + rect.height / 2)
-						?.closest("button") === button
+			const usable =
+				rect.left > box.left + 200 &&
+				rect.right < box.right - 200 &&
+				rect.top > box.top + 150 &&
+				rect.bottom < box.bottom - 150 &&
+				(!below || rect.top > box.top + box.height / 2 + 40) &&
+				// Not covered by a neighboring marker.
+				document
+					.elementFromPoint(rect.left + rect.width / 2, rect.top + rect.height / 2)
+					?.closest("button") === button
 
-				return usable ? [button.id] : []
-			},
-		)
+			return usable ? [button.id] : []
+		})
 	}, below)
 
 /** A point on the map with no marker under it. */
@@ -221,7 +221,14 @@ test.describe("bugs", () => {
 	})
 })
 
+/** Saves settings before the page loads, as a reader who changed them earlier would have. */
+const withSettings = (page: Page, json: string) =>
+	page.addInitScript(saved => localStorage.setItem("map-settings", saved), json)
+
 test.describe("re-review", () => {
+	// These reach single markers with Tab, so no marker may sit in a cluster.
+	test.beforeEach(({ page }) => withSettings(page, '{"groupMarkers":false}'))
+
 	test("a fast drag keeps gliding after release", async ({ page }) => {
 		await open(page)
 		const { x, y } = await emptyPoint(page)
@@ -242,7 +249,7 @@ test.describe("re-review", () => {
 		const edge = await page.evaluate(() => {
 			const box = document.querySelector(".map-viewport")!.getBoundingClientRect()
 
-			return [...document.querySelectorAll("button.map-marker")].find(button => {
+			return [...document.querySelectorAll("button.map-marker:not(.map-cluster)")].find(button => {
 				const rect = button.getBoundingClientRect()
 				const x = rect.left + rect.width / 2
 				const y = rect.top + rect.height / 2
@@ -434,7 +441,17 @@ test.describe("re-review", () => {
 test.describe("accessibility", () => {
 	test("the map controls come before the markers in Tab order", async ({ page }) => {
 		await open(page)
-		await page.keyboard.press("Tab")
+
+		// The sidebar comes first. The first stop on the map after it is a control.
+		for (let presses = 0; presses < 200; presses++) {
+			await page.keyboard.press("Tab")
+
+			const onMap = await page.evaluate(
+				() => document.activeElement?.closest(".map-controls, .map-markers") !== null,
+			)
+
+			if (onMap) break
+		}
 
 		await expect(page.locator(":focus")).toHaveAttribute("aria-label", "Zoom in")
 	})
@@ -449,7 +466,7 @@ test.describe("accessibility", () => {
 		const hidden = await page.evaluate(() => {
 			const box = document.querySelector(".map-viewport")!.getBoundingClientRect()
 
-			return [...document.querySelectorAll("button.map-marker")].find(button => {
+			return [...document.querySelectorAll("button.map-marker:not(.map-cluster)")].find(button => {
 				const rect = button.getBoundingClientRect()
 
 				return rect.right < box.left || rect.left > box.right
@@ -486,5 +503,67 @@ test.describe("accessibility", () => {
 		await page.keyboard.press("+")
 
 		expect(await liveScale(page)).toBe(2)
+	})
+})
+
+test.describe("features", () => {
+	test("Enter on a cluster zooms in to its markers and focuses the first one", async ({ page }) => {
+		await open(page)
+		const cluster = page.locator(".map-cluster").first()
+		const first = await cluster.getAttribute("data-map-focus")
+		const before = await modelView(page)
+
+		await cluster.focus()
+		await page.keyboard.press("Enter")
+
+		await expect.poll(async () => (await modelView(page)).scale).toBeGreaterThan(before.scale)
+		// The first marker, or the smaller cluster that still holds it.
+		await expect(page.locator(`[id="${first}"], [id="cluster-${first}"]`)).toBeFocused()
+	})
+
+	test("settings apply at once and survive a reload", async ({ page }) => {
+		const errors: Array<string> = []
+
+		page.on("pageerror", error => errors.push(error.message))
+		await open(page)
+		await expect(page.locator(".map-cluster").first()).toBeVisible()
+
+		await page.getByRole("button", { name: "Map settings" }).click()
+		await page.getByRole("switch", { name: "Group nearby markers" }).click()
+		await page.keyboard.press("Escape")
+		await expect(page.locator(".map-cluster")).toHaveCount(0)
+
+		// The server renders the defaults, and the browser applies the saved settings.
+		await open(page)
+		await expect(page.locator(".map-cluster")).toHaveCount(0)
+		expect(errors).toEqual([])
+	})
+
+	test("on a narrow screen the sidebar starts closed and opens over the map", async ({ page }) => {
+		await page.setViewportSize({ width: 390, height: 844 })
+		await open(page)
+		const toggle = page.getByRole("button", { name: "Sidebar" })
+
+		await expect(page.locator("#map-sidebar")).toBeHidden()
+		await expect(toggle).toHaveAttribute("aria-expanded", "false")
+
+		await toggle.click()
+		await expect(page.locator("#map-sidebar")).toBeVisible()
+		await expect(toggle).toHaveAttribute("aria-expanded", "true")
+	})
+
+	test("a filter writes the address bar, and switching layers keeps it", async ({ page }) => {
+		await open(page, "/maps/astra-malorum")
+		await page.getByRole("switch", { name: /^Perk/ }).click()
+		await expect(page).toHaveURL(/\/maps\/astra-malorum\?exclude=perk$/)
+
+		await page.getByRole("link", { name: "Mars" }).click()
+		// Mars has no perks, so the filter only rides along in the URL until the reader comes back.
+		await expect(page).toHaveURL(/\/maps\/astra-malorum\/mars\?exclude=perk$/)
+		await page.getByRole("link", { name: "Main Map" }).click()
+		await expect(page.getByRole("switch", { name: /^Perk/ })).toHaveAttribute(
+			"aria-checked",
+			"false",
+		)
 	})
 })

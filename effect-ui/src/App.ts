@@ -48,6 +48,9 @@ export const App = Html.component({
 	view: (h, route) =>
 		Option.match(layerOfRoute(route), {
 			onNone: () => (Predicate.isTagged(route, "Home") ? homePage(h) : notFound(h)),
-			onSome: ref => MapPage(h, { key: AppRoute.printPath(route), props: ref }),
+			onSome: ref =>
+				AppRoute.guards.Map(route) || AppRoute.guards.MapLayer(route)
+					? MapPage(h, { key: AppRoute.printPath(route), props: { route, layerId: ref.layerId } })
+					: notFound(h),
 		}),
 })
