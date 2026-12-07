@@ -208,8 +208,8 @@ summary {
 		--brand-badge-border: var(--brand-400);
 		--map: var(--color-blue-600);
 		--map-foreground: var(--color-blue-700);
-		/* Map names on side quest cards: a stronger blue than `--map-foreground`. */
-		--map-label: var(--color-blue-600);
+		/* Map names on side quest cards: the readable blue in light mode, a stronger blue than `--map-foreground` in dark mode. */
+		--map-label: var(--color-blue-700);
 		--map-badge-from: var(--color-blue-100);
 		--map-badge-to: var(--color-blue-200);
 		--map-badge-border: var(--color-blue-400);
