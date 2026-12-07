@@ -60,11 +60,11 @@ export function PreviewCardFrame({
 				aria-disabled={disabled}
 				disabled={disabled}
 				tabIndex={tabIndex}
-				className="group outline-none"
+				className="group block h-full outline-none"
 			>
 				<Card
 					className={cn(
-						"relative h-full cursor-pointer overflow-hidden shadow-xl transition-transform duration-200 ease-out group-hover:outline-2 group-hover:outline-primary group-focus-visible:outline-2 group-focus-visible:outline-primary motion-reduce:transition-none dark:shadow-none pointer-coarse:group-active:scale-[0.98] motion-safe:pointer-fine:group-hover:scale-[1.02]",
+						"relative h-full cursor-pointer overflow-hidden shadow-xl transition-transform duration-200 ease-out group-hover:outline-2 group-hover:outline-primary group-focus-visible:outline-2 group-focus-visible:outline-primary motion-reduce:transition-none dark:shadow-none pointer-coarse:group-active:scale-[0.98] motion-safe:pointer-fine:group-hover:-translate-y-1",
 						{ "opacity-75 dark:opacity-50": disabled },
 					)}
 				>

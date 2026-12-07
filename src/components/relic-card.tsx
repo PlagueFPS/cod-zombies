@@ -4,6 +4,7 @@ import { Option, Predicate } from "effect"
 import { EstimatedTimeBadge, TypeBadge } from "@/components/custom-badges"
 import { FeaturedImage } from "@/components/featured-image"
 import { PreviewCardFrame } from "@/components/preview-card-frame"
+import { ScrollingDescription } from "@/components/scrolling-description"
 import { Badge } from "@/components/ui/badge"
 import { CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Separator } from "@/components/ui/separator"
@@ -54,8 +55,8 @@ export function RelicCard({ relic, priority, fetchPriority }: RelicCardProps) {
 				<div className="space-y-3">
 					<CardTitle className="text-xl leading-tight">{relic.title}</CardTitle>
 					<Separator className="opacity-50" />
-					<CardDescription className="line-clamp-3 leading-relaxed text-foreground/85">
-						{relic.description}
+					<CardDescription className="leading-relaxed text-foreground/85">
+						<ScrollingDescription>{relic.description}</ScrollingDescription>
 					</CardDescription>
 				</div>
 			</CardHeader>
