@@ -164,7 +164,7 @@ function RelicGuide() {
 								{relic.title}
 							</h2>
 
-							<div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-2 pt-2 text-sm text-muted-foreground">
+							<div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 pt-2 text-sm text-muted-foreground sm:gap-x-3">
 								<span className="flex items-center gap-1">
 									<Calendar className="size-4" />
 									<LastUpdatedDisplay
@@ -173,16 +173,16 @@ function RelicGuide() {
 										lastModifiedRelative={meta.lastModifiedRelative}
 									/>
 								</span>
-								<Dot />
+								<Dot className="hidden sm:block" />
 								<span className="inline-flex items-center gap-1">
 									<Clock className="size-4" />
 									<span>{meta.timeToRead} min read</span>
 								</span>
-								<Dot />
+								<Dot className="hidden sm:block" />
 								<RelicTypeLabel type={relic.type} className="text-sm" />
-								<Dot />
+								<Dot className="hidden sm:block" />
 								<CompletionTimeDisplay timeRange={relic.estimatedTimeMins} />
-								<Dot />
+								<Dot className="hidden sm:block" />
 								<ShareButton url={`${serverUrl}/relics/${game.id}/${relic.id}`} className="w-fit" />
 							</div>
 						</div>
