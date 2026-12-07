@@ -104,19 +104,29 @@ button.map-marker {
 		inset 0 0 0 2px var(--color-foreground),
 		inset 0 0 0 4px var(--color-background);
 }
-/* Zoom stacks over a cross of pan buttons, with reset in the middle. */
+/*
+ * Zoom and reset stack in the top corner, and the pan cross sits in the bottom corner.
+ * The toolbar spans the gap between them, so only its buttons take pointer input.
+ */
 .map-controls {
 	display: grid;
 	grid-template-areas:
 		". . zoom-in"
 		". . zoom-out"
+		". . reset"
+		". . ."
 		". pan-up ."
-		"pan-left reset pan-right"
+		"pan-left . pan-right"
 		". pan-down .";
-	gap: 0.25rem;
+	grid-template-rows: repeat(3, auto) 1fr repeat(3, auto);
+	row-gap: 0;
+	pointer-events: none;
 }
-.map-controls > [data-map-action="zoom-out"] {
-	margin-bottom: 0.5rem;
+.map-controls > :is([data-map-action="zoom-in"], [data-map-action="zoom-out"]) {
+	margin-bottom: 0.25rem;
+}
+.map-controls > .map-control {
+	pointer-events: auto;
 }
 .map-controls > [data-map-action="zoom-in"] {
 	grid-area: zoom-in;

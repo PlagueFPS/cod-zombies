@@ -180,7 +180,7 @@ export const MapPage = Html.component({
 				tools
 					.root(
 						h.div
-							.class("map-controls absolute top-8 right-4 z-10")
+							.class("map-controls absolute top-8 right-4 bottom-8 z-10")
 							.attr("aria-label", "Map controls"),
 					)
 					.children(
