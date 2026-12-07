@@ -5,6 +5,7 @@ import { Array as Arr, Option, Predicate } from "effect"
 import { TypeBadge } from "@/components/custom-badges"
 import { FeaturedImage } from "@/components/featured-image"
 import { PreviewCardFrame } from "@/components/preview-card-frame"
+import { ScrollingDescription } from "@/components/scrolling-description"
 import { Badge } from "@/components/ui/badge"
 import { CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { getMapByKey } from "@/data/maps"
@@ -59,8 +60,8 @@ export function BestiaryCard({ zombie, priority, fetchPriority }: IBestiaryCard)
 				<CardTitle className="text-xl group-hover:text-primary-gradient group-focus-visible:text-primary-gradient">
 					{zombie.title}
 				</CardTitle>
-				<CardDescription className="line-clamp-3 shrink-0 text-foreground/85">
-					{zombie.description}
+				<CardDescription className="shrink-0 text-foreground/85">
+					<ScrollingDescription>{zombie.description}</ScrollingDescription>
 				</CardDescription>
 			</CardHeader>
 		</PreviewCardFrame>

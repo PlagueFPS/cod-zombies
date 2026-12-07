@@ -93,6 +93,13 @@ summary {
 	}
 }
 
+/* Registered so the scrolling card description can animate its edge fade instead of flipping it on and off. */
+@property --edge-fade {
+	syntax: "<length>";
+	inherits: false;
+	initial-value: 0px;
+}
+
 /* Set for one frame while the theme switches, so every color changes at once instead of some easing over. */
 .theme-switching,
 .theme-switching * {

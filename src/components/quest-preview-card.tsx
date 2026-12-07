@@ -4,6 +4,7 @@ import { Match, Option, Predicate } from "effect"
 import { DifficultyBadge, EstimatedTimeBadge } from "@/components/custom-badges"
 import { FeaturedImage } from "@/components/featured-image"
 import { PreviewCardFrame } from "@/components/preview-card-frame"
+import { ScrollingDescription } from "@/components/scrolling-description"
 import { Badge } from "@/components/ui/badge"
 import { CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { getGameByKey } from "@/data/games"
@@ -100,8 +101,8 @@ export function QuestPreviewCard({ quest, priority, fetchPriority }: IQuestPrevi
 					/>
 				</div>
 				<CardTitle className="text-xl text-balance">{title}</CardTitle>
-				<CardDescription className="line-clamp-3 shrink-0 text-foreground/85">
-					{description}
+				<CardDescription className="shrink-0 text-foreground/85">
+					<ScrollingDescription>{description}</ScrollingDescription>
 				</CardDescription>
 			</CardHeader>
 		</PreviewCardFrame>
