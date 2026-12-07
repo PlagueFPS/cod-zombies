@@ -104,10 +104,40 @@ button.map-marker {
 		inset 0 0 0 2px var(--color-foreground),
 		inset 0 0 0 4px var(--color-background);
 }
+/* Zoom stacks over a cross of pan buttons, with reset in the middle. */
 .map-controls {
-	display: flex;
-	flex-direction: column;
+	display: grid;
+	grid-template-areas:
+		". . zoom-in"
+		". . zoom-out"
+		". pan-up ."
+		"pan-left reset pan-right"
+		". pan-down .";
 	gap: 0.25rem;
+}
+.map-controls > [data-map-action="zoom-out"] {
+	margin-bottom: 0.5rem;
+}
+.map-controls > [data-map-action="zoom-in"] {
+	grid-area: zoom-in;
+}
+.map-controls > [data-map-action="zoom-out"] {
+	grid-area: zoom-out;
+}
+.map-controls > [data-map-action="reset"] {
+	grid-area: reset;
+}
+.map-controls > [data-map-action="pan-up"] {
+	grid-area: pan-up;
+}
+.map-controls > [data-map-action="pan-left"] {
+	grid-area: pan-left;
+}
+.map-controls > [data-map-action="pan-right"] {
+	grid-area: pan-right;
+}
+.map-controls > [data-map-action="pan-down"] {
+	grid-area: pan-down;
 }
 .map-control[aria-disabled="true"] {
 	opacity: 0.5;
