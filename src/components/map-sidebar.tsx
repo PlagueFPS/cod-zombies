@@ -4,7 +4,7 @@ import { cn } from "cn"
 import { Match, Option, Array as Arr, Predicate } from "effect"
 import { ChevronDown, MapPin } from "lucide-react"
 import { useEffect, useMemo } from "react"
-import { NewBadge } from "@/components/custom-badges"
+import { StatusTag } from "@/components/custom-badges"
 import { Image } from "@/components/image"
 import { LayerSwitcher } from "@/components/layer-switcher"
 import { ShareButton } from "@/components/share-button"
@@ -158,7 +158,7 @@ export default function MapSidebar({
 													</span>
 													{Option.match(map.state, {
 														onNone: () => null,
-														onSome: state => (state === "New" ? <NewBadge /> : null),
+														onSome: state => (state === "New" ? <StatusTag state={state} /> : null),
 													})}
 												</SelectItem>,
 											]

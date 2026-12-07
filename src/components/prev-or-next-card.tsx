@@ -1,12 +1,16 @@
+import type { ContentState } from "@/types/data"
 import type { ImagePaths } from "@/types/generated/image-paths.gen"
 import type { LinkProps } from "@tanstack/react-router"
 import type { ReactNode } from "react"
 import { cn } from "cn"
+import { Option } from "effect"
 import { ChevronLeft, ChevronRight } from "lucide-react"
 import { CardImageGlow } from "@/components/card-image-glow"
-import { ComingSoonBadge, NewBadge } from "@/components/custom-badges"
+import { StatusTag } from "@/components/custom-badges"
 import { CustomLink } from "@/components/custom-link"
 import { FeaturedImage } from "@/components/featured-image"
+import { Dot } from "@/components/guide-eyebrow"
+import { ScrollingDescription } from "@/components/scrolling-description"
 
 interface PrevOrNextCardProps {
 	to: NonNullable<LinkProps["to"]>
@@ -15,17 +19,24 @@ interface PrevOrNextCardProps {
 	description: string
 	image: ImagePaths
 	imageAlt: string
-	state: string | null | undefined
-	/** Badges after the New / Coming Soon badge. */
-	badges: ReactNode
+	state: ContentState | null | undefined
+	/** The game line above the title. */
+	game: string
+	/** A side quest's or relic's map, after the game. */
+	map?: string | undefined
+	/** Facts opposite the link in the footer, such as a difficulty meter. */
+	facts?: ReactNode
 	/** "Map" reads "Previous Map" / "Next Map". */
 	noun: string
 	prev?: boolean | undefined
 	className?: string
-	imageClassName?: string
 }
 
-/** The previous / next link card at the end of a guide or bestiary entry. */
+/**
+ * The previous / next link card at the end of a guide or bestiary entry: the guide header as a card.
+ * An image strip on top, then the game line, title and scrolling description, and a footer with the
+ * facts on one side and the link on the outer side.
+ */
 export function PrevOrNextCard({
 	to,
 	params,
@@ -34,78 +45,79 @@ export function PrevOrNextCard({
 	image,
 	imageAlt,
 	state,
-	badges,
+	game,
+	map,
+	facts,
 	noun,
 	prev = false,
 	className,
-	imageClassName,
 }: PrevOrNextCardProps) {
-	const isComingSoon = state === "Coming Soon"
+	const tag = Option.fromNullishOr(state)
+	const isComingSoon = Option.contains(tag, "Coming Soon")
+	const dim = isComingSoon ? "opacity-75 dark:opacity-50" : undefined
 
 	return (
 		<CustomLink
 			to={to}
 			params={params}
 			className={cn(
-				"group w-full max-w-sm overflow-hidden rounded-lg border-2 shadow-sm transition-transform duration-200 ease-out hover:outline-2 hover:outline-primary focus-visible:outline-2 focus-visible:outline-primary motion-reduce:transition-none dark:shadow-none pointer-coarse:active:scale-[0.98] motion-safe:pointer-fine:hover:-translate-y-1",
+				"group relative isolate flex w-full max-w-xl flex-col overflow-hidden rounded-xl border bg-card shadow-sm transition-transform duration-200 ease-out hover:outline-2 hover:outline-primary focus-visible:outline-2 focus-visible:outline-primary motion-reduce:transition-none dark:shadow-none pointer-coarse:active:scale-[0.98] motion-safe:pointer-fine:hover:-translate-y-1",
 				className,
-				{ "pointer-events-none opacity-50": isComingSoon },
+				{ "pointer-events-none": isComingSoon },
 			)}
 			tabIndex={isComingSoon ? -1 : 0}
 			aria-disabled={isComingSoon}
 			disabled={isComingSoon}
 		>
-			<article
+			<CardImageGlow src={image} className={cn("opacity-20", dim)} />
+			<div
 				className={cn(
-					"relative isolate flex h-full flex-col items-center overflow-clip px-2 py-4 xl:h-48 xl:flex-row",
-					{ "xl:flex-row-reverse": prev },
+					"relative z-20 h-24 w-full overflow-hidden border-b border-foreground/10",
+					dim,
 				)}
 			>
-				<div className="absolute top-2 right-2 z-50 flex w-fit items-center justify-center gap-1">
-					{isComingSoon ? <ComingSoonBadge /> : state === "New" ? <NewBadge /> : null}
-					{badges}
+				<FeaturedImage
+					featuredImage={image}
+					alt={imageAlt}
+					width={576}
+					height={96}
+					sizes="(max-width: 640px) 100vw, 576px"
+					className="size-full object-cover object-top"
+				/>
+			</div>
+			<div className="relative z-20 flex flex-1 flex-col gap-2 p-5">
+				<div className="flex min-h-5 w-full items-center gap-3 text-[11px] font-semibold tracking-[0.08em] uppercase">
+					<span className={cn("text-brand-700 dark:text-brand-500", dim)}>{game}</span>
+					{map !== undefined && (
+						<>
+							<Dot caps className={dim} />
+							<span className={cn("min-w-0 truncate text-map-label", dim)}>{map}</span>
+						</>
+					)}
+					{Option.match(tag, {
+						onNone: () => null,
+						onSome: state => <StatusTag state={state} className="ml-auto" />,
+					})}
 				</div>
-				<CardImageGlow src={image} className="scale-110 opacity-35" />
-				<div className="relative z-20 flex h-full w-full max-w-sm items-center justify-center overflow-hidden rounded-lg">
-					<FeaturedImage
-						featuredImage={image}
-						alt={imageAlt}
-						width={384}
-						height={176}
-						sizes="(max-width: 1280px) 320px, 384px"
-						className={cn("h-full rounded-lg object-cover", imageClassName)}
-					/>
+				<h3 className={cn("text-xl font-semibold tracking-tight", dim)}>{title}</h3>
+				<div className={cn("text-sm text-muted-foreground", dim)}>
+					<ScrollingDescription>{description}</ScrollingDescription>
 				</div>
-				<div className="relative z-20 flex h-full w-full flex-col justify-center gap-2 px-4 pt-4 xl:pt-6">
-					<h3
-						className={cn(
-							"text-xl font-semibold transition-colors group-hover:text-primary group-focus-visible:text-primary",
-							{ truncate: title.length > 20 },
-						)}
-					>
-						{title}
-					</h3>
-					<p className="line-clamp-3 text-sm text-ellipsis">{description}</p>
-					<div
-						className={cn(
-							"mt-auto flex items-center pb-2 transition-colors group-hover:text-primary group-focus-visible:text-primary",
-							prev ? "xl:-ml-2" : "xl:-mr-2",
-						)}
-					>
-						{prev ? (
-							<>
-								<ChevronLeft />
-								<span>Previous {noun}</span>
-							</>
-						) : (
-							<>
-								<span className="ml-auto">Next {noun}</span>
-								<ChevronRight />
-							</>
-						)}
-					</div>
-				</div>
-			</article>
+			</div>
+			<div
+				className={cn(
+					"relative z-20 flex min-h-11 items-center justify-between gap-3 border-t border-foreground/10 px-5 py-3 text-xs text-muted-foreground",
+					!prev && "flex-row-reverse",
+					dim,
+				)}
+			>
+				<span className="inline-flex items-center gap-0.5 text-sm font-medium whitespace-nowrap text-foreground transition-colors group-hover:text-primary group-focus-visible:text-primary">
+					{prev && <ChevronLeft aria-hidden className="size-4" />}
+					{prev ? `Previous ${noun}` : `Next ${noun}`}
+					{!prev && <ChevronRight aria-hidden className="size-4" />}
+				</span>
+				{facts !== undefined && <span className="flex min-w-0 items-center gap-3">{facts}</span>}
+			</div>
 		</CustomLink>
 	)
 }

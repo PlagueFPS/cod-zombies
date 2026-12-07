@@ -1,15 +1,15 @@
 import type { Relic } from "@/data/relics"
 import type { PreviewCard } from "@/types/preview-card"
 import { Option, Predicate } from "effect"
-import { EstimatedTimeBadge, TypeBadge } from "@/components/custom-badges"
+import { ClockIcon } from "lucide-react"
 import { FeaturedImage } from "@/components/featured-image"
-import { PreviewCardFrame } from "@/components/preview-card-frame"
+import { ListingCard } from "@/components/listing-card"
+import { RelicTypeLabel } from "@/components/meter"
 import { ScrollingDescription } from "@/components/scrolling-description"
-import { Badge } from "@/components/ui/badge"
-import { CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { Separator } from "@/components/ui/separator"
+import { CardDescription, CardTitle } from "@/components/ui/card"
 import { getGameByKey } from "@/data/games"
 import { getMapByKey } from "@/data/maps"
+import { formatEstimatedTimeMidpoint } from "@/utils/shared-functions"
 
 interface RelicCardProps extends PreviewCard {
 	relic: Omit<Relic, "content">
@@ -20,25 +20,18 @@ export function RelicCard({ relic, priority, fetchPriority }: RelicCardProps) {
 	// source data.
 	const map = getMapByKey(relic.map).pipe(Option.getOrThrow)
 	const game = getGameByKey(map.game).pipe(Option.getOrThrow)
+	const isComingSoon = Option.contains(relic.state, "Coming Soon")
 
 	return (
-		<PreviewCardFrame
+		<ListingCard
 			to="/relics/$gameId/$relicId"
 			params={{ gameId: game.id, relicId: relic.id }}
 			aria-label={`View Guide for the ${relic.title} relic`}
 			state={relic.state}
-			badges={
-				<>
-					<TypeBadge type={relic.type} />
-					<EstimatedTimeBadge timeRange={relic.estimatedTimeMins} />
-					<Badge tone="map">{map.title}</Badge>
-				</>
-			}
+			game={game.title}
 			image={relic.image}
-			glowClassName="scale-150 blur-3xl"
-		>
-			<CardHeader className="flex flex-col gap-4">
-				<div className="relative flex aspect-square w-full items-center justify-center overflow-hidden rounded-lg bg-muted/50">
+			media={
+				<div className="flex aspect-[4/3] w-full items-center justify-center overflow-hidden rounded-md bg-muted/50">
 					<FeaturedImage
 						featuredImage={relic.image}
 						alt={relic.title}
@@ -49,17 +42,29 @@ export function RelicCard({ relic, priority, fetchPriority }: RelicCardProps) {
 						}
 						fetchPriority={fetchPriority}
 						sizes="272px"
-						className="size-40 object-contain transition-transform duration-200 ease-out motion-safe:pointer-fine:group-hover:scale-105"
+						className="size-36 object-contain transition-transform duration-200 ease-out motion-safe:pointer-fine:group-hover:scale-105"
 					/>
 				</div>
-				<div className="space-y-3">
-					<CardTitle className="text-xl leading-tight">{relic.title}</CardTitle>
-					<Separator className="opacity-50" />
-					<CardDescription className="leading-relaxed text-foreground/85">
-						<ScrollingDescription>{relic.description}</ScrollingDescription>
-					</CardDescription>
-				</div>
-			</CardHeader>
-		</PreviewCardFrame>
+			}
+			title={<CardTitle className="text-xl leading-snug">{relic.title}</CardTitle>}
+			footer={
+				isComingSoon ? (
+					<span>Guide in progress</span>
+				) : (
+					<>
+						<RelicTypeLabel type={relic.type} />
+						<span className="min-w-0 truncate font-medium text-map-label">{map.title}</span>
+						<span className="inline-flex shrink-0 items-center gap-1.5 font-medium tabular-nums">
+							<ClockIcon aria-hidden className="size-3.5" />
+							{formatEstimatedTimeMidpoint(relic.estimatedTimeMins)}
+						</span>
+					</>
+				)
+			}
+		>
+			<CardDescription className="text-foreground/85">
+				<ScrollingDescription>{relic.description}</ScrollingDescription>
+			</CardDescription>
+		</ListingCard>
 	)
 }

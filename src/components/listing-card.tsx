@@ -6,7 +6,6 @@ import { Option } from "effect"
 import { CardImageGlow } from "@/components/card-image-glow"
 import { StatusTag } from "@/components/custom-badges"
 import { CustomLink } from "@/components/custom-link"
-import { getCardState } from "@/components/preview-card-frame"
 import { Card, CardHeader } from "@/components/ui/card"
 
 interface ListingCardProps {
@@ -45,7 +44,9 @@ export function ListingCard({
 	footer,
 	className,
 }: ListingCardProps) {
-	const { disabled, tabIndex } = getCardState(state)
+	// A Coming Soon card isn't a link yet: it leaves the tab order and ignores the pointer.
+	const disabled = Option.contains(state, "Coming Soon")
+	const tabIndex = disabled ? -1 : 0
 	const dim = disabled ? "opacity-75 dark:opacity-50" : undefined
 
 	return (

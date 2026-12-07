@@ -18,13 +18,15 @@ import {
 	Zap,
 } from "lucide-react"
 import AmmoModTooltip from "@/components/ammo-mod-tooltip"
+import { zombieGamesLine } from "@/components/bestiary-card"
 import { Breadcrumbs, type Link } from "@/components/breadcrumbs"
 import { CardImageGlow } from "@/components/card-image-glow"
-import { ComingSoonBadge, NewBadge, RangeBadge, TypeBadge } from "@/components/custom-badges"
+import { RangeBadge, StatusTag } from "@/components/custom-badges"
 import { FeaturedImage } from "@/components/featured-image"
 import ImageLoader from "@/components/image-loader"
 import { LastUpdatedDisplay } from "@/components/last-updated-display"
 import { MdxContent } from "@/components/mdx-content"
+import { ThreatMeter } from "@/components/meter"
 import NotFoundContent from "@/components/not-found-content"
 import { PrevOrNextCard } from "@/components/prev-or-next-card"
 import PrevOrNextLoader from "@/components/prev-or-next-card-loader"
@@ -202,13 +204,9 @@ function ZombieInfo() {
 			</div>
 			<Card className="mb-6 overflow-hidden border-2 bg-background pt-0">
 				<div className="flex items-center justify-between bg-accent px-2 py-2 sm:px-4 dark:bg-accent/50">
-					<div className="flex w-fit items-center justify-center gap-2">
-						{Match.value(zombie.state).pipe(
-							Match.when("Coming Soon", () => <ComingSoonBadge />),
-							Match.when("New", () => <NewBadge />),
-							Match.orElse(() => null),
-						)}
-						<TypeBadge type={zombie.type} />
+					<div className="flex w-fit items-center justify-center gap-3">
+						<ThreatMeter type={zombie.type} className="text-sm" />
+						{Predicate.isNotNullish(zombie.state) ? <StatusTag state={zombie.state} /> : null}
 					</div>
 					<div className="flex items-center justify-center gap-2">
 						<LastUpdatedDisplay
@@ -447,7 +445,7 @@ function ZombieInfo() {
 				</Card>
 			</section>
 			<section className="mt-8 flex w-full flex-row items-center justify-center">
-				<div className="mx-auto flex flex-col items-center justify-center gap-8 px-3 lg:flex-row xl:mr-0 xl:ml-auto xl:px-0">
+				<div className="mx-auto flex w-full flex-col items-center justify-center gap-4 px-3 lg:flex-row lg:items-stretch xl:px-0">
 					{Predicate.isNotNullish(prev) && Predicate.isTruthy(prev) ? (
 						<PrevOrNextZombieCard zombie={prev} prev />
 					) : null}
@@ -481,16 +479,17 @@ function PrevOrNextZombieCard({ zombie, prev }: PrevOrNextZombieCardProps) {
 			image={zombie.image}
 			imageAlt={`${zombie.title} image`}
 			state={zombie.state}
-			badges={
+			game={zombieGamesLine(zombie)}
+			facts={
 				<>
-					<TypeBadge type={zombie.type} />
-					<Badge tone="map">{firstAppearedIn.title}</Badge>
+					<ThreatMeter type={zombie.type} />
+					<span className="min-w-0 truncate font-medium text-map-label">
+						{firstAppearedIn.title}
+					</span>
 				</>
 			}
 			noun="Zombie"
 			prev={prev}
-			className="xl:max-w-full"
-			imageClassName="object-top"
 		/>
 	)
 }
@@ -656,7 +655,7 @@ function ZombiePending() {
 				</Card>
 			</section>
 			<section className="mt-8 flex w-full flex-row items-center justify-center">
-				<div className="mx-auto flex w-full flex-col items-center justify-center gap-8 px-3 lg:flex-row xl:mr-0 xl:ml-auto xl:px-0">
+				<div className="mx-auto flex w-full flex-col items-center justify-center gap-4 px-3 lg:flex-row lg:items-stretch xl:px-0">
 					<PrevOrNextLoader type="Zombie" />
 				</div>
 			</section>

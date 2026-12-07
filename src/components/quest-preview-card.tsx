@@ -1,10 +1,10 @@
 import type { SideQuest } from "@/data/side-quests"
 import type { PreviewCard } from "@/types/preview-card"
 import { Match, Option, Predicate } from "effect"
-import { ClockIcon, MapIcon } from "lucide-react"
-import { DifficultyMeter } from "@/components/difficulty-meter"
+import { ClockIcon } from "lucide-react"
 import { FeaturedImage } from "@/components/featured-image"
 import { ListingCard } from "@/components/listing-card"
+import { DifficultyMeter } from "@/components/meter"
 import { ScrollingDescription } from "@/components/scrolling-description"
 import { CardDescription, CardTitle } from "@/components/ui/card"
 import { getGameByKey } from "@/data/games"
@@ -61,12 +61,7 @@ export function QuestPreviewCard({ quest, priority, fetchPriority }: IQuestPrevi
 		if (isComingSoon) return <span>Guide in progress</span>
 
 		if (isSideQuest(quest)) {
-			return (
-				<span className="inline-flex items-center gap-1.5 font-medium text-map-label">
-					<MapIcon aria-hidden className="size-3.5" />
-					{map?.title}
-				</span>
-			)
+			return <span className="font-medium text-map-label">{map?.title}</span>
 		}
 
 		if (Option.isNone(quest.difficulty) && Option.isNone(quest.estimatedTimeMins)) return null

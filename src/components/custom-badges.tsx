@@ -5,33 +5,17 @@ import type {
 	FateAndFortuneCardType,
 } from "@/data/fate-and-fortune-cards"
 import type { GobblegumRarity, GobblegumType } from "@/data/gobblegum"
-import type { MainQuestDifficulty } from "@/data/maps"
-import type { RelicType } from "@/data/relics"
 import type { ZombieAttack } from "@/data/zombie-attacks"
 import type { Zombie } from "@/data/zombies"
 import type { MarkerCategory } from "@/map-configs/markers"
-import type { ContentState, TimeRange } from "@/types/data"
+import type { ContentState } from "@/types/data"
 import { cn } from "cn"
-import { ClockIcon } from "lucide-react"
 import { Badge, type BadgeTone } from "@/components/ui/badge"
-import { formatEstimatedTimeMidpoint } from "@/utils/shared-functions"
 
 interface CustomBadgeProps {
 	className?: string
 	children?: React.ReactNode
 }
-
-export const NewBadge = ({ className }: CustomBadgeProps) => (
-	<Badge tone="success" className={className}>
-		New
-	</Badge>
-)
-
-export const ComingSoonBadge = ({ className }: CustomBadgeProps) => (
-	<Badge tone="info" className={className}>
-		Coming Soon
-	</Badge>
-)
 
 const statusTagTone = {
 	New: "tag-success",
@@ -51,48 +35,19 @@ export const StatusTag = ({ className, state }: CustomBadgeProps & { state: Cont
 	</span>
 )
 
-const difficultyTone = {
-	Easy: "threat-low",
-	Medium: "threat-medium",
-	Hard: "threat-high",
-	"Very Hard": "threat-extreme",
-} satisfies Record<MainQuestDifficulty, BadgeTone>
-
-export const DifficultyBadge = ({
-	className,
-	difficulty,
-}: CustomBadgeProps & { difficulty: MainQuestDifficulty }) => (
-	<Badge tone={difficultyTone[difficulty]} className={className}>
-		{difficulty}
-	</Badge>
-)
-
-export const EstimatedTimeBadge = ({
-	className,
-	timeRange,
-}: CustomBadgeProps & { timeRange: TimeRange }) => (
-	<Badge tone="brand" className={cn("gap-0.5", className)}>
-		<ClockIcon className="size-3.5" />
-		{formatEstimatedTimeMidpoint(timeRange)}
-	</Badge>
-)
-
 const typeTone = {
 	Normal: "threat-low",
-	Grim: "threat-low",
 	Special: "threat-medium",
-	Sinister: "threat-medium",
 	Elite: "threat-high",
-	Wicked: "threat-high",
 	Boss: "threat-extreme",
 	Major: "major-augment",
 	Minor: "brand",
-} satisfies Record<Zombie["type"] | Augment["type"] | RelicType, BadgeTone>
+} satisfies Record<Zombie["type"] | Augment["type"], BadgeTone>
 
 export const TypeBadge = ({
 	className,
 	type,
-}: CustomBadgeProps & { type: Zombie["type"] | Augment["type"] | RelicType }) => (
+}: CustomBadgeProps & { type: Zombie["type"] | Augment["type"] }) => (
 	<Badge tone={typeTone[type]} className={className}>
 		{type}
 	</Badge>

@@ -1,19 +1,19 @@
 import { useSuspenseQuery } from "@tanstack/react-query"
 import { createFileRoute, notFound, redirect } from "@tanstack/react-router"
 import { Option, Predicate } from "effect"
+import { ClockIcon } from "lucide-react"
 import { lazy, Suspense } from "react"
 import { type Link } from "@/components/breadcrumbs"
-import { DifficultyBadge, NewBadge } from "@/components/custom-badges"
+import { DifficultyMeter } from "@/components/meter"
 import NotFoundContent from "@/components/not-found-content"
 import { PrevOrNextCard } from "@/components/prev-or-next-card"
 import { QuestGuideLayout } from "@/components/quest-guide-layout"
 import { QuestPageLoader } from "@/components/quest-page-loader"
-import { Badge } from "@/components/ui/badge"
 import { getGameByKey } from "@/data/games"
 import { mdxComponentQueryOptions, mdxMetaQueryOptions } from "@/data/queries"
 import { getOgImgUrl } from "@/data/server-functions/content"
 import { type EncodedMapEntry, encodeMap } from "@/utils/rsc-wire"
-import { capitalize, createSeoTitle } from "@/utils/shared-functions"
+import { capitalize, createSeoTitle, formatEstimatedTimeMidpoint } from "@/utils/shared-functions"
 
 const LazyPending = lazy(() => import("../components/main-quest-pending"))
 
@@ -125,15 +125,9 @@ function MainQuestGuide() {
 			image={map.image}
 			title={map.title}
 			description={map.description}
-			badges={
-				<>
-					{map.state === "New" ? <NewBadge /> : null}
-					{Predicate.isNotNullish(map.difficulty) && Predicate.isTruthy(map.difficulty) ? (
-						<DifficultyBadge difficulty={map.difficulty} />
-					) : null}
-					<Badge tone="brand">{game.title}</Badge>
-				</>
-			}
+			game={game.title}
+			state={Option.fromNullishOr(map.state)}
+			difficulty={Option.fromNullishOr(map.difficulty)}
 			meta={meta}
 			component={component}
 			shareUrl={shareUrl}
@@ -167,17 +161,22 @@ function PrevOrNextMapCard({ map, prev }: PrevOrNextCard) {
 			image={map.image}
 			imageAlt={`${map.title} map image`}
 			state={map.state}
-			badges={
+			game={game.title}
+			facts={
 				<>
-					{Predicate.isNotNullish(map.difficulty) && Predicate.isTruthy(map.difficulty) ? (
-						<DifficultyBadge difficulty={map.difficulty} />
+					{Predicate.isNotNullish(map.difficulty) ? (
+						<DifficultyMeter difficulty={map.difficulty} />
 					) : null}
-					<Badge tone="brand">{game.title}</Badge>
+					{Predicate.isNotNullish(map.estimatedTimeMins) ? (
+						<span className="inline-flex items-center gap-1.5 font-medium tabular-nums">
+							<ClockIcon aria-hidden className="size-3.5" />
+							{formatEstimatedTimeMidpoint(map.estimatedTimeMins)}
+						</span>
+					) : null}
 				</>
 			}
 			noun="Map"
 			prev={prev}
-			className="lg:max-w-xl"
 		/>
 	)
 }

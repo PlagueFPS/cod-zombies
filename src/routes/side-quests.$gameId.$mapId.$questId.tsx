@@ -3,12 +3,10 @@ import { createFileRoute, notFound, redirect } from "@tanstack/react-router"
 import { Option, Predicate } from "effect"
 import { lazy, Suspense } from "react"
 import { type Link } from "@/components/breadcrumbs"
-import { NewBadge } from "@/components/custom-badges"
 import NotFoundContent from "@/components/not-found-content"
 import { PrevOrNextCard } from "@/components/prev-or-next-card"
 import { QuestGuideLayout } from "@/components/quest-guide-layout"
 import { QuestPageLoader } from "@/components/quest-page-loader"
-import { Badge } from "@/components/ui/badge"
 import { getGameByKey } from "@/data/games"
 import { getMapByKey } from "@/data/maps"
 import { mdxComponentQueryOptions, mdxMetaQueryOptions } from "@/data/queries"
@@ -131,13 +129,9 @@ function SideQuestGuide() {
 			imageAlt={map.title}
 			title={quest.title}
 			description={quest.description}
-			badges={
-				<>
-					{quest.state === "New" ? <NewBadge /> : null}
-					<Badge tone="map">{map.title}</Badge>
-					<Badge tone="brand">{game.title}</Badge>
-				</>
-			}
+			game={game.title}
+			map={map.title}
+			state={Option.fromNullishOr(quest.state)}
 			meta={meta}
 			component={component}
 			shareUrl={shareUrl}
@@ -171,15 +165,10 @@ function PrevOrNextQuestCard({ quest, prev }: PrevOrNextCard) {
 			image={map.image}
 			imageAlt={`${map.title} map image`}
 			state={quest.state}
-			badges={
-				<>
-					<Badge tone="map">{map.title}</Badge>
-					<Badge tone="brand">{game.title}</Badge>
-				</>
-			}
+			game={game.title}
+			map={map.title}
 			noun="Quest"
 			prev={prev}
-			className="lg:max-w-xl"
 		/>
 	)
 }

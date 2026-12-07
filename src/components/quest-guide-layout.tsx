@@ -1,16 +1,19 @@
+import type { MainQuestDifficulty } from "@/data/maps"
 import type { MdxComponentQueryData, MdxMetaQueryData } from "@/data/queries"
-import type { TimeRange } from "@/types/data"
+import type { ContentState, TimeRange } from "@/types/data"
 import type { ImagePaths } from "@/types/generated/image-paths.gen"
 import type { ReactNode } from "react"
 import { cn } from "cn"
-import { Predicate } from "effect"
+import { Option, Predicate } from "effect"
 import { Calendar, Clock } from "lucide-react"
 import { Breadcrumbs, type Link } from "@/components/breadcrumbs"
 import { CardImageGlow } from "@/components/card-image-glow"
 import { CompletionTimeDisplay } from "@/components/completion-time-display"
 import { FeaturedImage } from "@/components/featured-image"
+import { Dot, GuideEyebrow } from "@/components/guide-eyebrow"
 import { LastUpdatedDisplay } from "@/components/last-updated-display"
 import { MdxContent } from "@/components/mdx-content"
+import { DifficultyMeter } from "@/components/meter"
 import { ShareButton } from "@/components/share-button"
 import { TableOfContents } from "@/components/table-of-contents"
 import richStyles from "@/rich-text.module.css"
@@ -22,8 +25,13 @@ interface QuestGuideLayoutProps {
 	/** Alt text for the hero image; defaults to the title. */
 	imageAlt?: string | undefined
 	description: string
-	/** Badges beside the title. */
-	badges: ReactNode
+	/** The game's title, on the line above the guide title. */
+	game: string
+	/** A side quest's map, after the game. */
+	map?: string | undefined
+	state: Option.Option<ContentState>
+	/** A main quest's difficulty, shown as a meter in the metadata row. */
+	difficulty?: Option.Option<MainQuestDifficulty> | undefined
 	meta: MdxMetaQueryData
 	component: MdxComponentQueryData
 	shareUrl: string
@@ -39,7 +47,10 @@ export function QuestGuideLayout({
 	title,
 	imageAlt,
 	description,
-	badges,
+	game,
+	map,
+	state,
+	difficulty = Option.none(),
 	meta,
 	component,
 	shareUrl,
@@ -74,11 +85,11 @@ export function QuestGuideLayout({
 							</div>
 						</div>
 						<div className="relative mt-8 mb-10 flex w-full max-w-7xl flex-col justify-center gap-2 border-b-2 px-4 md:mt-16 md:gap-4 md:px-8 md:pb-6">
-							<div className="flex w-full flex-col-reverse items-start justify-between gap-4 md:flex-row md:items-center md:gap-0">
+							<div className="flex w-full flex-col gap-2 md:gap-3">
+								<GuideEyebrow game={game} map={map} state={state} />
 								<h2 className="text-gradient pb-2 text-3xl font-extrabold md:text-4xl lg:text-5xl dark:dark-text-gradient">
 									{title}
 								</h2>
-								<div className="flex w-fit items-center justify-center gap-4">{badges}</div>
 							</div>
 							{/* Cards clamp this to three lines, so the guide shows it in full. */}
 							<p className="-mt-1 text-base text-pretty text-muted-foreground md:-mt-2 md:max-w-2xl">
@@ -86,7 +97,7 @@ export function QuestGuideLayout({
 							</p>
 							{/* Share sits beside the metadata: top right on mobile, end of the row on desktop. */}
 							<div className="mt-4 flex items-start justify-between gap-4 pb-6 text-sm text-muted-foreground md:mt-0 md:items-center md:pb-0">
-								<div className="flex flex-col items-start gap-2 md:flex-row md:items-center">
+								<div className="flex flex-col items-start gap-2 md:flex-row md:items-center md:gap-3">
 									<div className="flex items-center gap-1">
 										<Calendar className="size-4" />
 										<LastUpdatedDisplay
@@ -95,14 +106,23 @@ export function QuestGuideLayout({
 											lastModifiedRelative={meta.lastModifiedRelative}
 										/>
 									</div>
-									<span className="hidden md:inline">&bull;</span>
+									<Dot className="hidden md:block" />
 									<div className="flex items-center gap-1">
 										<Clock className="size-4" />
 										<span>{meta.timeToRead} min read</span>
 									</div>
+									{Option.match(difficulty, {
+										onNone: () => null,
+										onSome: difficulty => (
+											<>
+												<Dot className="hidden md:block" />
+												<DifficultyMeter difficulty={difficulty} className="text-sm" />
+											</>
+										),
+									})}
 									{Predicate.isNotNullish(estimatedTime) && Predicate.isTruthy(estimatedTime) ? (
 										<>
-											<span className="hidden md:inline">&bull;</span>
+											<Dot className="hidden md:block" />
 											<CompletionTimeDisplay timeRange={estimatedTime} />
 										</>
 									) : null}
@@ -120,7 +140,7 @@ export function QuestGuideLayout({
 						>
 							<MdxContent Component={component.Component} />
 						</div>
-						<div className="mt-8 flex w-full flex-col items-center justify-center gap-4 xl:flex-row">
+						<div className="mt-8 flex w-full flex-col items-center justify-center gap-4 xl:flex-row xl:items-stretch">
 							{children}
 						</div>
 					</article>

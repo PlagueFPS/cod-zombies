@@ -5,17 +5,17 @@ import { Option, Predicate } from "effect"
 import { Calendar, ChevronLeft, ChevronRight, Clock } from "lucide-react"
 import { Breadcrumbs, type Link } from "@/components/breadcrumbs"
 import { CompletionTimeDisplay } from "@/components/completion-time-display"
-import { NewBadge, TypeBadge } from "@/components/custom-badges"
 import { CustomLink } from "@/components/custom-link"
 import { FeaturedImage } from "@/components/featured-image"
+import { Dot, GuideEyebrow } from "@/components/guide-eyebrow"
 import ImageLoader from "@/components/image-loader"
 import { LastUpdatedDisplay } from "@/components/last-updated-display"
 import { MdxContent } from "@/components/mdx-content"
+import { RelicTypeLabel } from "@/components/meter"
 import NotFoundContent from "@/components/not-found-content"
 import { RichBlockquote } from "@/components/rich-blockquote"
 import { ShareButton } from "@/components/share-button"
 import { TableOfContents } from "@/components/table-of-contents"
-import { Badge } from "@/components/ui/badge"
 import { Button, buttonVariants } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
 import { getGameByKey } from "@/data/games"
@@ -154,16 +154,17 @@ function RelicGuide() {
 							/>
 						</div>
 						<div className="space-y-4">
+							<GuideEyebrow
+								game={game.title}
+								map={map.title}
+								state={Option.fromNullishOr(relic.state)}
+								align="center"
+							/>
 							<h2 className="text-4xl font-bold tracking-tight text-balance md:text-5xl">
 								{relic.title}
 							</h2>
-							<div className="flex flex-wrap items-center justify-center gap-3">
-								{relic.state === "New" ? <NewBadge /> : null}
-								<TypeBadge type={relic.type} />
-								<Badge tone="map">{map.title}</Badge>
-							</div>
 
-							<div className="flex flex-wrap items-center justify-center gap-2 pt-2 text-sm text-muted-foreground">
+							<div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-2 pt-2 text-sm text-muted-foreground">
 								<span className="flex items-center gap-1">
 									<Calendar className="size-4" />
 									<LastUpdatedDisplay
@@ -172,14 +173,16 @@ function RelicGuide() {
 										lastModifiedRelative={meta.lastModifiedRelative}
 									/>
 								</span>
-								<span>&bull;</span>
+								<Dot />
 								<span className="inline-flex items-center gap-1">
 									<Clock className="size-4" />
 									<span>{meta.timeToRead} min read</span>
 								</span>
-								<span className="hidden md:inline">&bull;</span>
+								<Dot />
+								<RelicTypeLabel type={relic.type} className="text-sm" />
+								<Dot />
 								<CompletionTimeDisplay timeRange={relic.estimatedTimeMins} />
-								<span>&bull;</span>
+								<Dot />
 								<ShareButton url={`${serverUrl}/relics/${game.id}/${relic.id}`} className="w-fit" />
 							</div>
 						</div>
