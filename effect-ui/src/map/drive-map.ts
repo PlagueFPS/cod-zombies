@@ -1,4 +1,4 @@
-import { Array as Arr, Effect, Option, Queue, Schema, Stream } from "effect"
+import { Array as Arr, Effect, Number as Num, Option, Queue, Schema, Stream } from "effect"
 import { Mount } from "effect/ui"
 import { HtmlSubscription } from "effect/ui/html"
 import { sharpenerFor } from "./sharpen"
@@ -55,8 +55,13 @@ const pan = (dx: number, dy: number) => (from: View, image: ImageSize) =>
 const zoom = (direction: 1 | -1) => (from: View, image: ImageSize) =>
 	zoomToNextWholeLevel(from, direction, CENTER, image)
 
-/** The view each key moves to, from where the map is or is heading. */
-const KEY_ACTIONS = new Map<string, (from: View, image: ImageSize) => View>([
+const reset = (_: View, image: ImageSize) => centered(image)
+
+/**
+ * The view each key, or each control's `data-map-action`, moves to from where the map is or
+ * is heading. The map runs them itself, so they always start from the view on screen.
+ */
+const ACTIONS = new Map<string, (from: View, image: ImageSize) => View>([
 	["ArrowLeft", pan(PAN_STEP_PX, 0)],
 	["ArrowRight", pan(-PAN_STEP_PX, 0)],
 	["ArrowUp", pan(0, PAN_STEP_PX)],
@@ -64,7 +69,14 @@ const KEY_ACTIONS = new Map<string, (from: View, image: ImageSize) => View>([
 	["+", zoom(1)],
 	["=", zoom(1)],
 	["-", zoom(-1)],
-	["0", (_, image) => centered(image)],
+	["0", reset],
+	["pan-left", pan(PAN_STEP_PX, 0)],
+	["pan-right", pan(-PAN_STEP_PX, 0)],
+	["pan-up", pan(0, PAN_STEP_PX)],
+	["pan-down", pan(0, -PAN_STEP_PX)],
+	["zoom-in", zoom(1)],
+	["zoom-out", zoom(-1)],
+	["reset", reset],
 ])
 
 interface Sample {
@@ -84,12 +96,15 @@ export const DriveMap = Mount.makeStream(
 			height: Schema.Finite,
 			image: Schema.String,
 			tiles: Schema.NullOr(TileSet),
+			/** The id of the marker whose popup is open. The map centers it when it opens. */
+			openPlace: Schema.NullOr(Schema.String),
 		},
 	},
 	(node: HTMLElement, initial, changes) =>
 		Stream.callback<View>(
 			Effect.fnUntraced(function* (queue) {
 				const media = yield* HtmlSubscription.MediaQueries
+				const frames = yield* HtmlSubscription.AnimationFrames
 				const reducedMotion = () => media.matches(REDUCED_MOTION) === true
 				const image = { width: initial.width, height: initial.height }
 				const stage = node.querySelector<HTMLElement>(":scope > .map-stage")
@@ -103,8 +118,10 @@ export const DriveMap = Mount.makeStream(
 				let reported = initial.view
 				// Where the running animation ends, so a key pressed mid-animation steps from there.
 				let goal: View | null = null
-				// The pending animation frame, 0 when nothing animates.
-				let frame = 0
+				// Stops the running animation or glide, null when nothing animates.
+				let cancelFrames: (() => void) | null = null
+				// True while `focusPressedButton` focuses a pressed marker, which is already in view.
+				let pointerFocus = false
 				let markersScale = Number.NaN
 				let viewport = { width: node.clientWidth, height: node.clientHeight }
 				const pointers = new Map<number, { x: number; y: number }>()
@@ -154,38 +171,38 @@ export const DriveMap = Mount.makeStream(
 					delete node.dataset.moving
 					sharpen(view, viewport, false)
 
-					if (pointers.size === 0 && frame === 0) settle()
+					if (pointers.size === 0 && cancelFrames === null) settle()
 				}
 
 				const stop = () => {
-					cancelAnimationFrame(frame)
-					frame = 0
+					cancelFrames?.()
+					cancelFrames = null
 					goal = null
 				}
 
 				/** Runs `step` once a frame with the time since the last one, until it returns false. */
 				const everyFrame = (step: (dt: number) => boolean) => {
-					let last: number | undefined
+					let last = frames.now()
 
-					const tick = (now: number) => {
-						const dt = Math.min(MAX_FRAME_MS, Math.max(0, now - (last ?? now)))
+					cancelFrames = frames.listen(now => {
+						const dt = Num.clamp(now - last, { minimum: 0, maximum: MAX_FRAME_MS })
 						last = now
 
-						if (step(dt)) {
-							frame = requestAnimationFrame(tick)
-
-							return
-						}
-
-						frame = 0
+						// A frame stamped before `now()` was read has nothing to step.
+						if (dt === 0 || step(dt)) return
+						stop()
 						settle()
-					}
-
-					frame = requestAnimationFrame(tick)
+					})
 				}
 
 				const animateTo = (target: View) => {
 					stop()
+
+					if (sameView(target, view)) {
+						settle()
+
+						return
+					}
 
 					if (reducedMotion()) {
 						write(target)
@@ -372,16 +389,22 @@ export const DriveMap = Mount.makeStream(
 
 				const onKeyDown = (event: KeyboardEvent) => {
 					if (event.target !== node || event.ctrlKey || event.metaKey || event.altKey) return
-					const action = KEY_ACTIONS.get(event.key)
+					const action = ACTIONS.get(event.key)
 
 					if (action === undefined) return
 					event.preventDefault()
 					animateTo(action(goal ?? view, image))
 				}
 
+				const centerOn = (element: Element) => {
+					const rect = element.getBoundingClientRect()
+					const { dx, dy } = offsetOf(rect.left + rect.width / 2, rect.top + rect.height / 2)
+					animateTo(dragBy(goal ?? view, { dx: -dx, dy: -dy }, image))
+				}
+
 				// Keeps a marker reached with Tab clear of the edges and the controls over them.
 				const revealFocused = (event: FocusEvent) => {
-					if (!(event.target instanceof Element) || event.target === node) return
+					if (pointerFocus || !(event.target instanceof Element) || event.target === node) return
 					const box = node.getBoundingClientRect()
 					const rect = event.target.getBoundingClientRect()
 					const x = rect.left + rect.width / 2
@@ -393,9 +416,18 @@ export const DriveMap = Mount.makeStream(
 						y > box.top + REVEAL_MARGIN_PX &&
 						y < box.bottom - REVEAL_MARGIN_PX
 
-					if (inside) return
-					const { dx, dy } = offsetOf(x, y)
-					animateTo(dragBy(view, { dx: -dx, dy: -dy }, image))
+					if (!inside) centerOn(event.target)
+				}
+
+				// The zoom and pan controls sit beside the map, outside this node.
+				const onControl = (event: MouseEvent) => {
+					const control =
+						event.target instanceof Element ? event.target.closest("[data-map-action]") : null
+
+					const action = ACTIONS.get(control?.getAttribute("data-map-action") ?? "")
+
+					if (action === undefined || control?.getAttribute("aria-disabled") === "true") return
+					animateTo(action(goal ?? view, image))
 				}
 
 				// WebKit doesn't focus a tapped button. It focuses the viewport, which
@@ -405,7 +437,9 @@ export const DriveMap = Mount.makeStream(
 
 					if (button === null || !node.contains(button)) return
 					event.preventDefault()
+					pointerFocus = true
 					button.focus({ preventScroll: true })
+					pointerFocus = false
 				}
 
 				// Aborted when the mount's scope closes, which removes every listener.
@@ -422,6 +456,8 @@ export const DriveMap = Mount.makeStream(
 				node.addEventListener("keydown", onKeyDown, { signal })
 				node.addEventListener("focusin", revealFocused, { signal })
 
+				;(node.parentElement ?? node).addEventListener("click", onControl, { signal })
+
 				yield* Effect.addFinalizer(() =>
 					Effect.sync(() => {
 						stop()
@@ -435,11 +471,16 @@ export const DriveMap = Mount.makeStream(
 					Effect.forkScoped,
 				)
 
+				// The page passes back the views this map settles, so only an opened popup is news.
+				let openPlace = initial.openPlace
+
 				yield* Stream.runForEach(changes, args =>
 					Effect.sync(() => {
-						reported = args.view
+						if (args.openPlace === openPlace) return
+						openPlace = args.openPlace
+						const marker = openPlace === null ? null : node.ownerDocument.getElementById(openPlace)
 
-						if (!sameView(args.view, goal ?? view)) animateTo(args.view)
+						if (marker !== null) centerOn(marker)
 					}),
 				).pipe(Effect.forkScoped)
 			}),

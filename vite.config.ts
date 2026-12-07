@@ -181,6 +181,21 @@ export default defineConfig(({ command }) => ({
 				},
 			},
 			{
+				files: ["effect-ui/vite.config.ts"],
+				rules: {
+					// The Effect UI build config runs in Node, reads files and writes a JS module as text.
+					"effecttsgo/node-builtin-import": "off",
+					"effecttsgo/global-json": "off",
+				},
+			},
+			{
+				files: ["effect-ui/e2e/**/*.ts"],
+				rules: {
+					// `page.evaluate` callbacks run in the browser page, where `effect` isn't loaded.
+					"effecttsgo/prefer-effect-array": "off",
+				},
+			},
+			{
 				files: ["src/components/**/*.tsx"],
 				rules: {
 					// React components log with the global console and use Math.random for skeleton width.

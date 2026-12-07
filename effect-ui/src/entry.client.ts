@@ -20,4 +20,4 @@ Effect.gen(function* () {
 		Layer.provide(BrowserRouter.layer({ routes: AppRoute })),
 		Layer.launch,
 	)
-}).pipe(Effect.runFork)
+}).pipe(Effect.tapCause(Effect.logError), Effect.runFork)

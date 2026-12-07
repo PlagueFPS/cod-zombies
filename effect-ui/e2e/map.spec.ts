@@ -232,6 +232,107 @@ test.describe("bugs", () => {
 	})
 })
 
+test.describe("re-review", () => {
+	test("a fast drag keeps gliding after release", async ({ page }) => {
+		await open(page)
+		const { x, y } = await emptyPoint(page)
+
+		await page.mouse.move(x, y)
+		await page.mouse.down()
+		await page.mouse.move(x + 250, y, { steps: 3 })
+		await page.mouse.up()
+		const released = await liveTransform(page)
+		await page.waitForTimeout(400)
+
+		expect(await liveTransform(page)).not.toBe(released)
+	})
+
+	test("clicking a marker near the edge opens it", async ({ page }) => {
+		await open(page)
+
+		const edge = await page.evaluate(() => {
+			const box = document.querySelector(".map-viewport")!.getBoundingClientRect()
+
+			return [...document.querySelectorAll("button.map-marker")].find(button => {
+				const rect = button.getBoundingClientRect()
+				const x = rect.left + rect.width / 2
+				const y = rect.top + rect.height / 2
+
+				return (
+					y > box.bottom - 80 &&
+					y < box.bottom - 20 &&
+					x > box.left + 300 &&
+					x < box.right - 300 &&
+					document.elementFromPoint(x, y)?.closest("button") === button
+				)
+			})?.id
+		})
+
+		await page.locator(`[id="${edge}"]`).click({ delay: 80 })
+
+		await expect(popup(page)).toBeVisible()
+	})
+
+	test("focused controls and the focused map show a ring", async ({ page }) => {
+		await open(page)
+		await page.keyboard.press("Tab")
+
+		await expect(page.locator(":focus")).toHaveCSS("box-shadow", /4px/)
+
+		await viewport(page).focus()
+		await page.keyboard.press("Shift+Tab")
+		await page.keyboard.press("Tab")
+
+		expect(
+			await viewport(page).evaluate(node => getComputedStyle(node, "::after").boxShadow),
+		).toMatch(/inset/)
+	})
+
+	test("numbered marker names count from 1", async ({ page }) => {
+		await open(page)
+
+		const names = await page
+			.locator("button.map-marker")
+			.evaluateAll(buttons => buttons.map(button => button.getAttribute("aria-label") ?? ""))
+
+		for (const name of names) {
+			const match = /^(.*) \(\d+ of (\d+)\)$/.exec(name)
+
+			if (match === null) continue
+
+			for (let n = 1; n <= Number(match[2]); n++)
+				expect(names).toContain(`${match[1]} (${n} of ${match[2]})`)
+		}
+	})
+
+	test("a zoom button right after a wheel zoom steps from the new zoom", async ({ page }) => {
+		await open(page)
+		const { x, y } = await emptyPoint(page)
+
+		await page.mouse.move(x, y)
+		await page.mouse.wheel(0, -600)
+		await page.waitForTimeout(30)
+		const wheeled = await liveScale(page)
+
+		await page.getByRole("button", { name: "Zoom in" }).click()
+
+		await expect.poll(async () => (await modelView(page)).scale).toBeGreaterThan(wheeled)
+	})
+
+	test("the popup fits a 320 px screen", async ({ page }) => {
+		await page.setViewportSize({ width: 320, height: 640 })
+		await open(page)
+		await viewport(page).focus()
+		await page.keyboard.press("Tab")
+		await page.keyboard.press("Enter")
+		await expect(popup(page)).toBeVisible()
+
+		const right = await popup(page).evaluate(node => node.getBoundingClientRect().right)
+
+		expect(right).toBeLessThanOrEqual(320)
+	})
+})
+
 test.describe("accessibility", () => {
 	test("the map controls come before the markers in Tab order", async ({ page }) => {
 		await open(page)

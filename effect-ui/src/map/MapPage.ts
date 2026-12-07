@@ -9,27 +9,13 @@ import { markerIconSize } from "@/map-state/markers"
 import { layerHref } from "../routes"
 import { DriveMap } from "./drive-map"
 import { MapId, allLayers, layerOf, maps, type LayerRef } from "./maps"
-import {
-	MAX_ZOOM,
-	MIN_ZOOM,
-	MapView,
-	PAN_STEP_PX,
-	centered,
-	clampView,
-	dragBy,
-	scaleOf,
-	viewStyle,
-	zoomToNextWholeLevel,
-	type ImageSize,
-} from "./view"
+import { MAX_ZOOM, MIN_ZOOM, MapView, centered, scaleOf, viewStyle, type ImageSize } from "./view"
 
 const ICON_SIZE = 32
 
 const POPUP_ID = "map-marker-popup"
 
 const HELP_ID = "map-keyboard-help"
-
-const CENTER = { dx: 0, dy: 0 }
 
 interface Place {
 	readonly key: string
@@ -52,10 +38,13 @@ const placesOf = (layer: MapConfigLayer): ReadonlyArray<Place> => {
 		})),
 	)
 
-	const totals = Arr.groupBy(places, place => place.title)
+	// Labels have no button, so only buttons count toward a repeated name.
+	const buttons = Arr.filter(places, place => place.marker.type !== "label")
+	const totals = Arr.groupBy(buttons, place => place.title)
 	const seen = new Map<string, number>()
 
 	return Arr.map(places, place => {
+		if (place.marker.type === "label") return { ...place, name: place.title }
 		const total = totals[place.title]?.length ?? 1
 		const nth = (seen.get(place.title) ?? 0) + 1
 
@@ -86,9 +75,6 @@ const sizeOf = (layer: MapConfigLayer): ImageSize => {
 
 const MapMessage = UiSchema.TaggedEnum({
 	SettledView: { view: MapView },
-	ClickedZoom: { direction: Schema.Literals([1, -1]) },
-	ClickedPan: { dx: Schema.Finite, dy: Schema.Finite },
-	ClickedReset: {},
 	RequestedOpenPlace: { key: Schema.NullOr(Schema.String) },
 	RequestedClosePlace: {},
 })
@@ -102,36 +88,8 @@ export const MapPage = Html.component({
 	init: $ => ({ view: centered(sizeOf(layerOf($.props))), openPlace: null }),
 	update: {
 		SettledView: ($, { view }) => $.evolve({ view }),
-		ClickedZoom: ($, { direction }) =>
-			$.evolve({
-				view: zoomToNextWholeLevel($.model.view, direction, CENTER, sizeOf(layerOf($.props))),
-			}),
-		ClickedPan: ($, offset) =>
-			$.evolve({ view: dragBy($.model.view, offset, sizeOf(layerOf($.props))) }),
-		ClickedReset: $ => $.evolve({ view: centered(sizeOf(layerOf($.props))) }),
-		RequestedOpenPlace: ($, { key }) => {
-			const layer = layerOf($.props)
-			const size = sizeOf(layer)
-
-			return Option.match(
-				Arr.findFirst(placesOf(layer), p => p.key === key),
-				{
-					onNone: () => $.model,
-					onSome: ({ key, location }) =>
-						$.evolve({
-							openPlace: key,
-							view: clampView(
-								{
-									centerX: location.x * size.width,
-									centerY: location.y * size.height,
-									zoom: $.model.view.zoom,
-								},
-								size,
-							),
-						}),
-				},
-			)
-		},
+		// DriveMap centers the opened marker, from the view on screen.
+		RequestedOpenPlace: ($, { key }) => $.evolve({ openPlace: key }),
 		RequestedClosePlace: $ => $.evolve({ openPlace: null }),
 	},
 	head: $ => [Head.title(pageTitle($.props))],
@@ -191,7 +149,7 @@ export const MapPage = Html.component({
 										links
 											.link({
 												element: h.a
-													.class("map-layer-link rounded px-3 py-1 text-sm")
+													.class("map-layer-link inline-block rounded px-3 py-1 text-sm")
 													.attr("href", layerHref(ref)),
 												active: ref.layerId === h.props.layerId,
 											})
@@ -204,45 +162,13 @@ export const MapPage = Html.component({
 		}
 
 		const controls = [
-			{
-				value: "zoom-in",
-				label: "Zoom in",
-				icon: "+",
-				message: MapMessage.ClickedZoom({ direction: 1 }),
-				disabled: model.view.zoom >= MAX_ZOOM,
-			},
-			{
-				value: "zoom-out",
-				label: "Zoom out",
-				icon: "−",
-				message: MapMessage.ClickedZoom({ direction: -1 }),
-				disabled: model.view.zoom <= MIN_ZOOM,
-			},
-			{ value: "reset", label: "Reset zoom", icon: "⟲", message: MapMessage.ClickedReset() },
-			{
-				value: "pan-up",
-				label: "Pan up",
-				icon: "↑",
-				message: MapMessage.ClickedPan({ dx: 0, dy: PAN_STEP_PX }),
-			},
-			{
-				value: "pan-left",
-				label: "Pan left",
-				icon: "←",
-				message: MapMessage.ClickedPan({ dx: PAN_STEP_PX, dy: 0 }),
-			},
-			{
-				value: "pan-right",
-				label: "Pan right",
-				icon: "→",
-				message: MapMessage.ClickedPan({ dx: -PAN_STEP_PX, dy: 0 }),
-			},
-			{
-				value: "pan-down",
-				label: "Pan down",
-				icon: "↓",
-				message: MapMessage.ClickedPan({ dx: 0, dy: -PAN_STEP_PX }),
-			},
+			{ value: "zoom-in", label: "Zoom in", icon: "+", disabled: model.view.zoom >= MAX_ZOOM },
+			{ value: "zoom-out", label: "Zoom out", icon: "−", disabled: model.view.zoom <= MIN_ZOOM },
+			{ value: "reset", label: "Reset zoom", icon: "⟲" },
+			{ value: "pan-up", label: "Pan up", icon: "↑" },
+			{ value: "pan-left", label: "Pan left", icon: "←" },
+			{ value: "pan-right", label: "Pan right", icon: "→" },
+			{ value: "pan-down", label: "Pan down", icon: "↓" },
 		]
 
 		const toolbar = Toolbar(h, {
@@ -258,13 +184,13 @@ export const MapPage = Html.component({
 							.attr("aria-label", "Map controls"),
 					)
 					.children(
-						...Arr.map(controls, ({ value, label, icon, message }) =>
+						...Arr.map(controls, ({ value, label, icon }) =>
 							tools
 								.button({
 									element: h.button
 										.class("map-control")
 										.attr("aria-label", label)
-										.on("click", message),
+										.attr("data-map-action", value),
 									value,
 								})
 								.children(icon),
@@ -297,6 +223,7 @@ export const MapPage = Html.component({
 						height: size.height,
 						image: layer.image,
 						tiles: tilesOf(layer),
+						openPlace: model.openPlace,
 					}).pipe(Mount.map(view => MapMessage.SettledView({ view }))),
 				)
 				.children(
@@ -339,7 +266,7 @@ export const MapPage = Html.component({
 								popover
 									.popup(h.div)
 									.class(
-										"relative w-80 rounded-md bg-background p-4 text-center shadow-lg ring-2 ring-border",
+										"relative w-80 max-w-[calc(100vw-2rem)] rounded-md bg-background p-4 text-center shadow-lg ring-2 ring-border",
 									)
 									.children(
 										popover.arrow(h.div).class("map-popup-arrow"),
@@ -354,7 +281,7 @@ export const MapPage = Html.component({
 										popover
 											.close(h.button)
 											.class(
-												"absolute top-1 right-1 grid size-9 place-items-center rounded text-xl text-muted-foreground",
+												"map-popup-close absolute top-1 right-1 grid size-9 place-items-center rounded text-xl text-muted-foreground",
 											)
 											.attr("aria-label", "Close")
 											.children("×"),
