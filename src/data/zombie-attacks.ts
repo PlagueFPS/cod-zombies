@@ -796,7 +796,7 @@ const ZOMBIE_ATTACKS = uniqueMap([
 		title: "Red Gas Cloud",
 		range: "Short",
 		description:
-			"Releases a red gas cloud that lasts 25 seconds and hurts players within about 120 units.",
+			"Releases a red gas cloud that lasts 25 seconds and hurts players a few steps around it.",
 	}),
 	makeZombieAttack("energy-shield", {
 		title: "Energy Shield",
@@ -865,7 +865,7 @@ const ZOMBIE_ATTACKS = uniqueMap([
 		title: "EMP Stomp",
 		range: "Medium",
 		description:
-			"After taking 2000 damage and waiting 15 seconds, it stomps when you are within about 500 units and shuts down Exos in that radius.",
+			"After taking 2000 damage and waiting 15 seconds, it stomps when you are within about a room's width and shuts down Exos in that radius.",
 	}),
 	makeZombieAttack("emp-pulse", {
 		title: "EMP Pulse",
@@ -876,8 +876,7 @@ const ZOMBIE_ATTACKS = uniqueMap([
 	makeZombieAttack("emz-discharge", {
 		title: "Electric Attack",
 		range: "Short",
-		description:
-			"An electric attack. Within 180 units of the Galleria capacitor, it charges the capacitor and consumes the EMZ.",
+		description: "A melee strike charged with electricity.",
 	}),
 	makeZombieAttack("exo-emp-lasers", {
 		title: "Laser Grid",
@@ -904,7 +903,7 @@ const ZOMBIE_ATTACKS = uniqueMap([
 	makeZombieAttack("homing-rockets", {
 		title: "Homing Rockets",
 		range: "Long",
-		description: "Fires homing rockets that EMP Exo suits within 150 units.",
+		description: "Fires homing rockets that EMP Exo suits a few steps around the blast.",
 	}),
 	makeZombieAttack("spike-shrapnel", {
 		title: "Spike Shrapnel",
