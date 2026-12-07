@@ -1,4 +1,4 @@
-import { Array as Arr, Effect, FiberSet, type Scope } from "effect"
+import { Array as Arr, Effect, FiberMap, FiberSet, type Scope } from "effect"
 import { TILE_SIZE, levelSize, tileCount, tileRect, tileUrl, type TileSet } from "./tiles"
 import { scaleOf, type ImageSize, type MapView } from "./view"
 
@@ -16,12 +16,10 @@ interface Tile {
 	loaded: boolean
 }
 
-const none: Sharpener = () => undefined
-
 /**
  * Draws the tiles of the layer's sharper source that are on screen, at the level the
  * zoom needs, over the base image. Does nothing for a layer without a sharper source.
- * Tiles still decoding when the scope closes are dropped.
+ * A tile pruned or still loading when the scope closes stops loading.
  */
 export const sharpenerFor = Effect.fnUntraced(function* (
 	stage: HTMLElement,
@@ -29,9 +27,11 @@ export const sharpenerFor = Effect.fnUntraced(function* (
 ): Effect.fn.Return<Sharpener, never, Scope.Scope> {
 	const container = stage.querySelector<HTMLElement>(":scope > .map-tiles")
 
-	if (layer.tiles === null || container === null) return none
+	if (layer.tiles === null || container === null) return () => undefined
 	const { version, maxLevel } = layer.tiles
 	const run = yield* FiberSet.makeRuntime()
+	// Each loading tile by key, so pruning a tile stops its download.
+	const loading = yield* FiberMap.make<string>()
 	const tiles = new Map<string, Tile>()
 	let level = 0
 	let wanted = new Set<string>()
@@ -45,6 +45,7 @@ export const sharpenerFor = Effect.fnUntraced(function* (
 			if (wanted.has(key) || (tile.level !== level && !complete)) continue
 			tile.img.remove()
 			tiles.delete(key)
+			run(FiberMap.remove(loading, key))
 		}
 	}
 
@@ -109,7 +110,7 @@ export const sharpenerFor = Effect.fnUntraced(function* (
 					img.decoding = "async"
 					img.style.cssText = `left:${rect.left / factor}px;top:${rect.top / factor}px;width:${rect.width / factor}px;height:${rect.height / factor}px;z-index:${level}`
 					img.src = tileUrl(layer.image, version, level, col, row)
-					run(load(tile))
+					run(FiberMap.run(loading, key, load(tile)))
 					container.append(img)
 					tiles.set(key, tile)
 				}

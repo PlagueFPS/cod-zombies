@@ -109,8 +109,9 @@ button.map-marker:focus-visible {
 		inset 0 0 0 4px var(--color-background);
 }
 /*
- * Zoom and reset stack in the top corner, and the pan cross sits in the bottom corner.
- * The toolbar spans the gap between them, so only its buttons take pointer input.
+ * Zoom and reset stack in the top corner, and the pan buttons sit close together as a D-pad
+ * on a see-through pad in the bottom corner. The toolbar spans the gap between them, so only
+ * its buttons take pointer input.
  */
 .map-controls {
 	display: grid;
@@ -123,14 +124,31 @@ button.map-marker:focus-visible {
 		"pan-left . pan-right"
 		". pan-down .";
 	grid-template-rows: repeat(3, auto) 1fr repeat(3, auto);
-	row-gap: 0;
 	pointer-events: none;
+}
+.map-controls::after {
+	content: "";
+	grid-area: 5 / 1 / 8 / 4;
+	border-radius: 9999px;
+	background: color-mix(in oklab, var(--color-background) 40%, transparent);
 }
 .map-controls > :is([data-map-action="zoom-in"], [data-map-action="zoom-out"]) {
 	margin-bottom: 0.25rem;
 }
 .map-controls > .map-control {
 	pointer-events: auto;
+}
+.map-controls > [data-map-action^="pan-"] {
+	z-index: 1;
+	border: none;
+	background: transparent;
+}
+/* At 400% zoom on a short screen, the insets give way so the D-pad stays on screen. */
+@media (max-height: 20rem) {
+	.map-controls {
+		top: 0.5rem;
+		bottom: 0.5rem;
+	}
 }
 .map-control[aria-disabled="true"] {
 	opacity: 0.5;
@@ -147,8 +165,8 @@ button.map-marker:focus-visible {
 .map-control {
 	display: grid;
 	place-items: center;
-	width: 2.5rem;
-	height: 2.5rem;
+	width: 2rem;
+	height: 2rem;
 	border-radius: var(--radius-md);
 	border: 1px solid var(--color-border);
 	background: var(--color-background);

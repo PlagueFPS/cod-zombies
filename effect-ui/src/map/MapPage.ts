@@ -7,13 +7,11 @@ import { NavigationLinks, Popover, PopoverTrigger, Toolbar } from "effect/ui/kit
 import layerSizes from "virtual:map-layer-sizes"
 import { markerIconSize } from "@/map-state/markers"
 import { layerHref } from "../routes"
-import { DriveMap, MapEvent } from "./drive-map"
+import { DriveMap, MapEvent, POPUP_ID } from "./drive-map"
 import { MapId, allLayers, isFirstLayer, layerOf, maps, type LayerRef } from "./maps"
 import { MAX_ZOOM, MIN_ZOOM, MapView, centered, scaleOf, viewStyle } from "./view"
 
 const ICON_SIZE = 32
-
-const POPUP_ID = "map-marker-popup"
 
 const HELP_ID = "map-keyboard-help"
 
@@ -224,7 +222,7 @@ export const MapPage = Html.component({
 						Mount.map(
 							MapEvent.$match({
 								Settled: ({ view }) => MapMessage.SettledView({ view }),
-								FocusedOtherPlace: () => MapMessage.RequestedClosePlace(),
+								LeftPopup: () => MapMessage.RequestedClosePlace(),
 							}),
 						),
 					),

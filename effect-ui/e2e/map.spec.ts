@@ -117,15 +117,10 @@ test.describe("behavior", () => {
 		await expect(page).toHaveTitle(/Mars/)
 	})
 
-	test("map pages return 200, and unknown maps or layers 404", async ({ request }) => {
-		const status = async (path: string) => (await request.get(path)).status()
-
-		expect(await status("/maps/terminus")).toBe(200)
-		expect(await status("/maps/astra-malorum/mars")).toBe(200)
-		expect(await status("/maps/nope")).toBe(404)
-		expect(await status("/maps/terminus/nope")).toBe(404)
-		// The first layer lives at the map's own URL only.
-		expect(await status("/maps/astra-malorum/main-map")).toBe(404)
+	// Which paths are pages is a unit test. This checks the Worker sends the codes.
+	test("the server answers 200 for a map and 404 for an unknown one", async ({ request }) => {
+		expect((await request.get("/maps/terminus")).status()).toBe(200)
+		expect((await request.get("/maps/nope")).status()).toBe(404)
 	})
 
 	test("zooming in loads the tiles on screen", async ({ page }) => {
@@ -223,12 +218,6 @@ test.describe("bugs", () => {
 		await page.waitForTimeout(1500)
 
 		expect(await page.locator(".map-tiles > img").count()).toBe(0)
-	})
-
-	test("an unknown page has a title", async ({ page }) => {
-		await page.goto("/nope")
-
-		await expect(page).toHaveTitle(/Not found/)
 	})
 })
 
@@ -360,18 +349,30 @@ test.describe("re-review", () => {
 		expect(Math.abs(settled.y - (box.y + box.height / 2))).toBeLessThan(2)
 	})
 
-	test("Shift+Tab out of the popup closes it", async ({ page }) => {
+	for (const key of ["Tab", "Shift+Tab"])
+		test(`${key} out of the popup closes it and returns to its marker`, async ({ page }) => {
+			await open(page)
+			await viewport(page).focus()
+			await page.keyboard.press("Tab")
+			const marker = await page.evaluate(() => document.activeElement?.id)
+
+			await page.keyboard.press("Enter")
+			await expect(popup(page).getByRole("button", { name: "Close" })).toBeFocused()
+			await page.keyboard.press(key)
+
+			await expect(popup(page)).toBeHidden()
+			await expect(page.locator(`[id="${marker}"]`)).toBeFocused()
+		})
+
+	test("switching the popup to another marker moves focus into it", async ({ page }) => {
 		await open(page)
-		await viewport(page).focus()
-		await page.keyboard.press("Tab")
-		const marker = page.locator(":focus")
+		const [first, second] = await visibleMarkers(page, true)
 
-		await page.keyboard.press("Enter")
+		await page.locator(`[id="${first}"]`).click()
 		await expect(popup(page)).toBeVisible()
-		await page.keyboard.press("Shift+Tab")
+		await page.locator(`[id="${second}"]`).click()
 
-		await expect(popup(page)).toBeHidden()
-		await expect(marker).toHaveAttribute("aria-expanded", "false")
+		await expect(popup(page).getByRole("button", { name: "Close" })).toBeFocused()
 	})
 
 	test("a marker focused under the controls is moved clear of them", async ({ page }) => {

@@ -1,4 +1,4 @@
-import { Option, Schema } from "effect"
+import { Option, Predicate, Schema } from "effect"
 import { Route } from "effect/ui"
 import { MapId, findLayer, isFirstLayer, type LayerRef } from "./map/maps"
 
@@ -27,3 +27,7 @@ export const layerOfRoute = (route: typeof AppRoute.Type): Option.Option<LayerRe
 			findLayer(params.mapId, params.layerId).pipe(Option.filter(ref => !isFirstLayer(ref))),
 		NotFound: () => Option.none(),
 	})
+
+/** Whether a route is a page, rather than one that answers 404. */
+export const isPage = (route: typeof AppRoute.Type): boolean =>
+	Predicate.isTagged(route, "Home") || Option.isSome(layerOfRoute(route))

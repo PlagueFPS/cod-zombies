@@ -82,13 +82,16 @@ const KEYS = new Map([
 	["0", "reset"],
 ])
 
+/** The marker popup, which the page renders at the end of the page. */
+export const POPUP_ID = "map-marker-popup"
+
 /**
- * What the map tells the page. `FocusedOtherPlace` is keyboard focus moving to a marker other
- * than the one whose popup is open.
+ * What the map tells the page. `LeftPopup` is keyboard focus leaving the open popup, which
+ * closes it.
  */
 export type MapEvent = Data.TaggedEnum<{
 	Settled: { readonly view: View }
-	FocusedOtherPlace: {}
+	LeftPopup: {}
 }>
 
 export const MapEvent = Data.taggedEnum<MapEvent>()
@@ -214,14 +217,8 @@ export const DriveMap = Mount.makeStream(
 				const animateTo = (target: View) => {
 					stop()
 
-					if (sameView(target, view)) {
-						settle()
-
-						return
-					}
-
-					if (reducedMotion()) {
-						write(target)
+					if (sameView(target, view) || reducedMotion()) {
+						if (!sameView(target, view)) write(target)
 						settle()
 
 						return
@@ -235,8 +232,6 @@ export const DriveMap = Mount.makeStream(
 						elapsed += dt
 						const t = Math.min(1, elapsed / ANIMATION_MS)
 						write(interpolate(from, target, easeOut(t)))
-
-						if (t === 1) goal = null
 
 						return t < 1
 					})
@@ -428,12 +423,12 @@ export const DriveMap = Mount.makeStream(
 				}
 
 				// Keeps a marker reached with the keyboard in view and on top of whatever covers the
-				// map, such as the controls or the popup. Moving to another marker closes the popup.
+				// map, such as the controls or the popup. Moving to another marker leaves the popup.
 				const revealFocused = (event: FocusEvent) => {
 					if (pointerFocus || !(event.target instanceof Element) || event.target === node) return
 
 					if (openPlace !== null && event.target.id !== openPlace)
-						Queue.offerUnsafe(queue, MapEvent.FocusedOtherPlace())
+						Queue.offerUnsafe(queue, MapEvent.LeftPopup())
 					const box = node.getBoundingClientRect()
 					const rect = event.target.getBoundingClientRect()
 
@@ -464,6 +459,22 @@ export const DriveMap = Mount.makeStream(
 					animateTo(action(goal ?? view, image))
 				}
 
+				// The popup comes last in the page, so Tab out of it would skip to the end and
+				// Shift+Tab to the last marker. Either closes it, which returns focus to its marker.
+				const leavePopupByTab = (event: KeyboardEvent) => {
+					const popup = node.ownerDocument.getElementById(POPUP_ID)
+
+					if (
+						event.key !== "Tab" ||
+						openPlace === null ||
+						!(event.target instanceof Node) ||
+						popup?.contains(event.target) !== true
+					)
+						return
+					event.preventDefault()
+					Queue.offerUnsafe(queue, MapEvent.LeftPopup())
+				}
+
 				// WebKit doesn't focus a tapped button. It focuses the viewport, which
 				// a popover opened from a marker counts as focus leaving it.
 				const focusPressedButton = (event: MouseEvent) => {
@@ -490,6 +501,7 @@ export const DriveMap = Mount.makeStream(
 				node.addEventListener("dblclick", onDoubleClick, { signal })
 				node.addEventListener("keydown", onKeyDown, { signal })
 				node.addEventListener("focusin", revealFocused, { signal })
+				node.ownerDocument.addEventListener("keydown", leavePopupByTab, { signal })
 
 				;(node.parentElement ?? node).addEventListener("click", onControl, { signal })
 
@@ -510,10 +522,19 @@ export const DriveMap = Mount.makeStream(
 				yield* Stream.runForEach(changes, args =>
 					Effect.sync(() => {
 						if (args.openPlace === openPlace) return
+						const switched = openPlace !== null && args.openPlace !== null
 						openPlace = args.openPlace
 						const marker = openPlace === null ? null : node.ownerDocument.getElementById(openPlace)
 
 						if (marker !== null) centerOn(marker)
+
+						// The popup takes focus when it opens, but not when it switches markers. Moving
+						// it there too lets a screen reader read the new marker.
+						if (switched)
+							node.ownerDocument
+								.getElementById(POPUP_ID)
+								?.querySelector<HTMLElement>("button")
+								?.focus({ preventScroll: true })
 					}),
 				).pipe(Effect.forkScoped)
 			}),

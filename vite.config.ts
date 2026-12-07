@@ -102,7 +102,7 @@ export default defineConfig(({ command }) => ({
 		rules: {
 			"vitest/no-standalone-expect": [
 				"warn",
-				{ additionalTestBlockFunctions: ["it.prop", "it.effect.prop"] },
+				{ additionalTestBlockFunctions: ["it.prop", "it.effect", "it.effect.prop"] },
 			],
 			"vitest/expect-expect": [
 				"warn",

@@ -104,19 +104,8 @@ const TILE_QUALITY = 90
 const mapLayers = (): Plugin => {
 	let layers: Promise<Map<string, LayerImage>> | undefined
 	const levels = new Map<string, Promise<{ data: Buffer; info: OutputInfo }>>()
-
-	const getLayers = () => {
-		if (layers === undefined) {
-			const pending = readLayers()
-			layers = pending
-			// A read that fails mid-save in dev is tried again on the next request.
-			pending.catch(() => {
-				if (layers === pending) layers = undefined
-			})
-		}
-
-		return layers
-	}
+	// Changing a layer image reloads the sizes module, which clears this.
+	const getLayers = () => (layers ??= readLayers())
 
 	const encodeTile = async (layer: TiledLayer, level: number, col: number, row: number) => {
 		// The version is a hash of the source, so a replaced source never serves old pixels.
@@ -132,6 +121,7 @@ const mapLayers = (): Plugin => {
 
 			pixels = read
 			levels.set(key, read)
+			// A read that fails mid-save is tried again on the next request.
 			read.catch(() => {
 				if (levels.get(key) === read) levels.delete(key)
 			})
@@ -156,13 +146,11 @@ const mapLayers = (): Plugin => {
 			for (const [url, { width, height, tiles }] of await getLayers()) {
 				this.addWatchFile(path.join(publicDir, url))
 
-				if (tiles === undefined) {
-					sizes[url] = { width, height }
-					continue
-				}
+				sizes[url] = { width, height }
 
+				if (tiles === undefined) continue
 				this.addWatchFile(tiles.source)
-				sizes[url] = { width, height, tiles: { version: tiles.version, maxLevel: tiles.maxLevel } }
+				sizes[url].tiles = { version: tiles.version, maxLevel: tiles.maxLevel }
 			}
 
 			return `export default ${JSON.stringify(sizes)}`
