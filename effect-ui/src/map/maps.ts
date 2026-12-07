@@ -31,10 +31,8 @@ export const findLayer = (mapId: MapId, layerId?: string): Option.Option<LayerRe
 	Arr.findFirst(allLayers(mapId), ref => layerId === undefined || ref.layerId === layerId)
 
 /** Only for refs from `findLayer` or `allLayers`, whose layer exists. */
-export const layerOf = ({ mapId, layerId }: LayerRef): MapConfigLayer => {
-	const layer = Arr.findFirst(layersOf(mapId), l => l.id === layerId)
-
-	if (Option.isNone(layer)) throw new Error(`No layer ${layerId} in ${mapId}`)
-
-	return layer.value
-}
+export const layerOf = ({ mapId, layerId }: LayerRef): MapConfigLayer =>
+	Option.getOrThrowWith(
+		Arr.findFirst(layersOf(mapId), layer => layer.id === layerId),
+		() => new Error(`No layer ${layerId} in ${mapId}`),
+	)

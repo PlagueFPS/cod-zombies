@@ -2,8 +2,8 @@ import { Array as Arr, Option, Predicate, Schema } from "effect"
 import { Head, Router, UiSchema } from "effect/ui"
 import { Html, HtmlHead } from "effect/ui/html"
 import { MapPage } from "./map/MapPage"
-import { MapId, allLayers, maps } from "./map/maps"
-import { AppRoute, layerHref, layerOfRoute } from "./routes"
+import { MapId, maps } from "./map/maps"
+import { AppRoute, layerOfRoute } from "./routes"
 
 const notFound = <M>(h: Html.H<M>) => h.main.children(h.h1("Not found"))
 
@@ -15,7 +15,7 @@ const homePage = <M>(h: Html.H<M>) =>
 				h.li.children(
 					h.a
 						.class("underline")
-						.attr("href", layerHref(allLayers(mapId)[0]!))
+						.attr("href", AppRoute.Map.href({ params: { mapId } }))
 						.children(maps[mapId].title),
 				),
 			),

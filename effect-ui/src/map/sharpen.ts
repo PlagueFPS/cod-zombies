@@ -1,4 +1,4 @@
-import { Array as Arr } from "effect"
+import { Array as Arr, Effect, FiberSet, type Scope } from "effect"
 import { TILE_SIZE, levelSize, tileCount, tileRect, tileUrl, type TileSet } from "./tiles"
 import { scaleOf, type ImageSize, type MapView } from "./view"
 
@@ -16,15 +16,22 @@ interface Tile {
 	loaded: boolean
 }
 
-const tiled = (
+const none: Sharpener = () => undefined
+
+/**
+ * Draws the tiles of the layer's sharper source that are on screen, at the level the
+ * zoom needs, over the base image. Does nothing for a layer without a sharper source.
+ * Tiles still decoding when the scope closes are dropped.
+ */
+export const sharpenerFor = Effect.fnUntraced(function* (
 	stage: HTMLElement,
 	layer: SharpenLayer,
-	{ version, maxLevel }: TileSet,
-): Sharpener => {
+): Effect.fn.Return<Sharpener, never, Scope.Scope> {
 	const container = stage.querySelector<HTMLElement>(":scope > .map-tiles")
 
-	if (container === null) return () => undefined
-	const pixelRatio = stage.ownerDocument.defaultView?.devicePixelRatio ?? 1
+	if (layer.tiles === null || container === null) return none
+	const { version, maxLevel } = layer.tiles
+	const run = yield* FiberSet.makeRuntime()
 	const tiles = new Map<string, Tile>()
 	let level = 0
 	let wanted = new Set<string>()
@@ -41,7 +48,29 @@ const tiled = (
 		}
 	}
 
+	// Ready once decoded, so pruning the old level never shows a blank frame. A tile that
+	// fails counts as ready too, without its image, so it can't hold the old level forever.
+	// The base image shows through where it was.
+	const load = (tile: Tile) =>
+		Effect.tryPromise(() => tile.img.decode()).pipe(
+			Effect.catch(() => Effect.sync(() => tile.img.remove())),
+			Effect.andThen(
+				Effect.sync(() => {
+					tile.loaded = true
+					prune()
+				}),
+			),
+			Effect.onInterrupt(() =>
+				Effect.sync(() => {
+					tile.img.src = ""
+					tile.img.remove()
+				}),
+			),
+		)
+
 	return (view, viewport, zooming) => {
+		// The ratio changes when the window moves to another screen or the page zooms.
+		const pixelRatio = stage.ownerDocument.defaultView?.devicePixelRatio ?? 1
 		// Screen pixels per base pixel. Each level doubles the pixels, so it covers one doubling.
 		level = Math.min(maxLevel, Math.max(0, Math.ceil(Math.log2(scaleOf(view.zoom) * pixelRatio))))
 		wanted = new Set()
@@ -80,20 +109,7 @@ const tiled = (
 					img.decoding = "async"
 					img.style.cssText = `left:${rect.left / factor}px;top:${rect.top / factor}px;width:${rect.width / factor}px;height:${rect.height / factor}px;z-index:${level}`
 					img.src = tileUrl(layer.image, version, level, col, row)
-					// Ready once decoded, so pruning the old level never shows a blank frame. A tile
-					// that fails counts as ready too, without its image, so it can't hold the old
-					// level forever. The base image shows through where it was.
-					img.decode().then(
-						() => {
-							tile.loaded = true
-							prune()
-						},
-						() => {
-							tile.loaded = true
-							img.remove()
-							prune()
-						},
-					)
+					run(load(tile))
 					container.append(img)
 					tiles.set(key, tile)
 				}
@@ -101,11 +117,4 @@ const tiled = (
 
 		prune()
 	}
-}
-
-/**
- * Draws the tiles of the layer's sharper source that are on screen, at the level the
- * zoom needs, over the base image. Does nothing for a layer without a sharper source.
- */
-export const sharpenerFor = (stage: HTMLElement, layer: SharpenLayer): Sharpener =>
-	layer.tiles === null ? () => undefined : tiled(stage, layer, layer.tiles)
+})

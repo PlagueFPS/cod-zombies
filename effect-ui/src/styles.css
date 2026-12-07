@@ -54,6 +54,10 @@
 button.map-marker {
 	z-index: 1;
 }
+/* A focused marker's ring stays on top of the markers beside it. */
+button.map-marker:focus-visible {
+	z-index: 2;
+}
 .map-popup-arrow {
 	width: 14px;
 	height: 14px;
@@ -127,27 +131,6 @@ button.map-marker {
 }
 .map-controls > .map-control {
 	pointer-events: auto;
-}
-.map-controls > [data-map-action="zoom-in"] {
-	grid-area: zoom-in;
-}
-.map-controls > [data-map-action="zoom-out"] {
-	grid-area: zoom-out;
-}
-.map-controls > [data-map-action="reset"] {
-	grid-area: reset;
-}
-.map-controls > [data-map-action="pan-up"] {
-	grid-area: pan-up;
-}
-.map-controls > [data-map-action="pan-left"] {
-	grid-area: pan-left;
-}
-.map-controls > [data-map-action="pan-right"] {
-	grid-area: pan-right;
-}
-.map-controls > [data-map-action="pan-down"] {
-	grid-area: pan-down;
 }
 .map-control[aria-disabled="true"] {
 	opacity: 0.5;

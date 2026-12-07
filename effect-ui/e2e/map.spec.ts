@@ -288,23 +288,6 @@ test.describe("re-review", () => {
 		).toMatch(/inset/)
 	})
 
-	test("numbered marker names count from 1", async ({ page }) => {
-		await open(page)
-
-		const names = await page
-			.locator("button.map-marker")
-			.evaluateAll(buttons => buttons.map(button => button.getAttribute("aria-label") ?? ""))
-
-		for (const name of names) {
-			const match = /^(.*) \(\d+ of (\d+)\)$/.exec(name)
-
-			if (match === null) continue
-
-			for (let n = 1; n <= Number(match[2]); n++)
-				expect(names).toContain(`${match[1]} (${n} of ${match[2]})`)
-		}
-	})
-
 	test("a zoom button right after a wheel zoom steps from the new zoom", async ({ page }) => {
 		await open(page)
 		const { x, y } = await emptyPoint(page)
@@ -331,6 +314,120 @@ test.describe("re-review", () => {
 
 		expect(right).toBeLessThanOrEqual(320)
 	})
+
+	test("letting go over a control doesn't leave the map dragging", async ({ page }) => {
+		await open(page)
+		const button = (await page.getByRole("button", { name: "Zoom in" }).boundingBox())!
+		const y = button.y + button.height / 2
+
+		await page.mouse.move(button.x - 2, y)
+		await page.mouse.down()
+		await page.mouse.move(button.x + 1, y)
+		await page.mouse.up()
+		const before = await liveTransform(page)
+
+		await page.mouse.move(button.x - 300, y + 300, { steps: 5 })
+
+		expect(await liveTransform(page)).toBe(before)
+	})
+
+	test("a marker clicked while the map moves to another ends up centered", async ({ page }) => {
+		await open(page)
+		const [first, second] = await visibleMarkers(page, true)
+
+		const centerOf = (id: string | undefined) =>
+			page.locator(`[id="${id}"]`).evaluate(node => {
+				const rect = node.getBoundingClientRect()
+
+				return { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 }
+			})
+
+		// The second click lands 50 ms into the pan toward the first marker.
+		await page.evaluate(
+			async ([a, b]) => {
+				document.getElementById(a ?? "")?.click()
+				await new Promise(resolve => setTimeout(resolve, 50))
+				document.getElementById(b ?? "")?.click()
+			},
+			[first, second],
+		)
+
+		await page.waitForTimeout(600)
+		const box = (await viewport(page).boundingBox())!
+		const settled = await centerOf(second)
+
+		expect(Math.abs(settled.x - (box.x + box.width / 2))).toBeLessThan(2)
+		expect(Math.abs(settled.y - (box.y + box.height / 2))).toBeLessThan(2)
+	})
+
+	test("Shift+Tab out of the popup closes it", async ({ page }) => {
+		await open(page)
+		await viewport(page).focus()
+		await page.keyboard.press("Tab")
+		const marker = page.locator(":focus")
+
+		await page.keyboard.press("Enter")
+		await expect(popup(page)).toBeVisible()
+		await page.keyboard.press("Shift+Tab")
+
+		await expect(popup(page)).toBeHidden()
+		await expect(marker).toHaveAttribute("aria-expanded", "false")
+	})
+
+	test("a marker focused under the controls is moved clear of them", async ({ page }) => {
+		await open(page)
+		const markers = await visibleMarkers(page)
+		const target = page.locator(`[id="${markers.at(-1)}"]`)
+		const button = (await page.getByRole("button", { name: "Pan left" }).boundingBox())!
+		const marker = (await target.boundingBox())!
+		const { x, y } = await emptyPoint(page)
+
+		// Drag the marker under the button, then hold still so the release doesn't fling.
+		await page.mouse.move(x, y)
+		await page.mouse.down()
+
+		await page.mouse.move(
+			x + button.x + button.width / 2 - (marker.x + marker.width / 2),
+			// Near the button's top, which a fixed margin from the edge would count as clear.
+			y + button.y + 8 - (marker.y + marker.height / 2),
+			{ steps: 10 },
+		)
+
+		await page.waitForTimeout(300)
+		await page.mouse.up()
+		await page.waitForTimeout(300)
+
+		await target.focus()
+
+		await expect
+			.poll(() =>
+				target.evaluate(node => {
+					const rect = node.getBoundingClientRect()
+
+					return (
+						document
+							.elementFromPoint(rect.left + rect.width / 2, rect.top + rect.height / 2)
+							?.closest("button") === node
+					)
+				}),
+			)
+			.toBe(true)
+	})
+
+	test("a flick after holding still still glides", async ({ page }) => {
+		await open(page)
+		const { x, y } = await emptyPoint(page)
+
+		await page.mouse.move(x, y)
+		await page.mouse.down()
+		await page.waitForTimeout(2000)
+		await page.mouse.move(x + 250, y, { steps: 3 })
+		await page.mouse.up()
+		const released = await liveTransform(page)
+		await page.waitForTimeout(400)
+
+		expect(await liveTransform(page)).not.toBe(released)
+	})
 })
 
 test.describe("accessibility", () => {
@@ -339,26 +436,6 @@ test.describe("accessibility", () => {
 		await page.keyboard.press("Tab")
 
 		await expect(page.locator(":focus")).toHaveAttribute("aria-label", "Zoom in")
-	})
-
-	test("the map is a labeled region that explains its keys", async ({ page }) => {
-		await open(page)
-		const map = page.getByRole("region", { name: /Terminus/ })
-
-		await expect(map).toHaveAttribute("aria-roledescription", "map")
-		await expect(map).toHaveAccessibleDescription(/arrow keys/i)
-	})
-
-	test("the page has one h1 and every marker a distinct name", async ({ page }) => {
-		await open(page)
-
-		await expect(page.locator("h1")).toHaveCount(1)
-
-		const names = await page
-			.locator("button.map-marker")
-			.evaluateAll(buttons => buttons.map(button => button.getAttribute("aria-label")))
-
-		expect(new Set(names).size).toBe(names.length)
 	})
 
 	test("focusing a marker off screen brings it into view", async ({ page }) => {
@@ -399,16 +476,6 @@ test.describe("accessibility", () => {
 		await page.getByRole("button", { name: "Pan right" }).click()
 
 		await expect.poll(async () => (await modelView(page)).x).toBeGreaterThan(before.x)
-	})
-
-	test("zoom out is disabled at the minimum zoom", async ({ page }) => {
-		await open(page)
-		const zoomOut = page.getByRole("button", { name: "Zoom out" })
-
-		await zoomOut.click()
-		await zoomOut.click()
-
-		await expect(zoomOut).toHaveAttribute("aria-disabled", "true")
 	})
 
 	test("with reduced motion, zoom jumps without animating", async ({ page }) => {

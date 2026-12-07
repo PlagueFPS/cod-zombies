@@ -104,22 +104,39 @@ const TILE_QUALITY = 90
 const mapLayers = (): Plugin => {
 	let layers: Promise<Map<string, LayerImage>> | undefined
 	const levels = new Map<string, Promise<{ data: Buffer; info: OutputInfo }>>()
-	const getLayers = () => (layers ??= readLayers())
+
+	const getLayers = () => {
+		if (layers === undefined) {
+			const pending = readLayers()
+			layers = pending
+			// A read that fails mid-save in dev is tried again on the next request.
+			pending.catch(() => {
+				if (layers === pending) layers = undefined
+			})
+		}
+
+		return layers
+	}
 
 	const encodeTile = async (layer: TiledLayer, level: number, col: number, row: number) => {
 		// The version is a hash of the source, so a replaced source never serves old pixels.
 		const key = `${layer.tiles.version}#${layer.width}x${layer.height}#${level}`
 
-		const pixels =
-			levels.get(key) ??
-			sharp(layer.tiles.source)
+		let pixels = levels.get(key)
+
+		if (pixels === undefined) {
+			const read = sharp(layer.tiles.source)
 				.resize(levelSize(layer.width, level), levelSize(layer.height, level))
 				.raw()
 				.toBuffer({ resolveWithObject: true })
 
-		levels.set(key, pixels)
-		// A read that fails mid-save in dev is tried again on the next request.
-		pixels.catch(() => levels.delete(key))
+			pixels = read
+			levels.set(key, read)
+			read.catch(() => {
+				if (levels.get(key) === read) levels.delete(key)
+			})
+		}
+
 		const { data, info } = await pixels
 
 		return sharp(data, { raw: { width: info.width, height: info.height, channels: info.channels } })
@@ -156,35 +173,33 @@ const mapLayers = (): Plugin => {
 
 				if (match === null) return next()
 				const [, version, base = "", ...numbers] = match
-
 				const [level = 0, col = 0, row = 0] = Arr.map(numbers, Number)
 
-				getLayers()
-					.then(all => {
-						const layer = all.get(`${base}.webp`)
+				const serve = async () => {
+					const layer = (await getLayers()).get(`${base}.webp`)
 
-						// Serve exactly the tiles the build writes.
-						const exists =
-							isTiled(layer) &&
-							layer.tiles.version === version &&
-							level <= layer.tiles.maxLevel &&
-							col < tileCount(levelSize(layer.width, level)) &&
-							row < tileCount(levelSize(layer.height, level))
+					// Serve exactly the tiles the build writes.
+					const exists =
+						isTiled(layer) &&
+						layer.tiles.version === version &&
+						level <= layer.tiles.maxLevel &&
+						col < tileCount(levelSize(layer.width, level)) &&
+						row < tileCount(levelSize(layer.height, level))
 
-						if (!exists) {
-							res.statusCode = 404
-							res.end()
+					if (!exists) {
+						res.statusCode = 404
+						res.end()
 
-							return
-						}
+						return
+					}
 
-						return encodeTile(layer, level, col, row).then(bytes => {
-							res.setHeader("Content-Type", "image/webp")
-							res.setHeader("Cache-Control", TILE_CACHE_CONTROL)
-							res.end(bytes)
-						})
-					})
-					.catch(next)
+					const bytes = await encodeTile(layer, level, col, row)
+					res.setHeader("Content-Type", "image/webp")
+					res.setHeader("Cache-Control", TILE_CACHE_CONTROL)
+					res.end(bytes)
+				}
+
+				serve().catch(next)
 			})
 		},
 		async generateBundle() {

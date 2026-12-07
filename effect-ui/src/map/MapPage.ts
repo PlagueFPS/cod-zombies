@@ -1,15 +1,15 @@
 import type { MapConfigLayer } from "@/data/interactive-map"
 import type { Location, MapMarker } from "@/map-configs/markers"
 import { Array as Arr, Option, Schema } from "effect"
-import { Head, Mount, UiSchema } from "effect/ui"
+import { Head, Mount, UiSchema, View } from "effect/ui"
 import { Html } from "effect/ui/html"
 import { NavigationLinks, Popover, PopoverTrigger, Toolbar } from "effect/ui/kit"
 import layerSizes from "virtual:map-layer-sizes"
 import { markerIconSize } from "@/map-state/markers"
 import { layerHref } from "../routes"
-import { DriveMap } from "./drive-map"
-import { MapId, allLayers, layerOf, maps, type LayerRef } from "./maps"
-import { MAX_ZOOM, MIN_ZOOM, MapView, centered, scaleOf, viewStyle, type ImageSize } from "./view"
+import { DriveMap, MapEvent } from "./drive-map"
+import { MapId, allLayers, isFirstLayer, layerOf, maps, type LayerRef } from "./maps"
+import { MAX_ZOOM, MIN_ZOOM, MapView, centered, scaleOf, viewStyle } from "./view"
 
 const ICON_SIZE = 32
 
@@ -54,18 +54,13 @@ const placesOf = (layer: MapConfigLayer): ReadonlyArray<Place> => {
 	})
 }
 
-const tilesOf = (layer: MapConfigLayer) => layerSizes[layer.image]?.tiles ?? null
-
 const pageTitle = (ref: LayerRef): string => {
-	const map = maps[ref.mapId]
-	const layer = layerOf(ref)
+	const title = `${maps[ref.mapId].title} Interactive Map`
 
-	return map.config.layers[0] === layer
-		? `${map.title} Interactive Map`
-		: `${map.title} Interactive Map (${layer.title})`
+	return isFirstLayer(ref) ? title : `${title} (${layerOf(ref).title})`
 }
 
-const sizeOf = (layer: MapConfigLayer): ImageSize => {
+const sizeOf = (layer: MapConfigLayer) => {
 	const size = layerSizes[layer.image]
 
 	if (size === undefined) throw new Error(`No size was generated for ${layer.image}`)
@@ -164,7 +159,7 @@ export const MapPage = Html.component({
 		const controls = [
 			{ value: "zoom-in", label: "Zoom in", icon: "+", disabled: model.view.zoom >= MAX_ZOOM },
 			{ value: "zoom-out", label: "Zoom out", icon: "−", disabled: model.view.zoom <= MIN_ZOOM },
-			{ value: "reset", label: "Reset zoom", icon: "⟲" },
+			{ value: "reset", label: "Reset view", icon: "⟲" },
 			{ value: "pan-up", label: "Pan up", icon: "↑" },
 			{ value: "pan-left", label: "Pan left", icon: "←" },
 			{ value: "pan-right", label: "Pan right", icon: "→" },
@@ -190,7 +185,8 @@ export const MapPage = Html.component({
 									element: h.button
 										.class("map-control")
 										.attr("aria-label", label)
-										.attr("data-map-action", value),
+										.attr("data-map-action", value)
+										.attr("style", `grid-area:${value}`),
 									value,
 								})
 								.children(icon),
@@ -222,9 +218,16 @@ export const MapPage = Html.component({
 						width: size.width,
 						height: size.height,
 						image: layer.image,
-						tiles: tilesOf(layer),
+						tiles: size.tiles ?? null,
 						openPlace: model.openPlace,
-					}).pipe(Mount.map(view => MapMessage.SettledView({ view }))),
+					}).pipe(
+						Mount.map(
+							MapEvent.$match({
+								Settled: ({ view }) => MapMessage.SettledView({ view }),
+								FocusedOtherPlace: () => MapMessage.RequestedClosePlace(),
+							}),
+						),
+					),
 				)
 				.children(
 					h.div.class("map-stage").children(
@@ -252,7 +255,6 @@ export const MapPage = Html.component({
 					side: "top",
 					sideOffset: 12,
 					collisionPadding: 16,
-					keepMounted: true,
 				},
 				onEmit: {
 					RequestedOpen: ({ triggerId }) => MapMessage.RequestedOpenPlace({ key: triggerId }),
@@ -260,35 +262,33 @@ export const MapPage = Html.component({
 					Settled: () => undefined,
 				},
 				view: popover =>
-					h.div.class("contents").children(
-						popover.portal(h.div)?.children(
-							popover.positioner(h.div).children(
-								popover
-									.popup(h.div)
-									.class(
-										"relative w-80 max-w-[calc(100vw-2rem)] rounded-md bg-background p-4 text-center shadow-lg ring-2 ring-border",
-									)
-									.children(
-										popover.arrow(h.div).class("map-popup-arrow"),
-										popover
-											.title(h.h2)
-											.class("px-6 text-lg font-extrabold")
-											.children(open?.title ?? ""),
-										popover
-											.description(h.p)
-											.class("px-2 text-sm text-foreground/90")
-											.children(open?.description ?? ""),
-										popover
-											.close(h.button)
-											.class(
-												"map-popup-close absolute top-1 right-1 grid size-9 place-items-center rounded text-xl text-muted-foreground",
-											)
-											.attr("aria-label", "Close")
-											.children("×"),
-									),
-							),
+					popover.portal(h.div)?.children(
+						popover.positioner(h.div).children(
+							popover
+								.popup(h.div)
+								.class(
+									"relative w-80 max-w-[calc(100vw-2rem)] rounded-md bg-background p-4 text-center shadow-lg ring-2 ring-border",
+								)
+								.children(
+									popover.arrow(h.div).class("map-popup-arrow"),
+									popover
+										.title(h.h2)
+										.class("px-6 text-lg font-extrabold")
+										.children(open?.title ?? ""),
+									popover
+										.description(h.p)
+										.class("px-2 text-sm text-foreground/90")
+										.children(open?.description ?? ""),
+									popover
+										.close(h.button)
+										.class(
+											"map-popup-close absolute top-1 right-1 grid size-9 place-items-center rounded text-xl text-muted-foreground",
+										)
+										.attr("aria-label", "Close")
+										.children("×"),
+								),
 						),
-					),
+					) ?? View.text(""),
 			}),
 		)
 	},

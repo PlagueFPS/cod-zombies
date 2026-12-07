@@ -1,4 +1,4 @@
-import { Array as Arr, Effect, Number as Num, Option, Queue, Schema, Stream } from "effect"
+import { Array as Arr, Data, Effect, Number as Num, Option, Queue, Schema, Stream } from "effect"
 import { Mount } from "effect/ui"
 import { HtmlSubscription } from "effect/ui/html"
 import { sharpenerFor } from "./sharpen"
@@ -7,6 +7,7 @@ import {
 	MapView,
 	PAN_STEP_PX,
 	centered,
+	clampView,
 	dragBy,
 	interpolate,
 	layerTranslate,
@@ -36,11 +37,11 @@ const GLIDE_DECAY_PER_MS = 0.995
 // A release this long after the last move is a stop, not a fling.
 const FLING_WINDOW_MS = 80
 
+// A fling's speed is measured over the moves this recent, so a hold before a flick doesn't slow it.
+const FLING_SAMPLE_MS = 100
+
 // Caps a frame's step, so a frame after a stall doesn't jump.
 const MAX_FRAME_MS = 50
-
-// How far from the viewport's edges a focused marker must sit, clear of the controls.
-const REVEAL_MARGIN_PX = 96
 
 const REDUCED_MOTION = "(prefers-reduced-motion: reduce)"
 
@@ -55,29 +56,42 @@ const pan = (dx: number, dy: number) => (from: View, image: ImageSize) =>
 const zoom = (direction: 1 | -1) => (from: View, image: ImageSize) =>
 	zoomToNextWholeLevel(from, direction, CENTER, image)
 
-const reset = (_: View, image: ImageSize) => centered(image)
-
 /**
- * The view each key, or each control's `data-map-action`, moves to from where the map is or
- * is heading. The map runs them itself, so they always start from the view on screen.
+ * The view each control's `data-map-action` moves to from where the map is or is heading.
+ * The map runs them itself, so they always start from the view on screen.
  */
 const ACTIONS = new Map<string, (from: View, image: ImageSize) => View>([
-	["ArrowLeft", pan(PAN_STEP_PX, 0)],
-	["ArrowRight", pan(-PAN_STEP_PX, 0)],
-	["ArrowUp", pan(0, PAN_STEP_PX)],
-	["ArrowDown", pan(0, -PAN_STEP_PX)],
-	["+", zoom(1)],
-	["=", zoom(1)],
-	["-", zoom(-1)],
-	["0", reset],
 	["pan-left", pan(PAN_STEP_PX, 0)],
 	["pan-right", pan(-PAN_STEP_PX, 0)],
 	["pan-up", pan(0, PAN_STEP_PX)],
 	["pan-down", pan(0, -PAN_STEP_PX)],
 	["zoom-in", zoom(1)],
 	["zoom-out", zoom(-1)],
-	["reset", reset],
+	["reset", (_, image) => centered(image)],
 ])
+
+/** The action each key runs on the focused map. */
+const KEYS = new Map([
+	["ArrowLeft", "pan-left"],
+	["ArrowRight", "pan-right"],
+	["ArrowUp", "pan-up"],
+	["ArrowDown", "pan-down"],
+	["+", "zoom-in"],
+	["=", "zoom-in"],
+	["-", "zoom-out"],
+	["0", "reset"],
+])
+
+/**
+ * What the map tells the page. `FocusedOtherPlace` is keyboard focus moving to a marker other
+ * than the one whose popup is open.
+ */
+export type MapEvent = Data.TaggedEnum<{
+	Settled: { readonly view: View }
+	FocusedOtherPlace: {}
+}>
+
+export const MapEvent = Data.taggedEnum<MapEvent>()
 
 interface Sample {
 	readonly x: number
@@ -101,7 +115,7 @@ export const DriveMap = Mount.makeStream(
 		},
 	},
 	(node: HTMLElement, initial, changes) =>
-		Stream.callback<View>(
+		Stream.callback<MapEvent>(
 			Effect.fnUntraced(function* (queue) {
 				const media = yield* HtmlSubscription.MediaQueries
 				const frames = yield* HtmlSubscription.AnimationFrames
@@ -122,10 +136,12 @@ export const DriveMap = Mount.makeStream(
 				let cancelFrames: (() => void) | null = null
 				// True while `focusPressedButton` focuses a pressed marker, which is already in view.
 				let pointerFocus = false
+				// The marker whose popup is open.
+				let openPlace = initial.openPlace
 				let markersScale = Number.NaN
 				let viewport = { width: node.clientWidth, height: node.clientHeight }
 				const pointers = new Map<number, { x: number; y: number }>()
-				const sharpen = sharpenerFor(stage, initial)
+				const sharpen = yield* sharpenerFor(stage, initial)
 				// One item per write. Debounced, it marks the map at rest.
 				const moves = yield* Queue.sliding<void>(1)
 
@@ -164,7 +180,7 @@ export const DriveMap = Mount.makeStream(
 				const settle = () => {
 					if (sameView(view, reported)) return
 					reported = view
-					Queue.offerUnsafe(queue, view)
+					Queue.offerUnsafe(queue, MapEvent.Settled({ view }))
 				}
 
 				const rest = () => {
@@ -291,6 +307,9 @@ export const DriveMap = Mount.makeStream(
 					const previous = pointers.get(event.pointerId)
 
 					if (previous === undefined) return
+
+					// A mouse released where the map can't see it, such as outside the window.
+					if (event.pointerType === "mouse" && event.buttons === 0) return onPointerUp(event)
 					const current = { x: event.clientX, y: event.clientY }
 
 					if (pointers.size === 1) {
@@ -308,12 +327,14 @@ export const DriveMap = Mount.makeStream(
 							write(dragBy(view, { dx, dy }, image))
 						}
 
-						samples = [...samples.slice(-5), { ...current, t: event.timeStamp }]
+						samples = [
+							...Arr.filter(samples, sample => event.timeStamp - sample.t <= FLING_SAMPLE_MS),
+							{ ...current, t: event.timeStamp },
+						]
 					} else if (pointers.size === 2) {
-						const other = Arr.findFirst(pointers, ([id]) => id !== event.pointerId).pipe(
-							Option.map(([, point]) => point),
-							Option.getOrUndefined,
-						)
+						const other = Option.getOrUndefined(
+							Arr.findFirst(pointers, ([id]) => id !== event.pointerId),
+						)?.[1]
 
 						if (other === undefined) return
 
@@ -389,34 +410,47 @@ export const DriveMap = Mount.makeStream(
 
 				const onKeyDown = (event: KeyboardEvent) => {
 					if (event.target !== node || event.ctrlKey || event.metaKey || event.altKey) return
-					const action = ACTIONS.get(event.key)
+					const action = ACTIONS.get(KEYS.get(event.key) ?? "")
 
 					if (action === undefined) return
 					event.preventDefault()
 					animateTo(action(goal ?? view, image))
 				}
 
+				// The marker's offset is measured on the view on screen. A zoom still running keeps
+				// its target zoom.
 				const centerOn = (element: Element) => {
 					const rect = element.getBoundingClientRect()
 					const { dx, dy } = offsetOf(rect.left + rect.width / 2, rect.top + rect.height / 2)
-					animateTo(dragBy(goal ?? view, { dx: -dx, dy: -dy }, image))
+					const target = dragBy(view, { dx: -dx, dy: -dy }, image)
+
+					animateTo(clampView({ ...target, zoom: (goal ?? view).zoom }, image))
 				}
 
-				// Keeps a marker reached with Tab clear of the edges and the controls over them.
+				// Keeps a marker reached with the keyboard in view and on top of whatever covers the
+				// map, such as the controls or the popup. Moving to another marker closes the popup.
 				const revealFocused = (event: FocusEvent) => {
 					if (pointerFocus || !(event.target instanceof Element) || event.target === node) return
+
+					if (openPlace !== null && event.target.id !== openPlace)
+						Queue.offerUnsafe(queue, MapEvent.FocusedOtherPlace())
 					const box = node.getBoundingClientRect()
 					const rect = event.target.getBoundingClientRect()
-					const x = rect.left + rect.width / 2
-					const y = rect.top + rect.height / 2
 
-					const inside =
-						x > box.left + REVEAL_MARGIN_PX &&
-						x < box.right - REVEAL_MARGIN_PX &&
-						y > box.top + REVEAL_MARGIN_PX &&
-						y < box.bottom - REVEAL_MARGIN_PX
+					const top = node.ownerDocument.elementFromPoint(
+						rect.left + rect.width / 2,
+						rect.top + rect.height / 2,
+					)
 
-					if (!inside) centerOn(event.target)
+					const shown =
+						rect.left >= box.left &&
+						rect.right <= box.right &&
+						rect.top >= box.top &&
+						rect.bottom <= box.bottom &&
+						top !== null &&
+						event.target.contains(top)
+
+					if (!shown) centerOn(event.target)
 				}
 
 				// The zoom and pan controls sit beside the map, outside this node.
@@ -448,8 +482,9 @@ export const DriveMap = Mount.makeStream(
 				node.addEventListener("mousedown", focusPressedButton, { signal })
 				node.addEventListener("pointerdown", onPointerDown, { signal })
 				node.addEventListener("pointermove", onPointerMove, { signal })
-				node.addEventListener("pointerup", onPointerUp, { signal })
-				node.addEventListener("pointercancel", onPointerUp, { signal })
+				// A release can land outside the map, such as on a control.
+				node.ownerDocument.addEventListener("pointerup", onPointerUp, { signal })
+				node.ownerDocument.addEventListener("pointercancel", onPointerUp, { signal })
 				node.addEventListener("click", swallowClickAfterDrag, { capture: true, signal })
 				node.addEventListener("wheel", onWheel, { passive: false, signal })
 				node.addEventListener("dblclick", onDoubleClick, { signal })
@@ -472,8 +507,6 @@ export const DriveMap = Mount.makeStream(
 				)
 
 				// The page passes back the views this map settles, so only an opened popup is news.
-				let openPlace = initial.openPlace
-
 				yield* Stream.runForEach(changes, args =>
 					Effect.sync(() => {
 						if (args.openPlace === openPlace) return

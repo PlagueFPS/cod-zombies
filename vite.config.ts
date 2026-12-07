@@ -104,7 +104,10 @@ export default defineConfig(({ command }) => ({
 				"warn",
 				{ additionalTestBlockFunctions: ["it.prop", "it.effect.prop"] },
 			],
-			"vitest/expect-expect": ["warn", { assertFunctionNames: ["expect", "expect*", "assert*"] }],
+			"vitest/expect-expect": [
+				"warn",
+				{ assertFunctionNames: ["expect", "expect*", "assert*", "*.expect"] },
+			],
 			"react/self-closing-comp": ["warn", { component: true, html: true }],
 			"react/jsx-key": "warn",
 			"react/exhaustive-deps": "warn",
@@ -193,6 +196,8 @@ export default defineConfig(({ command }) => ({
 				rules: {
 					// `page.evaluate` callbacks run in the browser page, where `effect` isn't loaded.
 					"effecttsgo/prefer-effect-array": "off",
+					"effecttsgo/global-timers": "off",
+					"effecttsgo/new-promise": "off",
 				},
 			},
 			{
@@ -277,6 +282,9 @@ export default defineConfig(({ command }) => ({
 		isolate: false,
 		include: ["tests/**/*.{test,spec}.{js,mjs,cjs,ts,mts,cts,jsx,tsx}"],
 		setupFiles: ["./vitest.setup.ts"],
+		// effect-ui's Vite plugin writes this module from the layer images. Tests get every layer
+		// at one size.
+		alias: { "virtual:map-layer-sizes": "/tests/effect-ui/map-layer-sizes.ts" },
 	},
 	server: {
 		port: 3000,
