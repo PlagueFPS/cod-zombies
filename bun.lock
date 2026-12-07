@@ -16,7 +16,7 @@
         "@vitejs/plugin-react": "6.1.1",
         "class-variance-authority": "0.7.1",
         "cn": "0.4.0",
-        "effect": "4.2.0",
+        "effect": "4.2.1",
         "embla-carousel-react": "8.6.0",
         "leaflet": "1.9.4",
         "lucide-react": "1.49.0",
@@ -31,9 +31,9 @@
         "@babel/core": "8.0.6",
         "@cloudflare/vite-plugin": "1.62.3",
         "@effect/language-service": "0.87.3",
-        "@effect/platform-bun": "4.2.0",
+        "@effect/platform-bun": "4.2.1",
         "@effect/tsgo": "0.70.0",
-        "@effect/vitest": "4.2.0",
+        "@effect/vitest": "4.2.1",
         "@fontsource-variable/geist": "5.3.0",
         "@fontsource-variable/geist-mono": "5.3.0",
         "@playwright/test": "1.63.0",
@@ -142,9 +142,9 @@
 
     "@effect/language-service": ["@effect/language-service@0.87.3", "", { "bin": { "effect-language-service": "cli.js" } }, "sha512-g1OmRBZF5chbW9QMNoirPo5Bb4zzU2HfP88tR7/VSZEUxHJ1/qVb8AQ0kUh2ggctLH1I715yCwP4gkw56PTjpQ=="],
 
-    "@effect/platform-bun": ["@effect/platform-bun@4.2.0", "", { "dependencies": { "@effect/platform-node-shared": "4.2.0" }, "peerDependencies": { "effect": "^4.2.0" } }, "sha512-cfkZD1TAMFbLqujyMjTrMKiawBS3I6Yaf8piaGXdZvGSyMXYjnGoQaqxi0RB8BG53MWnGnEgprWgQUm/8Rzd9w=="],
+    "@effect/platform-bun": ["@effect/platform-bun@4.2.1", "", { "dependencies": { "@effect/platform-node-shared": "4.2.1" }, "peerDependencies": { "effect": "^4.2.1" } }, "sha512-Qlb5gRX487De7gpTTcBkpBhkLqbX2LLF9PXkXDXu1Ayz6FQ7pmWc6396aa/6tGbf1rcOl5ETlprzsGQXMOflMw=="],
 
-    "@effect/platform-node-shared": ["@effect/platform-node-shared@4.2.0", "", { "dependencies": { "@types/ws": "^8.18.2", "ws": "^8.23.1" }, "peerDependencies": { "effect": "^4.2.0" } }, "sha512-jDUwIMXXv+K0cGVg/3P/rFeDNbmPZw1gMwLBXIl8YWo4tExNtE2BI6fSpiFG2ivF8vQ80ee9IZZ0D2YMoTXIEg=="],
+    "@effect/platform-node-shared": ["@effect/platform-node-shared@4.2.1", "", { "dependencies": { "@types/ws": "^8.18.2", "ws": "^8.23.1" }, "peerDependencies": { "effect": "^4.2.1" } }, "sha512-c2dtjIuXQZ9O5NfizsFnV5ecIDGx/AekcS8dMXT1WVAf+hreBypVyYnpWYjkKqCxaJUqBfFkByJWsm8yruzsMQ=="],
 
     "@effect/tsgo": ["@effect/tsgo@0.70.0", "", { "optionalDependencies": { "@effect/tsgo-darwin-arm64": "0.70.0", "@effect/tsgo-darwin-x64": "0.70.0", "@effect/tsgo-linux-arm": "0.70.0", "@effect/tsgo-linux-arm64": "0.70.0", "@effect/tsgo-linux-x64": "0.70.0", "@effect/tsgo-win32-arm64": "0.70.0", "@effect/tsgo-win32-x64": "0.70.0" }, "bin": { "effect-tsgo": "dist/effect-tsgo.cjs" } }, "sha512-kZwLZaAT4of8wu1sTRnk2IZpbjHGQSBKGvfw+nYw2iuvJlkIS0BNYcwA0ohoLPRffUKUP6PY7iBW5Ag4DUxh+Q=="],
 
@@ -162,7 +162,7 @@
 
     "@effect/tsgo-win32-x64": ["@effect/tsgo-win32-x64@0.70.0", "", { "os": "win32", "cpu": "x64" }, "sha512-ijk45EZNKAsDIzGYeZAEH1jOTy6WamP5mSJj4zujOY3qUYJLHrKQTZ9MOBUvekGZextSd9s8Gpwbi5FExNwiFA=="],
 
-    "@effect/vitest": ["@effect/vitest@4.2.0", "", { "peerDependencies": { "effect": "^4.2.0", "vitest": ">=5.0.0 <6.0.0" } }, "sha512-Aifs7PrGY+6tSYrUjHsnWsdA/DY3RmPiwom0kIbF4U7pf3KwVPe5OllrBhUTQabdFiS4+trc76rPbPEwQBWIfA=="],
+    "@effect/vitest": ["@effect/vitest@4.2.1", "", { "peerDependencies": { "effect": "^4.2.1", "vitest": ">=5.0.0 <6.0.0" } }, "sha512-7F/u/v1xbegPssiyTjGUzpFe2U0V/+jJ4I0KgPPjdc4HNHb35fDPJBWd57Ok8GdT2EDF9n8DIa6EHMcFCCFQfg=="],
 
     "@emnapi/core": ["@emnapi/core@1.11.2", "", { "dependencies": { "@emnapi/wasi-threads": "1.2.2", "tslib": "^2.4.0" } }, "sha512-TC8MkTuZUtcTSiFeuC0ksCh9QIJ5+F21MvZ4Wn4ORfYaFJ/0dsiudv5tVkejgwZlwQ39jL9WWDe2lz8x0WglOA=="],
 
@@ -1220,7 +1220,7 @@
 
     "dot-prop": ["dot-prop@10.1.0", "", { "dependencies": { "type-fest": "^5.0.0" } }, "sha512-MVUtAugQMOff5RnBy2d9N31iG0lNwg1qAoAOn7pOK5wf94WIaE3My2p3uwTQuvS2AcqchkcR3bHByjaM0mmi7Q=="],
 
-    "effect": ["effect@4.2.0", "", {}, "sha512-F5lnrhVrAME4UWzeguo4Wi7PEKzWB9hLWa23FU1ZN5j3mY0EgJkLw0Oi+7Xu06IS+ek6Lyhop1lT3mN0+f6yvQ=="],
+    "effect": ["effect@4.2.1", "", {}, "sha512-8iAVVp7ERkoZ/UnvdLryTMv84qJZTdcBHDJgKuPWsfZNrIvcE+otuWtFeEXvobvCmJqoJ++V18Va7ZjNbF2+xw=="],
 
     "electron-to-chromium": ["electron-to-chromium@1.5.356", "", {}, "sha512-9NgFd7m5t5MCJ5rUSjJITUXAH9mEGlrlofnMf4YEr+pz6JlP7cWmTAH+JFmbPnaSW8koVTkuW7pacORWAnA5Yw=="],
 
