@@ -332,7 +332,7 @@ const ZOMBIES = uniqueMap([
 		elementalWeakness: [],
 		attacks: ["melee-swing", "rally-cry"],
 		spawnBehavior:
-			"Romero spawns in via a lightning strike in the spawn area at the very start of the game, holding a stage light as his main weapon of choice and begin to follow the closest player to him from that point on.",
+			"Romero spawns via a lightning strike in the spawn area at the very start of the game.",
 		combatStrategy: "content/zombies/george-a-romero",
 	}),
 	makeZombie("jungle-monkey", {
@@ -350,7 +350,7 @@ const ZOMBIES = uniqueMap([
 		elementalWeakness: [],
 		attacks: ["melee-swing", "power-up-steal"],
 		spawnBehavior:
-			"These monkeys spawn perched on top of the sides of the stairs leading up to the Pack-a-Punch machine, and if one is killed, another will replace it. They are constant throughout the entire match and will always go after Power-Up drops.",
+			"These monkeys spawn perched on top of the sides of the stairs leading up to the Pack-a-Punch machine, and if one is killed, another will replace it. They are present throughout the entire match.",
 		combatStrategy: "content/zombies/jungle-monkey",
 	}),
 	makeZombie("shrieker-zombie", {
@@ -368,7 +368,7 @@ const ZOMBIES = uniqueMap([
 		elementalWeakness: [],
 		attacks: ["sonic-screech"],
 		spawnBehavior:
-			"These zombies spawn throughout the normal rounds by blasting out of the ground with a Sonic Screech, making it likely you will hear them before you see them spawn. These zombies also do not count towards the normal round, so you can flip the round without killing them.",
+			"These zombies spawn throughout the normal rounds by blasting out of the ground with a Sonic Screech, making it likely you will hear them before you see them spawn. They do not count towards the normal round.",
 		combatStrategy: "content/zombies/shrieker-zombie",
 	}),
 	makeZombie("napalm-zombie", {
@@ -407,7 +407,7 @@ const ZOMBIES = uniqueMap([
 		},
 		attacks: ["grab", "knockback-explosion"],
 		spawnBehavior:
-			"The Astronaut spawns in shortly after you have teleported to the Moon from Earth, and will always spawn in the Receiving Bay and make their way to the player. After every death, it will return with a different name above its head.",
+			"The Astronaut spawns in shortly after you have teleported to the Moon from Earth, and will always spawn in the Receiving Bay. After every death, it will return with a different name above its head.",
 		combatStrategy: "content/zombies/astronaut-zombie",
 	}),
 	makeZombie("denizen", {
@@ -490,7 +490,7 @@ const ZOMBIES = uniqueMap([
 		elementalWeakness: [],
 		attacks: ["melee-swing"],
 		spawnBehavior:
-			"In Mob of the Dead, Brutus first spawns after rounds 5 and 7 with normal zombies, and then randomly after that. He will appear again if players use the Mystery Box too much, spawning in and destroying the Mystery Box, then running after players; As well as if players are on the Golden Gate Bridge. In Blood of the Dead, Brutus first appears after entering the Prison for the first time via the Catwalk, randomly after that, and finally as the final boss in the Main Quest.",
+			"In Mob of the Dead, Brutus first spawns after rounds 5 and 7 with normal zombies, and then randomly after that. He will appear again if players use the Mystery Box too much, and if players are on the Golden Gate Bridge. In Blood of the Dead, Brutus first appears after entering the Prison for the first time via the Catwalk, randomly after that, and finally as the final boss in the Main Quest.",
 		combatStrategy: "content/zombies/brutus",
 	}),
 	makeZombie("ghost", {
@@ -569,7 +569,7 @@ const ZOMBIES = uniqueMap([
 			},
 		],
 		spawnBehavior:
-			"On Outbreak, Hosts spawn on their own rounds and always sprint. Their health does not rise as the rounds go up. An-G warns that contamination has been detected. The last kill of the round drops a Full Reload and cures every infected player. On Infection, wave 8 is a Host round, then wave 14, then every 10 waves. Every fifth spawn in the round is a regular zombie. The round ends with an ammo pickup. A co-op player whose burger infection expires also spawns a Host with four times the health. On Descent, a floating Host blocks the flooded airlock during Reunion. Hosts can also fill the round-13 Oz squad, which is 1, 2, or 3 times the player count and rolls dogs or Hosts. The gas trap in that fight infects you, and a down from Mutated Oz infects you instead of a normal last stand. The arena decontamination station is free during the fight and costs 250 elsewhere.",
+			"On Outbreak, Hosts spawn on their own rounds, and An-G warns that contamination has been detected. On Infection, wave 8 is a Host round, then wave 14, then every 10 waves. Every fifth spawn in the round is a regular zombie. A co-op player whose burger infection expires also spawns a Host with four times the health. On Descent, a floating Host blocks the flooded airlock during Reunion. Hosts can also fill the round-13 Oz squad, which is 1, 2, or 3 times the player count and rolls dogs or Hosts.",
 		combatStrategy: "content/zombies/host",
 	}),
 	makeZombie("emz", {
@@ -578,7 +578,7 @@ const ZOMBIES = uniqueMap([
 		releaseDate: "2015-01-27",
 		image: "/zombies/emz.webp",
 		description:
-			"Electro Magnetic Zombies (EMZs) are exo-suited zombies crackling with blue electricity. Hitting a player or getting boosted away from triggers an EMP that disables their Exoskeleton for five seconds. On Descent, an attack within 180 units of the Galleria capacitor charges it and consumes the EMZ.",
+			"Electro Magnetic Zombies (EMZs) are exo-suited zombies crackling with blue electricity. Hitting a player or getting boosted away from triggers an EMP that disables their Exoskeleton for five seconds.",
 		games: ["advanced-warfare"],
 		maps: ["outbreak-aw", "infection", "carrier", "descent"],
 		type: "Special",
@@ -587,7 +587,7 @@ const ZOMBIES = uniqueMap([
 		elementalWeakness: [],
 		attacks: ["melee-swing", "emp-pulse", "emz-discharge"],
 		spawnBehavior:
-			"EMZs begin spawning during regular rounds after Round 4. They are distinguished by the blue electricity around their body and their distinct spawn stinger. On Descent, the Galleria capacitor step needs 15 of their attacks within 180 units, and each attack consumes that EMZ.",
+			"EMZs begin spawning during regular rounds after Round 4. They are distinguished by the blue electricity around their body and their distinct spawn stinger.",
 		combatStrategy: "content/zombies/emz",
 	}),
 	makeZombie("charger", {
@@ -623,7 +623,7 @@ const ZOMBIES = uniqueMap([
 		elementalWeakness: [],
 		attacks: ["bite", "lunge", "blink"],
 		spawnBehavior:
-			"Security Dogs spawn in dedicated special rounds announced by An-G, emerging from kennels to hunt players. Killing the last dog of the round drops a Full Reload power-up. Some dogs spawn as EMZ or Exploder variants. On Carrier, the first special round is dogs. A round spawns 6 dogs per player, or 8 per player once the special-round counter is past 3. Health starts at 400 and climbs through 900 and 1300 to 1600 as that counter rises. On Descent, during the round-13 Oz trap cycle, the squad after the turrets is 1, 2, or 3 times the player count, and the mutator is random between dogs and Hosts.",
+			"Security Dogs spawn in dedicated special rounds announced by An-G, emerging from kennels. Some dogs spawn as EMZ or Exploder variants. On Carrier, the first special round is dogs. A round spawns 6 dogs per player, or 8 per player once the special-round counter is past 3. On Descent, during the round-13 Oz trap cycle, the squad after the turrets is 1, 2, or 3 times the player count, and the mutator is random between dogs and Hosts.",
 		combatStrategy: "content/zombies/security-dogs",
 	}),
 	makeZombie("exploder", {
@@ -715,12 +715,12 @@ const ZOMBIES = uniqueMap([
 			{
 				attack: "melee-swing",
 				description:
-					"Swings a parking meter, stop sign, or axle, or bashes with the riot shield, for 90 damage inside about 120 units.",
+					"Swings a parking meter, stop sign, or axle, or bashes with the riot shield, for 90 damage when you are a few steps away or closer.",
 			},
 			{
 				attack: "lunge",
 				description:
-					"Lunges from up to about 250 units. It has to move about 100 units from that spot before it can lunge again.",
+					"Lunges from several steps away. It has to move a couple of steps from that spot before it can lunge again.",
 			},
 			{
 				attack: "spin-attack",
@@ -731,11 +731,11 @@ const ZOMBIES = uniqueMap([
 			{
 				attack: "homing-rockets",
 				description:
-					"Fires homing rockets once you are outside melee reach. A rocket EMPs Exos within about 150 units when it detonates.",
+					"Fires homing rockets once you are outside melee reach. A rocket EMPs Exos a few steps around it when it detonates.",
 			},
 		],
 		spawnBehavior:
-			"Wave 10 is a Goliath round. Later Goliath rounds are wave 19 and then every 10 waves. The round spawns about 75% of the usual number of enemies. The first is the Goliath, and the rest are regular zombies. Killing it on that round drops a nuke or an ammo pickup, alternating.",
+			"Wave 10 is a Goliath round. Later Goliath rounds are wave 19 and then every 10 waves. The round spawns about 75% of the usual number of enemies. The first is the Goliath, and the rest are regular zombies.",
 		combatStrategy: "content/zombies/goliath",
 	}),
 	makeZombie("blinker", {
@@ -780,7 +780,7 @@ const ZOMBIES = uniqueMap([
 		releaseDate: "2015-09-03",
 		image: "/zombies/mutated-oz.webp",
 		description:
-			"Oz's round-20 form. He ignores damage until a decontamination station stuns him, then closes in with melee, leaps, and EMP rockets.",
+			"Oz's round-20 form, a hulking mutation of the janitor that closes in with melee swings, leaps, and EMP rockets.",
 		games: ["advanced-warfare"],
 		maps: ["descent"],
 		type: "Elite",
@@ -796,12 +796,11 @@ const ZOMBIES = uniqueMap([
 			{
 				attack: "emp-stomp",
 				range: "Long",
-				description: "A stomp that EMPs Exo suits within 1000 units.",
+				description: "A stomp that EMPs Exo suits across most of the arena.",
 			},
 			"infection",
 		],
-		spawnBehavior:
-			"Mutated Oz is the wave-20 elite, including wave 20 of Double Feature. He takes no damage unless the arena decontamination station has stunned him.",
+		spawnBehavior: "Mutated Oz is the wave-20 elite, including wave 20 of Double Feature.",
 		combatStrategy: "content/zombies/mutated-oz",
 	}),
 	makeZombie("keepers", {
@@ -901,7 +900,7 @@ const ZOMBIES = uniqueMap([
 		elementalWeakness: [],
 		attacks: ["melee-swing"],
 		spawnBehavior:
-			"In Der Eisendrache, Skeletons spawn as the dominant enemy in the My Brother's Keeper main quest boss fight. In Ancient Evil, these skeletons are known as Spartoi and spawn once you activate the Sentinel Artifact. These Spartoi will not be killed if the final blow is not a headshot; they will instead crumble to the ground and reconstruct up to two times before actually dying. On The Beast from Beyond, Skeletons replace normal zombies during the Mephistopheles boss fight.",
+			"In Der Eisendrache, Skeletons spawn as the dominant enemy in the My Brother's Keeper main quest boss fight. In Ancient Evil, these skeletons are known as Spartoi and spawn once you activate the Sentinel Artifact. On The Beast from Beyond, Skeletons replace normal zombies during the Mephistopheles boss fight.",
 		combatStrategy: "content/zombies/skeleton",
 	}),
 	makeZombie("the-corrupted-keeper", {
@@ -1057,8 +1056,7 @@ const ZOMBIES = uniqueMap([
 		weakPoints: ["red-glowing-spots"],
 		elementalWeakness: [],
 		attacks: ["dragon-fire"],
-		spawnBehavior:
-			"The Dragon spawns in the moment you enter the map and can be seen flying around and periodically landing on certain areas to breathe fire.",
+		spawnBehavior: "The Dragon spawns the moment you enter the map and stays for the whole match.",
 		combatStrategy: "content/zombies/dragon",
 	}),
 	makeZombie("nikolai-mech", {
@@ -1184,7 +1182,7 @@ const ZOMBIES = uniqueMap([
 		elementalWeakness: [],
 		attacks: ["buzzsaw"],
 		spawnBehavior:
-			"On Rave in the Redwoods, the Slasher spawns near players when entering Rave Mode from round 10 onward. A killable Slasher also spawns during the Locksmith main quest photo rituals after inspecting the completed picture. On The Beast from Beyond, he appears from round 22 and then about every 5 or 6 rounds, and each kill drops a power-up.",
+			"On Rave in the Redwoods, the Slasher spawns near players when entering Rave Mode from round 10 onward. A killable Slasher also spawns during the Locksmith main quest photo rituals after inspecting the completed picture. On The Beast from Beyond, he appears from round 22 and then about every 5 or 6 rounds.",
 		combatStrategy: "content/zombies/slasher",
 	}),
 	makeZombie("skating-diva", {
@@ -1202,7 +1200,7 @@ const ZOMBIES = uniqueMap([
 		elementalWeakness: [],
 		attacks: ["explosion"],
 		spawnBehavior:
-			"Skating Divas spawn in sets of two as their own special round about every 5 rounds, and killing the last one drops a Max Ammo. On later rounds they also mix in with normal zombies.",
+			"Skating Divas spawn in sets of two as their own special round about every 5 rounds. On later rounds they also mix in with normal zombies.",
 		combatStrategy: "content/zombies/skating-diva",
 	}),
 	makeZombie("ninja-zombie", {
@@ -1220,7 +1218,7 @@ const ZOMBIES = uniqueMap([
 		elementalWeakness: [],
 		attacks: ["powerful-melee", "smoke-teleport"],
 		spawnBehavior:
-			"Ninja Zombies start mixing in with normal zombies around round 21 on Shaolin Shuffle and on The Beast from Beyond, usually from normal zombie spawns. On Shaolin Shuffle they also spawn during the Pest Control main quest at the rat-cage circle, the rooftop cipher, and the Rat King fight. If they are damaged without being killed, or if the player sprints away, they disappear and reappear nearby.",
+			"Ninja Zombies start mixing in with normal zombies around round 21 on Shaolin Shuffle and on The Beast from Beyond, usually from normal zombie spawns. On Shaolin Shuffle they also spawn during the Pest Control main quest at the rat-cage circle, the rooftop cipher, and the Rat King fight.",
 		combatStrategy: "content/zombies/ninja-zombie",
 	}),
 	makeZombie("rat-king", {
@@ -1246,7 +1244,7 @@ const ZOMBIES = uniqueMap([
 			"ninja-summon",
 		],
 		spawnBehavior:
-			"The Rat King only spawns during the Pest Control main quest. Three symbol encounters end when he drops an eye, a brain, or a heart, and the quest finishes with a fight in the sewers.",
+			"The Rat King only spawns during the Pest Control main quest. He appears at three symbol encounters, then a final time in the sewers.",
 		combatStrategy: "content/zombies/rat-king",
 	}),
 	makeZombie("crog", {
@@ -1264,7 +1262,7 @@ const ZOMBIES = uniqueMap([
 		elementalWeakness: [],
 		attacks: ["stunning-lunge", "acid-puddle"],
 		spawnBehavior:
-			"Crogs hatch when Crog-Zilla launches eggs onto the shore during their special rounds, and again from eggs during the Soul-Less boss fight. Shooting an egg before it lands destroys that Crog. Destroying every egg in a wave skips the Max Ammo that wave normally drops.",
+			"Crogs hatch when Crog-Zilla launches eggs onto the shore during their special rounds, and again from eggs during the Soul-Less boss fight.",
 		combatStrategy: "content/zombies/crog",
 	}),
 	makeZombie("crog-brute", {
@@ -1310,7 +1308,7 @@ const ZOMBIES = uniqueMap([
 			"crog-summon",
 		],
 		spawnBehavior:
-			"Crog-Zilla is in the bay for the whole match and weapons cannot damage it. It only fights during the Soul-Less main quest, after the bomb is teleported to the beach. Outside that fight it launches eggs that hatch into Crogs, and it also sends Crog Brutes after the players.",
+			"Crog-Zilla is in the bay for the whole match. It only fights during the Soul-Less main quest, after the bomb is teleported to the beach. Outside that fight it launches eggs that hatch into Crogs, and it also sends Crog Brutes after the players.",
 		combatStrategy: "content/zombies/crog-zilla",
 	}),
 	makeZombie("scout", {
@@ -1334,7 +1332,7 @@ const ZOMBIES = uniqueMap([
 			},
 		],
 		spawnBehavior:
-			"Scouts are the only enemies until N31L's head is installed, and they stop spawning as the round enemy on the next round after that. At least three spawn each time a Pack-a-Punch bridge piece is picked up. After round 10 they can appear as a special round, and the last one drops a Max Ammo. They also spawn during The End? boss fight.",
+			"Scouts are the only enemies until N31L's head is installed, and they stop spawning as the round enemy on the next round after that. At least three spawn each time a Pack-a-Punch bridge piece is picked up. After round 10 they can appear as a special round. They also spawn during The End? boss fight.",
 		combatStrategy: "content/zombies/scout",
 	}),
 	makeZombie("phantom", {
@@ -1352,7 +1350,7 @@ const ZOMBIES = uniqueMap([
 		elementalWeakness: [],
 		attacks: ["smoke-teleport", "phantom-strike"],
 		spawnBehavior:
-			"The first Phantom spawns the first time you leave the Pack-a-Punch projector room, or on round 10 if you have not taken that trip. Killing it drops a power-up, and the first kill also drops a floppy disk for The End?. More Phantoms spawn through the match and during the boss fight.",
+			"The first Phantom spawns the first time you leave the Pack-a-Punch projector room, or on round 10 if you have not taken that trip. More Phantoms spawn through the match and during the boss fight.",
 		combatStrategy: "content/zombies/phantom",
 	}),
 	makeZombie("rhino", {
@@ -1388,7 +1386,7 @@ const ZOMBIES = uniqueMap([
 		elementalWeakness: [],
 		attacks: ["charge", "blue-flame"],
 		spawnBehavior:
-			"Two Mammoths spawn at the end of The End?, after the countdown terminal is used and the laser opens their crate. Killing both plays the ending cutscene.",
+			"Two Mammoths spawn at the end of The End?, after the countdown terminal is used and the laser opens their crate.",
 		combatStrategy: "content/zombies/mammoth",
 	}),
 	makeZombie("pest", {
@@ -1397,7 +1395,7 @@ const ZOMBIES = uniqueMap([
 		releaseDate: "2017-11-03",
 		image: "/zombies/pest.webp",
 		description:
-			"Pests are a special enemy on The Final Reich, The Darkest Shore, and The Shadowed Throne. A burning Pest crawls out of each well opening when the Pilot Light is fired.",
+			"Pests are a special enemy on The Final Reich, The Darkest Shore, and The Shadowed Throne. They are small, fast mutants that lunge and bite.",
 		games: ["wwii"],
 		maps: ["the-final-reich", "the-darkest-shore", "the-shadowed-throne"],
 		type: "Special",
@@ -1406,7 +1404,7 @@ const ZOMBIES = uniqueMap([
 		elementalWeakness: [],
 		attacks: ["bite", "lunge"],
 		spawnBehavior:
-			"One burning Pest crawls out of each well opening when the Pilot Light fires, after the gas valves are open. On The Darkest Shore, a charged Pest spine starts the spine ritual, and the Ancient Room lockdown spawns an anointed Pest plus extra Pests. On The Shadowed Throne, the refuge door needs 9 Pest kills near the relic slots.",
+			"One burning Pest crawls out of each well opening when the Pilot Light fires, after the gas valves are open. On The Darkest Shore, the Ancient Room lockdown spawns an anointed Pest plus extra Pests. On The Shadowed Throne, they come in a special round every 5 rounds, like Hellhounds.",
 		combatStrategy: "content/zombies/pest",
 	}),
 	makeZombie("bomber", {
@@ -1415,7 +1413,7 @@ const ZOMBIES = uniqueMap([
 		releaseDate: "2017-11-03",
 		image: "/zombies/bomber.webp",
 		description:
-			"Bombers are a special enemy on The Final Reich, The Darkest Shore, The Tortured Path, and The Frozen Dawn. They carry a bomb, and shooting that bomb makes it explode.",
+			"Bombers are a special enemy on The Final Reich, The Darkest Shore, The Tortured Path, and The Frozen Dawn. Each one carries a live bomb.",
 		games: ["wwii"],
 		maps: ["the-final-reich", "the-darkest-shore", "the-tortured-path", "the-frozen-dawn"],
 		type: "Special",
@@ -1424,7 +1422,7 @@ const ZOMBIES = uniqueMap([
 		elementalWeakness: [],
 		attacks: ["carried-bomb"],
 		spawnBehavior:
-			"Four Bombers wait in the Salt Mine tunnels down to the Emperor's Chamber. On The Darkest Shore, Bombers stand on the minecart tracks on the first trip each round. On The Tortured Path, Bombers spawn during Into the Storm. On The Frozen Dawn, one has to explode on the leaning metal door in the Crash Site to free the radio and speaker.",
+			"Four Bombers wait in the Salt Mine tunnels down to the Emperor's Chamber. On The Darkest Shore, Bombers stand on the minecart tracks on the first trip each round. On The Tortured Path, Bombers spawn during Into the Storm. On The Frozen Dawn, they come in a special round every 5 rounds, like Hellhounds.",
 		combatStrategy: "content/zombies/bomber",
 	}),
 	makeZombie("wustling", {
@@ -1433,7 +1431,7 @@ const ZOMBIES = uniqueMap([
 		releaseDate: "2017-11-03",
 		image: "/zombies/wustling.webp",
 		description:
-			"Wüstlings are an elite enemy on The Final Reich, The Darkest Shore, The Shadowed Throne, The Tortured Path, and The Frozen Dawn. One may wake from a storage tube, and they charge, including into a metal door.",
+			"Wüstlings are an elite enemy on The Final Reich, The Darkest Shore, The Shadowed Throne, The Tortured Path, and The Frozen Dawn. They are hulking brutes with a club for an arm that charge straight at players.",
 		games: ["wwii"],
 		maps: [
 			"the-final-reich",
@@ -1452,7 +1450,7 @@ const ZOMBIES = uniqueMap([
 			"ground-slam",
 		],
 		spawnBehavior:
-			"A Wüstling may wake from a storage tube during the Laboratory escort. On The Darkest Shore, a charged Wüstling spine starts the perk ritual, and the Ancient Room lockdown spawns an anointed Wüstling plus extra Wüstlings. On The Shadowed Throne, one breaks out of the Smuggler's door when the bat is paid for with a gun that is not Pack-a-Punched. On The Tortured Path, two have to be alive at once so one charge knocks the arm club off the other. On The Frozen Dawn, one rises from the Blood Altar pool with the Thulian Shield on its back, and three spawn in the Deathraven trial.",
+			"A Wüstling may wake from a storage tube during the Laboratory escort. On The Darkest Shore, the Ancient Room lockdown spawns an anointed Wüstling plus extra Wüstlings. On The Shadowed Throne, one breaks out of the Smuggler's door when the bat is paid for with a gun that is not Pack-a-Punched. On The Tortured Path, two usually spawn together for the first time on wave 5, one spawns on The Final Reich apparition island, and a wrong cup-game guess can spawn them. On The Frozen Dawn, one rises from the Blood Altar pool with the Thulian Shield on its back, and three spawn in the Deathraven trial.",
 		combatStrategy: "content/zombies/wustling",
 	}),
 	makeZombie("brenner", {
@@ -1461,7 +1459,7 @@ const ZOMBIES = uniqueMap([
 		releaseDate: "2017-11-03",
 		image: "/zombies/brenner.webp",
 		description:
-			"Brenners are an elite enemy on The Final Reich and The Darkest Shore. Killing one drops a head used in the Fireworks main quest.",
+			"Brenners are an elite enemy on The Final Reich and The Darkest Shore. They are armored zombies that wield flamethrowers.",
 		games: ["wwii"],
 		maps: ["the-final-reich", "the-darkest-shore"],
 		type: "Elite",
@@ -1538,7 +1536,7 @@ const ZOMBIES = uniqueMap([
 		releaseDate: "2018-04-10",
 		image: "/zombies/gekocht.webp",
 		description:
-			"Gekocht, also called Sizzlers, are a special enemy on The Shadowed Throne and The Tortured Path. A Geistbolt turns an undamaged zombie into one.",
+			"Gekocht, also called Sizzlers, are a special enemy on The Shadowed Throne and The Tortured Path. Each one is a zombie with a Geistbolt stuck in its body.",
 		games: ["wwii"],
 		maps: ["the-shadowed-throne", "the-tortured-path"],
 		type: "Special",
@@ -1547,7 +1545,7 @@ const ZOMBIES = uniqueMap([
 		elementalWeakness: [],
 		attacks: ["melee-swing"],
 		spawnBehavior:
-			"Up to two can be active. After the flare, Straub's Zeppelin fires Geistbolts into undamaged zombies. The Stadtjäger's engine pulse does the same. Melee-kill one for the Wunderbuss Geistbolt. On The Tortured Path, a Sizzler spawns with the zombies on the Shadowed Throne apparition island.",
+			"Up to two can be active. After the flare, Straub's Zeppelin fires Geistbolts into undamaged zombies. The Stadtjäger's engine pulse does the same. On The Tortured Path, a Sizzler spawns with the zombies on the Shadowed Throne apparition island.",
 		combatStrategy: "content/zombies/gekocht",
 	}),
 	makeZombie("stadtjager", {
@@ -1556,7 +1554,7 @@ const ZOMBIES = uniqueMap([
 		releaseDate: "2018-04-10",
 		image: "/zombies/stadtjager.webp",
 		description:
-			"The Stadtjäger is the boss of The Shadowed Throne, and a weaker version is the wave-10 boss of Across the Depths on The Tortured Path. It has several heads, a chest engine, a saw on its left arm, and a Geistkraft cannon on its right arm. On The Shadowed Throne it only takes damage during phase windows.",
+			"The Stadtjäger is the boss of The Shadowed Throne, and a weaker version is the wave-10 boss of Across the Depths on The Tortured Path. It has several heads, a chest engine, a saw on its left arm, and a Geistkraft cannon on its right arm.",
 		games: ["wwii"],
 		maps: ["the-shadowed-throne", "the-tortured-path"],
 		type: "Boss",
@@ -1578,7 +1576,7 @@ const ZOMBIES = uniqueMap([
 		releaseDate: "2018-06-26",
 		image: "/zombies/raketenbrenner.webp",
 		description:
-			"The Raketenbrenner is the wave-10 boss of Into the Storm on The Tortured Path, a shielded Brenner. Normal fire does nothing while the shield is up.",
+			"The Raketenbrenner is the wave-10 boss of Into the Storm on The Tortured Path, a Brenner wrapped in an energy shield.",
 		games: ["wwii"],
 		maps: ["the-tortured-path"],
 		type: "Boss",
@@ -1736,7 +1734,7 @@ const ZOMBIES = uniqueMap([
 		weakPoints: ["head", "encrusted-lava", "red-glowing-spots"],
 		elementalWeakness: [],
 		attacks: ["melee-swing", "fireball"],
-		spawnBehavior: "Stokers spawn in groups of 2-3 and will attack the player with a shovel swing.",
+		spawnBehavior: "Stokers spawn in groups of 2-3.",
 		combatStrategy: "content/zombies/stoker",
 	}),
 	makeZombie("blightfather", {
@@ -1807,7 +1805,7 @@ const ZOMBIES = uniqueMap([
 		releaseDate: "2018-10-12",
 		image: "/zombies/destroyer.webp",
 		description:
-			"The Destroyer is a special enemy originating from the map IX in Black Ops 4, wielding dual-axes while wearing heavy armor that must be destroyed.",
+			"The Destroyer is a special enemy originating from the map IX in Black Ops 4, wielding dual-axes while wearing heavy armor.",
 		games: ["black-ops-4"],
 		maps: ["ix"],
 		type: "Special",
@@ -2756,7 +2754,7 @@ const ZOMBIES = uniqueMap([
 		releaseDate: "2026-03-11",
 		image: "/zombies/rad-hound.webp",
 		description:
-			"Bulging with irradiated innards, these foul minions of The Warden can be quelled with quick thinking and rapid firing, but they leave behind a dangerous radioactive explosion on death.",
+			"Bulging with irradiated innards, these foul minions of The Warden glow with radiation and leave behind a dangerous radioactive explosion on death.",
 		games: ["black-ops-7"],
 		maps: ["paradox-junction"],
 		type: "Special",
@@ -2962,8 +2960,7 @@ const ZOMBIES = uniqueMap([
 		weakPoints: [],
 		elementalWeakness: ["dead-wire"],
 		attacks: ["downed-life-drain"],
-		spawnBehavior:
-			"Dread Skulls only appear during the boss fight of Rex Infernus and strengthen the Warden and prevent his more vulnerable weak point from being exposed.",
+		spawnBehavior: "Dread Skulls only appear during the boss fight of Rex Infernus.",
 		combatStrategy: "content/zombies/dread-skull",
 	}),
 	makeZombie("wardens-stinger", {
