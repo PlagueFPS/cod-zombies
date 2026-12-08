@@ -14,19 +14,10 @@ interface IBestiaryCard extends PreviewCard {
 	zombie: Omit<Zombie, "combatStrategy">
 }
 
-/** Every game a zombie appears in, oldest first, joined for the card's game line. */
-export function zombieGamesLine(zombie: Pick<Zombie, "games">) {
-	return Arr.join(
-		Arr.dedupe(
-			Arr.getSomes(Arr.map(zombie.games, key => getGameByKey(key).pipe(Option.map(g => g.title)))),
-		),
-		" · ",
-	)
-}
-
 /**
  * Where a zombie first appeared: its oldest game and that game's first map in its list.
- * A detail page's game · map line, and the previous / next cards, show only this.
+ * The listing card's game line, a detail page's game · map line, and the previous / next cards show only this;
+ * a detail page lists every other game under Appearances.
  */
 export function zombieFirstAppearance(zombie: Pick<Zombie, "games" | "maps">) {
 	const game = Arr.head(zombie.games).pipe(Option.flatMap(key => getGameByKey(key)))
@@ -43,8 +34,9 @@ export function zombieFirstAppearance(zombie: Pick<Zombie, "games" | "maps">) {
 
 export function BestiaryCard({ zombie, priority, fetchPriority }: IBestiaryCard) {
 	const maps = Arr.getSomes(Arr.map(zombie.maps, key => getMapByKey(key)))
+	const firstAppearance = zombieFirstAppearance(zombie)
 	// SAFETY: zombie.maps is guaranteed to have at least one map
-	const first = Arr.head(maps).pipe(Option.getOrThrow)
+	const first = Option.getOrThrow(firstAppearance.map)
 	const isComingSoon = Option.contains(zombie.state, "Coming Soon")
 
 	return (
@@ -53,7 +45,7 @@ export function BestiaryCard({ zombie, priority, fetchPriority }: IBestiaryCard)
 			params={{ zombieId: zombie.id }}
 			aria-label={`View details for ${zombie.title}`}
 			state={zombie.state}
-			game={zombieGamesLine(zombie)}
+			game={Option.match(firstAppearance.game, { onNone: () => "", onSome: game => game.title })}
 			image={zombie.image}
 			media={
 				<FeaturedImage
