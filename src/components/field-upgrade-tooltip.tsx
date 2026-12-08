@@ -1,11 +1,10 @@
 import type { GameKey } from "@/data/games"
 import type { RegistryKeyInput } from "@/data/registry-helpers"
-import { Array as Arr, Option, Predicate, Result } from "effect"
-import AugmentTooltip from "@/components/augment-tooltip"
+import { Option } from "effect"
+import { AugmentSections } from "@/components/augment-tooltip"
 import { GuideTooltip } from "@/components/guide-tooltip"
 import IconImage from "@/components/icon-image"
-import { Separator } from "@/components/ui/separator"
-import { getAugmentByKey } from "@/data/augments"
+import { TooltipCard, TooltipEyebrow, TooltipStrip, TooltipText } from "@/components/tooltip-card"
 import {
 	type FieldUpgrade,
 	type FieldUpgradeKey,
@@ -57,78 +56,20 @@ const FieldUpgradeTooltipContent = ({
 }: {
 	fieldUpgrade: FieldUpgrade
 	game?: RegistryKeyInput<GameKey> | undefined
-}) => {
-	const fieldUpgradeAugments = Option.match(fieldUpgrade.augments, {
-		onNone: () => [],
-		onSome: tuple =>
-			Arr.filter(
-				Arr.filterMap(tuple, augmentKey =>
-					Predicate.isNotUndefined(augmentKey)
-						? Result.succeed(getAugmentByKey(augmentKey, game).valueOrUndefined)
-						: Result.failVoid,
-				),
-				Predicate.isNotUndefined,
-			),
-	})
-
-	return (
-		<div className="relative flex w-full flex-col rounded-md px-4 py-2">
-			<div className="relative flex items-center justify-center">
-				<IconImage
-					featuredImage={fieldUpgrade.image}
-					alt={`${fieldUpgrade.title} Image`}
-					width={80}
-					height={80}
-					sizes="64px"
-					className="relative z-10 h-20 w-auto p-2"
+}) => (
+	<TooltipCard>
+		<TooltipStrip
+			image={fieldUpgrade.image}
+			alt={`${fieldUpgrade.title} Image`}
+			title={fieldUpgrade.title}
+			tone="border-brand/25 bg-brand/10"
+			eyebrow={
+				<TooltipEyebrow
+					items={[{ label: "Field upgrade", className: "text-brand-700 dark:text-brand-500" }]}
 				/>
-			</div>
-			<div className="relative z-10 -mt-3">
-				<h3 className="px-4 text-center text-lg font-bold text-foreground">{fieldUpgrade.title}</h3>
-				<div className="mt-2 pb-4">
-					<p className="text-center text-sm text-foreground">{fieldUpgrade.description}</p>
-				</div>
-				{Arr.isArrayNonEmpty(fieldUpgradeAugments) ? (
-					<>
-						<Separator />
-						<div className="my-4 flex flex-col items-center justify-center">
-							<div className="flex flex-col gap-3">
-								<h4 className="text-start text-sm font-semibold text-major-augment">
-									MAJOR AUGMENTS
-								</h4>
-								<div className="flex flex-wrap gap-3">
-									{Arr.filterMap(fieldUpgradeAugments, augment =>
-										augment.type === "Major"
-											? Result.succeed(
-													<div key={augment.id} className="shrink-0">
-														<AugmentTooltip augment={augment} />
-													</div>,
-												)
-											: Result.failVoid,
-									)}
-								</div>
-							</div>
-							<Separator className="my-4" />
-							<div className="flex w-full flex-col gap-3">
-								<h4 className="text-start text-sm font-semibold tracking-wide text-tooltip-foreground">
-									MINOR AUGMENTS
-								</h4>
-								<div className="flex flex-wrap gap-3">
-									{Arr.filterMap(fieldUpgradeAugments, augment =>
-										augment.type === "Minor"
-											? Result.succeed(
-													<div key={augment.id} className="shrink-0">
-														<AugmentTooltip augment={augment} />
-													</div>,
-												)
-											: Result.failVoid,
-									)}
-								</div>
-							</div>
-						</div>
-					</>
-				) : null}
-			</div>
-		</div>
-	)
-}
+			}
+		/>
+		<TooltipText>{fieldUpgrade.description}</TooltipText>
+		<AugmentSections augments={fieldUpgrade.augments} game={game} />
+	</TooltipCard>
+)

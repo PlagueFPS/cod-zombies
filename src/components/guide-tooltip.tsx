@@ -59,7 +59,7 @@ interface GuideTooltipProps {
 	/** Names the card's dialog for screen readers, e.g. the perk's title. */
 	label: string
 	children: ReactNode
-	/** Classes for the card, after `w-sm`. */
+	/** Classes for the card, after its frame. */
 	className?: string
 	variant?: TriggerVariant
 }
@@ -108,7 +108,7 @@ export function GuideTooltip({
 				aria-label={label}
 				// With nothing focusable inside, Enter focuses the card itself, so it needs its own focus outline.
 				className={cn(
-					"w-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary focus-visible:outline-solid",
+					"w-80 gap-0 rounded-xl p-0 shadow-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary focus-visible:outline-solid",
 					className,
 				)}
 			>

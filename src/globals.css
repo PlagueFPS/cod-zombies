@@ -254,7 +254,6 @@ summary {
 		--marker-intel: var(--color-purple-600);
 		--marker-intel-foreground: var(--color-purple-700);
 		--major-augment: var(--color-sky-600);
-		--major-augment-foreground: var(--color-sky-700);
 		--success: var(--color-green-600);
 		--success-foreground: var(--color-green-700);
 		--success-tag: color-mix(in oklab, var(--color-green-600) 14%, transparent);
@@ -326,7 +325,6 @@ summary {
 		--marker-intel: var(--color-purple-300);
 		--marker-intel-foreground: var(--color-purple-200);
 		--major-augment: var(--color-sky-300);
-		--major-augment-foreground: var(--color-sky-200);
 		--success: var(--color-green-300);
 		--success-foreground: var(--color-green-200);
 		--success-tag: color-mix(in oklab, var(--color-green-500) 20%, transparent);
@@ -441,7 +439,6 @@ summary {
 	--color-marker-intel: var(--marker-intel);
 	--color-marker-intel-foreground: var(--marker-intel-foreground);
 	--color-major-augment: var(--major-augment);
-	--color-major-augment-foreground: var(--major-augment-foreground);
 	--color-success: var(--success);
 	--color-success-foreground: var(--success-foreground);
 	--color-success-tag: var(--success-tag);
@@ -538,11 +535,6 @@ summary {
 		oklch(0.87 0.278077 144.4054 / 25%),
 		var(--color-background) 80%
 	);
-	--background-image-gobblegum-round-based: radial-gradient(
-		circle at top,
-		oklch(0.51 0.2767 263.67 / 25%),
-		var(--color-background) 80%
-	);
 	--background-image-gobblegum-immediate: radial-gradient(
 		circle at top,
 		oklch(0.77 0.1738 64.55 / 25%),
@@ -553,35 +545,10 @@ summary {
 		oklch(0.61 0.3044 314.02 / 25%),
 		var(--color-background) 80%
 	);
-	--background-image-gobblegum-ultra: radial-gradient(
-		circle at top,
-		oklch(0.63 0.2577 29.23 / 25%),
-		var(--color-background) 80%
-	);
-	--background-image-gobblegum-legendary: radial-gradient(
-		circle at top,
-		oklch(0.77 0.1738 64.55 / 25%),
-		var(--color-background) 80%
-	);
-	--background-image-gobblegum-epic: radial-gradient(
-		circle at top,
-		oklch(0.61 0.3044 314.02 / 25%),
-		var(--color-background) 80%
-	);
 	--background-image-gobblegum-rare: radial-gradient(
 		circle at top,
 		oklch(0.51 0.2767 263.67 / 25%),
 		var(--color-background) 80%
-	);
-	--background-image-major-augment-radial: radial-gradient(
-		circle at top,
-		oklch(58.8% 0.158 241.966 / 25%),
-		var(--color-popover) 80%
-	);
-	--background-image-minor-augment-radial: radial-gradient(
-		circle at top,
-		color-mix(in oklab, var(--brand-600) 25%, transparent),
-		var(--color-popover) 80%
 	);
 	--color-chart-5: var(--chart-5);
 	--color-chart-4: var(--chart-4);
