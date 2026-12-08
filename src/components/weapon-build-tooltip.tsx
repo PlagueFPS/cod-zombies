@@ -29,15 +29,7 @@ export default function WeaponBuildTooltip({
 	}
 
 	return (
-		<GuideTooltip
-			label={weaponBuild.value.title}
-			variant="inlineTight"
-			trigger={
-				<span className="text-center text-brand-foreground underline decoration-brand decoration-dotted underline-offset-4 group-hover:no-underline">
-					{weaponBuild.value.title}
-				</span>
-			}
-		>
+		<GuideTooltip title={weaponBuild.value.title}>
 			<WeaponBuildTooltipContent weaponBuild={weaponBuild.value} />
 		</GuideTooltip>
 	)

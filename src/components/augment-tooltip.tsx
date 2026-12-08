@@ -1,10 +1,8 @@
 import type { Augment, AugmentKey, AugmentTuple } from "@/data/augments"
 import type { GameKey } from "@/data/games"
 import type { RegistryKeyInput } from "@/data/registry-helpers"
-import { cn } from "cn"
 import { Array as Arr, Option, Predicate } from "effect"
 import { GuideTooltip } from "@/components/guide-tooltip"
-import IconImage from "@/components/icon-image"
 import {
 	TooltipBanner,
 	TooltipCard,
@@ -41,35 +39,17 @@ export default function AugmentTooltip(props: AugmentTooltipProps) {
 	}
 
 	return (
-		<GuideTooltip label={augment.value.title} trigger={<AugmentTrigger augment={augment.value} />}>
+		<GuideTooltip
+			title={augment.value.title}
+			image={augment.value.image}
+			tone={
+				augment.value.type === "Major" ? "text-major-augment decoration-major-augment" : undefined
+			}
+		>
 			<AugmentTooltipContent augment={augment.value} />
 		</GuideTooltip>
 	)
 }
-
-const AugmentTrigger = ({ augment }: { augment: Augment }) => (
-	<span className="inline-flex items-baseline justify-center gap-0.5">
-		<IconImage
-			featuredImage={augment.image}
-			alt={`${augment.title} Image`}
-			width={24}
-			height={24}
-			sizes="64px"
-			className="my-auto h-[1.35em] w-auto"
-		/>
-		<span
-			className={cn(
-				"text-center underline decoration-dotted underline-offset-4 group-hover:no-underline",
-				{
-					"text-major-augment decoration-major-augment": augment.type === "Major",
-					"text-tooltip-foreground decoration-tooltip-foreground": augment.type === "Minor",
-				},
-			)}
-		>
-			{augment.title}
-		</span>
-	</span>
-)
 
 const AugmentTooltipContent = ({ augment }: { augment: Augment }) => {
 	const tone = typeTone[augment.type]

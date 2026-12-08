@@ -1,7 +1,6 @@
 import type { GameKey } from "@/data/games"
 import type { RegistryKeyInput } from "@/data/registry-helpers"
 import type { Zombie, ZombieKey, ZombieType } from "@/data/zombies"
-import { cn } from "cn"
 import { Array as Arr, Option } from "effect"
 import { ArrowRight } from "lucide-react"
 import AmmoModTooltip from "@/components/ammo-mod-tooltip"
@@ -41,26 +40,11 @@ export default function ZombieTooltip({ zombieKey, game }: ZombieTooltipProps) {
 	}
 
 	return (
-		<GuideTooltip
-			label={zombie.value.title}
-			trigger={<ZombieTrigger zombie={zombie.value} />}
-			variant="inline"
-		>
+		<GuideTooltip title={zombie.value.title} tone={typeTextTone[zombie.value.type]}>
 			<ZombieTooltipContent zombie={zombie.value} game={contextGame} />
 		</GuideTooltip>
 	)
 }
-
-const ZombieTrigger = ({ zombie }: { zombie: Zombie }) => (
-	<span
-		className={cn(
-			"text-center underline decoration-dotted underline-offset-4 hover:no-underline",
-			typeTextTone[zombie.type],
-		)}
-	>
-		{zombie.title}
-	</span>
-)
 
 const ZombieTooltipContent = ({
 	zombie,

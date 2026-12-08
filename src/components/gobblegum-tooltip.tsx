@@ -1,9 +1,7 @@
 import type { GameKey } from "@/data/games"
 import type { RegistryKeyInput } from "@/data/registry-helpers"
-import { cn } from "cn"
 import { Option } from "effect"
 import { GuideTooltip } from "@/components/guide-tooltip"
-import IconImage from "@/components/icon-image"
 import {
 	TooltipBanner,
 	TooltipCard,
@@ -36,34 +34,14 @@ export default function GobblegumTooltip({ gobblegumKey, game }: GobblegumToolti
 
 	return (
 		<GuideTooltip
-			label={gobblegum.value.title}
-			trigger={<GobblegumTrigger gobblegum={gobblegum.value} />}
+			title={gobblegum.value.title}
+			image={gobblegum.value.image}
+			tone={toneOf(gobblegum.value).text}
 		>
 			<GobblegumTooltipContent gobblegum={gobblegum.value} />
 		</GuideTooltip>
 	)
 }
-
-const GobblegumTrigger = ({ gobblegum }: { gobblegum: Gobblegum }) => (
-	<span className="inline-flex items-baseline justify-center gap-0.5">
-		<IconImage
-			featuredImage={gobblegum.image}
-			alt={`${gobblegum.title} Image`}
-			width={24}
-			height={24}
-			sizes="64px"
-			className="my-auto h-[1.35em] w-auto"
-		/>
-		<span
-			className={cn(
-				"text-center underline decoration-dotted underline-offset-4 group-hover:no-underline",
-				toneOf(gobblegum).text,
-			)}
-		>
-			{gobblegum.title}
-		</span>
-	</span>
-)
 
 const GobblegumTooltipContent = ({ gobblegum }: { gobblegum: Gobblegum }) => {
 	const tone = toneOf(gobblegum)

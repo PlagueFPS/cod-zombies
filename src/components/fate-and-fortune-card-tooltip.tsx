@@ -1,8 +1,6 @@
 import type { RegistryKeyInput } from "@/data/registry-helpers"
-import { cn } from "cn"
 import { Option } from "effect"
 import { GuideTooltip } from "@/components/guide-tooltip"
-import IconImage from "@/components/icon-image"
 import {
 	type EyebrowItem,
 	TooltipBanner,
@@ -34,11 +32,7 @@ export default function FateAndFortuneCardTooltip({ cardKey }: FateAndFortuneCar
 	}
 
 	return (
-		<GuideTooltip
-			label={card.value.title}
-			trigger={<FateAndFortuneCardTrigger card={card.value} />}
-			variant="inline"
-		>
+		<GuideTooltip title={card.value.title} image={card.value.image} tone={toneOf(card.value).text}>
 			<FateAndFortuneCardTooltipContent card={card.value} />
 		</GuideTooltip>
 	)
@@ -64,27 +58,6 @@ const FateAndFortuneCardTooltipContent = ({ card }: { card: FateAndFortuneCard }
 		</TooltipCard>
 	)
 }
-
-const FateAndFortuneCardTrigger = ({ card }: { card: FateAndFortuneCard }) => (
-	<span className="group relative inline-flex cursor-default items-baseline justify-center gap-1 align-baseline">
-		<IconImage
-			featuredImage={card.image}
-			alt={`${card.title} Image`}
-			width={28}
-			height={28}
-			sizes="96px"
-			className="my-auto h-[1.45em] w-auto"
-		/>
-		<span
-			className={cn(
-				"text-center underline decoration-dotted underline-offset-4 group-hover:no-underline",
-				toneOf(card).text,
-			)}
-		>
-			{card.title}
-		</span>
-	</span>
-)
 
 interface Tone {
 	readonly text: string

@@ -1,7 +1,9 @@
+import type { ImagePaths } from "@/types/generated/image-paths.gen"
 import type { ReactNode, RefObject } from "react"
 import { cn } from "cn"
 import { Effect, Fiber, Predicate } from "effect"
 import { useEffect, useRef, useSyncExternalStore } from "react"
+import IconImage from "@/components/icon-image"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 import { useCanHover } from "@/hooks/use-mobile"
 
@@ -51,30 +53,19 @@ const track = (isOpen: RefObject<boolean>, open: boolean) => {
 		)
 }
 
-/** `inline` lays the trigger out as an inline flex row; the others add a gap. */
-type TriggerVariant = "default" | "inline" | "inlineTight" | "inlineWide"
-
 interface GuideTooltipProps {
-	trigger: ReactNode
-	/** Names the card's dialog for screen readers, e.g. the perk's title. */
-	label: string
+	/** The item's name: the text in the guide, and the card's name for screen readers. */
+	title: string
+	/** The item's icon, shown before its name. Zombies and weapon builds have none. */
+	image?: ImagePaths | undefined
+	/** Text and underline color classes, e.g. a rarity's. Brand orange when left out. */
+	tone?: string | undefined
 	children: ReactNode
 	/** Classes for the card, after its frame. */
 	className?: string
-	variant?: TriggerVariant
 }
 
-/**
- * A guide tooltip. It is a popover, so its content can hold links and buttons: it opens on
- * hover with a mouse or trackpad, on tap, and on Enter, which moves focus inside it.
- */
-export function GuideTooltip({
-	trigger,
-	label,
-	children,
-	className,
-	variant = "default",
-}: GuideTooltipProps) {
+export function GuideTooltip({ title, image, tone, children, className }: GuideTooltipProps) {
 	const canHover = useCanHover()
 
 	const isOpen = useRef(false)
@@ -88,24 +79,37 @@ export function GuideTooltip({
 	// A tooltip unmounted while open (e.g. on navigation) must not stay counted.
 	useEffect(() => () => track(isOpen, false), [])
 
-	const triggerClassName = cn("group relative cursor-default", {
-		"inline-flex items-baseline justify-center align-baseline": variant !== "default",
-		"gap-0.5": variant === "inlineTight",
-		"gap-1": variant === "inlineWide",
-	})
-
 	return (
 		<Popover onOpenChange={open => track(isOpen, open)}>
 			<PopoverTrigger
 				openOnHover={canHover}
 				delay={warm ? 0 : OPEN_DELAY}
-				className={triggerClassName}
+				// Every kind of item reads the same in a sentence: one icon size, one gap, a dotted
+				// underline in the item's own color that turns solid on hover.
+				className="group relative inline-flex cursor-default items-baseline gap-1 align-baseline"
 			>
-				{trigger}
+				{image !== undefined && (
+					<IconImage
+						featuredImage={image}
+						alt=""
+						width={24}
+						height={24}
+						sizes="48px"
+						className="size-[1.25em] shrink-0 self-center object-contain"
+					/>
+				)}
+				<span
+					className={cn(
+						"underline decoration-dotted decoration-[1.5px] underline-offset-4 group-hover:decoration-solid",
+						tone ?? "text-tooltip-foreground decoration-tooltip-foreground",
+					)}
+				>
+					{title}
+				</span>
 			</PopoverTrigger>
 			<PopoverContent
 				side="top"
-				aria-label={label}
+				aria-label={title}
 				// With nothing focusable inside, Enter focuses the card itself, so it needs its own focus outline.
 				className={cn(
 					"w-80 gap-0 rounded-xl p-0 shadow-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary focus-visible:outline-solid",

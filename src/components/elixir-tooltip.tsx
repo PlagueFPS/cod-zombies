@@ -1,8 +1,6 @@
 import type { RegistryKeyInput } from "@/data/registry-helpers"
-import { cn } from "cn"
 import { Option } from "effect"
 import { GuideTooltip } from "@/components/guide-tooltip"
-import IconImage from "@/components/icon-image"
 import {
 	TooltipBanner,
 	TooltipCard,
@@ -28,9 +26,9 @@ export default function ElixirTooltip({ elixirKey }: ElixirTooltipProps) {
 
 	return (
 		<GuideTooltip
-			label={elixir.value.title}
-			trigger={<ElixirTrigger elixir={elixir.value} />}
-			variant="inline"
+			title={elixir.value.title}
+			image={elixir.value.image}
+			tone={rarityTone[elixir.value.rarity].text}
 		>
 			<ElixirTooltipContent elixir={elixir.value} />
 		</GuideTooltip>
@@ -57,27 +55,6 @@ const ElixirTooltipContent = ({ elixir }: { elixir: Elixir }) => (
 		/>
 		<TooltipText>{elixir.description}</TooltipText>
 	</TooltipCard>
-)
-
-const ElixirTrigger = ({ elixir }: { elixir: Elixir }) => (
-	<span className="group relative inline-flex cursor-default items-baseline justify-center align-baseline">
-		<IconImage
-			featuredImage={elixir.image}
-			alt={`${elixir.title} Image`}
-			width={28}
-			height={28}
-			sizes="96px"
-			className="my-auto h-[1.45em] w-auto"
-		/>
-		<span
-			className={cn(
-				"text-center underline decoration-dotted underline-offset-4 group-hover:no-underline",
-				rarityTone[elixir.rarity].text,
-			)}
-		>
-			{elixir.title}
-		</span>
-	</span>
 )
 
 const rarityTone = classTable({

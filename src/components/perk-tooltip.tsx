@@ -3,7 +3,6 @@ import type { RegistryKeyInput } from "@/data/registry-helpers"
 import { Option } from "effect"
 import { AugmentSections } from "@/components/augment-tooltip"
 import { GuideTooltip } from "@/components/guide-tooltip"
-import IconImage from "@/components/icon-image"
 import {
 	TooltipCard,
 	TooltipEyebrow,
@@ -28,27 +27,11 @@ export default function PerkTooltip({ perkKey, game }: PerkTooltipProps) {
 	}
 
 	return (
-		<GuideTooltip label={perk.value.title} trigger={<PerkTrigger perk={perk.value} />}>
+		<GuideTooltip title={perk.value.title} image={perk.value.image}>
 			<PerkTooltipContent perk={perk.value} game={game} />
 		</GuideTooltip>
 	)
 }
-
-const PerkTrigger = ({ perk }: { perk: Perk }) => (
-	<span className="inline-flex items-baseline justify-center gap-0.5">
-		<IconImage
-			featuredImage={perk.image}
-			alt={`${perk.title} Image`}
-			width={24}
-			height={24}
-			sizes="64px"
-			className="my-auto h-[1.35em] w-auto"
-		/>
-		<span className="text-center text-tooltip-foreground underline decoration-tooltip-foreground decoration-dotted underline-offset-4 group-hover:no-underline">
-			{perk.title}
-		</span>
-	</span>
-)
 
 const PerkTooltipContent = ({
 	perk,
