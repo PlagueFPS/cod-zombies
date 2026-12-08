@@ -1,3 +1,4 @@
+import { Array as Arr } from "effect"
 import { describe, expect, test } from "vite-plus/test"
 import {
 	TILE_OVERLAP,
@@ -25,7 +26,7 @@ describe("allTiles", () => {
 		const tiles = allTiles(base, maxLevelOf(2048, 2048))
 
 		expect(tiles).toHaveLength(16)
-		expect(tiles.every(tile => tile.level === 0)).toBe(true)
+		expect(Arr.every(tiles, tile => tile.level === 0)).toBe(true)
 		expect(maxLevelOf(2048, 8192)).toBe(2)
 	})
 })
@@ -50,7 +51,7 @@ describe("tileRect", () => {
 describe("centerTiles", () => {
 	test("are the level-0 tiles that cover a phone screen at the opening view", () => {
 		// A 390 by 844 screen at zoom 0, centered on a 2048 square map.
-		expect(centerTiles(base).map(({ col, row }) => `${col}-${row}`)).toEqual([
+		expect(Arr.map(centerTiles(base), ({ col, row }) => `${col}-${row}`)).toEqual([
 			"1-1",
 			"2-1",
 			"1-2",
