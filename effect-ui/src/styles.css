@@ -1,11 +1,21 @@
 @import "../../src/globals.css";
 @source "./";
 
+/* Every tac map is dark, so the space around a whole map reads as more of it. */
+:root {
+	--map-ground: #0b0d10;
+}
+/*
+ * A browser that keeps the page out of a phone's notch in landscape, despite `viewport-fit`,
+ * paints the page's background beside it.
+ */
+:root:has(.map-page) {
+	background: var(--map-ground);
+}
 .map-viewport {
 	/* The fitted scale the server draws measures this box. See `fitScaleCss`. */
 	container-type: size;
-	/* Every tac map is dark, so the space around a whole map reads as more of it. */
-	background: #0b0d10;
+	background: var(--map-ground);
 	touch-action: none;
 	cursor: grab;
 	/* Panning with a mouse would otherwise select the map, and a selection drags like an image. */
@@ -54,7 +64,30 @@
 }
 .map-marker {
 	position: absolute;
+	left: var(--x);
+	top: var(--y);
 	transform: translate(-50%, -50%);
+}
+/*
+ * An icon between two screen pixels gets resampled and looks blurry, most of all on a 1x
+ * screen. Each step from the viewport to an icon lands on a whole pixel: the layer's corner,
+ * its offset, which `layerTranslate` rounds, the marker's spot and its centering.
+ */
+@supports (left: round(1%, 1px)) {
+	.map-stage,
+	.map-markers {
+		--map-translate: translate(
+			round(calc(var(--map-x) * var(--map-scale) * -1px), 1px),
+			round(calc(var(--map-y) * var(--map-scale) * -1px), 1px)
+		);
+		left: round(50%, 1px);
+		top: round(50%, 1px);
+	}
+	.map-marker {
+		left: round(var(--x), 1px);
+		top: round(var(--y), 1px);
+		transform: translate(round(-50%, 1px), round(-50%, 1px));
+	}
 }
 /* Clusters sit under the area names and markers over them. A name over a cluster zooms to its
    area, which holds the cluster. */

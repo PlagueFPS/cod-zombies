@@ -147,7 +147,8 @@ export const viewStyle = (view: MapView | null, image: ImageSize, maxZoom: numbe
 export const layerTranslate = (view: MapView): string => {
 	const scale = scaleOf(view.zoom)
 
-	return `translate(${-view.centerX * scale}px, ${-view.centerY * scale}px)`
+	// Whole pixels, so the markers on this layer draw sharp. See `.map-marker`.
+	return `translate(${Math.round(-view.centerX * scale)}px, ${Math.round(-view.centerY * scale)}px)`
 }
 
 /** How much of the viewport a fitted box fills, so its edges keep some room. */

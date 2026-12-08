@@ -49,7 +49,7 @@ const refOf = (props: { readonly route: MapRoute; readonly layerId: string }): L
 })
 
 const at = ({ x, y }: { readonly x: number; readonly y: number }) =>
-	`left:${x * 100}%;top:${y * 100}%`
+	`--x:${x * 100}%;--y:${y * 100}%`
 
 /** Names a cluster by what it holds. */
 const clusterName = (group: ReadonlyArray<Place>): string => {
