@@ -590,6 +590,31 @@ test.describe("features", () => {
 		}
 	})
 
+	test("a wheel past the zoom limit leaves the map at rest", async ({ page }) => {
+		await open(page)
+		await expect(page.getByRole("button", { name: "Zoom in" })).toHaveAttribute(
+			"aria-disabled",
+			"true",
+		)
+		const { x, y } = await emptyPoint(page)
+		const before = await liveTransform(page)
+		// Counts each time the map starts moving, which redraws its layers when it stops.
+		await viewport(page).evaluate(node => {
+			node.dataset.moves = "0"
+			new MutationObserver(() => {
+				if (node.hasAttribute("data-moving"))
+					node.dataset.moves = String(Number(node.dataset.moves) + 1)
+			}).observe(node, { attributeFilter: ["data-moving"] })
+		})
+
+		await page.mouse.move(x, y)
+		await page.mouse.wheel(0, -400)
+		await page.waitForTimeout(300)
+
+		await expect(viewport(page)).toHaveAttribute("data-moves", "0")
+		expect(await liveTransform(page)).toBe(before)
+	})
+
 	test("Enter on a cluster zooms in to its markers and focuses the first one", async ({ page }) => {
 		await withSettings(page, '{"groupMarkers":true}')
 		await openWhole(page)

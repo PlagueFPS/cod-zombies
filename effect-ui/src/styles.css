@@ -39,7 +39,12 @@
 	width: calc(var(--map-w) * var(--map-scale) * 1px);
 	height: calc(var(--map-h) * var(--map-scale) * 1px);
 }
-.map-viewport[data-moving] :is(.map-stage, .map-markers) {
+/*
+ * The stage drops its layer at rest so the tiles redraw sharp at the new scale. The markers
+ * never scale, so they keep theirs. Dropping it would redraw them a fraction of a pixel off.
+ */
+.map-viewport[data-moving] .map-stage,
+.map-markers {
 	will-change: transform;
 }
 .map-stage > img {
@@ -131,7 +136,14 @@ button.map-marker:focus-visible {
  * on a see-through pad in the bottom corner. The toolbar spans the gap between them, so only
  * its buttons take pointer input.
  */
+/*
+ * The page runs under a phone's notch and home bar, so the map fills the screen. Everything
+ * that takes a tap stays inside the safe area.
+ */
 .map-controls {
+	top: calc(2rem + env(safe-area-inset-top));
+	right: calc(1rem + env(safe-area-inset-right));
+	bottom: calc(2rem + env(safe-area-inset-bottom));
 	display: grid;
 	grid-template-areas:
 		". . zoom-in"
@@ -164,8 +176,8 @@ button.map-marker:focus-visible {
 /* At 400% zoom on a short screen, the insets give way so the D-pad stays on screen. */
 @media (max-height: 20rem) {
 	.map-controls {
-		top: 0.5rem;
-		bottom: 0.5rem;
+		top: calc(0.5rem + env(safe-area-inset-top));
+		bottom: calc(0.5rem + env(safe-area-inset-bottom));
 	}
 }
 .map-control[aria-disabled="true"] {
@@ -211,8 +223,8 @@ button.map-marker:focus-visible {
 }
 .map-page-actions {
 	position: absolute;
-	top: 0.5rem;
-	left: 0.5rem;
+	top: calc(0.5rem + env(safe-area-inset-top));
+	left: calc(0.5rem + env(safe-area-inset-left));
 	z-index: 30;
 	display: flex;
 	gap: 0.25rem;
@@ -226,7 +238,8 @@ button.map-marker:focus-visible {
 	max-width: 85vw;
 	height: 100dvh;
 	overflow-y: auto;
-	padding: 3.25rem 1rem 1rem;
+	padding: calc(3.25rem + env(safe-area-inset-top)) 1rem calc(1rem + env(safe-area-inset-bottom))
+		calc(1rem + env(safe-area-inset-left));
 	border-right: 1px solid var(--color-border);
 	background: var(--color-background);
 }

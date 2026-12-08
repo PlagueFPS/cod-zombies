@@ -203,6 +203,14 @@ export const DriveMap = Mount.makeStream(
 				}
 
 				const write = (next: View) => {
+					// A wheel past the zoom limit or a drag against an edge changes nothing to redraw.
+					// Exact, since an animation's last frames move less than `sameView` notices.
+					if (
+						next.centerX === view.centerX &&
+						next.centerY === view.centerY &&
+						next.zoom === view.zoom
+					)
+						return
 					place(next)
 					node.dataset.moving = ""
 					Queue.offerUnsafe(moves, undefined)
