@@ -44,6 +44,7 @@ describe("MapSettingsProvider", () => {
 				Schema.encodeResult(Schema.fromJsonString(Schema.Unknown))({
 					_version: 0,
 					markers: { iconSize: 48, opacity: 0.5 },
+					// A setting that was later removed: saved settings that still carry it keep loading.
 					popups: { disableGradients: false, disableAnimations: false },
 					general: { disableZoomAnimation: true, disableFlyToAnimation: false },
 				}),

@@ -1,6 +1,6 @@
 import type { MarkerCategory } from "@/map-configs/markers"
 import { cn } from "cn"
-import { capitalize } from "@/utils/shared-functions"
+import { tagBaseClassName } from "@/components/custom-badges"
 
 /** The colors the interactive map uses for each marker category. */
 export const markerSwatchColor = {
@@ -12,17 +12,18 @@ export const markerSwatchColor = {
 	intel: "bg-marker-intel",
 } satisfies Record<MarkerCategory, string>
 
-const markerLabelTone = {
-	general: "text-marker-general-foreground",
-	equipment: "text-marker-equipment-foreground",
-	upgrades: "text-marker-upgrades-foreground",
-	objectives: "text-marker-objectives-foreground",
-	transportation: "text-marker-transportation-foreground",
-	intel: "text-marker-intel-foreground",
-} satisfies Record<MarkerCategory, string>
+/** Each category's tag tone: the status tags' tints in the category's hue. */
+const markerTagTone = {
+	general: "tag-marker-general",
+	equipment: "tag-marker-equipment",
+	upgrades: "tag-marker-upgrades",
+	objectives: "tag-marker-objectives",
+	transportation: "tag-marker-transportation",
+	intel: "tag-marker-intel",
+} satisfies Record<MarkerCategory, `tag-${string}`>
 
-/** A marker's category as a square swatch and an uppercase label, like the map card's legend. */
-export function MarkerCategoryLabel({
+/** A marker's category as a tag, shaped like a listing card's status tag. Used in map popups. */
+export function MarkerCategoryTag({
 	category,
 	className,
 }: {
@@ -30,15 +31,6 @@ export function MarkerCategoryLabel({
 	className?: string | undefined
 }) {
 	return (
-		<span
-			className={cn(
-				"inline-flex items-center gap-1.5 text-[11px] font-semibold tracking-[0.1em] uppercase",
-				markerLabelTone[category],
-				className,
-			)}
-		>
-			<span aria-hidden className={cn("size-2 rounded-[2px]", markerSwatchColor[category])} />
-			{capitalize(category)}
-		</span>
+		<span className={cn(tagBaseClassName, markerTagTone[category], className)}>{category}</span>
 	)
 }

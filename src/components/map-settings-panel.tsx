@@ -1,6 +1,5 @@
 import type { TSettingPath } from "@/map-state/settings"
 import { useHotkey, type RegisterableHotkey } from "@tanstack/react-hotkeys"
-import { cn } from "cn"
 import { CornerUpLeft, MapIcon, MapPin, MessageSquare, SettingsIcon } from "lucide-react"
 import { useReducer, useState } from "react"
 import { Shortcut } from "@/components/shortcut"
@@ -203,29 +202,6 @@ export default function MapSettingsPanel() {
 						<div className="flex items-center justify-between">
 							<div className="flex flex-col justify-center">
 								<SettingLabel
-									htmlFor="disable-gradients"
-									label="Disable Gradients"
-									changed={hasSettingChanged("popups.disableGradients")}
-									onReset={() => resetSetting("popups.disableGradients")}
-								/>
-								<p className="text-sm text-muted-foreground">
-									Use solid colors instead of gradient backgrounds.
-								</p>
-							</div>
-							<Switch
-								id="disable-gradients"
-								checked={newSettings.popups.disableGradients}
-								onCheckedChange={value =>
-									dispatch(
-										SettingsDraftMessage.PopupsChanged({ popups: { disableGradients: value } }),
-									)
-								}
-								className="cursor-pointer"
-							/>
-						</div>
-						<div className="flex items-center justify-between">
-							<div className="flex flex-col justify-center">
-								<SettingLabel
 									htmlFor="disable-animations"
 									label="Disable Animations"
 									changed={hasSettingChanged("popups.disableAnimations")}
@@ -321,12 +297,12 @@ export default function MapSettingsPanel() {
 									}}
 								/>
 							</div>
-							<div
-								className={cn("rounded-md border bg-objectives px-4 py-2 text-center", {
-									"bg-background": newSettings.popups.disableGradients,
-								})}
-							>
-								<span className="text-xs">Popup Preview</span>
+							<div className="relative overflow-hidden rounded-md bg-popover px-4 py-2 text-center ring-1 ring-foreground/10">
+								<div
+									aria-hidden
+									className="absolute inset-0 bg-radial-[at_50%_60%] from-marker-objectives/25 to-transparent to-70%"
+								/>
+								<span className="relative text-xs">Popup Preview</span>
 							</div>
 						</div>
 					</div>
