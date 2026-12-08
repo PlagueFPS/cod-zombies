@@ -22,9 +22,6 @@ const HELP_ID = "map-keyboard-help"
 // The sidebar sits beside the map from this width, and over it below.
 const WIDE = "(min-width: 48rem)"
 
-// Markers closer than this on screen show as one button.
-const CLUSTER_RADIUS_PX = 40
-
 const pageTitle = (ref: LayerRef): string => {
 	const title = `${maps[ref.mapId].title} Interactive Map`
 
@@ -156,7 +153,8 @@ const MapPageNoDeps = Html.component({
 				.children(String(group.length))
 		}
 
-		// The open marker stays out of any cluster, so its popup keeps pointing at it.
+		// Markers group only when their icons would overlap on screen. The open marker stays out
+		// of any cluster, so its popup keeps pointing at it.
 		const groups =
 			settings.groupMarkers && model.view.zoom < MAX_ZOOM
 				? [
@@ -164,7 +162,7 @@ const MapPageNoDeps = Html.component({
 							Arr.filter(buttons, place => place.key !== model.openPlace),
 							size,
 							scale,
-							CLUSTER_RADIUS_PX,
+							settings.iconSize,
 						),
 						...Arr.map(
 							Arr.filter(buttons, place => place.key === model.openPlace),

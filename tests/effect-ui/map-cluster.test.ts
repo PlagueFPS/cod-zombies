@@ -1,6 +1,7 @@
-import { Array as Arr } from "effect"
+import { it } from "@effect/vitest"
+import { Arbitrary, Array as Arr, Order, Schema } from "effect"
 import { describe, expect, test } from "vite-plus/test"
-import { boundsOf, centerOf, clusterPins } from "../../effect-ui/src/map/cluster"
+import { boundsOf, centerOf, clusterPins, type Pin } from "../../effect-ui/src/map/cluster"
 import { MAX_ZOOM, fitBox } from "../../effect-ui/src/map/view"
 
 const image = { width: 1000, height: 1000 }
@@ -61,4 +62,74 @@ describe("fitBox", () => {
 	test("a box with no size zooms all the way in", () => {
 		expect(fitBox({ minX: 5, minY: 5, maxX: 5, maxY: 5 }, viewport, image).zoom).toBe(MAX_ZOOM)
 	})
+})
+
+const unit = Schema.Finite.check(Schema.isBetween({ minimum: 0, maximum: 1 }))
+
+const pinsArb = Arbitrary.array(Arbitrary.schema(Schema.Struct({ x: unit, y: unit })), {
+	maxLength: 60,
+}).pipe(Arbitrary.map(Arr.map((pin, i) => ({ ...pin, id: String(i) }))))
+
+const scaleArb = Arbitrary.schema(
+	Schema.Finite.check(Schema.isBetween({ minimum: 0.05, maximum: 8 })),
+)
+
+const radiusArb = Arbitrary.schema(Schema.Int.check(Schema.isBetween({ minimum: 16, maximum: 64 })))
+
+const screenDistance = (a: Pin, b: Pin, scale: number) =>
+	Math.hypot((a.x - b.x) * image.width, (a.y - b.y) * image.height) * scale
+
+describe("clusterPins properties", () => {
+	it.prop(
+		"every pin lands in exactly one group",
+		[pinsArb, scaleArb, radiusArb],
+		([pins, scale, radius]) => {
+			const flat = Arr.flatten(ids(clusterPins(pins, image, scale, radius)))
+
+			expect(Arr.sort(flat, Order.String)).toEqual(
+				Arr.sort(
+					Arr.map(pins, pin => pin.id),
+					Order.String,
+				),
+			)
+		},
+	)
+
+	it.prop(
+		"a group only holds pins that would overlap its first one",
+		[pinsArb, scaleArb, radiusArb],
+		([pins, scale, radius]) => {
+			for (const [seed, ...rest] of clusterPins(pins, image, scale, radius))
+				for (const pin of rest) expect(screenDistance(seed, pin, scale)).toBeLessThan(radius)
+		},
+	)
+
+	it.prop(
+		"pins that start groups never overlap each other",
+		[pinsArb, scaleArb, radiusArb],
+		([pins, scale, radius]) => {
+			const seeds = Arr.map(clusterPins(pins, image, scale, radius), group => group[0])
+
+			for (const [i, a] of seeds.entries())
+				for (const b of seeds.slice(i + 1))
+					expect(screenDistance(a, b, scale)).toBeGreaterThanOrEqual(radius)
+		},
+	)
+
+	it.prop(
+		"a group's bounds hold all its pins",
+		[pinsArb, scaleArb, radiusArb],
+		([pins, scale, radius]) => {
+			for (const group of clusterPins(pins, image, scale, radius)) {
+				const box = boundsOf(group, image)
+
+				for (const pin of group) {
+					expect(pin.x * image.width).toBeGreaterThanOrEqual(box.minX)
+					expect(pin.x * image.width).toBeLessThanOrEqual(box.maxX)
+					expect(pin.y * image.height).toBeGreaterThanOrEqual(box.minY)
+					expect(pin.y * image.height).toBeLessThanOrEqual(box.maxY)
+				}
+			}
+		},
+	)
 })
