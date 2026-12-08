@@ -38,7 +38,7 @@ export default defineConfig(ctx => ({
 	worker: {
 		...worker,
 		// Previews do not inherit production bindings, and their secrets come from the Preview
-		// base config (`wrangler preview base-config secret put`), so they declare only the var.
+		// base config (`npx wrangler preview base-config secret put`), so they declare only the var.
 		env: ctx.isPreview
 			? { LINEAR_TEAM_ID: bindings.text(LINEAR_TEAM_ID) }
 			: {
