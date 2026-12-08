@@ -41,7 +41,7 @@ release. Add a tool name to select part of the graph. For example, run
 | `vpr lint`      | Run Oxlint with `effect-tsgo --tsrs-lint`.                           |
 | `vpr lint:fix`  | Run Oxlint with autofix via `effect-tsgo --tsrs-lint`.               |
 | `vpr typecheck` | Run standalone `tsrs --noEmit`.                                      |
-| `vpr typegen`   | Regenerate Cloudflare Wrangler worker types.                         |
+| `vpr typegen`   | Regenerate Cloudflare Worker types with `cf workers types`.          |
 | `vp test`       | Run Vitest unit/integration tests (`vpr test:watch` for watch mode). |
 | `vpr test:e2e`  | Run Playwright E2E tests (`vpr test:all` for unit + E2E).            |
 | `vp dev`        | Start the development server.                                        |
