@@ -1,5 +1,11 @@
 import { describe, expect, test } from "vite-plus/test"
-import { TILE_OVERLAP, allTiles, maxLevelOf, tileRect } from "../../effect-ui/src/map/tiles"
+import {
+	TILE_OVERLAP,
+	allTiles,
+	centerTiles,
+	maxLevelOf,
+	tileRect,
+} from "../../effect-ui/src/map/tiles"
 
 const base = { width: 2048, height: 2048 }
 
@@ -15,8 +21,11 @@ describe("allTiles", () => {
 		expect(covered.every(pixel => pixel === 1)).toBe(true)
 	})
 
-	test("makes no levels when the source is no larger than the base", () => {
-		expect(allTiles(base, maxLevelOf(2048, 2048))).toEqual([])
+	test("makes level 0 only when the source is no larger than the base", () => {
+		const tiles = allTiles(base, maxLevelOf(2048, 2048))
+
+		expect(tiles).toHaveLength(16)
+		expect(tiles.every(tile => tile.level === 0)).toBe(true)
 		expect(maxLevelOf(2048, 8192)).toBe(2)
 	})
 })
@@ -35,5 +44,17 @@ describe("tileRect", () => {
 			width: 512 + TILE_OVERLAP,
 			height: 512 + TILE_OVERLAP,
 		})
+	})
+})
+
+describe("centerTiles", () => {
+	test("are the level-0 tiles that cover a phone screen at the opening view", () => {
+		// A 390 by 844 screen at zoom 0, centered on a 2048 square map.
+		expect(centerTiles(base).map(({ col, row }) => `${col}-${row}`)).toEqual([
+			"1-1",
+			"2-1",
+			"1-2",
+			"2-2",
+		])
 	})
 })

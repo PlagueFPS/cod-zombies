@@ -15,6 +15,7 @@ import { MapSettingsDialog } from "./MapSettingsDialog"
 import { MapSidebar, SIDEBAR_ID } from "./MapSidebar"
 import { iconOf, isLabel, numberRepeats, placesOf, type Place } from "./places"
 import { Settings } from "./settings"
+import { centerTiles, placeholderUrl, tileUrl } from "./tiles"
 import { MAX_ZOOM, MIN_ZOOM, MapView, centered, scaleOf, viewStyle, type Box } from "./view"
 
 const HELP_ID = "map-keyboard-help"
@@ -107,6 +108,39 @@ const MapPageNoDeps = Html.component({
 		const sidebarOpen = model.sidebar ?? model.wide
 		const scale = scaleOf(model.view.zoom)
 		const buttons = Arr.filter(places, place => !isLabel(place))
+
+		/**
+		 * The map image. A blurry stand-in under 1 KB shows first, then the tiles at the center that
+		 * the server draws, then DriveMap's tiles for the rest of the screen and the sharper levels.
+		 */
+		const stage = (image: string) => {
+			const picture = (src: string) => h.img.attrs({ src, alt: "", draggable: "false" })
+
+			if (size.tiles === undefined)
+				return [
+					picture(image).attrs({ width: String(size.width), height: String(size.height) }),
+					h.div.class("map-tiles"),
+				]
+			const { version } = size.tiles
+
+			return [
+				picture(placeholderUrl(image, version))
+					.class("map-placeholder")
+					.attr("fetchpriority", "high"),
+				h.div.class("map-base").children(
+					...Arr.map(centerTiles(size), ({ col, row, rect }) =>
+						picture(tileUrl(image, version, 0, col, row))
+							.key(`0/${col}-${row}`)
+							.attr("data-tile", `0/${col}-${row}`)
+							.attr(
+								"style",
+								`left:${rect.left}px;top:${rect.top}px;width:${rect.width}px;height:${rect.height}px`,
+							),
+					),
+				),
+				h.div.class("map-tiles"),
+			]
+		}
 
 		// An area's name zooms to the box around every marker in it, hidden ones included, so the
 		// area frames the same way whatever the filters show.
@@ -354,17 +388,7 @@ const MapPageNoDeps = Html.component({
 							),
 						)
 						.children(
-							h.div.class("map-stage").children(
-								h.img.attrs({
-									src: layer.image,
-									alt: "",
-									width: String(size.width),
-									height: String(size.height),
-									draggable: "false",
-									fetchpriority: "high",
-								}),
-								h.div.class("map-tiles"),
-							),
+							h.div.class("map-stage").children(...stage(layer.image)),
 							h.div
 								.class("map-markers")
 								.children(...Arr.map(Arr.filter(places, isLabel), label), ...pins),

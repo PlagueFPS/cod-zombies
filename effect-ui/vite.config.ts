@@ -11,6 +11,7 @@ import {
 	allTiles,
 	levelSize,
 	maxLevelOf,
+	placeholderUrl,
 	tileCount,
 	tileRect,
 	tileUrl,
@@ -36,11 +37,12 @@ const publicDir = path.resolve(import.meta.dirname, "../public")
 interface LayerImage {
 	readonly width: number
 	readonly height: number
-	/** A `name@2x.webp` sibling, the sharper source the tiles are cut from. */
-	readonly tiles?: TileSet & { readonly source: string }
+	/**
+	 * The tiles are cut from `source`: a `name@2x.webp` sibling when there is one, which adds
+	 * sharper levels, or else the layer image itself.
+	 */
+	readonly tiles: TileSet & { readonly source: string }
 }
-
-type TiledLayer = LayerImage & { readonly tiles: TileSet & { readonly source: string } }
 
 /** Every layer image by URL. */
 const readLayers = async (): Promise<Map<string, LayerImage>> => {
@@ -57,34 +59,25 @@ const readLayers = async (): Promise<Map<string, LayerImage>> => {
 	for (const file of files) {
 		if (Str.endsWith("@2x.webp")(file)) continue
 		const { width, height } = await sharp(path.join(root, file)).metadata()
-		const sourceFile = Str.replace(/\.webp$/, "@2x.webp")(file)
-
-		if (!files.has(sourceFile)) {
-			layers.set(`/layers/${file}`, { width, height })
-			continue
-		}
-
-		const source = path.join(root, sourceFile)
+		const sharper = Str.replace(/\.webp$/, "@2x.webp")(file)
+		const source = path.join(root, files.has(sharper) ? sharper : file)
 		const bytes = await readFile(source)
 		const version = Str.slice(0, 10)(createHash("sha256").update(bytes).digest("hex"))
 		const maxLevel = maxLevelOf(width, (await sharp(bytes).metadata()).width)
 
-		// A source no larger than twice the base has no level to cut.
-		layers.set(
-			`/layers/${file}`,
-			maxLevel === 0 ? { width, height } : { width, height, tiles: { source, version, maxLevel } },
-		)
+		layers.set(`/layers/${file}`, { width, height, tiles: { source, version, maxLevel } })
 	}
 
 	return layers
 }
 
-const isTiled = (layer: LayerImage | undefined): layer is TiledLayer => layer?.tiles !== undefined
-
 const SIZES_ID = "virtual:map-layer-sizes"
 
 // Numbers without leading zeros, the only spelling the build writes.
-const TILE_PATH = /^\/map-tiles\/(\w+)(\/layers\/.+)\/([1-9]\d*)\/(0|[1-9]\d*)-(0|[1-9]\d*)\.webp$/
+const TILE_PATH =
+	/^\/map-tiles\/(\w+)(\/layers\/.+)\/(0|[1-9]\d*)\/(0|[1-9]\d*)-(0|[1-9]\d*)\.webp$/
+
+const PLACEHOLDER_PATH = /^\/map-tiles\/(\w+)(\/layers\/.+)\/placeholder\.webp$/
 
 // Tile URLs change whenever their source does, so a tile never needs revalidating.
 const TILE_CACHE_CONTROL = "public, max-age=31536000, immutable"
@@ -97,6 +90,15 @@ const TILE_CACHE_CONTROL = "public, max-age=31536000, immutable"
 const TILE_QUALITY = 90
 
 /**
+ * WebP quality of level 0, the whole map at its base size. It matches the old single layer
+ * image, which showed the same pixels: 16 tiles of Astra Malorum total about 180 KB.
+ */
+const BASE_QUALITY = 80
+
+/** The width of the blurry stand-in the page shows until tiles arrive, under 1 KB. */
+const PLACEHOLDER_WIDTH = 32
+
+/**
  * Reads each layer image's size into `virtual:map-layer-sizes`, and cuts each sharper source
  * into the tiles `tiles.ts` describes. Dev serves a tile when it is first asked for. The
  * client build writes every tile.
@@ -107,7 +109,10 @@ const mapLayers = (): Plugin => {
 	// Changing a layer image reloads the sizes module, which clears this.
 	const getLayers = () => (layers ??= readLayers())
 
-	const encodeTile = async (layer: TiledLayer, level: number, col: number, row: number) => {
+	const encodePlaceholder = (layer: LayerImage) =>
+		sharp(layer.tiles.source).resize(PLACEHOLDER_WIDTH).webp({ quality: 50 }).toBuffer()
+
+	const encodeTile = async (layer: LayerImage, level: number, col: number, row: number) => {
 		// The version is a hash of the source, so a replaced source never serves old pixels.
 		const key = `${layer.tiles.version}#${layer.width}x${layer.height}#${level}`
 
@@ -131,7 +136,7 @@ const mapLayers = (): Plugin => {
 
 		return sharp(data, { raw: { width: info.width, height: info.height, channels: info.channels } })
 			.extract(tileRect(info.width, info.height, col, row))
-			.webp({ quality: TILE_QUALITY })
+			.webp({ quality: level === 0 ? BASE_QUALITY : TILE_QUALITY })
 			.toBuffer()
 	}
 
@@ -146,18 +151,41 @@ const mapLayers = (): Plugin => {
 			for (const [url, { width, height, tiles }] of await getLayers()) {
 				this.addWatchFile(path.join(publicDir, url))
 
-				sizes[url] = { width, height }
-
-				if (tiles === undefined) continue
 				this.addWatchFile(tiles.source)
-				sizes[url].tiles = { version: tiles.version, maxLevel: tiles.maxLevel }
+				sizes[url] = { width, height, tiles: { version: tiles.version, maxLevel: tiles.maxLevel } }
 			}
 
 			return `export default ${JSON.stringify(sizes)}`
 		},
 		configureServer(server) {
 			server.middlewares.use((req, res, next) => {
-				const match = TILE_PATH.exec(Str.split("?")(req.url ?? "")[0])
+				const url = Str.split("?")(req.url ?? "")[0]
+				const placeholder = PLACEHOLDER_PATH.exec(url)
+
+				if (placeholder !== null) {
+					const [, version, base = ""] = placeholder
+
+					const servePlaceholder = async () => {
+						const layer = (await getLayers()).get(`${base}.webp`)
+
+						if (layer === undefined || layer.tiles.version !== version) {
+							res.statusCode = 404
+							res.end()
+
+							return
+						}
+
+						res.setHeader("Content-Type", "image/webp")
+						res.setHeader("Cache-Control", TILE_CACHE_CONTROL)
+						res.end(await encodePlaceholder(layer))
+					}
+
+					servePlaceholder().catch(next)
+
+					return
+				}
+
+				const match = TILE_PATH.exec(url)
 
 				if (match === null) return next()
 				const [, version, base = "", ...numbers] = match
@@ -168,7 +196,7 @@ const mapLayers = (): Plugin => {
 
 					// Serve exactly the tiles the build writes.
 					const exists =
-						isTiled(layer) &&
+						layer !== undefined &&
 						layer.tiles.version === version &&
 						level <= layer.tiles.maxLevel &&
 						col < tileCount(levelSize(layer.width, level)) &&
@@ -201,7 +229,11 @@ const mapLayers = (): Plugin => {
 			})
 
 			for (const [url, layer] of await getLayers()) {
-				if (!isTiled(layer)) continue
+				this.emitFile({
+					type: "asset",
+					fileName: Str.slice(1)(placeholderUrl(url, layer.tiles.version)),
+					source: await encodePlaceholder(layer),
+				})
 
 				for (const { level, col, row } of allTiles(layer, layer.tiles.maxLevel))
 					this.emitFile({

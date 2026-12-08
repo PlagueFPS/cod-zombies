@@ -1,9 +1,9 @@
 import { Schema, String as Str } from "effect"
 
 /**
- * Tiles of a layer's sharper source. Level 0 is the base image, drawn whole.
- * Level `n` is the source scaled to `base × 2^n`, cut into squares of
- * `TILE_SIZE`. Each tile reaches `TILE_OVERLAP` pixels into its neighbors, so
+ * Tiles of a layer. Level 0 is the base size, level `n` is the source scaled to
+ * `base × 2^n`, each cut into squares of `TILE_SIZE`. A layer with no sharper
+ * source has level 0 only. Each tile reaches `TILE_OVERLAP` pixels into its neighbors, so
  * tiles drawn at fractional screen positions leave no hairline seams.
  */
 export const TILE_SIZE = 512
@@ -58,11 +58,40 @@ export const tileUrl = (
 	row: number,
 ): string => `/map-tiles/${version}${Str.replace(/\.webp$/, "")(image)}/${level}/${col}-${row}.webp`
 
+/** `/layers/a/b.webp`, version `v` → `/map-tiles/v/layers/a/b/placeholder.webp`. */
+export const placeholderUrl = (image: string, version: string): string =>
+	`/map-tiles/${version}${Str.replace(/\.webp$/, "")(image)}/placeholder.webp`
+
+/**
+ * The level-0 tiles around the center, which the server draws so the map shows before
+ * scripts load. Every map opens centered, and these cover a phone screen there.
+ */
+export const centerTiles = (base: { width: number; height: number }) => {
+	const cell = (at: number, size: number) =>
+		Math.min(tileCount(size) - 1, Math.max(0, Math.floor(at / TILE_SIZE)))
+
+	const tiles: Array<{ col: number; row: number; rect: TileRect }> = []
+
+	for (
+		let row = cell(base.height / 2 - TILE_SIZE, base.height);
+		row <= cell(base.height / 2 + TILE_SIZE - 1, base.height);
+		row++
+	)
+		for (
+			let col = cell(base.width / 2 - TILE_SIZE, base.width);
+			col <= cell(base.width / 2 + TILE_SIZE - 1, base.width);
+			col++
+		)
+			tiles.push({ col, row, rect: tileRect(base.width, base.height, col, row) })
+
+	return tiles
+}
+
 /** Every tile of every level, for the build to write. */
 export const allTiles = (base: { width: number; height: number }, maxLevel: number) => {
 	const tiles: Array<{ level: number; col: number; row: number; rect: TileRect }> = []
 
-	for (let level = 1; level <= maxLevel; level++) {
+	for (let level = 0; level <= maxLevel; level++) {
 		const width = levelSize(base.width, level)
 		const height = levelSize(base.height, level)
 

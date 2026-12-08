@@ -187,11 +187,13 @@ button.map-marker:focus-visible {
 	font-size: 1.25rem;
 }
 
+.map-base,
 .map-tiles {
 	position: absolute;
 	inset: 0;
 }
 
+.map-base > img,
 .map-tiles > img {
 	position: absolute;
 	max-width: none;

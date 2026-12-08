@@ -17,8 +17,8 @@ interface Tile {
 }
 
 /**
- * Draws the tiles of the layer's sharper source that are on screen, at the level the
- * zoom needs, over the base image. Does nothing for a layer without a sharper source.
+ * Draws the layer's tiles that are on screen: level 0 always, and over it the sharper level
+ * the zoom needs. The server already drew the level-0 tiles in `.map-base`, which stay.
  * A tile pruned or still loading when the scope closes stops loading.
  */
 export const sharpenerFor = Effect.fnUntraced(function* (
@@ -33,6 +33,13 @@ export const sharpenerFor = Effect.fnUntraced(function* (
 	// Each loading tile by key, so pruning a tile stops its download.
 	const loading = yield* FiberMap.make<string>()
 	const tiles = new Map<string, Tile>()
+
+	const drawn = new Set(
+		Arr.map([...stage.querySelectorAll(":scope > .map-base > img")], img =>
+			img.getAttribute("data-tile"),
+		),
+	)
+
 	let level = 0
 	let wanted = new Set<string>()
 
@@ -76,11 +83,12 @@ export const sharpenerFor = Effect.fnUntraced(function* (
 		level = Math.min(maxLevel, Math.max(0, Math.ceil(Math.log2(scaleOf(view.zoom) * pixelRatio))))
 		wanted = new Set()
 
-		if (level > 0) {
+		// Level 0 fills the screen fast. A sharper level then loads over it.
+		for (const tileLevel of level > 0 ? [0, level] : [0]) {
 			const scale = scaleOf(view.zoom)
-			const factor = 2 ** level
-			const width = levelSize(layer.width, level)
-			const height = levelSize(layer.height, level)
+			const factor = 2 ** tileLevel
+			const width = levelSize(layer.width, tileLevel)
+			const height = levelSize(layer.height, tileLevel)
 			const cols = tileCount(width)
 			const rows = tileCount(height)
 
@@ -94,8 +102,9 @@ export const sharpenerFor = Effect.fnUntraced(function* (
 
 			for (let row = row0; row <= row1; row++)
 				for (let col = col0; col <= col1; col++) {
-					const key = `${level}/${col}-${row}`
+					const key = `${tileLevel}/${col}-${row}`
 
+					if (drawn.has(key)) continue
 					wanted.add(key)
 
 					// Mid-zoom, the level and the tiles on screen change every frame. Most of
@@ -103,13 +112,13 @@ export const sharpenerFor = Effect.fnUntraced(function* (
 					if (tiles.has(key) || zooming) continue
 					const rect = tileRect(width, height, col, row)
 					const img = new Image()
-					const tile: Tile = { img, level, loaded: false }
+					const tile: Tile = { img, level: tileLevel, loaded: false }
 
 					img.alt = ""
 					img.draggable = false
 					img.decoding = "async"
-					img.style.cssText = `left:${rect.left / factor}px;top:${rect.top / factor}px;width:${rect.width / factor}px;height:${rect.height / factor}px;z-index:${level}`
-					img.src = tileUrl(layer.image, version, level, col, row)
+					img.style.cssText = `left:${rect.left / factor}px;top:${rect.top / factor}px;width:${rect.width / factor}px;height:${rect.height / factor}px;z-index:${tileLevel}`
+					img.src = tileUrl(layer.image, version, tileLevel, col, row)
 					run(FiberMap.run(loading, key, load(tile)))
 					container.append(img)
 					tiles.set(key, tile)
