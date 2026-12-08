@@ -121,12 +121,13 @@ const clampText = (text: string, maxChars: number) => {
 	return `${Str.trimEnd(i > maxChars * 0.5 ? Str.slice(0, i)(slice) : slice)}…`
 }
 
+/** The dark-mode text colors of the site's difficulty meter (`--threat-<level>-foreground`). */
 const difficultyCrumbColor = Match.type<MainQuestDifficulty>().pipe(
 	Match.literalsExhaustive({
 		Easy: () => "oklch(91% 0.096 180.426)",
 		Medium: () => "oklch(94.5% 0.129 101.54)",
-		Hard: () => "oklch(88.5% 0.062 18.334)",
-		"Very Hard": () => "oklch(80.8% 0.114 19.571)",
+		Hard: () => "oklch(89.2% 0.058 10.001)",
+		"Very Hard": () => "oklch(70.4% 0.191 22.216)",
 	}),
 )
 
@@ -281,19 +282,23 @@ function OgQuestImage({
 	)
 }
 
+/** The dark-mode text colors of the site's type meter (`--threat-<level>-foreground`). */
 const ZOMBIE_TYPE_OG_COLOR: Record<ZombieType, string> = {
 	Normal: "oklch(91% 0.096 180.426)",
 	Special: "oklch(94.5% 0.129 101.54)",
 	Elite: "oklch(89.2% 0.058 10.001)",
-	Boss: "oklch(88.5% 0.062 18.334)",
+	Boss: "oklch(70.4% 0.191 22.216)",
 }
 
-/** Aligns with `TypeBadge` + `dark-*-badge-*-gradient` (Grim=easy, Sinister/Special=medium, Wicked=hard). */
+/**
+ * The dark-mode text colors of the site's meters: `--threat-<level>-foreground` for Grim, Sinister and Wicked.
+ * Special is iridescent on the site; one hue of that gradient stands in for it here.
+ */
 const RELIC_TYPE_OG_COLOR: Record<RelicType, string> = {
 	Grim: "oklch(91% 0.096 180.426)",
 	Sinister: "oklch(94.5% 0.129 101.54)",
-	Wicked: "oklch(88.5% 0.062 18.334)",
-	Special: "oklch(94.5% 0.129 101.54)",
+	Wicked: "oklch(89.2% 0.058 10.001)",
+	Special: "oklch(0.8 0.17 300)",
 }
 
 /** Relic OG route backdrop overlay — softer than zombie OG gradient. */

@@ -38,7 +38,7 @@ export function SolverHeader({ title, description, badge, className }: SolverHea
 			className={cn("items-center justify-items-center gap-1.5 px-5 text-center", className)}
 		>
 			{Predicate.isNotNullish(badge) ? (
-				<span className="inline-flex items-center rounded-full border border-primary/25 bg-primary/10 px-2.5 py-0.5 text-xs font-medium tracking-wide text-primary">
+				<span className="text-[11px] font-semibold tracking-[0.1em] text-brand-700 uppercase dark:text-brand-500">
 					{badge}
 				</span>
 			) : null}

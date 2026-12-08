@@ -99,7 +99,7 @@ export function QuestGuideLayout({
 							<div className="mt-4 flex items-start justify-between gap-4 pb-6 text-sm text-muted-foreground md:mt-0 md:items-center md:pb-0">
 								<div className="flex flex-col items-start gap-2 md:flex-row md:items-center md:gap-3">
 									<div className="flex items-center gap-1">
-										<Calendar className="size-4" />
+										<Calendar aria-hidden className="size-4" />
 										<LastUpdatedDisplay
 											lastModified={meta.lastModified}
 											lastModifiedFormatted={meta.lastModifiedFormatted}
@@ -108,7 +108,7 @@ export function QuestGuideLayout({
 									</div>
 									<Dot className="hidden md:block" />
 									<div className="flex items-center gap-1">
-										<Clock className="size-4" />
+										<Clock aria-hidden className="size-4" />
 										<span>{meta.timeToRead} min read</span>
 									</div>
 									{Option.match(difficulty, {

@@ -221,14 +221,18 @@ function ZombieInfo() {
 		["Speed", <SpeedMeter key="speed" speed={zombie.speed} className="text-sm" />],
 		[
 			"Weak points",
-			<span key="weak-points" className="font-medium text-threat-extreme-foreground">
-				{Arr.isArrayNonEmpty(weakPoints)
-					? Arr.join(
-							Arr.map(weakPoints, weakPoint => weakPoint.title),
-							" · ",
-						)
-					: "None"}
-			</span>,
+			Arr.isArrayNonEmpty(weakPoints) ? (
+				<span key="weak-points" className="font-medium text-threat-extreme-foreground">
+					{Arr.join(
+						Arr.map(weakPoints, weakPoint => weakPoint.title),
+						" · ",
+					)}
+				</span>
+			) : (
+				<span key="weak-points" className="text-muted-foreground">
+					None
+				</span>
+			),
 		],
 		[
 			"Elemental weaknesses",
@@ -239,7 +243,7 @@ function ZombieInfo() {
 					className="inline-flex items-center gap-1 font-medium text-foreground underline decoration-foreground/30 underline-offset-4 transition-colors hover:decoration-foreground"
 				>
 					Varies by game
-					<ArrowDown className="size-3.5" />
+					<ArrowDown aria-hidden className="size-3.5" />
 				</a>
 			) : (
 				<WeaknessList
@@ -345,16 +349,17 @@ function ZombieInfo() {
 									<span className="font-semibold text-brand-700 dark:text-brand-500">
 										{row.game.title}
 									</span>
-									<span className="font-medium text-map-label">
-										{Arr.isArrayNonEmpty(row.maps) ? (
-											Arr.join(
+									{/* Phones have no column labels, so a game without maps skips the cell instead of showing a bare dash. */}
+									{Arr.isArrayNonEmpty(row.maps) ? (
+										<span className="font-medium text-map-label">
+											{Arr.join(
 												Arr.map(row.maps, map => map.title),
 												" · ",
-											)
-										) : (
-											<span className="font-normal text-muted-foreground">—</span>
-										)}
-									</span>
+											)}
+										</span>
+									) : (
+										<span className="hidden text-muted-foreground md:inline">—</span>
+									)}
 									{varies && (
 										<WeaknessList weaknesses={row.weaknesses} game={row.game.id} spelledOut />
 									)}
@@ -464,7 +469,11 @@ function ZombiePending() {
 
 	const links: Link[] = [
 		{ href: "/bestiary", title: "Bestiary" },
-		{ href: `/bestiary/$zombieId`, title: params.zombieId, params: { zombieId: params.zombieId } },
+		{
+			href: `/bestiary/$zombieId`,
+			title: capitalize(params.zombieId),
+			params: { zombieId: params.zombieId },
+		},
 	]
 
 	return (

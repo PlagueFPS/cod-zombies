@@ -105,7 +105,6 @@ export function BestiaryCard({ zombie, games, priority, fetchPriority }: IBestia
 		<ListingCard
 			to="/bestiary/$zombieId"
 			params={{ zombieId: zombie.id }}
-			aria-label={`View details for ${zombie.title}`}
 			state={zombie.state}
 			game={Option.match(firstAppearance.game, { onNone: () => "", onSome: game => game.title })}
 			map={Option.getOrUndefined(Option.map(firstAppearance.map, map => map.title))}

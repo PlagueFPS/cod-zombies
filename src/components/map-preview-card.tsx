@@ -1,11 +1,11 @@
 import type { InteractiveMap, InteractiveMapSummary } from "@/data/interactive-map"
-import type { MarkerCategory } from "@/map-configs/markers"
 import type { PreviewCard } from "@/types/preview-card"
 import { cn } from "cn"
 import { Array as Arr, Option, Predicate } from "effect"
 import { ArrowRightIcon, LayersIcon, MapPinIcon } from "lucide-react"
 import { FeaturedImage } from "@/components/featured-image"
 import { ListingCard } from "@/components/listing-card"
+import { markerSwatchColor } from "@/components/marker-category"
 import { getGameByKey } from "@/data/games"
 import { capitalize } from "@/utils/shared-functions"
 
@@ -15,23 +15,17 @@ interface IMapPreviewCard extends PreviewCard {
 	summary: Option.Option<InteractiveMapSummary>
 }
 
-/** The colors the interactive map uses for each marker category. */
-const categoryColor = {
-	general: "bg-marker-general",
-	equipment: "bg-marker-equipment",
-	upgrades: "bg-marker-upgrades",
-	objectives: "bg-marker-objectives",
-	transportation: "bg-marker-transportation",
-	intel: "bg-marker-intel",
-} satisfies Record<MarkerCategory, string>
-
 /** One bar of the map's markers split by category, with a legend of every category. */
 function CategoryBreakdown({ summary }: { summary: InteractiveMapSummary }) {
 	return (
 		<div className="flex flex-col gap-2">
 			<div aria-hidden className="flex h-1.5 gap-0.5 overflow-hidden rounded-full">
 				{Arr.map(summary.categories, ({ category, count }) => (
-					<span key={category} className={categoryColor[category]} style={{ flexGrow: count }} />
+					<span
+						key={category}
+						className={markerSwatchColor[category]}
+						style={{ flexGrow: count }}
+					/>
 				))}
 			</div>
 			<ul
@@ -40,7 +34,10 @@ function CategoryBreakdown({ summary }: { summary: InteractiveMapSummary }) {
 			>
 				{Arr.map(summary.categories, ({ category, count }) => (
 					<li key={category} className="inline-flex items-center gap-1.5 tabular-nums">
-						<span aria-hidden className={cn("size-1.5 rounded-[2px]", categoryColor[category])} />
+						<span
+							aria-hidden
+							className={cn("size-1.5 rounded-[2px]", markerSwatchColor[category])}
+						/>
 						{capitalize(category)} <span className="text-foreground/80">{count}</span>
 					</li>
 				))}
@@ -100,7 +97,7 @@ export function MapPreviewCard({ map, summary, priority }: IMapPreviewCard) {
 					Open map
 					<ArrowRightIcon
 						aria-hidden
-						className="size-3.5 transition-transform duration-200 ease-out motion-safe:group-hover:translate-x-0.5"
+						className="size-3.5 transition-transform duration-200 ease-out motion-safe:group-focus-visible:translate-x-0.5 motion-reduce:transition-none motion-safe:pointer-fine:group-hover:translate-x-0.5"
 					/>
 				</span>
 			</>
@@ -111,7 +108,6 @@ export function MapPreviewCard({ map, summary, priority }: IMapPreviewCard) {
 		<ListingCard
 			to="/maps/$mapId"
 			params={{ mapId: map.id }}
-			aria-label={`View ${map.title} interactive map`}
 			state={map.state}
 			game={game.title}
 			image={map.image}

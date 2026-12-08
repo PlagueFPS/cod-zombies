@@ -26,7 +26,6 @@ export function RelicCard({ relic, priority, fetchPriority }: RelicCardProps) {
 		<ListingCard
 			to="/relics/$gameId/$relicId"
 			params={{ gameId: game.id, relicId: relic.id }}
-			aria-label={`View Guide for the ${relic.title} relic`}
 			state={relic.state}
 			game={game.title}
 			image={relic.image}
@@ -49,7 +48,10 @@ export function RelicCard({ relic, priority, fetchPriority }: RelicCardProps) {
 			title={<CardTitle className="text-xl leading-snug">{relic.title}</CardTitle>}
 			footer={
 				isComingSoon ? (
-					<span>Guide in progress</span>
+					<>
+						<span className="min-w-0 truncate font-medium text-map-label">{map.title}</span>
+						<span className="shrink-0">Guide in progress</span>
+					</>
 				) : (
 					<>
 						<RelicTypeLabel type={relic.type} />

@@ -5,11 +5,10 @@ import { cn } from "cn"
 import { Array as Arr, Option } from "effect"
 import { AlertTriangle, ExternalLinkIcon, Target } from "lucide-react"
 import AmmoModTooltip from "@/components/ammo-mod-tooltip"
-import { TypeBadge } from "@/components/custom-badges"
 import { CustomLink } from "@/components/custom-link"
 import { GuideTooltip } from "@/components/guide-tooltip"
 import IconImage from "@/components/icon-image"
-import { Badge } from "@/components/ui/badge"
+import { SpeedMeter, ZombieTypeMeter } from "@/components/meter"
 import { resolveGameVariantOption } from "@/data/registry-helpers"
 import { getWeakPointByKey } from "@/data/weak-points"
 import { getZombieByKey } from "@/data/zombies"
@@ -64,88 +63,84 @@ const ZombieTooltipContent = ({
 }: {
 	zombie: Zombie
 	game?: RegistryKeyInput<GameKey> | undefined
-}) => (
-	<div className="relative flex w-full max-w-sm flex-col rounded-md">
-		<div className="flex items-center justify-between rounded-t-md bg-accent px-4 py-2 dark:bg-accent/50">
-			<div className="flex w-fit items-center justify-center gap-4">
-				<TypeBadge type={zombie.type} />
-			</div>
-			<CustomLink
-				to="/bestiary/$zombieId"
-				params={{ zombieId: zombie.id }}
-				className="flex items-center justify-center gap-1 text-xs"
-				aria-label="View Zombie Details"
-			>
-				<ExternalLinkIcon
-					className={cn(
-						"size-4.5 transition-colors hover:text-primary dark:hover:text-primary",
-						typeTextTone[zombie.type],
-					)}
-				/>
-			</CustomLink>
-		</div>
-		<div className="mt-2 grid grid-cols-2">
-			<div className="flex h-full flex-col">
-				<div className={cn("pl-3 text-lg font-bold", typeTextTone[zombie.type])}>
-					{zombie.title}
-				</div>
-				<IconImage
-					featuredImage={zombie.image}
-					alt={`${zombie.title} Image`}
-					width={272}
-					height={272}
-					sizes="272px"
-					className="relative z-10 aspect-square w-full rounded-lg object-cover object-top p-2"
-				/>
-			</div>
-			<div className="mt-2 flex flex-col gap-4">
-				<div>
-					<h3 className="mb-2 flex items-center gap-1 text-sm font-semibold text-foreground">
-						<Target className="size-4 text-destructive" />
-						Weak Points
-					</h3>
-					<div className="flex flex-wrap items-center gap-2">
-						{Arr.isArrayEmpty(zombie.weakPoints) ? (
-							<Badge tone="threat-extreme" className="w-fit">
-								None
-							</Badge>
-						) : (
-							Arr.map(zombie.weakPoints, weakpointKey => {
-								const weakpoint = getWeakPointByKey(weakpointKey)
+}) => {
+	const weakPoints = Arr.getSomes(Arr.map(zombie.weakPoints, key => getWeakPointByKey(key)))
 
-								return Option.match(weakpoint, {
-									onNone: () => null,
-									onSome: weakpoint => (
-										<Badge key={weakpoint.id} tone="threat-extreme" className="w-fit">
-											{weakpoint.title}
-										</Badge>
-									),
-								})
-							})
+	return (
+		<div className="relative flex w-full max-w-sm flex-col rounded-md">
+			<div className="flex items-center justify-between rounded-t-md bg-accent px-4 py-2 dark:bg-accent/50">
+				<div className="flex w-fit items-center gap-3">
+					<ZombieTypeMeter type={zombie.type} />
+					<SpeedMeter speed={zombie.speed} />
+				</div>
+				<CustomLink
+					to="/bestiary/$zombieId"
+					params={{ zombieId: zombie.id }}
+					className="flex items-center justify-center gap-1 text-xs"
+					aria-label="View Zombie Details"
+				>
+					<ExternalLinkIcon
+						className={cn(
+							"size-4.5 transition-colors hover:text-primary dark:hover:text-primary",
+							typeTextTone[zombie.type],
+						)}
+					/>
+				</CustomLink>
+			</div>
+			<div className="mt-2 grid grid-cols-2">
+				<div className="flex h-full flex-col">
+					<div className={cn("pl-3 text-lg font-bold", typeTextTone[zombie.type])}>
+						{zombie.title}
+					</div>
+					<IconImage
+						featuredImage={zombie.image}
+						alt={`${zombie.title} Image`}
+						width={272}
+						height={272}
+						sizes="272px"
+						className="relative z-10 aspect-square w-full rounded-lg object-cover object-top p-2"
+					/>
+				</div>
+				<div className="mt-2 flex flex-col gap-4">
+					<div>
+						<h3 className="mb-2 flex items-center gap-1 text-sm font-semibold text-foreground">
+							<Target className="size-4 text-destructive" />
+							Weak points
+						</h3>
+						{/* Red text like the bestiary entry; a muted None so it doesn't read as a weak point. */}
+						{Arr.isArrayNonEmpty(weakPoints) ? (
+							<p className="text-sm font-medium text-threat-extreme-foreground">
+								{Arr.join(
+									Arr.map(weakPoints, weakPoint => weakPoint.title),
+									" · ",
+								)}
+							</p>
+						) : (
+							<p className="text-sm text-muted-foreground">None</p>
 						)}
 					</div>
-				</div>
-				<div>
-					<h3 className="mb-2 flex items-center gap-1 text-sm font-semibold text-foreground">
-						<AlertTriangle className="size-4 text-brand" />
-						Elemental Weaknesses
-					</h3>
-					<div className="flex flex-wrap items-center gap-2 text-sm">
-						{Arr.isArrayNonEmpty(zombie.elementalWeakness) ? (
-							Arr.map(zombie.elementalWeakness, weakness => (
-								<AmmoModTooltip key={weakness} ammoModKey={weakness} game={game} />
-							))
-						) : (
-							<span className="text-foreground dark:text-foreground/80">
-								No elemental weaknesses
-							</span>
-						)}
+					<div>
+						<h3 className="mb-2 flex items-center gap-1 text-sm font-semibold text-foreground">
+							<AlertTriangle className="size-4 text-brand" />
+							Elemental weaknesses
+						</h3>
+						<div className="flex flex-wrap items-center gap-2 text-sm">
+							{Arr.isArrayNonEmpty(zombie.elementalWeakness) ? (
+								Arr.map(zombie.elementalWeakness, weakness => (
+									<AmmoModTooltip key={weakness} ammoModKey={weakness} game={game} />
+								))
+							) : (
+								<span className="text-foreground dark:text-foreground/80">
+									No elemental weaknesses
+								</span>
+							)}
+						</div>
 					</div>
 				</div>
 			</div>
 		</div>
-	</div>
-)
+	)
+}
 
 const typeTextTone = classTable({
 	Normal: "text-threat-low-foreground decoration-threat-low",

@@ -58,11 +58,24 @@ export function QuestPreviewCard({ quest, priority, fetchPriority }: IQuestPrevi
 	const isComingSoon = Option.contains(quest.state, "Coming Soon")
 
 	const renderFooter = () => {
-		if (isComingSoon) return <span>Guide in progress</span>
+		const mapLabel = (
+			<span className="min-w-0 truncate font-medium text-map-label">{map?.title}</span>
+		)
 
-		if (isSideQuest(quest)) {
-			return <span className="font-medium text-map-label">{map?.title}</span>
-		}
+		const inProgress = <span className="shrink-0">Guide in progress</span>
+
+		// A side quest keeps its map while its guide is written; a main quest's map is its title.
+		if (isComingSoon)
+			return isSideQuest(quest) ? (
+				<>
+					{mapLabel}
+					{inProgress}
+				</>
+			) : (
+				inProgress
+			)
+
+		if (isSideQuest(quest)) return mapLabel
 
 		if (Option.isNone(quest.difficulty) && Option.isNone(quest.estimatedTimeMins)) return null
 
@@ -89,7 +102,6 @@ export function QuestPreviewCard({ quest, priority, fetchPriority }: IQuestPrevi
 		<ListingCard
 			to={questLink.to}
 			params={questLink.params}
-			aria-label={`View Guide for ${title}`}
 			state={quest.state}
 			game={game.title}
 			image={image}

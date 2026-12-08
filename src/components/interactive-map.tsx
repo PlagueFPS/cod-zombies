@@ -7,10 +7,10 @@ import { CRS, LatLng, LatLngBounds, type LeafletMouseEvent } from "leaflet"
 import { RotateCcw, ZoomIn, ZoomOut } from "lucide-react"
 import { useEffect, useMemo, useState } from "react"
 import { ImageOverlay, MapContainer, Popup, useMap, useMapEvents } from "react-leaflet"
-import { MarkerBadge } from "@/components/custom-badges"
 import CustomMarker from "@/components/custom-marker"
 import { Image as CustomImage } from "@/components/image"
 import MapSettingsPanel from "@/components/map-settings-panel"
+import { MarkerCategoryLabel } from "@/components/marker-category"
 import { Button } from "@/components/ui/button"
 import { ButtonGroup } from "@/components/ui/button-group"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
@@ -29,7 +29,6 @@ import {
 import { markerFilterId } from "@/map-state/markers"
 import { IN_DEVELOPMENT } from "@/utils/constants"
 import { decodeMapConfigLayer, type EncodedMapConfigLayer } from "@/utils/rsc-wire"
-import { capitalize } from "@/utils/shared-functions"
 
 interface MapController {
 	imageDimensions: Option.Option<ImageDimensions>
@@ -196,9 +195,7 @@ function CustomPopup({ marker, location }: { marker: MapMarker; location: Locati
 
 	return (
 		<Popup className={getClassName()}>
-			<div className="absolute top-4 left-4 mb-1 flex w-full items-center gap-2">
-				<MarkerBadge category={marker.category}>{capitalize(marker.category)}</MarkerBadge>
-			</div>
+			<MarkerCategoryLabel category={marker.category} className="absolute top-4 left-4" />
 			{Option.isSome(marker.icon) && (
 				<div className="flex w-full items-center justify-center">
 					<CustomImage

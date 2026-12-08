@@ -5,7 +5,6 @@ import { Copy } from "lucide-react"
 import { CopyStatusIcon, useCopyStatus } from "@/components/copy-feedback"
 import { GuideTooltip } from "@/components/guide-tooltip"
 import IconImage from "@/components/icon-image"
-import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { getWeaponBuildByKey, type WeaponBuild, type WeaponBuildKey } from "@/data/weapon-builds"
 
@@ -103,8 +102,8 @@ const WeaponBuildTooltipContent = ({ weaponBuild }: { weaponBuild: WeaponBuild }
 						<div>
 							<div className="my-3 flex items-center gap-2">
 								<div className="h-px flex-1 bg-linear-to-r from-transparent via-primary/60 to-transparent" />
-								<span className="rounded-full border border-primary/40 bg-primary/10 px-3 py-1 text-xs font-semibold text-brand-foreground">
-									ATTACHMENTS
+								<span className="text-[11px] font-semibold tracking-[0.1em] text-brand-700 uppercase dark:text-brand-500">
+									Attachments
 								</span>
 								<div className="h-px flex-1 bg-linear-to-r from-transparent via-primary/60 to-transparent" />
 							</div>
@@ -112,10 +111,12 @@ const WeaponBuildTooltipContent = ({ weaponBuild }: { weaponBuild: WeaponBuild }
 								{Arr.map(attachments, attachment => (
 									<div
 										key={attachment.id}
-										className="flex items-center justify-between rounded-md px-2 py-1.5 transition-colors hover:bg-muted/20"
+										className="flex items-baseline justify-between gap-4 rounded-md px-2 py-1.5 transition-colors hover:bg-muted/20"
 									>
 										<span className="text-sm font-medium text-foreground">{attachment.title}</span>
-										<Badge tone="brand">{attachment.type}</Badge>
+										<span className="shrink-0 text-[11px] font-semibold tracking-[0.08em] text-muted-foreground uppercase">
+											{attachment.type}
+										</span>
 									</div>
 								))}
 							</div>

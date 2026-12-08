@@ -67,17 +67,20 @@ export function PrevOrNextCard({
 
 	const text = (
 		<>
-			<div className="flex min-h-5 w-full items-center gap-3 text-[11px] font-semibold tracking-[0.08em] uppercase">
-				<span className={cn("shrink-0 text-brand-700 dark:text-brand-500", dim)}>{game}</span>
+			{/* Game and map both truncate, so a long game title can't squeeze the map down to a letter. */}
+			<div className="flex min-h-5 w-full items-center gap-2 text-[11px] font-semibold tracking-[0.08em] uppercase">
+				<span className={cn("min-w-0 truncate text-brand-700 dark:text-brand-500", dim)}>
+					{game}
+				</span>
 				{map !== undefined && (
 					<>
-						<Dot caps className={dim} />
+						<Dot caps className={cn("mx-0.5", dim)} />
 						<span className={cn("min-w-0 truncate text-map-label", dim)}>{map}</span>
 					</>
 				)}
 				{Option.match(tag, {
 					onNone: () => null,
-					onSome: state => <StatusTag state={state} className="ml-auto" />,
+					onSome: state => <StatusTag state={state} className="ml-auto shrink-0" />,
 				})}
 			</div>
 			<h3
@@ -113,7 +116,7 @@ export function PrevOrNextCard({
 						width={576}
 						height={96}
 						sizes="(max-width: 640px) 100vw, 576px"
-						className="size-full object-cover object-top"
+						className="aspect-auto size-full object-cover object-top"
 					/>
 				</div>
 				<div className="relative z-20 flex flex-1 flex-col gap-2 p-5">{text}</div>
@@ -186,7 +189,9 @@ export function PrevOrNextCard({
 			{media}
 			<div
 				className={cn(
-					"relative z-20 flex min-h-11 items-center justify-between gap-3 border-t border-foreground/10 px-5 py-3 text-xs text-muted-foreground",
+					"relative z-20 flex min-h-11 items-center justify-between gap-3 border-t border-foreground/10 py-3 text-xs text-muted-foreground",
+					// Lines up with the body's padding.
+					variant === "strip" ? "px-5" : "px-4",
 					!prev && "flex-row-reverse",
 					dim,
 				)}
@@ -196,7 +201,9 @@ export function PrevOrNextCard({
 					{prev ? `Previous ${noun}` : `Next ${noun}`}
 					{!prev && <ChevronRight aria-hidden className="size-4" />}
 				</span>
-				{facts !== undefined && <span className="flex min-w-0 items-center gap-3">{facts}</span>}
+				{facts !== undefined && (
+					<span className="flex min-w-0 items-center gap-2.5 sm:gap-3">{facts}</span>
+				)}
 			</div>
 		</CustomLink>
 	)

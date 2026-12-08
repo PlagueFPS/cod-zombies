@@ -12,7 +12,6 @@ import { Card, CardHeader } from "@/components/ui/card"
 interface ListingCardProps {
 	to: NonNullable<LinkProps["to"]>
 	params: NonNullable<LinkProps["params"]>
-	"aria-label": string
 	state: Option.Option<ContentState>
 	/** The game's title, shown above the card title in the brand color. */
 	game: string
@@ -33,11 +32,12 @@ interface ListingCardProps {
 /**
  * The card shared by the quest and interactive map listings: image, game line with the status tag,
  * title, body and footer. A Coming Soon card dims everything but its status tag and leaves the tab order.
+ * The link has no `aria-label`: its name is the card's text, so screen readers hear the game, map, type,
+ * weaknesses and status too, not only the title.
  */
 export function ListingCard({
 	to,
 	params,
-	"aria-label": ariaLabel,
 	state,
 	game,
 	map,
@@ -58,7 +58,6 @@ export function ListingCard({
 			<CustomLink
 				to={to}
 				params={params}
-				aria-label={ariaLabel}
 				aria-disabled={disabled}
 				disabled={disabled}
 				tabIndex={tabIndex}

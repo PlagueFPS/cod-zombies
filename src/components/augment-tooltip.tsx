@@ -3,9 +3,9 @@ import type { GameKey } from "@/data/games"
 import type { RegistryKeyInput } from "@/data/registry-helpers"
 import { cn } from "cn"
 import { Predicate, Option } from "effect"
-import { TypeBadge } from "@/components/custom-badges"
 import { GuideTooltip } from "@/components/guide-tooltip"
 import IconImage from "@/components/icon-image"
+import { TooltipEyebrow } from "@/components/tooltip-eyebrow"
 import { getAugmentByKey } from "@/data/augments"
 
 interface AugmentTooltipPropsWithKey {
@@ -70,7 +70,7 @@ const AugmentTrigger = ({ augment }: { augment: Augment }) => (
 
 const AugmentTooltipContent = ({ augment }: { augment: Augment }) => (
 	<div
-		className={cn("relative flex w-full flex-col rounded-lg p-2", {
+		className={cn("relative flex w-full flex-col rounded-lg px-4 pt-2 pb-5", {
 			"bg-major-augment-radial": augment.type === "Major",
 			"bg-minor-augment-radial": augment.type === "Minor",
 		})}
@@ -85,8 +85,18 @@ const AugmentTooltipContent = ({ augment }: { augment: Augment }) => (
 				className="relative z-10 h-20 w-auto p-2"
 			/>
 		</div>
-		<TypeBadge type={augment.type} className="absolute top-4 left-4" />
-		<div className="relative z-10 -mt-3">
+		<div className="relative z-10 flex flex-col items-center gap-1">
+			<TooltipEyebrow
+				items={[
+					{
+						label: `${augment.type} augment`,
+						className:
+							augment.type === "Major"
+								? "text-major-augment"
+								: "text-brand-700 dark:text-brand-500",
+					},
+				]}
+			/>
 			<div
 				className={cn("px-4 text-center text-lg font-bold", {
 					"text-major-augment": augment.type === "Major",
@@ -95,16 +105,14 @@ const AugmentTooltipContent = ({ augment }: { augment: Augment }) => (
 			>
 				{augment.title}
 			</div>
-			<div className="mt-6 pb-8">
-				<div
-					className={cn("text-center text-sm", {
-						"text-major-augment-foreground": augment.type === "Major",
-						"text-tooltip-foreground": augment.type === "Minor",
-					})}
-				>
-					{augment.description}
-				</div>
-			</div>
 		</div>
+		<p
+			className={cn("mt-3 text-center text-sm", {
+				"text-major-augment-foreground": augment.type === "Major",
+				"text-tooltip-foreground": augment.type === "Minor",
+			})}
+		>
+			{augment.description}
+		</p>
 	</div>
 )

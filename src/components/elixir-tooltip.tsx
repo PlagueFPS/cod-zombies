@@ -1,9 +1,9 @@
 import type { RegistryKeyInput } from "@/data/registry-helpers"
 import { cn } from "cn"
 import { Option } from "effect"
-import { ElixirRarityBadge } from "@/components/custom-badges"
 import { GuideTooltip } from "@/components/guide-tooltip"
 import IconImage from "@/components/icon-image"
+import { TooltipEyebrow } from "@/components/tooltip-eyebrow"
 import { type Elixir, type ElixirKey, type ElixirRarity, getElixirByKey } from "@/data/elixirs"
 import { classTable } from "@/lib/class-table"
 
@@ -35,11 +35,10 @@ export default function ElixirTooltip({ elixirKey }: ElixirTooltipProps) {
 const ElixirTooltipContent = ({ elixir }: { elixir: Elixir }) => (
 	<div
 		className={cn(
-			"relative flex w-full flex-col rounded-lg px-4 py-2",
+			"relative flex w-full flex-col rounded-lg px-4 pt-2 pb-5",
 			rarityTone[elixir.rarity].surface,
 		)}
 	>
-		<ElixirRarityBadge rarity={elixir.rarity} className="absolute top-4 left-4" />
 		<div className="relative flex items-center justify-center">
 			<IconImage
 				featuredImage={elixir.image}
@@ -50,16 +49,17 @@ const ElixirTooltipContent = ({ elixir }: { elixir: Elixir }) => (
 				className="relative z-10 h-24 w-auto p-2"
 			/>
 		</div>
-		<div className="relative z-10 -mt-3">
+		<div className="relative z-10 flex flex-col items-center gap-1">
+			<TooltipEyebrow
+				items={[{ label: elixir.rarity, className: rarityTone[elixir.rarity].text }]}
+			/>
 			<div className={cn("px-4 text-center text-lg font-bold", rarityTone[elixir.rarity].text)}>
 				{elixir.title}
 			</div>
-			<div className="mt-6 pb-8">
-				<div className={cn("text-center text-sm", rarityTone[elixir.rarity].text)}>
-					{elixir.description}
-				</div>
-			</div>
 		</div>
+		<p className={cn("mt-3 text-center text-sm", rarityTone[elixir.rarity].text)}>
+			{elixir.description}
+		</p>
 	</div>
 )
 
