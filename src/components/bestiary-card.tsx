@@ -24,6 +24,23 @@ export function zombieGamesLine(zombie: Pick<Zombie, "games">) {
 	)
 }
 
+/**
+ * Where a zombie first appeared: its oldest game and that game's first map in its list.
+ * A detail page's game · map line, and the previous / next cards, show only this.
+ */
+export function zombieFirstAppearance(zombie: Pick<Zombie, "games" | "maps">) {
+	const game = Arr.head(zombie.games).pipe(Option.flatMap(key => getGameByKey(key)))
+	const maps = Arr.getSomes(Arr.map(zombie.maps, key => getMapByKey(key)))
+
+	const map = Option.match(game, {
+		onNone: () => Arr.head(maps),
+		onSome: g =>
+			Arr.findFirst(maps, m => m.game === g.id).pipe(Option.orElse(() => Arr.head(maps))),
+	})
+
+	return { game, map }
+}
+
 export function BestiaryCard({ zombie, priority, fetchPriority }: IBestiaryCard) {
 	const maps = Arr.getSomes(Arr.map(zombie.maps, key => getMapByKey(key)))
 	// SAFETY: zombie.maps is guaranteed to have at least one map

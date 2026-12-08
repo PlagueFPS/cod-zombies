@@ -29,13 +29,18 @@ interface PrevOrNextCardProps {
 	/** "Map" reads "Previous Map" / "Next Map". */
 	noun: string
 	prev?: boolean | undefined
+	/**
+	 * `strip`: a photo strip across the top. `tile`: compact, with the image on a small tile on the outer
+	 * edge and the description clamped to two lines, for item art like relics that a strip would crop.
+	 */
+	variant?: "strip" | "tile"
 	className?: string
 }
 
 /**
  * The previous / next link card at the end of a guide or bestiary entry: the guide header as a card.
  * An image strip on top, then the game line, title and scrolling description, and a footer with the
- * facts on one side and the link on the outer side.
+ * facts on one side and the link on the outer side. The `tile` variant swaps the strip for a small image tile.
  */
 export function PrevOrNextCard({
 	to,
@@ -50,18 +55,52 @@ export function PrevOrNextCard({
 	facts,
 	noun,
 	prev = false,
+	variant = "strip",
 	className,
 }: PrevOrNextCardProps) {
 	const tag = Option.fromNullishOr(state)
 	const isComingSoon = Option.contains(tag, "Coming Soon")
 	const dim = isComingSoon ? "opacity-75 dark:opacity-50" : undefined
 
+	const text = (
+		<>
+			<div className="flex min-h-5 w-full items-center gap-3 text-[11px] font-semibold tracking-[0.08em] uppercase">
+				<span className={cn("shrink-0 text-brand-700 dark:text-brand-500", dim)}>{game}</span>
+				{map !== undefined && (
+					<>
+						<Dot caps className={dim} />
+						<span className={cn("min-w-0 truncate text-map-label", dim)}>{map}</span>
+					</>
+				)}
+				{Option.match(tag, {
+					onNone: () => null,
+					onSome: state => <StatusTag state={state} className="ml-auto" />,
+				})}
+			</div>
+			<h3
+				className={cn(
+					"font-semibold tracking-tight",
+					variant === "tile" ? "truncate text-lg" : "text-xl",
+					dim,
+				)}
+			>
+				{title}
+			</h3>
+			<div className={cn("text-sm text-muted-foreground", dim)}>
+				<ScrollingDescription lines={variant === "tile" ? 2 : 3}>
+					{description}
+				</ScrollingDescription>
+			</div>
+		</>
+	)
+
 	return (
 		<CustomLink
 			to={to}
 			params={params}
 			className={cn(
-				"group relative isolate flex w-full max-w-xl flex-col overflow-hidden rounded-xl border bg-card shadow-sm transition-transform duration-200 ease-out hover:outline-2 hover:outline-primary focus-visible:outline-2 focus-visible:outline-primary motion-reduce:transition-none dark:shadow-none pointer-coarse:active:scale-[0.98] motion-safe:pointer-fine:hover:-translate-y-1",
+				"group relative isolate flex w-full flex-col overflow-hidden rounded-xl border bg-card shadow-sm transition-transform duration-200 ease-out hover:outline-2 hover:outline-primary focus-visible:outline-2 focus-visible:outline-primary motion-reduce:transition-none dark:shadow-none pointer-coarse:active:scale-[0.98] motion-safe:pointer-fine:hover:-translate-y-1",
+				variant === "tile" ? "max-w-md" : "max-w-xl",
 				className,
 				{ "pointer-events-none": isComingSoon },
 			)}
@@ -69,41 +108,51 @@ export function PrevOrNextCard({
 			aria-disabled={isComingSoon}
 			disabled={isComingSoon}
 		>
-			<CardImageGlow src={image} className={cn("opacity-20", dim)} />
-			<div
-				className={cn(
-					"relative z-20 h-24 w-full overflow-hidden border-b border-foreground/10",
-					dim,
-				)}
-			>
-				<FeaturedImage
-					featuredImage={image}
-					alt={imageAlt}
-					width={576}
-					height={96}
-					sizes="(max-width: 640px) 100vw, 576px"
-					className="size-full object-cover object-top"
-				/>
-			</div>
-			<div className="relative z-20 flex flex-1 flex-col gap-2 p-5">
-				<div className="flex min-h-5 w-full items-center gap-3 text-[11px] font-semibold tracking-[0.08em] uppercase">
-					<span className={cn("text-brand-700 dark:text-brand-500", dim)}>{game}</span>
-					{map !== undefined && (
-						<>
-							<Dot caps className={dim} />
-							<span className={cn("min-w-0 truncate text-map-label", dim)}>{map}</span>
-						</>
+			{variant === "strip" ? (
+				<>
+					<CardImageGlow src={image} className={cn("opacity-20", dim)} />
+					<div
+						className={cn(
+							"relative z-20 h-24 w-full overflow-hidden border-b border-foreground/10",
+							dim,
+						)}
+					>
+						<FeaturedImage
+							featuredImage={image}
+							alt={imageAlt}
+							width={576}
+							height={96}
+							sizes="(max-width: 640px) 100vw, 576px"
+							className="size-full object-cover object-top"
+						/>
+					</div>
+					<div className="relative z-20 flex flex-1 flex-col gap-2 p-5">{text}</div>
+				</>
+			) : (
+				<div
+					className={cn(
+						"relative z-20 flex flex-1 items-center gap-4 p-4",
+						!prev && "flex-row-reverse",
 					)}
-					{Option.match(tag, {
-						onNone: () => null,
-						onSome: state => <StatusTag state={state} className="ml-auto" />,
-					})}
+				>
+					<div
+						className={cn(
+							"flex size-20 shrink-0 items-center justify-center rounded-lg bg-muted/50",
+							dim,
+						)}
+					>
+						<FeaturedImage
+							featuredImage={image}
+							alt={imageAlt}
+							width={272}
+							height={272}
+							sizes="80px"
+							className="size-16 object-contain transition-transform duration-200 ease-out motion-safe:pointer-fine:group-hover:scale-105"
+						/>
+					</div>
+					<div className="flex min-w-0 flex-1 flex-col gap-1.5">{text}</div>
 				</div>
-				<h3 className={cn("text-xl font-semibold tracking-tight", dim)}>{title}</h3>
-				<div className={cn("text-sm text-muted-foreground", dim)}>
-					<ScrollingDescription>{description}</ScrollingDescription>
-				</div>
-			</div>
+			)}
 			<div
 				className={cn(
 					"relative z-20 flex min-h-11 items-center justify-between gap-3 border-t border-foreground/10 px-5 py-3 text-xs text-muted-foreground",

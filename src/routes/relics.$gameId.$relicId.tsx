@@ -2,10 +2,9 @@ import { useSuspenseQuery } from "@tanstack/react-query"
 import { createFileRoute, notFound, redirect } from "@tanstack/react-router"
 import { cn } from "cn"
 import { Option, Predicate } from "effect"
-import { Calendar, ChevronLeft, ChevronRight, Clock } from "lucide-react"
+import { Calendar, Clock } from "lucide-react"
 import { Breadcrumbs, type Link } from "@/components/breadcrumbs"
 import { CompletionTimeDisplay } from "@/components/completion-time-display"
-import { CustomLink } from "@/components/custom-link"
 import { FeaturedImage } from "@/components/featured-image"
 import { Dot, GuideEyebrow } from "@/components/guide-eyebrow"
 import ImageLoader from "@/components/image-loader"
@@ -13,17 +12,18 @@ import { LastUpdatedDisplay } from "@/components/last-updated-display"
 import { MdxContent } from "@/components/mdx-content"
 import { RelicTypeLabel } from "@/components/meter"
 import NotFoundContent from "@/components/not-found-content"
+import { PrevOrNextCard } from "@/components/prev-or-next-card"
+import PrevOrNextLoader from "@/components/prev-or-next-card-loader"
 import { RichBlockquote } from "@/components/rich-blockquote"
 import { ShareButton } from "@/components/share-button"
 import { TableOfContents } from "@/components/table-of-contents"
-import { Button, buttonVariants } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
 import { getGameByKey } from "@/data/games"
 import { getMapByKey } from "@/data/maps"
 import { mdxComponentQueryOptions, mdxMetaQueryOptions } from "@/data/queries"
 import { getOgImgUrl } from "@/data/server-functions/content"
 import { type EncodedRelic, encodeRelic } from "@/utils/rsc-wire"
-import { capitalize, createSeoTitle } from "@/utils/shared-functions"
+import { capitalize, createSeoTitle, formatEstimatedTimeMidpoint } from "@/utils/shared-functions"
 import richStyles from "@/rich-text.module.css"
 
 export const Route = createFileRoute("/relics/$gameId/$relicId")({
@@ -197,7 +197,7 @@ function RelicGuide() {
 						</RichBlockquote>
 						<MdxContent Component={component.Component} />
 					</div>
-					<div className="mx-auto mt-8 flex w-full max-w-4xl items-center justify-evenly gap-4 px-4">
+					<div className="mx-auto mt-8 flex w-full max-w-4xl flex-col items-center justify-center gap-4 px-4 sm:flex-row sm:items-stretch">
 						{Predicate.isNotNullish(prev) && Predicate.isTruthy(prev) ? (
 							<PrevOrNextRelicCard relic={prev} prev />
 						) : null}
@@ -223,22 +223,29 @@ function PrevOrNextRelicCard({ relic, prev = false }: PrevOrNextRelicCardProps) 
 	const game = getGameByKey(map.game).pipe(Option.getOrThrow)
 
 	return (
-		<CustomLink
+		<PrevOrNextCard
 			to="/relics/$gameId/$relicId"
 			params={{ gameId: game.id, relicId: relic.id }}
-			className={cn(
-				buttonVariants({ variant: "outline" }),
-				"group w-fit gap-1 hover:text-primary focus-visible:text-primary",
-			)}
-		>
-			{prev && (
-				<ChevronLeft className="transition-transform duration-150 ease-out motion-safe:group-hover:-translate-x-1" />
-			)}
-			<span>{relic.title}</span>
-			{!prev && (
-				<ChevronRight className="transition-transform duration-150 ease-out motion-safe:group-hover:translate-x-1" />
-			)}
-		</CustomLink>
+			title={relic.title}
+			description={relic.description}
+			image={relic.image}
+			imageAlt={`${relic.title} image`}
+			state={relic.state}
+			game={game.title}
+			map={map.title}
+			facts={
+				<>
+					<RelicTypeLabel type={relic.type} />
+					<span className="inline-flex items-center gap-1.5 font-medium whitespace-nowrap tabular-nums">
+						<Clock aria-hidden className="size-3.5" />
+						{formatEstimatedTimeMidpoint(relic.estimatedTimeMins)}
+					</span>
+				</>
+			}
+			noun="Relic"
+			prev={prev}
+			variant="tile"
+		/>
 	)
 }
 
@@ -290,15 +297,8 @@ function RelicPending() {
 					<Skeleton className="h-[50svh] w-full" />
 				</div>
 
-				<div className="mt-8 flex w-full items-center justify-evenly gap-4">
-					<Button variant="outline" disabled aria-disabled className="gap-1">
-						<ChevronLeft className="size-4" />
-						<Skeleton className="h-5 w-24" />
-					</Button>
-					<Button variant="outline" disabled aria-disabled className="gap-1">
-						<Skeleton className="h-5 w-24" />
-						<ChevronRight className="size-4" />
-					</Button>
+				<div className="mx-auto mt-8 flex w-full max-w-4xl flex-col items-center justify-center gap-4 sm:flex-row sm:items-stretch">
+					<PrevOrNextLoader type="Relic" />
 				</div>
 			</article>
 		</section>

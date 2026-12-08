@@ -1,43 +1,27 @@
 import type { AmmoModKey } from "@/data/ammo-mods"
 import type { ZombieAttack } from "@/data/zombie-attacks"
+import type { ReactNode } from "react"
 import { useSuspenseQuery } from "@tanstack/react-query"
 import { createFileRoute, notFound } from "@tanstack/react-router"
 import { cn } from "cn"
-import { Array as Arr, Match, Option, Predicate } from "effect"
-import {
-	AlertTriangle,
-	BookOpen,
-	Eye,
-	Footprints,
-	Gamepad2,
-	Info,
-	MapIcon,
-	Share2,
-	Swords,
-	Target,
-	Zap,
-} from "lucide-react"
+import { Array as Arr, Option, Predicate } from "effect"
+import { ArrowDown } from "lucide-react"
 import AmmoModTooltip from "@/components/ammo-mod-tooltip"
-import { zombieGamesLine } from "@/components/bestiary-card"
+import { zombieFirstAppearance } from "@/components/bestiary-card"
 import { Breadcrumbs, type Link } from "@/components/breadcrumbs"
 import { CardImageGlow } from "@/components/card-image-glow"
-import { RangeBadge, StatusTag } from "@/components/custom-badges"
 import { FeaturedImage } from "@/components/featured-image"
+import { Dot, GuideEyebrow } from "@/components/guide-eyebrow"
 import ImageLoader from "@/components/image-loader"
 import { LastUpdatedDisplay } from "@/components/last-updated-display"
 import { MdxContent } from "@/components/mdx-content"
-import { ThreatMeter } from "@/components/meter"
+import { SpeedMeter, ThreatMeter } from "@/components/meter"
 import NotFoundContent from "@/components/not-found-content"
 import { PrevOrNextCard } from "@/components/prev-or-next-card"
 import PrevOrNextLoader from "@/components/prev-or-next-card-loader"
 import { ShareButton } from "@/components/share-button"
-import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/ui/button"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { Progress } from "@/components/ui/progress"
 import { Skeleton } from "@/components/ui/skeleton"
-import { type GameKey, getGameByKey } from "@/data/games"
-import { getMapByKey } from "@/data/maps"
+import { type GameKey } from "@/data/games"
 import { mdxComponentQueryOptions, mdxMetaQueryOptions } from "@/data/queries"
 import { getOgImgUrl } from "@/data/server-functions/content"
 import { getWeakPointByKey } from "@/data/weak-points"
@@ -53,11 +37,13 @@ export const Route = createFileRoute("/bestiary/$zombieId")({
 			{ getMapByKey },
 			{ mdxComponentQueryOptions, mdxMetaQueryOptions },
 			{ getAdjacentZombies, getZombieByKey, getZombieWeaknessesByGame },
+			{ zombieFirstAppearance },
 		] = await Promise.all([
 			import("../data/games"),
 			import("../data/maps"),
 			import("../data/queries"),
 			import("../data/zombies"),
+			import("../components/bestiary-card"),
 		])
 
 		const zombie = getZombieByKey(params.zombieId).pipe(Option.getOrThrowWith(() => notFound()))
@@ -76,23 +62,44 @@ export const Route = createFileRoute("/bestiary/$zombieId")({
 		if (Option.isNone(Arr.last(zombie.games).pipe(Option.flatMap(game => getGameByKey(game)))))
 			throw notFound()
 
-		const firstAppearIn = Arr.head(zombie.maps).pipe(
-			Option.flatMap(map => getMapByKey(map)),
-			Option.getOrThrowWith(() => notFound()),
+		const maps = Arr.getSomes(Arr.map(zombie.maps, key => getMapByKey(key)))
+
+		const weaknessesIn = (game: GameKey) =>
+			zombie.variants.pipe(
+				Option.flatMapNullishOr(variants => variants[game]?.elementalWeakness),
+				Option.getOrElse(() => zombie.elementalWeakness),
+			)
+
+		// One row per game, oldest first: the maps it's on in that game, and that game's weaknesses.
+		const appearances = Arr.getSomes(
+			Arr.map(Arr.dedupe([...zombie.games, ...Arr.map(maps, map => map.game)]), key =>
+				getGameByKey(key).pipe(
+					Option.map(game => ({
+						game: { id: key, title: game.title },
+						maps: Arr.map(
+							Arr.filter(maps, map => map.game === key),
+							map => ({ id: map.id, title: map.title }),
+						),
+						weaknesses: weaknessesIn(key),
+					})),
+				),
+			),
 		)
 
-		const weaknessGroups = Arr.map(getZombieWeaknessesByGame(zombie), group => ({
-			weaknesses: group.weaknesses,
-			game: Arr.lastNonEmpty(group.games),
-			label: Arr.join(
-				Arr.flatMap(group.games, game =>
-					getGameByKey(game).pipe(
-						Option.match({ onNone: () => [], onSome: ({ title }) => [title] }),
-					),
-				),
-				", ",
-			),
-		}))
+		const weaknessGroups = getZombieWeaknessesByGame(zombie)
+
+		// The weaknesses every game agrees on, or null when they differ between games.
+		const sharedWeaknesses =
+			weaknessGroups.length === 1
+				? Option.getOrNull(
+						Option.map(Arr.head(weaknessGroups), group => ({
+							weaknesses: group.weaknesses,
+							game: Arr.lastNonEmpty(group.games),
+						})),
+					)
+				: null
+
+		const firstAppearance = zombieFirstAppearance(zombie)
 
 		const { prev, next } = getAdjacentZombies(zombie.id)
 
@@ -107,8 +114,10 @@ export const Route = createFileRoute("/bestiary/$zombieId")({
 			opengraphUrl,
 			shareUrl,
 			zombie: { ...encodeZombie(zombie), combatStrategy: zombie.combatStrategy },
-			weaknessGroups,
-			firstAppearIn: { id: firstAppearIn.id, title: firstAppearIn.title },
+			appearances,
+			sharedWeaknesses,
+			firstGame: Option.getOrThrowWith(firstAppearance.game, () => notFound()).title,
+			firstMap: Option.getOrNull(Option.map(firstAppearance.map, map => map.title)),
 			prev: Option.match(prev, { onNone: () => null, onSome: encodeZombie }),
 			next: Option.match(next, { onNone: () => null, onSome: encodeZombie }),
 		}
@@ -143,53 +152,111 @@ export const Route = createFileRoute("/bestiary/$zombieId")({
 	staleTime: Infinity,
 })
 
-function ElementalWeaknessList({
-	weaknesses,
-	game,
-}: {
-	weaknesses: readonly AmmoModKey[]
-	game: GameKey
-}) {
-	return Arr.isReadonlyArrayNonEmpty(weaknesses) ? (
-		Arr.map(weaknesses, weakness => (
-			<AmmoModTooltip key={weakness} ammoModKey={weakness} game={game} />
-		))
-	) : (
-		<span className="text-brand-foreground">No elemental weaknesses</span>
-	)
-}
-
-const rangeCardTone = classTable({
-	Short: "border-threat-low/30 shadow-threat-low",
-	Medium: "border-threat-medium/30 shadow-threat-medium",
-	Long: "border-threat-extreme/30 shadow-threat-extreme",
-} satisfies Record<ZombieAttack["range"], string>)
-
-const rangeTitleTone = classTable({
+const rangeText = classTable({
 	Short: "text-threat-low-foreground",
 	Medium: "text-threat-medium-foreground",
 	Long: "text-threat-extreme-foreground",
 } satisfies Record<ZombieAttack["range"], string>)
 
+const rangeRule = classTable({
+	Short: "border-threat-low/60",
+	Medium: "border-threat-medium/60",
+	Long: "border-threat-extreme/60",
+} satisfies Record<ZombieAttack["range"], string>)
+
+const columnLabel = "text-[11px] font-semibold tracking-[0.08em] text-muted-foreground uppercase"
+
+function WeaknessList({
+	weaknesses,
+	game,
+	spelledOut = false,
+}: {
+	weaknesses: readonly AmmoModKey[]
+	game: GameKey
+	/** The per-game rows have no column header on phones, so "None" needs its subject there. */
+	spelledOut?: boolean
+}) {
+	if (Arr.isReadonlyArrayNonEmpty(weaknesses))
+		return (
+			<span className="flex flex-wrap items-center gap-x-3 gap-y-1">
+				{Arr.map(weaknesses, weakness => (
+					<AmmoModTooltip key={weakness} ammoModKey={weakness} game={game} />
+				))}
+			</span>
+		)
+
+	return (
+		<span className="text-muted-foreground">
+			{spelledOut ? (
+				<>
+					<span className="md:hidden">No elemental weaknesses</span>
+					<span className="hidden md:inline">None</span>
+				</>
+			) : (
+				"None"
+			)}
+		</span>
+	)
+}
+
+function SectionHeading({ children }: { children: ReactNode }) {
+	return <h3 className="text-xl font-bold tracking-tight">{children}</h3>
+}
+
 function ZombieInfo() {
-	const { zombie, firstAppearIn, weaknessGroups, shareUrl, prev, next } = Route.useLoaderData()
-	const onlyWeaknessGroup = weaknessGroups.length === 1 ? Arr.head(weaknessGroups) : Option.none()
+	const { zombie, appearances, sharedWeaknesses, firstGame, firstMap, shareUrl, prev, next } =
+		Route.useLoaderData()
+
 	const { data: meta } = useSuspenseQuery(mdxMetaQueryOptions(zombie.id, zombie.combatStrategy))
 
 	const { data: component } = useSuspenseQuery(
 		mdxComponentQueryOptions(zombie.id, zombie.combatStrategy),
 	)
 
-	const speedProgress = () =>
-		Match.value(zombie.speed).pipe(
-			Match.when("Slow", () => 33),
-			Match.when("Medium", () => 66),
-			Match.when("Fast", () => 100),
-			Match.orElse(() => 0),
-		)
+	const weakPoints = Arr.getSomes(Arr.map(zombie.weakPoints, key => getWeakPointByKey(key)))
+	const varies = sharedWeaknesses === null
+
+	const facts: [string, ReactNode][] = [
+		["Threat", <ThreatMeter key="threat" type={zombie.type} className="text-sm" />],
+		["Speed", <SpeedMeter key="speed" speed={zombie.speed} className="text-sm" />],
+		[
+			"Weak points",
+			<span key="weak-points" className="font-medium text-threat-extreme-foreground">
+				{Arr.isArrayNonEmpty(weakPoints)
+					? Arr.join(
+							Arr.map(weakPoints, weakPoint => weakPoint.title),
+							" · ",
+						)
+					: "None"}
+			</span>,
+		],
+		[
+			"Elemental weaknesses",
+			sharedWeaknesses === null ? (
+				<a
+					key="elemental"
+					href="#appearances"
+					className="inline-flex items-center gap-1 font-medium text-foreground underline decoration-foreground/30 underline-offset-4 transition-colors hover:decoration-foreground"
+				>
+					Varies by game
+					<ArrowDown className="size-3.5" />
+				</a>
+			) : (
+				<WeaknessList
+					key="elemental"
+					weaknesses={sharedWeaknesses.weaknesses}
+					game={sharedWeaknesses.game}
+				/>
+			),
+		],
+	]
+
+	const appearanceColumns = varies
+		? "md:grid-cols-[10rem_minmax(0,1fr)_minmax(0,14rem)]"
+		: "md:grid-cols-[10rem_minmax(0,1fr)]"
 
 	return (
-		<article className="relative container mx-auto px-3 py-4 sm:px-4 sm:py-6">
+		<article className="relative mx-auto flex w-full max-w-6xl flex-col gap-12 px-4 pt-10 pb-6">
 			<div className="absolute inset-x-0 -top-5 z-30 flex justify-center px-6 xl:px-5">
 				<Breadcrumbs
 					links={[
@@ -202,237 +269,139 @@ function ZombieInfo() {
 					]}
 				/>
 			</div>
-			<Card className="mb-6 overflow-hidden border-2 bg-background pt-0">
-				<div className="flex items-center justify-between bg-accent px-2 py-2 sm:px-4 dark:bg-accent/50">
-					<div className="flex w-fit items-center justify-center gap-3">
-						<ThreatMeter type={zombie.type} className="text-sm" />
-						{Predicate.isNotNullish(zombie.state) ? <StatusTag state={zombie.state} /> : null}
-					</div>
-					<div className="flex items-center justify-center gap-2">
-						<LastUpdatedDisplay
-							lastModified={meta.lastModified}
-							lastModifiedFormatted={meta.lastModifiedFormatted}
-							lastModifiedRelative={meta.lastModifiedRelative}
-							className="text-xs text-foreground/60 sm:text-sm"
-						/>
-						<ShareButton url={shareUrl} className="text-foreground/60" />
-					</div>
+			<header className="grid gap-8 md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] md:items-start">
+				<div className="relative">
+					<CardImageGlow src={zombie.image} className="opacity-35 blur-3xl" />
+					<FeaturedImage
+						featuredImage={zombie.image}
+						alt={`${zombie.title} image`}
+						width={422}
+						height={422}
+						sizes="(max-width: 768px) 100vw, 422px"
+						preload
+						loading="eager"
+						fetchPriority="high"
+						className={cn(
+							"relative z-20 aspect-square w-full rounded-lg object-cover object-top shadow-lg dark:shadow-none",
+							{ "object-center": zombie.id === "dread-skull" },
+						)}
+					/>
 				</div>
-				<CardHeader>
-					<CardTitle className="text-gradient text-3xl font-extrabold md:text-4xl dark:dark-text-gradient">
+				<div className="flex flex-col gap-3">
+					<GuideEyebrow
+						game={firstGame}
+						map={firstMap ?? undefined}
+						state={Option.fromNullishOr(zombie.state)}
+					/>
+					<h2 className="text-gradient pb-1 text-4xl font-extrabold md:text-5xl dark:dark-text-gradient">
 						{zombie.title}
-					</CardTitle>
-				</CardHeader>
-				<CardContent>
-					<section className="grid grid-cols-1 gap-6 md:grid-cols-3">
-						<div className="relative flex flex-col items-center">
-							<CardImageGlow src={zombie.image} className="opacity-35 blur-3xl" />
-							<div className="relative z-20 flex w-full flex-col items-center">
-								<FeaturedImage
-									featuredImage={zombie.image}
-									alt={`${zombie.title} image`}
-									width={422}
-									height={422}
-									sizes="422px"
-									preload
-									loading="eager"
-									fetchPriority="high"
-									className={cn(
-										"mb-4 aspect-square w-full overflow-hidden rounded-lg object-cover object-top shadow-lg dark:shadow-none",
-										{
-											"object-center": zombie.id === "dread-skull",
-										},
+					</h2>
+					<p className="text-pretty text-muted-foreground">{zombie.description}</p>
+					<div className="mt-1 flex items-start justify-between gap-4 text-sm text-muted-foreground md:items-center">
+						<div className="flex flex-col items-start gap-2 sm:flex-row sm:items-center sm:gap-3">
+							<LastUpdatedDisplay
+								lastModified={meta.lastModified}
+								lastModifiedFormatted={meta.lastModifiedFormatted}
+								lastModifiedRelative={meta.lastModifiedRelative}
+							/>
+							<Dot className="hidden sm:block" />
+							<span>{meta.timeToRead} min read</span>
+						</div>
+						<ShareButton url={shareUrl} className="-my-1.5 w-fit" />
+					</div>
+					<dl className="mt-4 divide-y divide-foreground/10 border-t border-foreground/10 text-sm">
+						{Arr.map(facts, ([label, value]) => (
+							<div
+								key={label}
+								className="grid grid-cols-[8.5rem_minmax(0,1fr)] items-baseline gap-4 py-3 sm:grid-cols-[9.5rem_minmax(0,1fr)]"
+							>
+								<dt className="text-muted-foreground">{label}</dt>
+								<dd className="min-w-0">{value}</dd>
+							</div>
+						))}
+					</dl>
+				</div>
+			</header>
+			<div className="flex flex-col gap-12 border-t border-foreground/10 pt-10">
+				<section id="appearances" className="flex scroll-mt-24 flex-col gap-3">
+					<SectionHeading>Appearances</SectionHeading>
+					<div className="flex flex-col text-sm">
+						<div
+							className={cn(
+								"hidden gap-6 border-b border-foreground/10 pb-2 md:grid",
+								appearanceColumns,
+							)}
+						>
+							<span className={columnLabel}>Game</span>
+							<span className={columnLabel}>Maps</span>
+							{varies && <span className={columnLabel}>Elemental weaknesses</span>}
+						</div>
+						<ul className="divide-y divide-foreground/10">
+							{Arr.map(appearances, row => (
+								<li
+									key={row.game.id}
+									className={cn("grid gap-1.5 py-3 md:items-baseline md:gap-6", appearanceColumns)}
+								>
+									<span className="font-semibold text-brand-700 dark:text-brand-500">
+										{row.game.title}
+									</span>
+									<span className="font-medium text-map-label">
+										{Arr.isArrayNonEmpty(row.maps) ? (
+											Arr.join(
+												Arr.map(row.maps, map => map.title),
+												" · ",
+											)
+										) : (
+											<span className="font-normal text-muted-foreground">—</span>
+										)}
+									</span>
+									{varies && (
+										<WeaknessList weaknesses={row.weaknesses} game={row.game.id} spelledOut />
 									)}
-								/>
-								<div className="w-full space-y-3">
-									<div>
-										<div className="flex flex-wrap items-center justify-between">
-											<div className="flex items-center gap-2">
-												<Eye className="size-5 text-brand" />
-												<span className="text-foreground dark:text-foreground/80">
-													First Appeared In
+								</li>
+							))}
+						</ul>
+					</div>
+				</section>
+				<div className="grid gap-12 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
+					<div className="flex flex-col gap-10">
+						<section className="flex flex-col gap-3">
+							<SectionHeading>Spawn behavior</SectionHeading>
+							<p className="text-sm text-muted-foreground">{zombie.spawnBehavior}</p>
+						</section>
+						<section className="flex flex-col gap-3">
+							<SectionHeading>Attacks</SectionHeading>
+							{Arr.isArrayNonEmpty(zombie.attacks) ? (
+								<ul className="flex flex-col gap-4">
+									{Arr.map(zombie.attacks, attack => (
+										<li
+											key={attack.id}
+											className={cn("flex flex-col gap-1 border-l-2 pl-4", rangeRule[attack.range])}
+										>
+											<div className="flex items-baseline justify-between gap-4">
+												<h4 className={cn("font-semibold", rangeText[attack.range])}>
+													{attack.title}
+												</h4>
+												<span
+													className={cn(
+														"shrink-0 text-[11px] font-semibold tracking-[0.08em] uppercase",
+														rangeText[attack.range],
+													)}
+												>
+													{attack.range} range
 												</span>
 											</div>
-											<span className="text-foreground dark:text-foreground/80">
-												{firstAppearIn.title}
-											</span>
-										</div>
-									</div>
-									<div>
-										<div className="flex items-center justify-between">
-											<div className="flex items-center gap-2">
-												<Zap className="size-5 text-warning" />
-												<span className="text-foreground dark:text-foreground/80">Speed</span>
-											</div>
-											<span className="text-foreground dark:text-foreground/80">
-												{zombie.speed}
-											</span>
-										</div>
-										<Progress value={speedProgress()} className="mt-1 h-2" />
-									</div>
-								</div>
-							</div>
-						</div>
-						<div className="space-y-6 md:col-span-2">
-							<div>
-								<h3 className="mb-2 flex items-center gap-2 text-lg font-semibold">
-									<BookOpen className="size-5 text-foreground" />
-									Description
-								</h3>
-								<p className="text-foreground dark:text-foreground/80">{zombie.description}</p>
-							</div>
-							<div>
-								<h3 className="mb-2 flex items-center gap-2 text-lg font-semibold">
-									<MapIcon className="size-5 text-info" />
-									Map Appearances
-								</h3>
-								<div className="flex flex-wrap items-center gap-2">
-									{Arr.map(zombie.maps.slice(0, 16), mapKey => {
-										const map = getMapByKey(mapKey)
-
-										if (Option.isNone(map)) return null
-
-										return (
-											<Badge key={mapKey} tone="map" className="mt-1">
-												{map.value.title}
-											</Badge>
-										)
-									})}
-									{zombie.maps.length > 16 && (
-										<Badge tone="map" className="mt-1">
-											{`+${zombie.maps.length - 16} more`}
-										</Badge>
-									)}
-								</div>
-							</div>
-							<div>
-								<h3 className="mb-2 flex items-center gap-2 text-lg font-semibold">
-									<Gamepad2 className="size-5 text-brand" />
-									Game Appearances
-								</h3>
-								<div className="flex flex-wrap items-center gap-2">
-									{Arr.map(zombie.games, gameKey => {
-										const game = getGameByKey(gameKey)
-
-										if (Option.isNone(game)) return null
-
-										return (
-											<Badge key={gameKey} tone="brand" className="mt-1">
-												{game.value.title}
-											</Badge>
-										)
-									})}
-								</div>
-							</div>
-							<div>
-								<h3 className="mb-2 flex items-center gap-2 text-lg font-semibold">
-									<Target className="size-5 text-destructive" />
-									Weak Points
-								</h3>
-								<div className="flex flex-wrap items-center gap-2">
-									{Arr.isArrayNonEmpty(zombie.weakPoints) ? (
-										Arr.map(zombie.weakPoints, weakPointKey => {
-											const weakPoint = getWeakPointByKey(weakPointKey)
-
-											if (Option.isNone(weakPoint)) return null
-
-											return (
-												<Badge key={weakPointKey} tone="threat-extreme" className="w-fit">
-													{weakPoint.value.title}
-												</Badge>
-											)
-										})
-									) : (
-										<Badge tone="threat-extreme" className="w-fit">
-											None
-										</Badge>
-									)}
-								</div>
-							</div>
-							<div>
-								<h3 className="mb-2 flex items-center gap-2 text-lg font-semibold">
-									<AlertTriangle className="size-5 text-brand" />
-									Elemental Weaknesses
-								</h3>
-								{Option.match(onlyWeaknessGroup, {
-									onSome: group => (
-										<div className="flex flex-wrap items-center gap-2">
-											<ElementalWeaknessList weaknesses={group.weaknesses} game={group.game} />
-										</div>
-									),
-									onNone: () => (
-										<div className="space-y-3">
-											{Arr.map(weaknessGroups, group => (
-												<div key={group.game} className="space-y-1">
-													<p className="text-sm font-medium text-muted-foreground">{group.label}</p>
-													<div className="flex flex-wrap items-center gap-2">
-														<ElementalWeaknessList
-															weaknesses={group.weaknesses}
-															game={group.game}
-														/>
-													</div>
-												</div>
-											))}
-										</div>
-									),
-								})}
-							</div>
-						</div>
-					</section>
-				</CardContent>
-			</Card>
-			<section className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-				<Card className="bg-background pt-0">
-					<CardContent className="pt-6">
-						<div className="mb-3 flex items-center gap-2 border-b pb-2">
-							<Swords className="size-6 text-primary" />
-							<h3 className="text-xl font-bold">Attacks</h3>
-						</div>
-						<div className="space-y-4">
-							{Arr.isArrayNonEmpty(zombie.attacks) ? (
-								Arr.map(zombie.attacks, attack => (
-									<div
-										key={attack.id}
-										className={cn("rounded-lg border-2 p-3", rangeCardTone[attack.range])}
-									>
-										<div className="mb-2 flex flex-wrap items-start justify-between gap-2">
-											<h4 className={cn("font-semibold", rangeTitleTone[attack.range])}>
-												{attack.title}
-											</h4>
-											<div className="flex flex-wrap gap-1">
-												<RangeBadge range={attack.range} />
-											</div>
-										</div>
-										<CardDescription className="text-foreground dark:text-foreground/80">
-											{attack.description}
-										</CardDescription>
-									</div>
-								))
+											<p className="text-sm text-muted-foreground">{attack.description}</p>
+										</li>
+									))}
+								</ul>
 							) : (
-								<CardDescription className="text-foreground dark:text-foreground/80">
-									This enemy has no attacks.
-								</CardDescription>
+								<p className="text-sm text-muted-foreground">This enemy has no attacks.</p>
 							)}
-						</div>
-					</CardContent>
-				</Card>
-				<Card className="bg-background pt-0 lg:order-first lg:col-span-3">
-					<CardContent className="pt-6">
-						<div className="mb-3 flex items-center gap-2 border-b pb-2">
-							<Footprints className="size-6 text-info" />
-							<h3 className="text-xl font-bold">Spawn Behavior</h3>
-						</div>
-						<CardDescription className="text-foreground dark:text-foreground/80">
-							{zombie.spawnBehavior}
-						</CardDescription>
-					</CardContent>
-				</Card>
-				<Card className="bg-background pt-0 lg:col-span-2">
-					<CardContent className="pt-6">
-						<div className="mb-3 flex items-center gap-2 border-b pb-2">
-							<Info className="size-6 text-success" />
-							<h3 className="text-xl font-bold">Combat Strategy</h3>
-						</div>
+						</section>
+					</div>
+					<section className="flex flex-col gap-3">
+						<SectionHeading>Combat strategy</SectionHeading>
 						<div
 							className={cn(
 								"typeset text-sm text-foreground dark:text-foreground/80",
@@ -441,11 +410,11 @@ function ZombieInfo() {
 						>
 							<MdxContent Component={component.Component} />
 						</div>
-					</CardContent>
-				</Card>
-			</section>
-			<section className="mt-8 flex w-full flex-row items-center justify-center">
-				<div className="mx-auto flex w-full flex-col items-center justify-center gap-4 px-3 lg:flex-row lg:items-stretch xl:px-0">
+					</section>
+				</div>
+			</div>
+			<section className="mt-4 flex w-full flex-row items-center justify-center">
+				<div className="mx-auto flex w-full flex-col items-center justify-center gap-4 lg:flex-row lg:items-stretch">
 					{Predicate.isNotNullish(prev) && Predicate.isTruthy(prev) ? (
 						<PrevOrNextZombieCard zombie={prev} prev />
 					) : null}
@@ -464,11 +433,7 @@ interface PrevOrNextZombieCardProps {
 }
 
 function PrevOrNextZombieCard({ zombie, prev }: PrevOrNextZombieCardProps) {
-	// SAFETY: If we have a zombie, we have at least one map that zombie appears in
-	const firstAppearedIn = Arr.head(zombie.maps).pipe(
-		Option.flatMap(map => getMapByKey(map)),
-		Option.getOrThrow,
-	)
+	const { game, map } = zombieFirstAppearance(zombie)
 
 	return (
 		<PrevOrNextCard
@@ -479,13 +444,12 @@ function PrevOrNextZombieCard({ zombie, prev }: PrevOrNextZombieCardProps) {
 			image={zombie.image}
 			imageAlt={`${zombie.title} image`}
 			state={zombie.state}
-			game={zombieGamesLine(zombie)}
+			game={Option.match(game, { onNone: () => "", onSome: g => g.title })}
+			map={Option.getOrUndefined(Option.map(map, m => m.title))}
 			facts={
 				<>
 					<ThreatMeter type={zombie.type} />
-					<span className="min-w-0 truncate font-medium text-map-label">
-						{firstAppearedIn.title}
-					</span>
+					<SpeedMeter speed={zombie.speed} />
 				</>
 			}
 			noun="Zombie"
@@ -503,159 +467,80 @@ function ZombiePending() {
 	]
 
 	return (
-		<article className="relative container mx-auto px-3 py-4 sm:px-4 sm:py-6">
-			<div className="absolute -top-5 left-5 z-30 flex w-full justify-center pl-4 xl:pl-0">
+		<article className="relative mx-auto flex w-full max-w-6xl flex-col gap-12 px-4 pt-10 pb-6">
+			<div className="absolute inset-x-0 -top-5 z-30 flex justify-center px-6 xl:px-5">
 				<Breadcrumbs links={links} />
 			</div>
-			<Card className="mb-6 overflow-hidden border-2 bg-background pt-0">
-				<div className="flex items-center justify-between bg-accent px-4 py-2 dark:bg-accent/50">
-					<Skeleton className="h-5.5 w-16 badge-threat-medium" />
-					<Button
-						variant={"ghost"}
-						size={"icon"}
-						disabled
-						aria-disabled
-						className="mb-2 ml-auto animate-pulse text-muted-foreground md:mb-0"
-					>
-						<span className="sr-only">Share</span>
-						<Share2 className="h-4 w-4" />
-					</Button>
+			<header className="grid gap-8 md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] md:items-start">
+				<ImageLoader className="static aspect-square h-auto w-full rounded-lg border" />
+				<div className="flex flex-col gap-3">
+					<Skeleton className="h-4 w-48" />
+					<Skeleton className="h-10 w-2/3 md:h-12" />
+					<div className="flex flex-col gap-2">
+						<Skeleton className="h-5 w-full" />
+						<Skeleton className="h-5 w-1/2" />
+					</div>
+					<Skeleton className="mt-1 h-5 w-56" />
+					<div className="mt-4 divide-y divide-foreground/10 border-t border-foreground/10">
+						{Arr.map(["Threat", "Speed", "Weak points", "Elemental weaknesses"], label => (
+							<div
+								key={label}
+								className="grid grid-cols-[8.5rem_minmax(0,1fr)] items-center gap-4 py-3 text-sm sm:grid-cols-[9.5rem_minmax(0,1fr)]"
+							>
+								<span className="text-muted-foreground">{label}</span>
+								<Skeleton className="h-4 w-24" />
+							</div>
+						))}
+					</div>
 				</div>
-				<CardHeader>
-					<Skeleton className="h-9 w-1/4 md:h-10" />
-				</CardHeader>
-				<CardContent>
-					<section className="grid grid-cols-1 gap-6 md:grid-cols-3">
-						<div className="flex flex-col items-center">
-							<ImageLoader className="static mb-4 aspect-square h-full w-full border" />
-							<div className="w-full space-y-3">
-								<div>
-									<div className="flex items-center justify-between">
-										<div className="flex items-center gap-2">
-											<Eye className="size-5 text-brand" />
-											<span className="text-muted-foreground">First Appeared In</span>
-										</div>
-										<Skeleton className="h-5 w-28" />
+			</header>
+			<div className="flex flex-col gap-12 border-t border-foreground/10 pt-10">
+				<section className="flex flex-col gap-3">
+					<SectionHeading>Appearances</SectionHeading>
+					<div className="divide-y divide-foreground/10">
+						{Arr.map(Arr.range(1, 2), row => (
+							<div key={row} className="flex flex-col gap-2 py-3 md:flex-row md:gap-6">
+								<Skeleton className="h-4 w-32" />
+								<Skeleton className="h-4 w-56" />
+							</div>
+						))}
+					</div>
+				</section>
+				<div className="grid gap-12 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
+					<div className="flex flex-col gap-10">
+						<section className="flex flex-col gap-3">
+							<SectionHeading>Spawn behavior</SectionHeading>
+							<div className="flex flex-col gap-2">
+								<Skeleton className="h-4 w-full" />
+								<Skeleton className="h-4 w-full" />
+								<Skeleton className="h-4 w-1/2" />
+							</div>
+						</section>
+						<section className="flex flex-col gap-3">
+							<SectionHeading>Attacks</SectionHeading>
+							<div className="flex flex-col gap-4">
+								{Arr.map(Arr.range(1, 3), num => (
+									<div key={num} className="flex flex-col gap-2 border-l-2 pl-4">
+										<Skeleton className="h-5 w-36" />
+										<Skeleton className="h-4 w-full" />
 									</div>
-								</div>
-								<div>
-									<div className="flex items-center justify-between">
-										<div className="flex items-center gap-2">
-											<Zap className="size-5 text-warning" />
-											<span className="text-muted-foreground">Speed</span>
-										</div>
-										<Skeleton className="h-5 w-20" />
-									</div>
-									<Progress value={50} className="mt-1 h-2 animate-pulse" />
-								</div>
+								))}
 							</div>
-						</div>
-						<div className="space-y-6 md:col-span-2">
-							<div className="space-y-2">
-								<h3 className="mb-2 flex items-center gap-2 text-lg font-semibold">
-									<BookOpen className="size-5 text-foreground" />
-									Description
-								</h3>
-								<Skeleton className="h-5 w-full" />
-								<Skeleton className="h-5 w-1/2" />
-							</div>
-							<div>
-								<h3 className="mb-2 flex items-center gap-2 text-lg font-semibold">
-									<MapIcon className="size-5 text-info" />
-									Map Appearances
-								</h3>
-								<div className="flex flex-wrap items-center gap-2">
-									<Skeleton className="h-6 w-24 badge-map" />
-								</div>
-							</div>
-							<div>
-								<h3 className="mb-2 flex items-center gap-2 text-lg font-semibold">
-									<Gamepad2 className="size-5 text-brand" />
-									Game Appearances
-								</h3>
-								<div className="flex flex-wrap items-center gap-2">
-									<Skeleton className="h-6 w-24 badge-brand" />
-								</div>
-							</div>
-							<div>
-								<h3 className="mb-2 flex items-center gap-2 text-lg font-semibold">
-									<Target className="size-5 text-destructive" />
-									Weak Points
-								</h3>
-								<div className="flex flex-wrap items-center gap-2">
-									<Skeleton className="h-6 w-24 badge-threat-extreme" />
-								</div>
-							</div>
-							<div>
-								<h3 className="mb-2 flex items-center gap-2 text-lg font-semibold">
-									<AlertTriangle className="size-5 text-brand" />
-									Elemental Weaknesses
-								</h3>
-								<div className="flex flex-wrap items-center gap-2">
-									<Skeleton className="h-6 w-24" />
-								</div>
-							</div>
+						</section>
+					</div>
+					<section className="flex flex-col gap-3">
+						<SectionHeading>Combat strategy</SectionHeading>
+						<div className="flex flex-col gap-2">
+							<Skeleton className="h-4 w-full" />
+							<Skeleton className="h-4 w-full" />
+							<Skeleton className="h-4 w-full" />
+							<Skeleton className="h-4 w-1/2" />
 						</div>
 					</section>
-				</CardContent>
-			</Card>
-			<section className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-				<Card className="bg-background">
-					<CardContent className="pt-6">
-						<div className="mb-3 flex items-center gap-2 border-b pb-2">
-							<Swords className="size-6 text-primary" />
-							<h3 className="text-xl font-bold">Attacks</h3>
-						</div>
-						<div className="space-y-4">
-							{Array.from({ length: 3 }, (_, num) => (
-								<div key={`attack-${num + 1}`} className="rounded-lg border p-3">
-									<div className="mb-2 flex flex-wrap items-start justify-between gap-2">
-										<Skeleton className="h-6 w-36" />
-										<div className="flex flex-wrap gap-1">
-											<Skeleton className="h-6 w-24" />
-										</div>
-									</div>
-									<CardDescription className="space-y-2">
-										<Skeleton className="h-4 w-full" />
-										<Skeleton className="h-4 w-full" />
-										<Skeleton className="h-4 w-1/2" />
-									</CardDescription>
-								</div>
-							))}
-						</div>
-					</CardContent>
-				</Card>
-				<Card className="bg-background lg:order-first lg:col-span-3">
-					<CardContent className="pt-6">
-						<div className="mb-3 flex items-center gap-2 border-b pb-2">
-							<Footprints className="size-6 text-info" />
-							<h3 className="text-xl font-bold">Spawn Behavior</h3>
-						</div>
-						<CardDescription className="space-y-2">
-							<Skeleton className="h-4 w-full" />
-							<Skeleton className="h-4 w-full" />
-							<Skeleton className="h-4 w-1/2" />
-						</CardDescription>
-					</CardContent>
-				</Card>
-				<Card className="bg-background lg:col-span-2">
-					<CardContent className="pt-6">
-						<div className="mb-3 flex items-center gap-2 border-b pb-2">
-							<Info className="size-6 text-success" />
-							<h3 className="text-xl font-bold">Combat Strategy</h3>
-						</div>
-						<div className="space-y-2 text-sm text-muted-foreground">
-							<Skeleton className="h-4 w-full" />
-							<Skeleton className="h-4 w-full" />
-							<Skeleton className="h-4 w-full" />
-							<Skeleton className="h-4 w-full" />
-							<Skeleton className="h-4 w-1/2" />
-						</div>
-					</CardContent>
-				</Card>
-			</section>
-			<section className="mt-8 flex w-full flex-row items-center justify-center">
-				<div className="mx-auto flex w-full flex-col items-center justify-center gap-4 px-3 lg:flex-row lg:items-stretch xl:px-0">
+				</div>
+			</div>
+			<section className="mt-4 flex w-full flex-row items-center justify-center">
+				<div className="mx-auto flex w-full flex-col items-center justify-center gap-4 lg:flex-row lg:items-stretch">
 					<PrevOrNextLoader type="Zombie" />
 				</div>
 			</section>

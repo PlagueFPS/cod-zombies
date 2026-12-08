@@ -1,6 +1,6 @@
 import type { MainQuestDifficulty } from "@/data/maps"
 import type { RelicType } from "@/data/relics"
-import type { ZombieType } from "@/data/zombies"
+import type { ZombieSpeed, ZombieType } from "@/data/zombies"
 import type { ReactNode } from "react"
 import { cn } from "cn"
 import { Array as Arr } from "effect"
@@ -100,6 +100,27 @@ export function ThreatMeter({
 	return (
 		<Meter level={threatLevel[type]} className={className}>
 			{type}
+		</Meter>
+	)
+}
+
+const speedLevel = {
+	Slow: 1,
+	Medium: 2,
+	Fast: 3,
+} satisfies Record<ZombieSpeed, MeterLevel>
+
+/** Zombie speed as a three-step meter: Slow → Fast. */
+export function SpeedMeter({
+	speed,
+	className,
+}: {
+	speed: ZombieSpeed
+	className?: string | undefined
+}) {
+	return (
+		<Meter level={speedLevel[speed]} steps={3} className={className}>
+			{speed}
 		</Meter>
 	)
 }
