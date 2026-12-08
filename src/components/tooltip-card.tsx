@@ -102,7 +102,7 @@ export function TooltipHeading({ eyebrow, title }: { eyebrow?: ReactNode; title:
 	return (
 		<div className="flex flex-col gap-1 px-4 pt-3">
 			{eyebrow}
-			<div className="text-lg leading-tight font-semibold text-balance">{title}</div>
+			<h3 className="text-lg leading-tight font-semibold text-balance">{title}</h3>
 		</div>
 	)
 }
@@ -133,7 +133,7 @@ export function TooltipStrip({
 				className="size-10 shrink-0 object-contain"
 			/>
 			<div className="flex min-w-0 flex-col gap-0.5">
-				<div className="text-base leading-tight font-semibold text-balance">{title}</div>
+				<h3 className="text-base leading-tight font-semibold text-balance">{title}</h3>
 				{eyebrow}
 			</div>
 		</div>

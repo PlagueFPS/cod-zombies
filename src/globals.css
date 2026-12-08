@@ -203,8 +203,6 @@ summary {
 		--brand-foreground: var(--brand-700);
 		--brand-surface: color-mix(in oklab, var(--brand-100) 20%, transparent);
 		--brand-border: var(--brand-200);
-		--map: var(--color-blue-600);
-		--map-foreground: var(--color-blue-700);
 		/* Map names on side quest cards: the readable blue in light mode, a stronger blue than `--map-foreground` in dark mode. */
 		--map-label: var(--color-blue-700);
 		--tier-common: var(--color-gray-600);
@@ -260,12 +258,13 @@ summary {
 		--marker-upgrades-tag: color-mix(in oklab, var(--color-yellow-600) 14%, transparent);
 		--marker-upgrades-tag-foreground: var(--color-yellow-800);
 		--marker-objectives-tag: color-mix(in oklab, var(--color-orange-600) 14%, transparent);
-		--marker-objectives-tag-foreground: var(--color-orange-700);
+		--marker-objectives-tag-foreground: var(--color-orange-800);
 		--marker-transportation-tag: color-mix(in oklab, var(--color-green-600) 14%, transparent);
 		--marker-transportation-tag-foreground: var(--color-green-800);
 		--marker-intel-tag: color-mix(in oklab, var(--color-purple-600) 14%, transparent);
 		--marker-intel-tag-foreground: var(--color-purple-700);
 		--major-augment: var(--color-sky-600);
+		--major-augment-foreground: var(--color-sky-700);
 		--success: var(--color-green-600);
 		--success-foreground: var(--color-green-700);
 		--success-tag: color-mix(in oklab, var(--color-green-600) 14%, transparent);
@@ -292,8 +291,6 @@ summary {
 		--brand-foreground: var(--brand-200);
 		--brand-surface: color-mix(in oklab, var(--brand-900) 20%, transparent);
 		--brand-border: var(--brand-800);
-		--map: var(--color-blue-300);
-		--map-foreground: var(--color-blue-200);
 		--map-label: var(--color-blue-400);
 		--tier-common: var(--color-gray-300);
 		--tier-common-foreground: var(--color-gray-200);
@@ -349,6 +346,7 @@ summary {
 		--marker-intel-tag: color-mix(in oklab, var(--color-purple-500) 20%, transparent);
 		--marker-intel-tag-foreground: var(--color-purple-400);
 		--major-augment: var(--color-sky-300);
+		--major-augment-foreground: var(--color-sky-300);
 		--success: var(--color-green-300);
 		--success-foreground: var(--color-green-200);
 		--success-tag: color-mix(in oklab, var(--color-green-500) 20%, transparent);
@@ -419,8 +417,6 @@ summary {
 	--color-brand-foreground: var(--brand-foreground);
 	--color-brand-surface: var(--brand-surface);
 	--color-brand-border: var(--brand-border);
-	--color-map: var(--map);
-	--color-map-foreground: var(--map-foreground);
 	--color-map-label: var(--map-label);
 	--color-tier-common: var(--tier-common);
 	--color-tier-common-foreground: var(--tier-common-foreground);
@@ -475,6 +471,7 @@ summary {
 	--color-marker-intel-tag: var(--marker-intel-tag);
 	--color-marker-intel-tag-foreground: var(--marker-intel-tag-foreground);
 	--color-major-augment: var(--major-augment);
+	--color-major-augment-foreground: var(--major-augment-foreground);
 	--color-success: var(--success);
 	--color-success-foreground: var(--success-foreground);
 	--color-success-tag: var(--success-tag);

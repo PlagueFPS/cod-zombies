@@ -43,7 +43,9 @@ export default function AugmentTooltip(props: AugmentTooltipProps) {
 			title={augment.value.title}
 			image={augment.value.image}
 			tone={
-				augment.value.type === "Major" ? "text-major-augment decoration-major-augment" : undefined
+				augment.value.type === "Major"
+					? "text-major-augment-foreground decoration-major-augment"
+					: undefined
 			}
 		>
 			<AugmentTooltipContent augment={augment.value} />
@@ -69,7 +71,7 @@ const AugmentTooltipContent = ({ augment }: { augment: Augment }) => {
 }
 
 const typeTone = {
-	Major: { text: "text-major-augment", glow: "from-major-augment/25" },
+	Major: { text: "text-major-augment-foreground", glow: "from-major-augment/25" },
 	Minor: { text: "text-brand-700 dark:text-brand-500", glow: "from-brand/25" },
 } as const satisfies Record<Augment["type"], { text: string; glow: string }>
 

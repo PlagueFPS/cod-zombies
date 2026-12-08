@@ -99,7 +99,7 @@ export function GuideTooltip({
 				delay={warm ? 0 : OPEN_DELAY}
 				// Every kind of item reads the same in a sentence: one icon size, one gap, a dotted
 				// underline in the item's own color that turns solid on hover.
-				className="group relative inline-flex cursor-default items-baseline gap-1 align-baseline"
+				className="group relative inline-flex cursor-default items-baseline gap-1 align-baseline focus-visible:rounded-xs focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
 			>
 				{image !== undefined && (
 					<IconImage

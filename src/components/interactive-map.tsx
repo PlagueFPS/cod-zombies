@@ -2,7 +2,7 @@ import "leaflet/dist/leaflet.css"
 import "@/styles/leaflet-overrides.css"
 import type { Location, MapMarker, MarkerCategory } from "@/map-configs/markers"
 import { Option, Array as Arr, Predicate } from "effect"
-import { CRS, LatLng, LatLngBounds, type LeafletMouseEvent } from "leaflet"
+import { CRS, LatLng, LatLngBounds, type LeafletMouseEvent, type PointTuple } from "leaflet"
 import { RotateCcw, ZoomIn, ZoomOut } from "lucide-react"
 import { useEffect, useMemo, useState } from "react"
 import { ImageOverlay, MapContainer, Popup, useMap, useMapEvents } from "react-leaflet"
@@ -186,6 +186,9 @@ const markerGlow = classTable({
 	intel: "from-marker-intel/25",
 } satisfies Record<MarkerCategory, string>)
 
+/** Leaflet pans an opening popup clear of the map controls' column at the right edge. */
+const popupPanPadding: PointTuple = [80, 8]
+
 /**
  * A marker's popup, built like a guide tooltip: the icon on a banner with a glow in the
  * category's color, then the category tag, title and description. leaflet-overrides.css
@@ -193,7 +196,7 @@ const markerGlow = classTable({
  */
 function CustomPopup({ marker, location }: { marker: MapMarker; location: Location }) {
 	return (
-		<Popup>
+		<Popup autoPanPaddingBottomRight={popupPanPadding}>
 			<TooltipCard>
 				{Option.match(marker.icon, {
 					onNone: () => null,

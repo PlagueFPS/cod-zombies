@@ -297,13 +297,6 @@ export default function MapSettingsPanel() {
 									}}
 								/>
 							</div>
-							<div className="relative overflow-hidden rounded-md bg-popover px-4 py-2 text-center ring-1 ring-foreground/10">
-								<div
-									aria-hidden
-									className="absolute inset-0 bg-radial-[at_50%_60%] from-marker-objectives/25 to-transparent to-70%"
-								/>
-								<span className="relative text-xs">Popup Preview</span>
-							</div>
 						</div>
 					</div>
 				</div>

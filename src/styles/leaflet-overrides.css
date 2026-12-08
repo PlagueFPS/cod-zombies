@@ -34,7 +34,8 @@
 }
 
 .leaflet-popup-content {
-	width: 20rem !important;
+	/* Narrower on phones: the map centers a clicked marker, so this keeps its popup clear of the map controls at the right edge. */
+	width: min(20rem, calc(100vw - 8rem)) !important;
 	margin: 0;
 	font-size: inherit;
 	line-height: inherit;
