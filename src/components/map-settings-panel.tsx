@@ -202,29 +202,6 @@ export default function MapSettingsPanel() {
 						<div className="flex items-center justify-between">
 							<div className="flex flex-col justify-center">
 								<SettingLabel
-									htmlFor="disable-gradients"
-									label="Disable Gradients"
-									changed={hasSettingChanged("popups.disableGradients")}
-									onReset={() => resetSetting("popups.disableGradients")}
-								/>
-								<p className="text-sm text-muted-foreground">
-									Hide the colored glow behind each popup's image.
-								</p>
-							</div>
-							<Switch
-								id="disable-gradients"
-								checked={newSettings.popups.disableGradients}
-								onCheckedChange={value =>
-									dispatch(
-										SettingsDraftMessage.PopupsChanged({ popups: { disableGradients: value } }),
-									)
-								}
-								className="cursor-pointer"
-							/>
-						</div>
-						<div className="flex items-center justify-between">
-							<div className="flex flex-col justify-center">
-								<SettingLabel
 									htmlFor="disable-animations"
 									label="Disable Animations"
 									changed={hasSettingChanged("popups.disableAnimations")}
@@ -321,12 +298,10 @@ export default function MapSettingsPanel() {
 								/>
 							</div>
 							<div className="relative overflow-hidden rounded-md bg-popover px-4 py-2 text-center ring-1 ring-foreground/10">
-								{!newSettings.popups.disableGradients && (
-									<div
-										aria-hidden
-										className="absolute inset-0 bg-radial-[at_50%_60%] from-marker-objectives/25 to-transparent to-70%"
-									/>
-								)}
+								<div
+									aria-hidden
+									className="absolute inset-0 bg-radial-[at_50%_60%] from-marker-objectives/25 to-transparent to-70%"
+								/>
 								<span className="relative text-xs">Popup Preview</span>
 							</div>
 						</div>

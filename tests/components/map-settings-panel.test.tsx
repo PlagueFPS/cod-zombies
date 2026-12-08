@@ -13,10 +13,7 @@ const decodeSettings = Schema.decodeResult(
 	Schema.fromJsonString(
 		Schema.Struct({
 			markers: Schema.Struct({ iconSize: Schema.Finite, opacity: Schema.Finite }),
-			popups: Schema.Struct({
-				disableGradients: Schema.Boolean,
-				disableAnimations: Schema.Boolean,
-			}),
+			popups: Schema.Struct({ disableAnimations: Schema.Boolean }),
 		}),
 	),
 )
@@ -50,13 +47,13 @@ describe("MapSettingsPanel", () => {
 		await pressSlider("ArrowRight")
 		expect(document.body.textContent).toContain("36px")
 		await click("Popups")
-		await toggle("disable-gradients")
+		await toggle("disable-animations")
 		expect(localStorage.getItem("map-settings")).toBeNull()
 
 		await click("Save")
 		const saved = storedSettings()
 		expect(saved.markers).toEqual({ iconSize: 36, opacity: 1 })
-		expect(saved.popups).toEqual({ disableGradients: true, disableAnimations: false })
+		expect(saved.popups).toEqual({ disableAnimations: true })
 	})
 
 	test("drops the draft on cancel", async () => {

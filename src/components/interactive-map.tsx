@@ -8,7 +8,7 @@ import { useEffect, useMemo, useState } from "react"
 import { ImageOverlay, MapContainer, Popup, useMap, useMapEvents } from "react-leaflet"
 import CustomMarker from "@/components/custom-marker"
 import MapSettingsPanel from "@/components/map-settings-panel"
-import { MarkerCategoryLabel } from "@/components/marker-category"
+import { MarkerCategoryTag } from "@/components/marker-category"
 import { TooltipBanner, TooltipCard, TooltipHeading, TooltipText } from "@/components/tooltip-card"
 import { Button } from "@/components/ui/button"
 import { ButtonGroup } from "@/components/ui/button-group"
@@ -102,7 +102,7 @@ export function InteractiveMap({ currentLayer }: InteractiveMapProps) {
 
 					return Arr.map(marker.locations, location => (
 						<CustomMarker
-							key={`${generateMarkerKey(currentLayer.id, marker.id, location)}-gradients:${settings.popups.disableGradients}`}
+							key={generateMarkerKey(currentLayer.id, marker.id, location)}
 							id={generateMarkerKey(currentLayer.id, marker.id, location)}
 							marker={marker}
 							position={convertToLeafletCoords(location)}
@@ -188,28 +188,22 @@ const markerGlow = classTable({
 
 /**
  * A marker's popup, built like a guide tooltip: the icon on a banner with a glow in the
- * category's color (unless gradients are off in the map settings), then the category, title
- * and description. leaflet-overrides.css restyles Leaflet's popup elements around it.
+ * category's color, then the category tag, title and description. leaflet-overrides.css
+ * restyles Leaflet's popup elements around it.
  */
 function CustomPopup({ marker, location }: { marker: MapMarker; location: Location }) {
-	const { settings } = useMapSettings()
-
 	return (
 		<Popup>
 			<TooltipCard>
 				{Option.match(marker.icon, {
 					onNone: () => null,
 					onSome: icon => (
-						<TooltipBanner
-							image={icon}
-							alt={marker.title}
-							glow={settings.popups.disableGradients ? "" : markerGlow[marker.category]}
-						/>
+						<TooltipBanner image={icon} alt={marker.title} glow={markerGlow[marker.category]} />
 					),
 				})}
 				<TooltipHeading
 					title={location.title || marker.title}
-					eyebrow={<MarkerCategoryLabel category={marker.category} />}
+					eyebrow={<MarkerCategoryTag category={marker.category} className="self-start" />}
 				/>
 				<TooltipText>{location.description || marker.description}</TooltipText>
 			</TooltipCard>
