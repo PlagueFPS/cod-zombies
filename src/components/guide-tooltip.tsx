@@ -58,6 +58,12 @@ interface GuideTooltipProps {
 	title: string
 	/** The item's icon, shown before its name. Zombies and weapon builds have none. */
 	image?: ImagePaths | undefined
+	/**
+	 * The art sits inside wide transparent padding (elixirs fill about 70% of their canvas), so it
+	 * is drawn larger and pulled in by negative margins: it looks the size of the other icons and
+	 * takes the same space.
+	 */
+	paddedArt?: boolean | undefined
 	/** Text and underline color classes, e.g. a rarity's. Brand orange when left out. */
 	tone?: string | undefined
 	children: ReactNode
@@ -65,7 +71,14 @@ interface GuideTooltipProps {
 	className?: string
 }
 
-export function GuideTooltip({ title, image, tone, children, className }: GuideTooltipProps) {
+export function GuideTooltip({
+	title,
+	image,
+	paddedArt = false,
+	tone,
+	children,
+	className,
+}: GuideTooltipProps) {
 	const canHover = useCanHover()
 
 	const isOpen = useRef(false)
@@ -95,7 +108,10 @@ export function GuideTooltip({ title, image, tone, children, className }: GuideT
 						width={24}
 						height={24}
 						sizes="48px"
-						className="size-[1.25em] shrink-0 self-center object-contain"
+						className={cn(
+							"shrink-0 self-center object-contain",
+							paddedArt ? "-m-[0.2em] size-[1.75em]" : "size-[1.35em]",
+						)}
 					/>
 				)}
 				<span

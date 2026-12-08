@@ -28,6 +28,7 @@ export default function ElixirTooltip({ elixirKey }: ElixirTooltipProps) {
 		<GuideTooltip
 			title={elixir.value.title}
 			image={elixir.value.image}
+			paddedArt
 			tone={rarityTone[elixir.value.rarity].text}
 		>
 			<ElixirTooltipContent elixir={elixir.value} />

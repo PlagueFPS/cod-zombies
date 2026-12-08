@@ -12,17 +12,15 @@ export const markerSwatchColor = {
 	intel: "bg-marker-intel",
 } satisfies Record<MarkerCategory, string>
 
-/** Tint and text color per category, at the strength of the status tags' tints. */
+/** Each category's tag tone: the status tags' tints in the category's hue. */
 const markerTagTone = {
-	general: "bg-marker-general/15 text-marker-general-foreground dark:bg-marker-general/20",
-	equipment: "bg-marker-equipment/15 text-marker-equipment-foreground dark:bg-marker-equipment/20",
-	upgrades: "bg-marker-upgrades/15 text-marker-upgrades-foreground dark:bg-marker-upgrades/20",
-	objectives:
-		"bg-marker-objectives/15 text-marker-objectives-foreground dark:bg-marker-objectives/20",
-	transportation:
-		"bg-marker-transportation/15 text-marker-transportation-foreground dark:bg-marker-transportation/20",
-	intel: "bg-marker-intel/15 text-marker-intel-foreground dark:bg-marker-intel/20",
-} satisfies Record<MarkerCategory, string>
+	general: "tag-marker-general",
+	equipment: "tag-marker-equipment",
+	upgrades: "tag-marker-upgrades",
+	objectives: "tag-marker-objectives",
+	transportation: "tag-marker-transportation",
+	intel: "tag-marker-intel",
+} satisfies Record<MarkerCategory, `tag-${string}`>
 
 /** A marker's category as a tag, shaped like a listing card's status tag. Used in map popups. */
 export function MarkerCategoryTag({
