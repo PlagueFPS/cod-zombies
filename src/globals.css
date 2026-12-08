@@ -268,8 +268,13 @@ summary {
 		--threat-low-badge-from: var(--color-teal-100);
 		--threat-low-badge-to: var(--color-teal-200);
 		--threat-low-badge-border: var(--color-teal-400);
-		--threat-medium: var(--color-yellow-600);
-		--threat-medium-foreground: var(--color-yellow-700);
+		/*
+		 * Amber, not yellow-700, which reads orange-brown on white. The text is the lightest amber that keeps
+		 * 4.5:1 on white (#b26201). The meter bars are decoration (their label carries the meaning), so they
+		 * can be a bright amber-400.
+		 */
+		--threat-medium: var(--color-amber-400);
+		--threat-medium-foreground: oklch(0.577 0.135 60);
 		--threat-medium-badge-from: var(--color-yellow-100);
 		--threat-medium-badge-to: var(--color-yellow-200);
 		--threat-medium-badge-border: var(--color-yellow-400);

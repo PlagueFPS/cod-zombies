@@ -22,16 +22,18 @@ interface IPrevOrNextCardLoader {
 
 /**
  * Matches `PrevOrNextCard`: image strip, game line, title, description, footer.
- * Relics match its `tile` variant: an image tile beside two lines of description.
+ * Relics match its `tile` variant: an image tile beside two lines of description. Zombies match its
+ * `portrait` variant: an image column down the outer edge.
  */
 function PrevOrNextCardLoader({ prev = false, type }: IPrevOrNextCardLoader) {
 	const tile = type === "Relic"
+	const portrait = type === "Zombie"
 
 	return (
 		<div
 			className={cn(
 				"flex w-full flex-col overflow-hidden rounded-xl border bg-card",
-				tile ? "max-w-md" : "max-w-xl",
+				tile || portrait ? "max-w-md" : "max-w-xl",
 			)}
 		>
 			{tile ? (
@@ -40,6 +42,17 @@ function PrevOrNextCardLoader({ prev = false, type }: IPrevOrNextCardLoader) {
 					<div className="flex min-w-0 flex-1 flex-col gap-1.5">
 						<Skeleton className="h-5 w-32" />
 						<Skeleton className="h-6 w-1/2" />
+						<Skeleton className="h-4 w-full" />
+						<Skeleton className="h-4 w-2/3" />
+					</div>
+				</div>
+			) : portrait ? (
+				<div className={cn("flex", !prev && "flex-row-reverse")}>
+					<Skeleton className="w-28 shrink-0 rounded-none sm:w-32" />
+					<div className="flex min-w-0 flex-1 flex-col gap-2 p-4">
+						<Skeleton className="h-5 w-32" />
+						<Skeleton className="h-6 w-1/2" />
+						<Skeleton className="h-4 w-full" />
 						<Skeleton className="h-4 w-full" />
 						<Skeleton className="h-4 w-2/3" />
 					</div>

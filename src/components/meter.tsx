@@ -82,15 +82,15 @@ export function DifficultyMeter({
 	)
 }
 
-const threatLevel = {
+const typeLevel = {
 	Normal: 1,
 	Special: 2,
 	Elite: 3,
 	Boss: 4,
 } satisfies Record<ZombieType, MeterLevel>
 
-/** Zombie type as a meter: Normal → Boss. */
-export function ThreatMeter({
+/** Zombie type as a meter, Normal → Boss. A type, not a threat rating: a higher type is usually, not always, more dangerous. */
+export function ZombieTypeMeter({
 	type,
 	className,
 }: {
@@ -98,7 +98,7 @@ export function ThreatMeter({
 	className?: string | undefined
 }) {
 	return (
-		<Meter level={threatLevel[type]} className={className}>
+		<Meter level={typeLevel[type]} className={className}>
 			{type}
 		</Meter>
 	)
@@ -106,7 +106,7 @@ export function ThreatMeter({
 
 const speedLevel = {
 	Slow: 1,
-	Medium: 2,
+	Moderate: 2,
 	Fast: 3,
 } satisfies Record<ZombieSpeed, MeterLevel>
 

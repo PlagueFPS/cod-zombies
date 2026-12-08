@@ -4,7 +4,7 @@ import { cn } from "cn"
 import { Array as Arr, Option, Predicate } from "effect"
 import { FeaturedImage } from "@/components/featured-image"
 import { ListingCard } from "@/components/listing-card"
-import { ThreatMeter } from "@/components/meter"
+import { ZombieTypeMeter } from "@/components/meter"
 import { ScrollingDescription } from "@/components/scrolling-description"
 import { CardDescription, CardTitle } from "@/components/ui/card"
 import { getGameByKey } from "@/data/games"
@@ -78,7 +78,7 @@ export function BestiaryCard({ zombie, priority, fetchPriority }: IBestiaryCard)
 					<span>Entry in progress</span>
 				) : (
 					<>
-						<ThreatMeter type={zombie.type} />
+						<ZombieTypeMeter type={zombie.type} />
 						<span className="inline-flex min-w-0 items-center gap-1.5 font-medium">
 							<span className="min-w-0 truncate text-map-label">{first.title}</span>
 							{maps.length > 1 && <span className="shrink-0">+{maps.length - 1}</span>}

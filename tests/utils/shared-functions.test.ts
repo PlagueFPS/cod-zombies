@@ -206,7 +206,7 @@ describe("sortRelicTypes", () => {
 })
 
 describe("sortZombieSpeeds", () => {
-	const order = ["Slow", "Medium", "Fast"] as const
+	const order = ["Slow", "Moderate", "Fast"] as const
 
 	test("orders permutations to canonical speed order", () => {
 		const shuffled = [...order].reverse()

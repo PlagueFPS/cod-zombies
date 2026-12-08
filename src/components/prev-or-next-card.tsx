@@ -3,7 +3,7 @@ import type { ImagePaths } from "@/types/generated/image-paths.gen"
 import type { LinkProps } from "@tanstack/react-router"
 import type { ReactNode } from "react"
 import { cn } from "cn"
-import { Option } from "effect"
+import { Match, Option } from "effect"
 import { ChevronLeft, ChevronRight } from "lucide-react"
 import { CardImageGlow } from "@/components/card-image-glow"
 import { StatusTag } from "@/components/custom-badges"
@@ -30,17 +30,20 @@ interface PrevOrNextCardProps {
 	noun: string
 	prev?: boolean | undefined
 	/**
-	 * `strip`: a photo strip across the top. `tile`: compact, with the image on a small tile on the outer
-	 * edge and the description clamped to two lines, for item art like relics that a strip would crop.
+	 * `strip`: a photo strip across the top, for wide screenshots like maps.
+	 * `tile`: compact, with the image on a small tile on the outer edge and the description clamped to two
+	 * lines, for item art like relics that a strip would crop.
+	 * `portrait`: the image runs down the outer edge for the full height of the body, for square character
+	 * art like zombies, whose faces a strip would cut off.
 	 */
-	variant?: "strip" | "tile"
+	variant?: "strip" | "tile" | "portrait"
 	className?: string
 }
 
 /**
  * The previous / next link card at the end of a guide or bestiary entry: the guide header as a card.
  * An image strip on top, then the game line, title and scrolling description, and a footer with the
- * facts on one side and the link on the outer side. The `tile` variant swaps the strip for a small image tile.
+ * facts on one side and the link on the outer side. The `tile` and `portrait` variants move the image to the outer edge.
  */
 export function PrevOrNextCard({
 	to,
@@ -80,7 +83,7 @@ export function PrevOrNextCard({
 			<h3
 				className={cn(
 					"font-semibold tracking-tight",
-					variant === "tile" ? "truncate text-lg" : "text-xl",
+					variant === "strip" ? "text-xl" : "truncate text-lg",
 					dim,
 				)}
 			>
@@ -94,13 +97,85 @@ export function PrevOrNextCard({
 		</>
 	)
 
+	const media = Match.value(variant).pipe(
+		Match.when("strip", () => (
+			<>
+				<CardImageGlow src={image} className={cn("opacity-20", dim)} />
+				<div
+					className={cn(
+						"relative z-20 h-24 w-full overflow-hidden border-b border-foreground/10",
+						dim,
+					)}
+				>
+					<FeaturedImage
+						featuredImage={image}
+						alt={imageAlt}
+						width={576}
+						height={96}
+						sizes="(max-width: 640px) 100vw, 576px"
+						className="size-full object-cover object-top"
+					/>
+				</div>
+				<div className="relative z-20 flex flex-1 flex-col gap-2 p-5">{text}</div>
+			</>
+		)),
+		Match.when("portrait", () => (
+			<div className={cn("relative z-20 flex flex-1", !prev && "flex-row-reverse")}>
+				<div
+					className={cn(
+						"relative w-28 shrink-0 overflow-hidden border-foreground/10 sm:w-32",
+						prev ? "border-r" : "border-l",
+						dim,
+					)}
+				>
+					<FeaturedImage
+						featuredImage={image}
+						alt={imageAlt}
+						width={256}
+						height={256}
+						sizes="128px"
+						containerClassName="absolute inset-0"
+						className="aspect-auto size-full object-cover object-top"
+					/>
+				</div>
+				<div className="flex min-w-0 flex-1 flex-col gap-2 p-4">{text}</div>
+			</div>
+		)),
+		Match.when("tile", () => (
+			<div
+				className={cn(
+					"relative z-20 flex flex-1 items-center gap-4 p-4",
+					!prev && "flex-row-reverse",
+				)}
+			>
+				<div
+					className={cn(
+						"flex size-20 shrink-0 items-center justify-center rounded-lg bg-muted/50",
+						dim,
+					)}
+				>
+					<FeaturedImage
+						featuredImage={image}
+						alt={imageAlt}
+						width={272}
+						height={272}
+						sizes="80px"
+						className="size-16 object-contain transition-transform duration-200 ease-out motion-safe:pointer-fine:group-hover:scale-105"
+					/>
+				</div>
+				<div className="flex min-w-0 flex-1 flex-col gap-1.5">{text}</div>
+			</div>
+		)),
+		Match.exhaustive,
+	)
+
 	return (
 		<CustomLink
 			to={to}
 			params={params}
 			className={cn(
 				"group relative isolate flex w-full flex-col overflow-hidden rounded-xl border bg-card shadow-sm transition-transform duration-200 ease-out hover:outline-2 hover:outline-primary focus-visible:outline-2 focus-visible:outline-primary motion-reduce:transition-none dark:shadow-none pointer-coarse:active:scale-[0.98] motion-safe:pointer-fine:hover:-translate-y-1",
-				variant === "tile" ? "max-w-md" : "max-w-xl",
+				variant === "strip" ? "max-w-xl" : "max-w-md",
 				className,
 				{ "pointer-events-none": isComingSoon },
 			)}
@@ -108,51 +183,7 @@ export function PrevOrNextCard({
 			aria-disabled={isComingSoon}
 			disabled={isComingSoon}
 		>
-			{variant === "strip" ? (
-				<>
-					<CardImageGlow src={image} className={cn("opacity-20", dim)} />
-					<div
-						className={cn(
-							"relative z-20 h-24 w-full overflow-hidden border-b border-foreground/10",
-							dim,
-						)}
-					>
-						<FeaturedImage
-							featuredImage={image}
-							alt={imageAlt}
-							width={576}
-							height={96}
-							sizes="(max-width: 640px) 100vw, 576px"
-							className="size-full object-cover object-top"
-						/>
-					</div>
-					<div className="relative z-20 flex flex-1 flex-col gap-2 p-5">{text}</div>
-				</>
-			) : (
-				<div
-					className={cn(
-						"relative z-20 flex flex-1 items-center gap-4 p-4",
-						!prev && "flex-row-reverse",
-					)}
-				>
-					<div
-						className={cn(
-							"flex size-20 shrink-0 items-center justify-center rounded-lg bg-muted/50",
-							dim,
-						)}
-					>
-						<FeaturedImage
-							featuredImage={image}
-							alt={imageAlt}
-							width={272}
-							height={272}
-							sizes="80px"
-							className="size-16 object-contain transition-transform duration-200 ease-out motion-safe:pointer-fine:group-hover:scale-105"
-						/>
-					</div>
-					<div className="flex min-w-0 flex-1 flex-col gap-1.5">{text}</div>
-				</div>
-			)}
+			{media}
 			<div
 				className={cn(
 					"relative z-20 flex min-h-11 items-center justify-between gap-3 border-t border-foreground/10 px-5 py-3 text-xs text-muted-foreground",

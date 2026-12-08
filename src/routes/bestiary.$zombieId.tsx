@@ -15,7 +15,7 @@ import { Dot, GuideEyebrow } from "@/components/guide-eyebrow"
 import ImageLoader from "@/components/image-loader"
 import { LastUpdatedDisplay } from "@/components/last-updated-display"
 import { MdxContent } from "@/components/mdx-content"
-import { SpeedMeter, ThreatMeter } from "@/components/meter"
+import { SpeedMeter, ZombieTypeMeter } from "@/components/meter"
 import NotFoundContent from "@/components/not-found-content"
 import { PrevOrNextCard } from "@/components/prev-or-next-card"
 import PrevOrNextLoader from "@/components/prev-or-next-card-loader"
@@ -217,7 +217,7 @@ function ZombieInfo() {
 	const varies = sharedWeaknesses === null
 
 	const facts: [string, ReactNode][] = [
-		["Threat", <ThreatMeter key="threat" type={zombie.type} className="text-sm" />],
+		["Type", <ZombieTypeMeter key="type" type={zombie.type} className="text-sm" />],
 		["Speed", <SpeedMeter key="speed" speed={zombie.speed} className="text-sm" />],
 		[
 			"Weak points",
@@ -448,12 +448,13 @@ function PrevOrNextZombieCard({ zombie, prev }: PrevOrNextZombieCardProps) {
 			map={Option.getOrUndefined(Option.map(map, m => m.title))}
 			facts={
 				<>
-					<ThreatMeter type={zombie.type} />
+					<ZombieTypeMeter type={zombie.type} />
 					<SpeedMeter speed={zombie.speed} />
 				</>
 			}
 			noun="Zombie"
 			prev={prev}
+			variant="portrait"
 		/>
 	)
 }
@@ -482,7 +483,7 @@ function ZombiePending() {
 					</div>
 					<Skeleton className="mt-1 h-5 w-56" />
 					<div className="mt-4 divide-y divide-foreground/10 border-t border-foreground/10">
-						{Arr.map(["Threat", "Speed", "Weak points", "Elemental weaknesses"], label => (
+						{Arr.map(["Type", "Speed", "Weak points", "Elemental weaknesses"], label => (
 							<div
 								key={label}
 								className="grid grid-cols-[8.5rem_minmax(0,1fr)] items-center gap-4 py-3 text-sm sm:grid-cols-[9.5rem_minmax(0,1fr)]"
