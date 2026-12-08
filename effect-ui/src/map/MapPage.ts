@@ -1,5 +1,5 @@
 import type { MapConfigLayer } from "@/data/interactive-map"
-import { Array as Arr, Option, Schema } from "effect"
+import { Array as Arr, Option, Order, Schema } from "effect"
 import { AtomRegistry } from "effect/reactivity"
 import { Component, Head, Mount, UiSchema, View } from "effect/ui"
 import { Html, HtmlSubscription } from "effect/ui/html"
@@ -15,12 +15,15 @@ import { MapSettingsDialog } from "./MapSettingsDialog"
 import { MapSidebar, SIDEBAR_ID } from "./MapSidebar"
 import { iconOf, isLabel, numberRepeats, placesOf, type Place } from "./places"
 import { Settings } from "./settings"
-import { MAX_ZOOM, MIN_ZOOM, MapView, centered, scaleOf, viewStyle } from "./view"
+import { MAX_ZOOM, MIN_ZOOM, MapView, centered, scaleOf, viewStyle, type Box } from "./view"
 
 const HELP_ID = "map-keyboard-help"
 
 // The sidebar sits beside the map from this width, and over it below.
 const WIDE = "(min-width: 48rem)"
+
+// An area with no markers assigned zooms to this share of the image around its name.
+const AREA_FALLBACK = 0.05
 
 const pageTitle = (ref: LayerRef): string => {
 	const title = `${maps[ref.mapId].title} Interactive Map`
@@ -105,14 +108,36 @@ const MapPageNoDeps = Html.component({
 		const scale = scaleOf(model.view.zoom)
 		const buttons = Arr.filter(places, place => !isLabel(place))
 
-		const label = (place: Place) =>
-			h.span
+		// An area's name zooms to the box around every marker in it, hidden ones included, so the
+		// area frames the same way whatever the filters show.
+		const areaBox = (name: Place): Box => {
+			const members = Arr.filter(placesOf(layer), place => place.area === name.marker.id)
+
+			if (members.length > 0) return boundsOf([name, ...members], size)
+			const reach = { x: AREA_FALLBACK * size.width, y: AREA_FALLBACK * size.height }
+
+			return {
+				minX: name.x * size.width - reach.x,
+				minY: name.y * size.height - reach.y,
+				maxX: name.x * size.width + reach.x,
+				maxY: name.y * size.height + reach.y,
+			}
+		}
+
+		const label = (place: Place) => {
+			const box = areaBox(place)
+
+			return h.button
 				.key(place.key)
+				.attr("id", place.key)
 				.class(
 					"map-marker map-label rounded bg-black/60 px-2 py-1 text-sm whitespace-nowrap text-white shadow-lg",
 				)
+				.attr("data-map-action", "fit")
+				.attr("data-map-box", `${box.minX},${box.minY},${box.maxX},${box.maxY}`)
 				.attr("style", at(place))
 				.children(place.marker.title)
+		}
 
 		const marker = (place: Place) => {
 			const px = markerIconSize(place.marker, settings.iconSize)
@@ -132,6 +157,8 @@ const MapPageNoDeps = Html.component({
 					width: String(px),
 					height: String(px),
 					loading: "lazy",
+					// The map image comes first. Icons share what bandwidth it leaves.
+					fetchpriority: "low",
 					draggable: "false",
 				}),
 			)
@@ -171,10 +198,18 @@ const MapPageNoDeps = Html.component({
 					]
 				: Arr.map(buttons, place => Arr.of(place))
 
+		// Pins keep the order of their first marker. Opening a marker then never moves its button,
+		// which would take the focus off it.
+		const order = new Map(Arr.map(buttons, (place, index) => [place.key, index]))
+
+		const pinOrder = Order.mapInput(Order.Number, (group: ReadonlyArray<Place>) =>
+			Math.min(...Arr.map(group, place => order.get(place.key) ?? 0)),
+		)
+
 		const clusters = Arr.filter(groups, group => group.length > 1)
 		const clusterNames = numberRepeats(Arr.map(clusters, clusterName))
 
-		const pins = Arr.map(groups, group =>
+		const pins = Arr.map(Arr.sort(groups, pinOrder), group =>
 			group.length === 1
 				? marker(group[0])
 				: cluster(group, group[0], clusterNames[clusters.indexOf(group)] ?? ""),

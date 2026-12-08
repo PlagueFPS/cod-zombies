@@ -47,16 +47,16 @@
 	position: absolute;
 	transform: translate(-50%, -50%);
 }
-/* Clusters sit under the area names and markers over them. Names take no clicks, so a covered
-   cluster still works. */
+/* Clusters sit under the area names and markers over them. A name over a cluster zooms to its
+   area, which holds the cluster. */
 button.map-cluster {
 	z-index: 1;
 }
 .map-label {
 	z-index: 2;
-	pointer-events: none;
+	cursor: zoom-in;
 }
-button.map-marker:not(.map-cluster) {
+button.map-marker:not(.map-cluster, .map-label) {
 	z-index: 3;
 }
 /* A focused marker's ring stays on top of the markers beside it. */

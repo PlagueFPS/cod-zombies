@@ -154,11 +154,11 @@ export const config: MapConfig = {
 				},
 				{
 					...sharedMarkers["ammo-cache"],
-					locations: [{ x: 0.178, y: 0.549 }],
+					locations: [{ x: 0.178, y: 0.549, area: "t1-bioweapons-lab" }],
 				},
 				{
 					...sharedMarkers.arsenal,
-					locations: [{ x: 0.326, y: 0.217 }],
+					locations: [{ x: 0.326, y: 0.217, area: "t1-mutant-research-test-area" }],
 				},
 				{
 					...sharedMarkers["audio-log"],
@@ -169,25 +169,28 @@ export const config: MapConfig = {
 							title: "Whistleblower",
 							description:
 								"You must be playing as Weaver, and reach Round 13 without entering the T1 Mutant Research Lab, then enter the lab to claim this audio log.",
+							area: "t1-bioweapons-lab",
 						},
-						{ x: 0.318, y: 0.598, title: "Momgenes" },
-						{ x: 0.381, y: 0.797, title: "The Things I've Seen Pt. 1" },
+						{ x: 0.318, y: 0.598, title: "Momgenes", area: "t1-bioweapons-lab" },
+						{ x: 0.381, y: 0.797, title: "The Things I've Seen Pt. 1", area: "t1-bioweapons-lab" },
 					],
 				},
 				{
 					...sharedMarkers["crafting-table"],
-					locations: [{ x: 0.663, y: 0.373 }],
+					locations: [{ x: 0.663, y: 0.373, area: "t1-mutant-research-lab" }],
 				},
 				{
 					...sharedMarkers.document,
-					locations: [{ x: 0.647, y: 0.357, title: "Mangler Matrix" }],
+					locations: [
+						{ x: 0.647, y: 0.357, title: "Mangler Matrix", area: "t1-mutant-research-lab" },
+					],
 				},
 				{
 					...sharedMarkers["door-buy"],
 					locations: [
-						{ x: 0.368, y: 0.646 },
-						{ x: 0.331, y: 0.499 },
-						{ x: 0.396, y: 0.24 },
+						{ x: 0.368, y: 0.646, area: "t1-mutant-research-lab" },
+						{ x: 0.331, y: 0.499, area: "t1-bioweapons-lab" },
+						{ x: 0.396, y: 0.24, area: "t1-mutant-research-test-area" },
 					],
 				},
 				{
@@ -198,38 +201,40 @@ export const config: MapConfig = {
 							y: 0.213,
 							title: "Aether Elevator",
 							description: "Travel to T1 Project Janus Reception",
+							area: "t1-mutant-research-lab",
 						},
 						{
 							x: 0.217,
 							y: 0.793,
 							title: "Aether Launcher",
 							description: "Travel to T2 Android Assembly",
+							area: "t1-mutant-research-lab",
 						},
 					],
 				},
 				{
 					...sharedMarkers["mystery-box"],
-					locations: [{ x: 0.112, y: 0.518 }],
+					locations: [{ x: 0.112, y: 0.518, area: "t1-mutant-research-lab" }],
 				},
 				{
 					...sharedMarkers["vacuum-seal-device"],
-					locations: [{ x: 0.316, y: 0.298 }],
+					locations: [{ x: 0.316, y: 0.298, area: "t1-mutant-research-test-area" }],
 				},
 				{
 					...perks["deadshot-daiquiri"],
-					locations: [{ x: 0.683, y: 0.6 }],
+					locations: [{ x: 0.683, y: 0.6, area: "t1-mutant-research-lab" }],
 				},
 				{
 					...perks["phd-flopper"],
-					locations: [{ x: 0.3, y: 0.388 }],
+					locations: [{ x: 0.3, y: 0.388, area: "t1-mutant-research-test-area" }],
 				},
 				{
 					...weapons["pp-919"],
-					locations: [{ x: 0.553, y: 0.304 }],
+					locations: [{ x: 0.553, y: 0.304, area: "t1-mutant-research-lab" }],
 				},
 				{
 					...weapons["marine-sp"],
-					locations: [{ x: 0.3, y: 0.412 }],
+					locations: [{ x: 0.3, y: 0.412, area: "t1-bioweapons-lab" }],
 				},
 			],
 		},
@@ -263,26 +268,28 @@ export const config: MapConfig = {
 					icon: Option.some("/icons/objectives/aetheric-flora.webp"),
 					category: "objectives",
 					locations: [
-						{ x: 0.402, y: 0.722 },
-						{ x: 0.335, y: 0.828 },
-						{ x: 0.235, y: 0.505 },
+						{ x: 0.402, y: 0.722, area: "t1-quantum-computing-core" },
+						{ x: 0.335, y: 0.828, area: "t1-quantum-computing-lab" },
+						{ x: 0.235, y: 0.505, area: "t1-quantum-computing-lab" },
 					],
 				},
 				{
 					...sharedMarkers["ammo-cache"],
-					locations: [{ x: 0.542, y: 0.549 }],
+					locations: [{ x: 0.542, y: 0.549, area: "t1-quantum-computing-core" }],
 				},
 				{
 					...sharedMarkers.arsenal,
-					locations: [{ x: 0.633, y: 0.357 }],
+					locations: [{ x: 0.633, y: 0.357, area: "t1-quantum-computing-core" }],
 				},
 				{
 					...sharedMarkers["audio-log"],
-					locations: [{ x: 0.312, y: 0.597, title: "Play to Win" }],
+					locations: [
+						{ x: 0.312, y: 0.597, title: "Play to Win", area: "t1-quantum-computing-lab" },
+					],
 				},
 				{
 					...sharedMarkers["crafting-table"],
-					locations: [{ x: 0.173, y: 0.457 }],
+					locations: [{ x: 0.173, y: 0.457, area: "t1-quantum-computing-lab" }],
 				},
 				{
 					...sharedMarkers.document,
@@ -292,19 +299,20 @@ export const config: MapConfig = {
 							y: 0.356,
 							title: "Department Head",
 							description: "Parachute down from T1 Mutant Research Lab to obtain this document.",
+							area: "t1-quantum-computing-core",
 						},
 					],
 				},
 				{
 					...sharedMarkers["door-buy"],
 					locations: [
-						{ x: 0.363, y: 0.359 },
-						{ x: 0.397, y: 0.746 },
+						{ x: 0.363, y: 0.359, area: "t1-quantum-computing-core" },
+						{ x: 0.397, y: 0.746, area: "t1-quantum-computing-core" },
 					],
 				},
 				{
 					...sharedMarkers.exfil,
-					locations: [{ x: 0.483, y: 0.555 }],
+					locations: [{ x: 0.483, y: 0.555, area: "t1-quantum-computing-core" }],
 				},
 				{
 					...sharedMarkers["fast-travel"],
@@ -314,45 +322,47 @@ export const config: MapConfig = {
 							y: 0.817,
 							title: "Aether Elevator",
 							description: "Travel to T1 Project Janus Reception",
+							area: "t1-quantum-computing-core",
 						},
 						{
 							x: 0.237,
 							y: 0.764,
 							title: "Aether Launcher",
 							description: "Travel to T2 Android Assembly",
+							area: "t1-quantum-computing-lab",
 						},
 					],
 				},
 				{
 					...sharedMarkers["mystery-box"],
-					locations: [{ x: 0.32, y: 0.281 }],
+					locations: [{ x: 0.32, y: 0.281, area: "t1-quantum-computing-lab" }],
 				},
 				{
 					...sharedMarkers.trap,
 					locations: [
-						{ x: 0.468, y: 0.678, title: "C.A.S.T.E.R Turret" },
-						{ x: 0.379, y: 0.354, title: "C.A.S.T.E.R Turret" },
+						{ x: 0.468, y: 0.678, title: "C.A.S.T.E.R Turret", area: "t1-quantum-computing-core" },
+						{ x: 0.379, y: 0.354, title: "C.A.S.T.E.R Turret", area: "t1-quantum-computing-core" },
 					],
 				},
 				{
 					...sharedMarkers["vacuum-seal-device"],
-					locations: [{ x: 0.259, y: 0.37 }],
+					locations: [{ x: 0.259, y: 0.37, area: "t1-quantum-computing-lab" }],
 				},
 				{
 					...perks["melee-macchiato"],
-					locations: [{ x: 0.371, y: 0.548 }],
+					locations: [{ x: 0.371, y: 0.548, area: "t1-quantum-computing-core" }],
 				},
 				{
 					...perks["speed-cola"],
-					locations: [{ x: 0.063, y: 0.453 }],
+					locations: [{ x: 0.063, y: 0.453, area: "t1-quantum-computing-core" }],
 				},
 				{
 					...weapons["tanto.22"],
-					locations: [{ x: 0.466, y: 0.542 }],
+					locations: [{ x: 0.466, y: 0.542, area: "t1-quantum-computing-core" }],
 				},
 				{
 					...weapons["asg-89"],
-					locations: [{ x: 0.275, y: 0.453 }],
+					locations: [{ x: 0.275, y: 0.453, area: "t1-quantum-computing-lab" }],
 				},
 			],
 		},
@@ -382,31 +392,32 @@ export const config: MapConfig = {
 				{
 					...sharedMarkers["ammo-cache"],
 					locations: [
-						{ x: 0.638, y: 0.65 },
-						{ x: 0.365, y: 0.197 },
+						{ x: 0.638, y: 0.65, area: "t1-executive-suite" },
+						{ x: 0.365, y: 0.197, area: "t1-executive-suite" },
 					],
 				},
 				{
 					...sharedMarkers.arsenal,
-					locations: [{ x: 0.395, y: 0.265 }],
+					locations: [{ x: 0.395, y: 0.265, area: "t1-executive-suite" }],
 				},
 				{
 					...sharedMarkers["audio-log"],
 					locations: [
-						{ x: 0.204, y: 0.657, title: "Reactive Pt. 1" },
-						{ x: 0.63, y: 0.337, title: "The Things I've Seen Pt. 2" },
+						{ x: 0.204, y: 0.657, title: "Reactive Pt. 1", area: "t1-executive-suite" },
+						{ x: 0.63, y: 0.337, title: "The Things I've Seen Pt. 2", area: "t1-directors-office" },
 						{
 							x: 0.751,
 							y: 0.405,
 							title: "Misdirection Pt.1",
 							description:
 								"You must complete the 'Aether Blade' side quest to obtain this audio log.",
+							area: "t1-directors-office",
 						},
 					],
 				},
 				{
 					...sharedMarkers["crafting-table"],
-					locations: [{ x: 0.677, y: 0.529 }],
+					locations: [{ x: 0.677, y: 0.529, area: "t1-executive-suite" }],
 				},
 				{
 					...sharedMarkers.document,
@@ -417,14 +428,15 @@ export const config: MapConfig = {
 							title: "Brainiac",
 							description:
 								"You must complete the 'Aether Blade' side quest to obtain this document.",
+							area: "t1-directors-office",
 						},
 					],
 				},
 				{
 					...sharedMarkers["door-buy"],
 					locations: [
-						{ x: 0.27, y: 0.429 },
-						{ x: 0.659, y: 0.37 },
+						{ x: 0.27, y: 0.429, area: "t1-executive-suite" },
+						{ x: 0.659, y: 0.37, area: "t1-directors-office" },
 					],
 				},
 				{
@@ -435,54 +447,65 @@ export const config: MapConfig = {
 							y: 0.776,
 							title: "Aether Launcher",
 							description: "Travel to T2 Dark Entity Containment",
+							area: "t1-executive-suite",
 						},
 					],
 				},
 				{
 					...sharedMarkers["janus-crate"],
-					locations: [{ x: 0.677, y: 0.495 }],
+					locations: [{ x: 0.677, y: 0.495, area: "t1-executive-suite" }],
 				},
 				{
 					...sharedMarkers["loot-bin"],
 					locations: [
-						{ x: 0.454, y: 0.672 },
-						{ x: 0.291, y: 0.618 },
-						{ x: 0.329, y: 0.493 },
-						{ x: 0.677, y: 0.609 },
-						{ x: 0.4, y: 0.334 },
-						{ x: 0.199, y: 0.426 },
+						{ x: 0.454, y: 0.672, area: "t1-executive-suite" },
+						{ x: 0.291, y: 0.618, area: "t1-executive-suite" },
+						{ x: 0.329, y: 0.493, area: "t1-executive-suite" },
+						{ x: 0.677, y: 0.609, area: "t1-executive-suite" },
+						{ x: 0.4, y: 0.334, area: "t1-executive-suite" },
+						{ x: 0.199, y: 0.426, area: "t1-executive-suite" },
 					],
 				},
 				{
 					...sharedMarkers["mystery-box"],
-					locations: [{ x: 0.411, y: 0.672 }],
+					locations: [{ x: 0.411, y: 0.672, area: "t1-executive-suite" }],
 				},
 				{
 					...sharedMarkers.portal,
 					locations: [
-						{ x: 0.795, y: 0.382, description: "Teleport to T2 Sublevel 10" },
-						{ x: 0.312, y: 0.197, description: "Teleport to T1 Project Janus Reception" },
+						{
+							x: 0.795,
+							y: 0.382,
+							description: "Teleport to T2 Sublevel 10",
+							area: "t1-directors-office",
+						},
+						{
+							x: 0.312,
+							y: 0.197,
+							description: "Teleport to T1 Project Janus Reception",
+							area: "t1-executive-suite",
+						},
 					],
 				},
 				{
 					...sharedMarkers["vacuum-seal-device"],
-					locations: [{ x: 0.394, y: 0.32 }],
+					locations: [{ x: 0.394, y: 0.32, area: "t1-executive-suite" }],
 				},
 				{
 					...perks.juggernog,
-					locations: [{ x: 0.473, y: 0.636 }],
+					locations: [{ x: 0.473, y: 0.636, area: "t1-executive-suite" }],
 				},
 				{
 					...perks["elemental-pop"],
-					locations: [{ x: 0.472, y: 0.175 }],
+					locations: [{ x: 0.472, y: 0.175, area: "t1-executive-suite" }],
 				},
 				{
 					...weapons["tsarkov-7.62"],
-					locations: [{ x: 0.185, y: 0.654 }],
+					locations: [{ x: 0.185, y: 0.654, area: "t1-executive-suite" }],
 				},
 				{
 					...weapons.svd,
-					locations: [{ x: 0.555, y: 0.333 }],
+					locations: [{ x: 0.555, y: 0.333, area: "t1-executive-suite" }],
 				},
 			],
 		},

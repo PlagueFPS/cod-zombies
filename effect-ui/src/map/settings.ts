@@ -6,7 +6,7 @@ import { UiAtom } from "effect/ui"
 export const DEFAULT_SETTINGS = {
 	iconSize: 32,
 	opacity: 1,
-	groupMarkers: true,
+	groupMarkers: false,
 	popupColors: true,
 	animatePopups: true,
 	animateZoom: true,

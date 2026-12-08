@@ -8,6 +8,8 @@ import { describe, expect } from "vite-plus/test"
 import { App } from "../../effect-ui/src/App"
 import { DriveMap, MapEvent } from "../../effect-ui/src/map/drive-map"
 import { MapPage } from "../../effect-ui/src/map/MapPage"
+import { layerOf } from "../../effect-ui/src/map/maps"
+import { placesOf } from "../../effect-ui/src/map/places"
 import { MAX_ZOOM, MIN_ZOOM } from "../../effect-ui/src/map/view"
 import { AppRoute, MapRoute, isPage, layerOfRoute } from "../../effect-ui/src/routes"
 
@@ -23,9 +25,15 @@ const pageAt = (url: string) => {
 
 const terminus = pageAt("/maps/terminus")
 
+const terminusRef = { mapId: "terminus", layerId: terminus.layerId } as const
+
 const mars = pageAt("/maps/astra-malorum/mars")
 
-const markers = Locator.and(Locator.tag("button"), Locator.className("map-marker"))
+// Marker and cluster buttons. Area names are buttons too, named by their text.
+const markers = Locator.and(
+	Locator.and(Locator.tag("button"), Locator.className("map-marker")),
+	Locator.not(Locator.className("map-label")),
+)
 
 const clusters = Locator.className("map-cluster")
 
@@ -43,9 +51,11 @@ const settled = (zoom: number) => MapEvent.Settled({ view: { centerX: 1024, cent
 describe("MapPage", () => {
 	it.effect("every marker and cluster has a distinct name", () =>
 		Effect.gen(function* () {
+			localStorage.setItem("map-settings", '{"groupMarkers":true}')
 			const play = yield* HtmlPlay.make(MapPage, terminus)
 			const names = namesOf(play.root.all(markers))
 
+			localStorage.clear()
 			expect(play.root.all(clusters).length).toBeGreaterThan(0)
 			expect(new Set(names).size).toBe(names.length)
 		}).pipe(Effect.provide(pageLayer("/maps/terminus"))),
@@ -281,17 +291,41 @@ describe("filters in the URL", () => {
 	)
 })
 
+describe("areas", () => {
+	it.effect("an area's name zooms to the box around every marker in it", () =>
+		Effect.gen(function* () {
+			const play = yield* HtmlPlay.make(MapPage, terminus)
+			const label = Locator.and(Locator.className("map-label"), Locator.text("Holding Cells"))
+			const [node] = play.root.all(label)
+			const box = Predicate.isTagged(node, "Element") ? node.attrs["data-map-box"] : undefined
+			const bounds = Arr.map(Str.split(",")(box ?? ""), Number)
+			const edge = (i: number) => bounds[i] ?? Number.NaN
+			const members = Arr.filter(placesOf(layerOf(terminusRef)), p => p.area === "holding-cells")
+
+			expect(node).toMatchObject({ tag: "button", attrs: { "data-map-action": "fit" } })
+			expect(members.length).toBeGreaterThan(0)
+
+			for (const place of members) {
+				expect(place.x * 2048).toBeGreaterThanOrEqual(edge(0))
+				expect(place.x * 2048).toBeLessThanOrEqual(edge(2))
+				expect(place.y * 2048).toBeGreaterThanOrEqual(edge(1))
+				expect(place.y * 2048).toBeLessThanOrEqual(edge(3))
+			}
+		}).pipe(Effect.provide(pageLayer("/maps/terminus"))),
+	)
+})
+
 describe("settings", () => {
-	it.effect("turning off grouping shows every marker on its own", () =>
+	it.effect("grouping is off until the reader turns it on", () =>
 		Effect.gen(function* () {
 			localStorage.clear()
 			const play = yield* HtmlPlay.make(MapPage, terminus)
 
-			expect(play.root.all(clusters).length).toBeGreaterThan(0)
+			expect(play.root.all(clusters)).toHaveLength(0)
 			yield* play.click(HtmlLocator.role("button", { name: "Map settings" }))
 			yield* play.click(HtmlLocator.role("switch", { name: "Group nearby markers" }))
-			expect(play.root.all(clusters)).toHaveLength(0)
-			expect(localStorage.getItem("map-settings")).toContain('"groupMarkers":false')
+			expect(play.root.all(clusters).length).toBeGreaterThan(0)
+			expect(localStorage.getItem("map-settings")).toContain('"groupMarkers":true')
 			localStorage.clear()
 		}).pipe(Effect.provide(pageLayer("/maps/terminus"))),
 	)

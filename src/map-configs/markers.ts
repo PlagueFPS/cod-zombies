@@ -31,6 +31,8 @@ export interface Location {
 	title?: string
 	/** The description of this location */
 	description?: string
+	/** The id of the label marker naming the area this location sits in */
+	area?: string
 }
 
 /** Union of every type of marker currently supported */

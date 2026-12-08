@@ -36,7 +36,9 @@ const visibleMarkers = (page: Page, below = false) =>
 		const box = document.querySelector(".map-viewport")!.getBoundingClientRect()
 
 		return [
-			...document.querySelectorAll<HTMLButtonElement>("button.map-marker:not(.map-cluster)"),
+			...document.querySelectorAll<HTMLButtonElement>(
+				"button.map-marker:not(.map-cluster, .map-label)",
+			),
 		].flatMap(button => {
 			const rect = button.getBoundingClientRect()
 
@@ -54,6 +56,22 @@ const visibleMarkers = (page: Page, below = false) =>
 			return usable ? [button.id] : []
 		})
 	}, below)
+
+/** Tabs from the focused map to the first marker, past the area names before it. */
+const tabToMarker = async (page: Page) => {
+	for (let presses = 0; presses < 60; presses++) {
+		await page.keyboard.press("Tab")
+
+		const onMarker = await page.evaluate(
+			() =>
+				document.activeElement?.matches("button.map-marker:not(.map-cluster, .map-label)") ?? false,
+		)
+
+		if (onMarker) return
+	}
+
+	throw new Error("no marker in Tab order")
+}
 
 /** A point on the map with no marker under it. */
 const emptyPoint = (page: Page) =>
@@ -226,9 +244,6 @@ const withSettings = (page: Page, json: string) =>
 	page.addInitScript(saved => localStorage.setItem("map-settings", saved), json)
 
 test.describe("re-review", () => {
-	// These reach single markers with Tab, so no marker may sit in a cluster.
-	test.beforeEach(({ page }) => withSettings(page, '{"groupMarkers":false}'))
-
 	test("a fast drag keeps gliding after release", async ({ page }) => {
 		await open(page)
 		const { x, y } = await emptyPoint(page)
@@ -249,19 +264,21 @@ test.describe("re-review", () => {
 		const edge = await page.evaluate(() => {
 			const box = document.querySelector(".map-viewport")!.getBoundingClientRect()
 
-			return [...document.querySelectorAll("button.map-marker:not(.map-cluster)")].find(button => {
-				const rect = button.getBoundingClientRect()
-				const x = rect.left + rect.width / 2
-				const y = rect.top + rect.height / 2
+			return [...document.querySelectorAll("button.map-marker:not(.map-cluster, .map-label)")].find(
+				button => {
+					const rect = button.getBoundingClientRect()
+					const x = rect.left + rect.width / 2
+					const y = rect.top + rect.height / 2
 
-				return (
-					y > box.bottom - 80 &&
-					y < box.bottom - 20 &&
-					x > box.left + 300 &&
-					x < box.right - 300 &&
-					document.elementFromPoint(x, y)?.closest("button") === button
-				)
-			})?.id
+					return (
+						y > box.bottom - 80 &&
+						y < box.bottom - 20 &&
+						x > box.left + 300 &&
+						x < box.right - 300 &&
+						document.elementFromPoint(x, y)?.closest("button") === button
+					)
+				},
+			)?.id
 		})
 
 		await page.locator(`[id="${edge}"]`).click({ delay: 80 })
@@ -302,7 +319,7 @@ test.describe("re-review", () => {
 		await page.setViewportSize({ width: 320, height: 640 })
 		await open(page)
 		await viewport(page).focus()
-		await page.keyboard.press("Tab")
+		await tabToMarker(page)
 		await page.keyboard.press("Enter")
 		await expect(popup(page)).toBeVisible()
 
@@ -360,7 +377,7 @@ test.describe("re-review", () => {
 		test(`${key} out of the popup closes it and returns to its marker`, async ({ page }) => {
 			await open(page)
 			await viewport(page).focus()
-			await page.keyboard.press("Tab")
+			await tabToMarker(page)
 			const marker = await page.evaluate(() => document.activeElement?.id)
 
 			await page.keyboard.press("Enter")
@@ -466,11 +483,13 @@ test.describe("accessibility", () => {
 		const hidden = await page.evaluate(() => {
 			const box = document.querySelector(".map-viewport")!.getBoundingClientRect()
 
-			return [...document.querySelectorAll("button.map-marker:not(.map-cluster)")].find(button => {
-				const rect = button.getBoundingClientRect()
+			return [...document.querySelectorAll("button.map-marker:not(.map-cluster, .map-label)")].find(
+				button => {
+					const rect = button.getBoundingClientRect()
 
-				return rect.right < box.left || rect.left > box.right
-			})?.id
+					return rect.right < box.left || rect.left > box.right
+				},
+			)?.id
 		})
 
 		await page.locator(`[id="${hidden}"]`).focus()
@@ -508,6 +527,7 @@ test.describe("accessibility", () => {
 
 test.describe("features", () => {
 	test("Enter on a cluster zooms in to its markers and focuses the first one", async ({ page }) => {
+		await withSettings(page, '{"groupMarkers":true}')
 		await open(page)
 		const cluster = page.locator(".map-cluster").first()
 		const first = await cluster.getAttribute("data-map-focus")
@@ -526,17 +546,53 @@ test.describe("features", () => {
 
 		page.on("pageerror", error => errors.push(error.message))
 		await open(page)
-		await expect(page.locator(".map-cluster").first()).toBeVisible()
+		await expect(page.locator(".map-cluster")).toHaveCount(0)
 
 		await page.getByRole("button", { name: "Map settings" }).click()
 		await page.getByRole("switch", { name: "Group nearby markers" }).click()
 		await page.keyboard.press("Escape")
-		await expect(page.locator(".map-cluster")).toHaveCount(0)
+		await expect(page.locator(".map-cluster").first()).toBeVisible()
 
 		// The server renders the defaults, and the browser applies the saved settings.
 		await open(page)
-		await expect(page.locator(".map-cluster")).toHaveCount(0)
+		await expect(page.locator(".map-cluster").first()).toBeVisible()
 		expect(errors).toEqual([])
+	})
+
+	test("with grouping on, opening a second marker leaves its button in place", async ({ page }) => {
+		await withSettings(page, '{"groupMarkers":true}')
+		await open(page, "/maps/astra-malorum")
+		const [first] = await visibleMarkers(page, true)
+
+		await page.locator(`[id="${first}"]`).click()
+		await expect(popup(page)).toBeVisible()
+		// A marker the open popup doesn't cover.
+		const second = (await visibleMarkers(page)).find(id => id !== first) ?? ""
+
+		// Moving a pressed button takes the focus off it, which can close the popup it opens.
+		await page.evaluate(id => {
+			const button = document.getElementById(id)
+
+			new MutationObserver(records => {
+				if (records.some(record => [...record.removedNodes].includes(button!)))
+					document.body.dataset.markerMoved = ""
+			}).observe(document.querySelector(".map-markers")!, { childList: true })
+		}, second)
+		await page.locator(`[id="${second}"]`).click()
+		await page.waitForTimeout(800)
+
+		await expect(page.locator(`[id="${second}"]`)).toHaveAttribute("aria-expanded", "true")
+		await expect(popup(page)).toBeVisible()
+		await expect(page.locator("body")).not.toHaveAttribute("data-marker-moved")
+	})
+
+	test("an area's name zooms in to the area", async ({ page }) => {
+		await open(page)
+		const before = await modelView(page)
+
+		await page.getByRole("button", { name: "Holding Cells" }).click()
+
+		await expect.poll(async () => (await modelView(page)).scale).toBeGreaterThan(before.scale)
 	})
 
 	test("on a narrow screen the sidebar starts closed and opens over the map", async ({ page }) => {

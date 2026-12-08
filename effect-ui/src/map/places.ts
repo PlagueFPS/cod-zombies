@@ -16,11 +16,16 @@ export interface Place {
 	/** The title, numbered when it repeats in the layer, so each button's name is its own. */
 	readonly name: string
 	readonly description: string
+	/** The id of the area name it sits in. On a layer with one area name, that one. */
+	readonly area: string | undefined
 }
 
 export const isLabel = (place: Place): boolean => place.marker.type === "label"
 
 export const placesOf = (layer: MapConfigLayer): ReadonlyArray<Place> => {
+	const areas = Arr.filter(layer.markers, marker => marker.type === "label")
+	const onlyArea = areas.length === 1 ? areas[0]?.id : undefined
+
 	const places = Arr.flatMap(layer.markers, marker =>
 		Arr.map(marker.locations, (location, index) => ({
 			key: `${layer.id}-${marker.id}-${index}`,
@@ -31,6 +36,7 @@ export const placesOf = (layer: MapConfigLayer): ReadonlyArray<Place> => {
 			y: location.y,
 			title: location.title || marker.title,
 			description: location.description || marker.description,
+			area: marker.type === "label" ? undefined : (location.area ?? onlyArea),
 		})),
 	)
 
