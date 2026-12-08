@@ -276,7 +276,11 @@ const MapPageNoDeps = Html.component({
 			},
 			view: tools =>
 				tools
-					.root(h.div.class("map-controls absolute z-10").attr("aria-label", "Map controls"))
+					.root(
+						h.div
+							.class("map-controls absolute top-8 right-4 bottom-8 z-10")
+							.attr("aria-label", "Map controls"),
+					)
 					.children(
 						...Arr.map(controls, ({ value, label, icon }) =>
 							tools
