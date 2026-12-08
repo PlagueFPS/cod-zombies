@@ -9,7 +9,6 @@ import { CardImageGlow } from "@/components/card-image-glow"
 import { StatusTag } from "@/components/custom-badges"
 import { CustomLink } from "@/components/custom-link"
 import { FeaturedImage } from "@/components/featured-image"
-import { Dot } from "@/components/guide-eyebrow"
 import { ScrollingDescription } from "@/components/scrolling-description"
 
 interface PrevOrNextCardProps {
@@ -67,17 +66,23 @@ export function PrevOrNextCard({
 
 	const text = (
 		<>
-			{/* Game and map both truncate, so a long game title can't squeeze the map down to a letter. */}
-			<div className="flex min-h-5 w-full items-center gap-2 text-[11px] font-semibold tracking-[0.08em] uppercase">
-				<span className={cn("min-w-0 truncate text-brand-700 dark:text-brand-500", dim)}>
-					{game}
-				</span>
-				{map !== undefined && (
-					<>
-						<Dot caps className={cn("mx-0.5", dim)} />
-						<span className={cn("min-w-0 truncate text-map-label", dim)}>{map}</span>
-					</>
-				)}
+			{/*
+			 * Game and map wrap like a sentence instead of truncating, so neither is cut off on a phone.
+			 * The dot sits on the game's line, and the tag stays at the top right.
+			 */}
+			<div className="flex min-h-5 w-full items-start gap-2 text-[11px] leading-5 font-semibold tracking-[0.08em] uppercase">
+				<p className={cn("min-w-0 flex-1", dim)}>
+					<span className="text-brand-700 dark:text-brand-500">{game}</span>
+					{map !== undefined && (
+						<>
+							{/* A text dot after a no-break space, so it stays at the end of the game's line. */}
+							<span aria-hidden className="relative -top-px mx-0.5 text-foreground/35">
+								{"\u00A0•"}
+							</span>{" "}
+							<span className="text-map-label">{map}</span>
+						</>
+					)}
+				</p>
 				{Option.match(tag, {
 					onNone: () => null,
 					onSome: state => <StatusTag state={state} className="ml-auto shrink-0" />,
