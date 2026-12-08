@@ -136,6 +136,37 @@ export const getZombieWeaknessesByGame = (
 	return groups
 }
 
+/** The elemental weaknesses a listing card shows for a zombie, and the game they come from */
+export interface ZombieCardWeaknesses {
+	/** The game whose list is shown, or None for a zombie without games */
+	readonly game: Option.Option<GameKey>
+	readonly weaknesses: AmmoModKey[]
+	/** True when the zombie's weaknesses differ in its other games */
+	readonly varies: boolean
+}
+
+/**
+ * Picks one game's weaknesses for a listing card: the newest of the zombie's games among `games` (the
+ * game filter), or its newest game when no filter is set or none of the filtered games are its own.
+ */
+export const getZombieCardWeaknesses = (
+	zombie: Pick<Zombie, "games" | "elementalWeakness" | "variants">,
+	games: readonly string[] = [],
+): ZombieCardWeaknesses => {
+	const groups = getZombieWeaknessesByGame(zombie)
+	const filtered = Arr.filter(zombie.games, game => games.includes(game))
+	const game = Arr.last(Arr.isReadonlyArrayNonEmpty(filtered) ? filtered : zombie.games)
+
+	const weaknesses = Option.flatMap(game, key =>
+		Arr.findFirst(groups, group => Arr.some(group.games, g => g === key)),
+	).pipe(
+		Option.map(group => group.weaknesses),
+		Option.getOrElse((): AmmoModKey[] => []),
+	)
+
+	return { game, weaknesses, varies: groups.length > 1 }
+}
+
 /**
  * Whether the zombie has `weakness` in any of `games`, or in any of its games when `games` is empty.
  * Games the zombie does not appear in never match.

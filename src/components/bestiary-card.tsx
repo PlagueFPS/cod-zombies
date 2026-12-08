@@ -2,16 +2,81 @@ import type { Zombie } from "@/data/zombies"
 import type { PreviewCard } from "@/types/preview-card"
 import { cn } from "cn"
 import { Array as Arr, Option, Predicate } from "effect"
+import { AsteriskIcon } from "lucide-react"
 import { FeaturedImage } from "@/components/featured-image"
+import IconImage from "@/components/icon-image"
 import { ListingCard } from "@/components/listing-card"
-import { ZombieTypeMeter } from "@/components/meter"
+import { SpeedMeter, ZombieTypeMeter } from "@/components/meter"
 import { ScrollingDescription } from "@/components/scrolling-description"
 import { CardDescription, CardTitle } from "@/components/ui/card"
+import { getAmmoModByKey } from "@/data/ammo-mods"
 import { getGameByKey } from "@/data/games"
 import { getMapByKey } from "@/data/maps"
+import { getZombieCardWeaknesses } from "@/data/zombies"
 
 interface IBestiaryCard extends PreviewCard {
 	zombie: Omit<Zombie, "combatStrategy">
+	/** The listing's game filter: the card shows the weaknesses from those games when the zombie is in one. */
+	games?: readonly string[] | undefined
+}
+
+/** Icons past this many collapse into "+N". */
+const MAX_WEAKNESS_ICONS = 3
+
+/**
+ * Elemental weaknesses as their ammo mod icons, named in a tooltip and for screen readers.
+ * An asterisk marks a zombie whose weaknesses are different in its other games.
+ */
+function WeaknessIcons({ zombie, games }: Pick<IBestiaryCard, "zombie" | "games">) {
+	const { game, weaknesses, varies } = getZombieCardWeaknesses(zombie, games)
+
+	const mods = Arr.getSomes(
+		Arr.map(weaknesses, key => getAmmoModByKey(key, Option.getOrUndefined(game))),
+	)
+
+	if (!Arr.isArrayNonEmpty(mods)) return null
+
+	const shown = Arr.take(mods, MAX_WEAKNESS_ICONS)
+
+	const gameTitle = game.pipe(
+		Option.flatMap(key => getGameByKey(key)),
+		Option.map(g => g.title),
+		Option.getOrElse(() => ""),
+	)
+
+	const label = `Weak to ${Arr.join(
+		Arr.map(mods, mod => mod.title),
+		", ",
+	)}${varies ? ` in ${gameTitle}; different in other games` : ""}`
+
+	return (
+		<span className="inline-flex shrink-0 items-center gap-1" title={label}>
+			<span className="sr-only">{label}</span>
+			{Arr.map(shown, mod => (
+				<IconImage
+					key={mod.id}
+					featuredImage={mod.image}
+					alt=""
+					width={32}
+					height={32}
+					sizes="18px"
+					className="size-4.5"
+				/>
+			))}
+			{mods.length > shown.length && (
+				<span aria-hidden className="font-medium tabular-nums">
+					+{mods.length - shown.length}
+				</span>
+			)}
+			{varies && (
+				<AsteriskIcon
+					aria-hidden
+					strokeWidth={3}
+					className="-mr-0.5 size-3 self-start text-foreground/80"
+				/>
+			)}
+		</span>
+	)
 }
 
 /**
@@ -32,11 +97,8 @@ export function zombieFirstAppearance(zombie: Pick<Zombie, "games" | "maps">) {
 	return { game, map }
 }
 
-export function BestiaryCard({ zombie, priority, fetchPriority }: IBestiaryCard) {
-	const maps = Arr.getSomes(Arr.map(zombie.maps, key => getMapByKey(key)))
+export function BestiaryCard({ zombie, games, priority, fetchPriority }: IBestiaryCard) {
 	const firstAppearance = zombieFirstAppearance(zombie)
-	// SAFETY: zombie.maps is guaranteed to have at least one map
-	const first = Option.getOrThrow(firstAppearance.map)
 	const isComingSoon = Option.contains(zombie.state, "Coming Soon")
 
 	return (
@@ -46,6 +108,7 @@ export function BestiaryCard({ zombie, priority, fetchPriority }: IBestiaryCard)
 			aria-label={`View details for ${zombie.title}`}
 			state={zombie.state}
 			game={Option.match(firstAppearance.game, { onNone: () => "", onSome: game => game.title })}
+			map={Option.getOrUndefined(Option.map(firstAppearance.map, map => map.title))}
 			image={zombie.image}
 			media={
 				<FeaturedImage
@@ -70,11 +133,11 @@ export function BestiaryCard({ zombie, priority, fetchPriority }: IBestiaryCard)
 					<span>Entry in progress</span>
 				) : (
 					<>
-						<ZombieTypeMeter type={zombie.type} />
-						<span className="inline-flex min-w-0 items-center gap-1.5 font-medium">
-							<span className="min-w-0 truncate text-map-label">{first.title}</span>
-							{maps.length > 1 && <span className="shrink-0">+{maps.length - 1}</span>}
+						<span className="flex min-w-0 items-center gap-3">
+							<ZombieTypeMeter type={zombie.type} />
+							<SpeedMeter speed={zombie.speed} />
 						</span>
+						<WeaknessIcons zombie={zombie} games={games} />
 					</>
 				)
 			}

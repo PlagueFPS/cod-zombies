@@ -19,6 +19,9 @@ const tone = {
 	4: { text: "text-threat-extreme-foreground", bar: "bg-threat-extreme" },
 } satisfies Record<MeterLevel, { text: string; bar: string }>
 
+/** For a scale that isn't a danger rating, so color only ever means type, difficulty or tier. */
+const neutralTone = { text: "text-muted-foreground", bar: "bg-foreground/60" }
+
 const height = { 1: "h-1.5", 2: "h-2", 3: "h-2.5", 4: "h-3" } satisfies Record<MeterLevel, string>
 
 /**
@@ -28,15 +31,18 @@ const height = { 1: "h-1.5", 2: "h-2", 3: "h-2.5", 4: "h-3" } satisfies Record<M
 export function Meter({
 	level,
 	steps = 4,
+	neutral = false,
 	children,
 	className,
 }: {
 	level: MeterLevel
 	steps?: MeterSteps
+	/** Grey instead of the level's color. */
+	neutral?: boolean
 	children: ReactNode
 	className?: string | undefined
 }) {
-	const { text, bar } = tone[level]
+	const { text, bar } = neutral ? neutralTone : tone[level]
 
 	return (
 		<span className={cn("inline-flex items-center gap-2 text-xs font-medium", text, className)}>
@@ -110,7 +116,7 @@ const speedLevel = {
 	Fast: 3,
 } satisfies Record<ZombieSpeed, MeterLevel>
 
-/** Zombie speed as a three-step meter: Slow → Fast. */
+/** Zombie speed as a three-step grey meter, Slow → Fast. Grey, so it isn't read as a second type rating. */
 export function SpeedMeter({
 	speed,
 	className,
@@ -119,7 +125,7 @@ export function SpeedMeter({
 	className?: string | undefined
 }) {
 	return (
-		<Meter level={speedLevel[speed]} steps={3} className={className}>
+		<Meter level={speedLevel[speed]} steps={3} neutral className={className}>
 			{speed}
 		</Meter>
 	)

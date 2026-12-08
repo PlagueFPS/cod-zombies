@@ -6,6 +6,7 @@ import { Option } from "effect"
 import { CardImageGlow } from "@/components/card-image-glow"
 import { StatusTag } from "@/components/custom-badges"
 import { CustomLink } from "@/components/custom-link"
+import { Dot } from "@/components/guide-eyebrow"
 import { Card, CardHeader } from "@/components/ui/card"
 
 interface ListingCardProps {
@@ -15,6 +16,8 @@ interface ListingCardProps {
 	state: Option.Option<ContentState>
 	/** The game's title, shown above the card title in the brand color. */
 	game: string
+	/** A map after the game, in the map color, like a guide's game · map line. */
+	map?: string | undefined
 	/** Image path for the dark-mode glow behind the card. */
 	image: string
 	/** The card's image. */
@@ -37,6 +40,7 @@ export function ListingCard({
 	"aria-label": ariaLabel,
 	state,
 	game,
+	map,
 	image,
 	media,
 	title,
@@ -70,18 +74,19 @@ export function ListingCard({
 					<CardHeader className="flex flex-col gap-3">
 						<div className={cn("w-full", dim)}>{media}</div>
 						<div className="flex w-full flex-col gap-1">
-							<div className="flex min-h-5 w-full items-center gap-2">
-								<span
-									className={cn(
-										"text-[11px] font-semibold tracking-[0.08em] text-brand-700 uppercase dark:text-brand-500",
-										dim,
-									)}
-								>
+							<div className="flex min-h-5 w-full min-w-0 items-center gap-2 text-[11px] font-semibold tracking-[0.08em] uppercase">
+								<span className={cn("shrink-0 text-brand-700 dark:text-brand-500", dim)}>
 									{game}
 								</span>
+								{map !== undefined && (
+									<>
+										<Dot caps className={cn("mx-0.5", dim)} />
+										<span className={cn("min-w-0 truncate text-map-label", dim)}>{map}</span>
+									</>
+								)}
 								{Option.match(state, {
 									onNone: () => null,
-									onSome: state => <StatusTag state={state} className="ml-auto" />,
+									onSome: state => <StatusTag state={state} className="ml-auto shrink-0" />,
 								})}
 							</div>
 							<div className={dim}>{title}</div>
