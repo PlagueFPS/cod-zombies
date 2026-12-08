@@ -66,7 +66,10 @@ export const numberRepeats = (names: ReadonlyArray<string>): ReadonlyArray<strin
 
 		seen.set(name, nth)
 
-		return `${name} (${nth} of ${total})`
+		// A name that ends in an aside takes the count inside it, so a screen reader reads one aside.
+		return Str.endsWith(")")(name)
+			? `${Str.slice(0, -1)(name)}, ${nth} of ${total})`
+			: `${name} (${nth} of ${total})`
 	})
 }
 
