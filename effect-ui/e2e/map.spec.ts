@@ -1,12 +1,29 @@
 import { expect, test, type Page } from "@playwright/test"
 
-const open = async (page: Page, path = "/maps/terminus") => {
+/** Opens a map as it starts, with all of it in view. */
+const openWhole = async (page: Page, path = "/maps/terminus") => {
 	await page.goto(path)
 	// DriveMap writes the stage transform once it mounts, so this marks hydration.
 	await page.locator(".map-stage[style*='transform']").waitFor()
 }
 
 const viewport = (page: Page) => page.locator(".map-viewport")
+
+/**
+ * Opens a map zoomed in to full size, one image pixel per screen pixel, where markers sit far
+ * enough apart to click. Terminus can zoom no further.
+ */
+const open = async (page: Page, path = "/maps/terminus") => {
+	await openWhole(page, path)
+	await viewport(page).focus()
+
+	while ((await liveScale(page)) < 1) {
+		const before = await liveScale(page)
+
+		await page.keyboard.press("+")
+		await expect.poll(() => modelView(page).then(view => view.scale)).toBeGreaterThan(before)
+	}
+}
 
 const popup = (page: Page) => page.locator("#map-marker-popup")
 
@@ -101,7 +118,7 @@ test.describe("behavior", () => {
 	})
 
 	test("the wheel zooms the map", async ({ page }) => {
-		await open(page)
+		await open(page, "/maps/astra-malorum")
 		const { x, y } = await emptyPoint(page)
 
 		await page.mouse.move(x, y)
@@ -220,12 +237,13 @@ test.describe("bugs", () => {
 	})
 
 	test("two quick presses of + zoom in two levels", async ({ page }) => {
-		await open(page)
-		await viewport(page).focus()
+		await open(page, "/maps/astra-malorum")
+		await page.keyboard.press("-")
+		await expect.poll(async () => (await modelView(page)).scale).toBe(0.5)
 		await page.keyboard.press("+")
 		await page.keyboard.press("+")
 
-		await expect.poll(async () => (await modelView(page)).scale).toBe(4)
+		await expect.poll(async () => (await modelView(page)).scale).toBe(2)
 	})
 
 	test("tiles that fail to load are removed", async ({ page }) => {
@@ -302,7 +320,7 @@ test.describe("re-review", () => {
 	})
 
 	test("a zoom button right after a wheel zoom steps from the new zoom", async ({ page }) => {
-		await open(page)
+		await openWhole(page)
 		const { x, y } = await emptyPoint(page)
 
 		await page.mouse.move(x, y)
@@ -457,7 +475,7 @@ test.describe("re-review", () => {
 
 test.describe("accessibility", () => {
 	test("the map controls come before the markers in Tab order", async ({ page }) => {
-		await open(page)
+		await openWhole(page)
 
 		// The sidebar comes first. The first stop on the map after it is a control.
 		for (let presses = 0; presses < 200; presses++) {
@@ -474,11 +492,9 @@ test.describe("accessibility", () => {
 	})
 
 	test("focusing a marker off screen brings it into view", async ({ page }) => {
-		await open(page)
-		await viewport(page).focus()
+		await open(page, "/maps/astra-malorum")
 		await page.keyboard.press("+")
-		await page.keyboard.press("+")
-		await expect.poll(async () => (await modelView(page)).scale).toBe(4)
+		await expect.poll(async () => (await modelView(page)).scale).toBe(2)
 
 		const hidden = await page.evaluate(() => {
 			const box = document.querySelector(".map-viewport")!.getBoundingClientRect()
@@ -517,8 +533,7 @@ test.describe("accessibility", () => {
 
 	test("with reduced motion, zoom jumps without animating", async ({ page }) => {
 		await page.emulateMedia({ reducedMotion: "reduce" })
-		await open(page)
-		await viewport(page).focus()
+		await open(page, "/maps/astra-malorum")
 		await page.keyboard.press("+")
 
 		expect(await liveScale(page)).toBe(2)
@@ -526,9 +541,58 @@ test.describe("accessibility", () => {
 })
 
 test.describe("features", () => {
+	test("the map starts with all of it in view, before and after scripts run", async ({ page }) => {
+		const fits = () =>
+			page.evaluate(() => {
+				const box = document.querySelector(".map-viewport")!.getBoundingClientRect()
+				const map = document.querySelector(".map-stage")!.getBoundingClientRect()
+
+				return (
+					map.left >= box.left - 1 &&
+					map.right <= box.right + 1 &&
+					map.top >= box.top - 1 &&
+					map.bottom <= box.bottom + 1 &&
+					(Math.abs(map.width - box.width) < 1 || Math.abs(map.height - box.height) < 1)
+				)
+			})
+
+		await page.route("**/*.js", route => route.abort())
+		await page.goto("/maps/terminus")
+		expect(await fits()).toBe(true)
+
+		await page.unroute("**/*.js")
+		await openWhole(page)
+		expect(await fits()).toBe(true)
+		await expect(page.getByRole("button", { name: "Zoom out" })).toHaveAttribute(
+			"aria-disabled",
+			"true",
+		)
+	})
+
+	test("zoom stops where the sharpest tiles show one pixel per screen pixel", async ({ page }) => {
+		// Terminus has only its 2048 image, and Astra Malorum a 4096 one as well.
+		for (const [path, scale] of [
+			["/maps/terminus", 1],
+			["/maps/astra-malorum", 2],
+		] as const) {
+			await open(page, path)
+
+			while (
+				(await page.getByRole("button", { name: "Zoom in" }).getAttribute("aria-disabled")) !==
+				"true"
+			)
+				await page.keyboard.press("+")
+
+			await expect.poll(async () => (await modelView(page)).scale).toBeCloseTo(scale, 3)
+			await page.keyboard.press("+")
+			await page.waitForTimeout(300)
+			expect(await liveScale(page)).toBeCloseTo(scale, 3)
+		}
+	})
+
 	test("Enter on a cluster zooms in to its markers and focuses the first one", async ({ page }) => {
 		await withSettings(page, '{"groupMarkers":true}')
-		await open(page)
+		await openWhole(page)
 		const cluster = page.locator(".map-cluster").first()
 		const first = await cluster.getAttribute("data-map-focus")
 		const before = await modelView(page)
@@ -545,7 +609,7 @@ test.describe("features", () => {
 		const errors: Array<string> = []
 
 		page.on("pageerror", error => errors.push(error.message))
-		await open(page)
+		await openWhole(page)
 		await expect(page.locator(".map-cluster")).toHaveCount(0)
 
 		await page.getByRole("button", { name: "Map settings" }).click()
@@ -554,7 +618,7 @@ test.describe("features", () => {
 		await expect(page.locator(".map-cluster").first()).toBeVisible()
 
 		// The server renders the defaults, and the browser applies the saved settings.
-		await open(page)
+		await openWhole(page)
 		await expect(page.locator(".map-cluster").first()).toBeVisible()
 		expect(errors).toEqual([])
 	})
@@ -587,10 +651,12 @@ test.describe("features", () => {
 	})
 
 	test("an area's name zooms in to the area", async ({ page }) => {
-		await open(page)
+		await openWhole(page)
 		const before = await modelView(page)
 
-		await page.getByRole("button", { name: "Holding Cells" }).click()
+		// With the whole map in view, markers crowd the name, so this presses it from the keyboard.
+		await page.getByRole("button", { name: "Holding Cells" }).focus()
+		await page.keyboard.press("Enter")
 
 		await expect.poll(async () => (await modelView(page)).scale).toBeGreaterThan(before.scale)
 	})

@@ -10,7 +10,6 @@ import { DriveMap, MapEvent } from "../../effect-ui/src/map/drive-map"
 import { MapPage } from "../../effect-ui/src/map/MapPage"
 import { layerOf } from "../../effect-ui/src/map/maps"
 import { placesOf } from "../../effect-ui/src/map/places"
-import { MAX_ZOOM, MIN_ZOOM } from "../../effect-ui/src/map/view"
 import { AppRoute, MapRoute, isPage, layerOfRoute } from "../../effect-ui/src/routes"
 
 /** MapPage's props for a URL, as App passes them. */
@@ -46,13 +45,21 @@ const namesOf = (nodes: ReadonlyArray<TestHost.TestNode>) =>
 const pageLayer = (url: string) =>
 	Layer.mergeAll(TestHost.layer(), Router.memory({ routes: AppRoute, url }))
 
-const settled = (zoom: number) => MapEvent.Settled({ view: { centerX: 1024, centerY: 1024, zoom } })
+// Test layers have no tiles, so they zoom in only to 0. This screen fits the whole map at -2.
+const MIN = -2
+
+const MAX = 0
+
+const settled = (zoom: number) =>
+	MapEvent.Settled({ view: { centerX: 1024, centerY: 1024, zoom }, minZoom: MIN })
 
 describe("MapPage", () => {
 	it.effect("every marker and cluster has a distinct name", () =>
 		Effect.gen(function* () {
 			localStorage.setItem("map-settings", '{"groupMarkers":true}')
 			const play = yield* HtmlPlay.make(MapPage, terminus)
+
+			yield* play.mounted(DriveMap, settled(MIN))
 			const names = namesOf(play.root.all(markers))
 
 			localStorage.clear()
@@ -65,7 +72,7 @@ describe("MapPage", () => {
 		Effect.gen(function* () {
 			const play = yield* HtmlPlay.make(MapPage, terminus)
 
-			yield* play.mounted(DriveMap, settled(MAX_ZOOM))
+			yield* play.mounted(DriveMap, settled(MAX))
 			const names = namesOf(play.root.all(markers))
 
 			expect(play.root.all(clusters)).toHaveLength(0)
@@ -99,20 +106,25 @@ describe("MapPage", () => {
 		}).pipe(Effect.provide(pageLayer("/maps/terminus"))),
 	)
 
-	it.effect("the zoom buttons are enabled, except at the zoom limits", () =>
+	it.effect("the map starts whole, and the zoom buttons stop at its limits", () =>
 		Effect.gen(function* () {
 			const play = yield* HtmlPlay.make(MapPage, terminus)
 			const zoomIn = HtmlLocator.role("button", { name: "Zoom in" })
 			const zoomOut = HtmlLocator.role("button", { name: "Zoom out" })
 
+			yield* play.expect(Locator.text("Whole map")).toHaveCount(1)
+			yield* play.expect(zoomIn).toHaveAttribute("aria-disabled", false)
+			yield* play.expect(zoomOut).toHaveAttribute("aria-disabled", "true")
+
+			yield* play.mounted(DriveMap, settled(-1))
 			yield* play.expect(zoomIn).toHaveAttribute("aria-disabled", false)
 			yield* play.expect(zoomOut).toHaveAttribute("aria-disabled", false)
 
-			yield* play.mounted(DriveMap, settled(MIN_ZOOM))
+			yield* play.mounted(DriveMap, settled(MIN))
 			yield* play.expect(zoomOut).toHaveAttribute("aria-disabled", "true")
 			yield* play.expect(zoomIn).toHaveAttribute("aria-disabled", false)
 
-			yield* play.mounted(DriveMap, settled(MAX_ZOOM))
+			yield* play.mounted(DriveMap, settled(MAX))
 			yield* play.expect(zoomIn).toHaveAttribute("aria-disabled", "true")
 			yield* play.expect(zoomOut).toHaveAttribute("aria-disabled", false)
 		}).pipe(Effect.provide(pageLayer("/maps/terminus"))),
@@ -216,7 +228,7 @@ describe("filters in the URL", () => {
 		Effect.gen(function* () {
 			const play = yield* HtmlPlay.make(App, Router.props(AppRoute))
 
-			yield* play.mounted(DriveMap, settled(MAX_ZOOM))
+			yield* play.mounted(DriveMap, settled(MAX))
 			yield* play.expect(perkSwitch).toHaveAttribute("aria-checked", "true")
 			expect(play.root.all(perks).length).toBeGreaterThan(0)
 
@@ -256,7 +268,7 @@ describe("filters in the URL", () => {
 		Effect.gen(function* () {
 			const play = yield* HtmlPlay.make(App, Router.props(AppRoute))
 
-			yield* play.mounted(DriveMap, settled(MAX_ZOOM))
+			yield* play.mounted(DriveMap, settled(MAX))
 			yield* play.expect(perkSwitch).toHaveAttribute("aria-checked", "false")
 			expect(play.root.all(perks)).toHaveLength(0)
 		}).pipe(Effect.provide(app("/maps/terminus?exclude=perk"))),
@@ -321,6 +333,7 @@ describe("settings", () => {
 			localStorage.clear()
 			const play = yield* HtmlPlay.make(MapPage, terminus)
 
+			yield* play.mounted(DriveMap, settled(MIN))
 			expect(play.root.all(clusters)).toHaveLength(0)
 			yield* play.click(HtmlLocator.role("button", { name: "Map settings" }))
 			yield* play.click(HtmlLocator.role("switch", { name: "Group nearby markers" }))

@@ -2,6 +2,10 @@
 @source "./";
 
 .map-viewport {
+	/* The fitted scale the server draws measures this box. See `fitScaleCss`. */
+	container-type: size;
+	/* Every tac map is dark, so the space around a whole map reads as more of it. */
+	background: #0b0d10;
 	touch-action: none;
 	cursor: grab;
 	/* Panning with a mouse would otherwise select the map, and a selection drags like an image. */

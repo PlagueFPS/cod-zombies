@@ -62,32 +62,7 @@ export const tileUrl = (
 export const placeholderUrl = (image: string, version: string): string =>
 	`/map-tiles/${version}${Str.replace(/\.webp$/, "")(image)}/placeholder.webp`
 
-/**
- * The level-0 tiles around the center, which the server draws so the map shows before
- * scripts load. Every map opens centered, and these cover a phone screen there.
- */
-export const centerTiles = (base: { width: number; height: number }) => {
-	const cell = (at: number, size: number) =>
-		Math.min(tileCount(size) - 1, Math.max(0, Math.floor(at / TILE_SIZE)))
-
-	const tiles: Array<{ col: number; row: number; rect: TileRect }> = []
-
-	for (
-		let row = cell(base.height / 2 - TILE_SIZE, base.height);
-		row <= cell(base.height / 2 + TILE_SIZE - 1, base.height);
-		row++
-	)
-		for (
-			let col = cell(base.width / 2 - TILE_SIZE, base.width);
-			col <= cell(base.width / 2 + TILE_SIZE - 1, base.width);
-			col++
-		)
-			tiles.push({ col, row, rect: tileRect(base.width, base.height, col, row) })
-
-	return tiles
-}
-
-/** Every tile of every level, for the build to write. */
+/** Every tile up to `maxLevel`. The build writes them all, and the server draws level 0. */
 export const allTiles = (base: { width: number; height: number }, maxLevel: number) => {
 	const tiles: Array<{ level: number; col: number; row: number; rect: TileRect }> = []
 

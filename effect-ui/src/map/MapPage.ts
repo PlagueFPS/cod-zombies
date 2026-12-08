@@ -15,8 +15,8 @@ import { MapSettingsDialog } from "./MapSettingsDialog"
 import { MapSidebar, SIDEBAR_ID } from "./MapSidebar"
 import { iconOf, isLabel, numberRepeats, placesOf, type Place } from "./places"
 import { Settings } from "./settings"
-import { centerTiles, placeholderUrl, tileUrl } from "./tiles"
-import { MAX_ZOOM, MIN_ZOOM, MapView, centered, scaleOf, viewStyle, type Box } from "./view"
+import { allTiles, placeholderUrl, tileUrl } from "./tiles"
+import { MapView, maxZoomOf, scaleOf, viewStyle, type Box } from "./view"
 
 const HELP_ID = "map-keyboard-help"
 
@@ -25,6 +25,9 @@ const WIDE = "(min-width: 48rem)"
 
 // An area with no markers assigned zooms to this share of the image around its name.
 const AREA_FALLBACK = 0.05
+
+/** How close to a zoom limit counts as at it. A pinch lands near a limit but rarely on it. */
+const ZOOM_SLACK = 1e-3
 
 const pageTitle = (ref: LayerRef): string => {
 	const title = `${maps[ref.mapId].title} Interactive Map`
@@ -57,7 +60,7 @@ const clusterName = (group: ReadonlyArray<Place>): string => {
 }
 
 const MapMessage = UiSchema.TaggedEnum({
-	SettledView: { view: MapView },
+	SettledView: { view: MapView, minZoom: Schema.Finite },
 	RequestedOpenPlace: { key: Schema.NullOr(Schema.String) },
 	RequestedClosePlace: {},
 	ClickedSidebarToggle: {},
@@ -68,7 +71,10 @@ const MapPageNoDeps = Html.component({
 	name: "MapPage",
 	props: Schema.Struct({ route: MapRoute, layerId: Schema.String }),
 	model: Schema.Struct({
-		view: MapView,
+		/** Null for the whole map fitted, which the server draws before the screen is measured. */
+		view: Schema.NullOr(MapView),
+		/** The zoom that fits the whole map on this screen, null until the map measures it. */
+		minZoom: Schema.NullOr(Schema.Finite),
 		openPlace: Schema.NullOr(Schema.String),
 		/** Whether the reader opened or closed the sidebar, or null to follow the width. */
 		sidebar: Schema.NullOr(Schema.Boolean),
@@ -78,7 +84,8 @@ const MapPageNoDeps = Html.component({
 	reads: { settings: Settings },
 }).make({
 	init: $ => ({
-		view: centered(sizeOf(layerOf(refOf($.props)))),
+		view: null,
+		minZoom: null,
 		openPlace: null,
 		sidebar: null,
 		// The server can't know the width. It renders the wide layout, and CSS hides the sidebar
@@ -86,7 +93,7 @@ const MapPageNoDeps = Html.component({
 		wide: true,
 	}),
 	update: {
-		SettledView: ($, { view }) => $.evolve({ view }),
+		SettledView: ($, { view, minZoom }) => $.evolve({ view, minZoom }),
 		// DriveMap centers the opened marker, from the view on screen.
 		RequestedOpenPlace: ($, { key }) => $.evolve({ openPlace: key }),
 		RequestedClosePlace: $ => $.evolve({ openPlace: null }),
@@ -106,12 +113,15 @@ const MapPageNoDeps = Html.component({
 		const places = Arr.filter(placesOf(layer), place => !hidden.has(place.filterId))
 		const open = Option.getOrUndefined(Arr.findFirst(places, p => p.key === model.openPlace))
 		const sidebarOpen = model.sidebar ?? model.wide
-		const scale = scaleOf(model.view.zoom)
+		const maxZoom = maxZoomOf(size.tiles)
+		const zoom = model.view?.zoom ?? model.minZoom
+		const atMax = zoom !== null && zoom >= maxZoom - ZOOM_SLACK
+		const atMin = zoom === null || (model.minZoom !== null && zoom <= model.minZoom + ZOOM_SLACK)
 		const buttons = Arr.filter(places, place => !isLabel(place))
 
 		/**
-		 * The map image. A blurry stand-in under 1 KB shows first, then the tiles at the center that
-		 * the server draws, then DriveMap's tiles for the rest of the screen and the sharper levels.
+		 * The map image. A blurry stand-in under 1 KB shows first, then the whole first level, which
+		 * the server draws, then DriveMap's sharper levels.
 		 */
 		const stage = (image: string) => {
 			const picture = (src: string) => h.img.attrs({ src, alt: "", draggable: "false" })
@@ -128,7 +138,7 @@ const MapPageNoDeps = Html.component({
 					.class("map-placeholder")
 					.attr("fetchpriority", "high"),
 				h.div.class("map-base").children(
-					...Arr.map(centerTiles(size), ({ col, row, rect }) =>
+					...Arr.map(allTiles(size, 0), ({ col, row, rect }) =>
 						picture(tileUrl(image, version, 0, col, row))
 							.key(`0/${col}-${row}`)
 							.attr("data-tile", `0/${col}-${row}`)
@@ -217,12 +227,12 @@ const MapPageNoDeps = Html.component({
 		// Markers group only when their icons would overlap on screen. The open marker stays out
 		// of any cluster, so its popup keeps pointing at it.
 		const groups =
-			settings.groupMarkers && model.view.zoom < MAX_ZOOM
+			settings.groupMarkers && zoom !== null && !atMax
 				? [
 						...clusterPins(
 							Arr.filter(buttons, place => place.key !== model.openPlace),
 							size,
-							scale,
+							scaleOf(zoom),
 							settings.iconSize,
 						),
 						...Arr.map(
@@ -250,8 +260,8 @@ const MapPageNoDeps = Html.component({
 		)
 
 		const controls = [
-			{ value: "zoom-in", label: "Zoom in", icon: "+", disabled: model.view.zoom >= MAX_ZOOM },
-			{ value: "zoom-out", label: "Zoom out", icon: "−", disabled: model.view.zoom <= MIN_ZOOM },
+			{ value: "zoom-in", label: "Zoom in", icon: "+", disabled: atMax },
+			{ value: "zoom-out", label: "Zoom out", icon: "−", disabled: atMin },
 			{ value: "reset", label: "Reset view", icon: "⟲" },
 			{ value: "pan-up", label: "Pan up", icon: "↑" },
 			{ value: "pan-left", label: "Pan left", icon: "←" },
@@ -367,7 +377,10 @@ const MapPageNoDeps = Html.component({
 						.attr("aria-roledescription", "map")
 						.attr("aria-label", pageTitle(ref))
 						.attr("aria-describedby", HELP_ID)
-						.attr("style", `${viewStyle(model.view, size)};--marker-opacity:${settings.opacity}`)
+						.attr(
+							"style",
+							`${viewStyle(model.view, size, maxZoom)};--marker-opacity:${settings.opacity}`,
+						)
 						.onMount(
 							DriveMap({
 								view: model.view,
@@ -381,7 +394,7 @@ const MapPageNoDeps = Html.component({
 							}).pipe(
 								Mount.map(
 									MapEvent.$match({
-										Settled: ({ view }) => MapMessage.SettledView({ view }),
+										Settled: ({ view, minZoom }) => MapMessage.SettledView({ view, minZoom }),
 										LeftPopup: () => MapMessage.RequestedClosePlace(),
 									}),
 								),
@@ -396,7 +409,7 @@ const MapPageNoDeps = Html.component({
 					h.p
 						.class("sr-only")
 						.attr("role", "status")
-						.children(`Zoom ${Math.round(scale * 100)}%`),
+						.children(atMin ? "Whole map" : `Zoom ${Math.round(scaleOf(zoom ?? 0) * 100)}%`),
 					popup,
 				),
 			)

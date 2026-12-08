@@ -1,12 +1,6 @@
 import { Array as Arr } from "effect"
 import { describe, expect, test } from "vite-plus/test"
-import {
-	TILE_OVERLAP,
-	allTiles,
-	centerTiles,
-	maxLevelOf,
-	tileRect,
-} from "../../effect-ui/src/map/tiles"
+import { TILE_OVERLAP, allTiles, maxLevelOf, tileRect } from "../../effect-ui/src/map/tiles"
 
 const base = { width: 2048, height: 2048 }
 
@@ -45,17 +39,5 @@ describe("tileRect", () => {
 			width: 512 + TILE_OVERLAP,
 			height: 512 + TILE_OVERLAP,
 		})
-	})
-})
-
-describe("centerTiles", () => {
-	test("are the level-0 tiles that cover a phone screen at the opening view", () => {
-		// A 390 by 844 screen at zoom 0, centered on a 2048 square map.
-		expect(Arr.map(centerTiles(base), ({ col, row }) => `${col}-${row}`)).toEqual([
-			"1-1",
-			"2-1",
-			"1-2",
-			"2-2",
-		])
 	})
 })

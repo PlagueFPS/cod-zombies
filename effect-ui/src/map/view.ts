@@ -26,9 +26,37 @@ export interface OffsetFromCenter {
 	readonly dy: number
 }
 
-export const MIN_ZOOM = -2
+/**
+ * An image with the zooms it can show. `minZoom` fits the whole image on screen. `maxZoom`
+ * shows one pixel of its sharpest tiles per screen pixel. Past that the map only blurs.
+ */
+export interface Frame extends ImageSize {
+	readonly minZoom: number
+	readonly maxZoom: number
+}
 
-export const MAX_ZOOM = 3
+/** The zoom that fits the whole image in the viewport. */
+export const fitZoom = (viewport: ImageSize, image: ImageSize): number =>
+	Math.log2(Math.min(viewport.width / image.width, viewport.height / image.height))
+
+/** The zoom where each pixel of the sharpest tiles fills one screen pixel. */
+export const maxZoomOf = (tiles: { readonly maxLevel: number } | null | undefined): number =>
+	tiles?.maxLevel ?? 0
+
+export const frameOf = (image: ImageSize, viewport: ImageSize, maxZoom: number): Frame => ({
+	width: image.width,
+	height: image.height,
+	// A screen bigger than the sharpest image shows it whole at its sharpest.
+	minZoom: Math.min(fitZoom(viewport, image), maxZoom),
+	maxZoom,
+})
+
+/**
+ * The scale that fits the whole image in `.map-viewport`, in CSS alone, so the server can draw
+ * it without knowing the screen. `tan(atan2(a, b))` divides one length by another.
+ */
+export const fitScaleCss = (image: ImageSize, maxZoom: number): string =>
+	`min(tan(atan2(100cqw, ${image.width}px)), tan(atan2(100cqh, ${image.height}px)), ${scaleOf(maxZoom)})`
 
 /** How far one press of an arrow key or a pan button moves the map, in screen pixels. */
 export const PAN_STEP_PX = 80
@@ -37,26 +65,30 @@ const WHOLE_ZOOM_TOLERANCE = 1e-6
 
 export const scaleOf = (zoom: number): number => 2 ** zoom
 
-const clampZoom = Num.clamp({ minimum: MIN_ZOOM, maximum: MAX_ZOOM })
+const clampZoom = (zoom: number, frame: Frame) =>
+	Num.clamp(zoom, { minimum: frame.minZoom, maximum: frame.maxZoom })
 
-export const clampView = (view: MapView, image: ImageSize): MapView => ({
-	centerX: Num.clamp(view.centerX, { minimum: 0, maximum: image.width }),
-	centerY: Num.clamp(view.centerY, { minimum: 0, maximum: image.height }),
-	zoom: clampZoom(view.zoom),
+export const clampView = (view: MapView, frame: Frame): MapView => ({
+	centerX: Num.clamp(view.centerX, { minimum: 0, maximum: frame.width }),
+	centerY: Num.clamp(view.centerY, { minimum: 0, maximum: frame.height }),
+	zoom: clampZoom(view.zoom, frame),
 })
 
-export const centered = (image: ImageSize, zoom = 0): MapView => ({
+export const centered = (image: ImageSize, zoom: number): MapView => ({
 	centerX: image.width / 2,
 	centerY: image.height / 2,
 	zoom,
 })
 
-export const dragBy = (view: MapView, { dx, dy }: OffsetFromCenter, image: ImageSize): MapView => {
+/** The whole image, as large as fits. Where the map starts, and what reset goes back to. */
+export const fitted = (frame: Frame): MapView => centered(frame, frame.minZoom)
+
+export const dragBy = (view: MapView, { dx, dy }: OffsetFromCenter, frame: Frame): MapView => {
 	const scale = scaleOf(view.zoom)
 
 	return clampView(
 		{ ...view, centerX: view.centerX - dx / scale, centerY: view.centerY - dy / scale },
-		image,
+		frame,
 	)
 }
 
@@ -64,9 +96,9 @@ export const zoomAround = (
 	view: MapView,
 	zoom: number,
 	anchor: OffsetFromCenter,
-	image: ImageSize,
+	frame: Frame,
 ): MapView => {
-	const next = clampZoom(zoom)
+	const next = clampZoom(zoom, frame)
 	const before = scaleOf(view.zoom)
 	const after = scaleOf(next)
 
@@ -76,7 +108,7 @@ export const zoomAround = (
 			centerY: view.centerY + anchor.dy / before - anchor.dy / after,
 			zoom: next,
 		},
-		image,
+		frame,
 	)
 }
 
@@ -84,7 +116,7 @@ export const zoomToNextWholeLevel = (
 	view: MapView,
 	direction: 1 | -1,
 	anchor: OffsetFromCenter,
-	image: ImageSize,
+	frame: Frame,
 ): MapView =>
 	zoomAround(
 		view,
@@ -92,7 +124,7 @@ export const zoomToNextWholeLevel = (
 			? Math.floor(view.zoom + WHOLE_ZOOM_TOLERANCE) + 1
 			: Math.ceil(view.zoom - WHOLE_ZOOM_TOLERANCE) - 1,
 		anchor,
-		image,
+		frame,
 	)
 
 export const interpolate = (from: MapView, to: MapView, t: number): MapView => ({
@@ -106,8 +138,11 @@ export const sameView = (a: MapView, b: MapView): boolean =>
 	Math.abs(a.centerY - b.centerY) < 0.01 &&
 	Math.abs(a.zoom - b.zoom) < 0.0001
 
-export const viewStyle = (view: MapView, image: ImageSize): string =>
-	`--map-x:${view.centerX};--map-y:${view.centerY};--map-scale:${scaleOf(view.zoom)};--map-w:${image.width};--map-h:${image.height}`
+/** The page's view, or null for the whole image fitted, before the map has measured the screen. */
+export const viewStyle = (view: MapView | null, image: ImageSize, maxZoom: number): string =>
+	view === null
+		? `--map-x:${image.width / 2};--map-y:${image.height / 2};--map-scale:${fitScaleCss(image, maxZoom)};--map-w:${image.width};--map-h:${image.height}`
+		: `--map-x:${view.centerX};--map-y:${view.centerY};--map-scale:${scaleOf(view.zoom)};--map-w:${image.width};--map-h:${image.height}`
 
 export const layerTranslate = (view: MapView): string => {
 	const scale = scaleOf(view.zoom)
@@ -122,7 +157,7 @@ const FIT_FILL = 0.5
  * The view that shows a box of the image, in image pixels, as large as fits. A box with no size,
  * such as pins at one spot, zooms all the way in.
  */
-export const fitBox = (box: Box, viewport: ImageSize, image: ImageSize): MapView => {
+export const fitBox = (box: Box, viewport: ImageSize, frame: Frame): MapView => {
 	const width = box.maxX - box.minX
 	const height = box.maxY - box.minY
 
@@ -135,8 +170,8 @@ export const fitBox = (box: Box, viewport: ImageSize, image: ImageSize): MapView
 		{
 			centerX: (box.minX + box.maxX) / 2,
 			centerY: (box.minY + box.maxY) / 2,
-			zoom: Number.isFinite(scale) ? Math.log2(scale) : MAX_ZOOM,
+			zoom: Number.isFinite(scale) ? Math.log2(scale) : frame.maxZoom,
 		},
-		image,
+		frame,
 	)
 }

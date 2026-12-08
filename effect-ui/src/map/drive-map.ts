@@ -16,17 +16,19 @@ import { TileSet } from "./tiles"
 import {
 	MapView,
 	PAN_STEP_PX,
-	centered,
 	clampView,
 	dragBy,
 	fitBox,
+	fitted,
+	frameOf,
 	interpolate,
 	layerTranslate,
 	sameView,
 	scaleOf,
 	zoomAround,
+	maxZoomOf,
 	zoomToNextWholeLevel,
-	type ImageSize,
+	type Frame,
 	type MapView as View,
 	type OffsetFromCenter,
 } from "./view"
@@ -61,24 +63,24 @@ const CENTER = { dx: 0, dy: 0 }
 // Pixels per wheel delta, by `deltaMode`: pixels, lines, pages.
 const WHEEL_UNIT_PX = [1, 16, 400]
 
-const pan = (dx: number, dy: number) => (from: View, image: ImageSize) =>
-	dragBy(from, { dx, dy }, image)
+const pan = (dx: number, dy: number) => (from: View, frame: Frame) =>
+	dragBy(from, { dx, dy }, frame)
 
-const zoom = (direction: 1 | -1) => (from: View, image: ImageSize) =>
-	zoomToNextWholeLevel(from, direction, CENTER, image)
+const zoom = (direction: 1 | -1) => (from: View, frame: Frame) =>
+	zoomToNextWholeLevel(from, direction, CENTER, frame)
 
 /**
  * The view each control's `data-map-action` moves to from where the map is or is heading.
  * The map runs them itself, so they always start from the view on screen.
  */
-const ACTIONS = new Map<string, (from: View, image: ImageSize) => View>([
+const ACTIONS = new Map<string, (from: View, frame: Frame) => View>([
 	["pan-left", pan(PAN_STEP_PX, 0)],
 	["pan-right", pan(-PAN_STEP_PX, 0)],
 	["pan-up", pan(0, PAN_STEP_PX)],
 	["pan-down", pan(0, -PAN_STEP_PX)],
 	["zoom-in", zoom(1)],
 	["zoom-out", zoom(-1)],
-	["reset", (_, image) => centered(image)],
+	["reset", (_, frame) => fitted(frame)],
 ])
 
 /** The action each key runs on the focused map. */
@@ -101,7 +103,8 @@ export const POPUP_ID = "map-marker-popup"
  * closes it.
  */
 export type MapEvent = Data.TaggedEnum<{
-	Settled: { readonly view: View }
+	/** `minZoom` fits the whole map on the screen, so it changes with the screen's size. */
+	Settled: { readonly view: View; readonly minZoom: number }
 	LeftPopup: {}
 }>
 
@@ -119,7 +122,8 @@ export const DriveMap = Mount.makeStream(
 	"DriveMap",
 	{
 		args: {
-			view: MapView,
+			/** Null for the whole map fitted, the view the server draws. */
+			view: Schema.NullOr(MapView),
 			width: Schema.Finite,
 			height: Schema.Finite,
 			image: Schema.String,
@@ -138,16 +142,19 @@ export const DriveMap = Mount.makeStream(
 				const media = yield* HtmlSubscription.MediaQueries
 				const frames = yield* HtmlSubscription.AnimationFrames
 				const reducedMotion = () => media.matches(REDUCED_MOTION) === true
-				const image = { width: initial.width, height: initial.height }
 				const stage = node.querySelector<HTMLElement>(":scope > .map-stage")
 				const markers = node.querySelector<HTMLElement>(":scope > .map-markers")
 
 				if (stage === null || markers === null)
 					return yield* Effect.die(new Error("DriveMap needs .map-stage and .map-markers"))
 
-				let view = initial.view
-				// The last view the page knows about, from a settle or from its args.
-				let reported = initial.view
+				const image = { width: initial.width, height: initial.height }
+				const maxZoom = maxZoomOf(initial.tiles)
+				let viewport = { width: node.clientWidth, height: node.clientHeight }
+				let frame = frameOf(image, viewport, maxZoom)
+				let view = clampView(initial.view ?? fitted(frame), frame)
+				// What the page last heard, from a settle or from its args. Null until it hears a zoom range.
+				let reported: { readonly view: View; readonly minZoom: number } | null = null
 				// Where the running animation ends, so a key pressed mid-animation steps from there.
 				let goal: View | null = null
 				// Stops the running animation or glide, null when nothing animates.
@@ -160,15 +167,22 @@ export const DriveMap = Mount.makeStream(
 				// The marker to focus once an expanded cluster has split, or null.
 				let focusAfterSplit: string | null = null
 				let markersScale = Number.NaN
-				let viewport = { width: node.clientWidth, height: node.clientHeight }
 				const pointers = new Map<number, { x: number; y: number }>()
 				const sharpen = yield* sharpenerFor(stage, initial)
 				// One item per write. Debounced, it marks the map at rest.
 				const moves = yield* Queue.sliding<void>(1)
 
 				const resizes = new ResizeObserver(() => {
+					// A map showing all of itself keeps doing so, as when a phone turns.
+					const whole = view.zoom <= frame.minZoom + 1e-6
 					viewport = { width: node.clientWidth, height: node.clientHeight }
-					sharpen(view, viewport, false)
+					frame = frameOf(image, viewport, maxZoom)
+					const next = whole ? fitted(frame) : clampView(view, frame)
+
+					if (sameView(next, view)) sharpen(view, viewport, false)
+					else place(next)
+
+					if (cancelFrames === null && pointers.size === 0) settle()
 				})
 
 				const place = (next: View) => {
@@ -180,8 +194,8 @@ export const DriveMap = Mount.makeStream(
 					markers.style.transform = translate
 
 					if (scale !== markersScale) {
-						markers.style.width = `${image.width * scale}px`
-						markers.style.height = `${image.height * scale}px`
+						markers.style.width = `${frame.width * scale}px`
+						markers.style.height = `${frame.height * scale}px`
 						markersScale = scale
 					}
 
@@ -199,10 +213,16 @@ export const DriveMap = Mount.makeStream(
 				// Tells the page the view, once per change. Safe to call after any gesture ends,
 				// including one cut short.
 				const settle = () => {
-					if (sameView(view, reported)) return
-					reported = view
-					Queue.offerUnsafe(queue, MapEvent.Settled({ view }))
+					const { minZoom } = frame
+
+					if (reported !== null && sameView(view, reported.view) && minZoom === reported.minZoom)
+						return
+					reported = { view, minZoom }
+					Queue.offerUnsafe(queue, MapEvent.Settled({ view, minZoom }))
 				}
+
+				// Gives the page the zoom range, and a view in numbers for the server's fitted one.
+				settle()
 
 				const rest = () => {
 					delete node.dataset.moving
@@ -260,7 +280,7 @@ export const DriveMap = Mount.makeStream(
 						const decay = GLIDE_DECAY_PER_MS ** dt
 						vx *= decay
 						vy *= decay
-						const next = dragBy(view, { dx: vx * dt, dy: vy * dt }, image)
+						const next = dragBy(view, { dx: vx * dt, dy: vy * dt }, frame)
 						// At the edge of the image the view stops changing before the speed runs out.
 						const moving = !sameView(next, view)
 						write(next)
@@ -337,7 +357,7 @@ export const DriveMap = Mount.makeStream(
 								node.dataset.dragging = ""
 							}
 
-							write(dragBy(view, { dx, dy }, image))
+							write(dragBy(view, { dx, dy }, frame))
 						}
 
 						samples = [
@@ -363,11 +383,11 @@ export const DriveMap = Mount.makeStream(
 										view,
 										view.zoom + Math.log2(after / before),
 										offsetOf(mid.x, mid.y),
-										image,
+										frame,
 									)
 								: view
 
-						write(dragBy(zoomed, { dx: mid.x - previousMid.x, dy: mid.y - previousMid.y }, image))
+						write(dragBy(zoomed, { dx: mid.x - previousMid.x, dy: mid.y - previousMid.y }, frame))
 					}
 
 					pointers.set(event.pointerId, current)
@@ -410,7 +430,7 @@ export const DriveMap = Mount.makeStream(
 							view,
 							view.zoom - pixels * rate,
 							offsetOf(event.clientX, event.clientY),
-							image,
+							frame,
 						),
 					)
 				}
@@ -419,7 +439,7 @@ export const DriveMap = Mount.makeStream(
 					if (event.target instanceof Element && event.target.closest("button") !== null) return
 					const anchor = offsetOf(event.clientX, event.clientY)
 					animateTo(
-						zoomToNextWholeLevel(goal ?? view, event.shiftKey ? -1 : 1, anchor, image),
+						zoomToNextWholeLevel(goal ?? view, event.shiftKey ? -1 : 1, anchor, frame),
 						"zoom",
 					)
 				}
@@ -430,7 +450,7 @@ export const DriveMap = Mount.makeStream(
 
 					if (action === undefined) return
 					event.preventDefault()
-					animateTo(action(goal ?? view, image), "zoom")
+					animateTo(action(goal ?? view, frame), "zoom")
 				}
 
 				// The marker's offset is measured on the view on screen. A zoom still running keeps
@@ -438,9 +458,9 @@ export const DriveMap = Mount.makeStream(
 				const centerOn = (element: Element) => {
 					const rect = element.getBoundingClientRect()
 					const { dx, dy } = offsetOf(rect.left + rect.width / 2, rect.top + rect.height / 2)
-					const target = dragBy(view, { dx: -dx, dy: -dy }, image)
+					const target = dragBy(view, { dx: -dx, dy: -dy }, frame)
 
-					animateTo(clampView({ ...target, zoom: (goal ?? view).zoom }, image), "flyTo")
+					animateTo(clampView({ ...target, zoom: (goal ?? view).zoom }, frame), "flyTo")
 				}
 
 				// Keeps a marker reached with the keyboard in view and on top of whatever covers the
@@ -481,7 +501,7 @@ export const DriveMap = Mount.makeStream(
 						cluster === node.ownerDocument.activeElement
 							? cluster.getAttribute("data-map-focus")
 							: null
-					animateTo(fitBox({ minX, minY, maxX, maxY }, viewport, image), "zoom")
+					animateTo(fitBox({ minX, minY, maxX, maxY }, viewport, frame), "zoom")
 				}
 
 				// The zoom and pan controls sit beside the map, outside this node.
@@ -496,7 +516,7 @@ export const DriveMap = Mount.makeStream(
 					if (name === "fit") return expand(control)
 					const action = ACTIONS.get(name)
 
-					if (action !== undefined) animateTo(action(goal ?? view, image), "zoom")
+					if (action !== undefined) animateTo(action(goal ?? view, frame), "zoom")
 				}
 
 				// The page renders the split cluster after the map settles, which removes the focused

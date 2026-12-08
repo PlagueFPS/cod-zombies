@@ -2,7 +2,7 @@ import { it } from "@effect/vitest"
 import { Arbitrary, Array as Arr, Order, Schema } from "effect"
 import { describe, expect, test } from "vite-plus/test"
 import { boundsOf, centerOf, clusterPins, type Pin } from "../../effect-ui/src/map/cluster"
-import { MAX_ZOOM, fitBox } from "../../effect-ui/src/map/view"
+import { fitBox } from "../../effect-ui/src/map/view"
 
 const image = { width: 1000, height: 1000 }
 
@@ -49,10 +49,11 @@ describe("clusterPins", () => {
 
 describe("fitBox", () => {
 	const viewport = { width: 800, height: 600 }
+	const frame = { ...image, minZoom: -2, maxZoom: 3 }
 
 	test("shows the box at half the viewport, centered on it", () => {
 		// 100 wide in a 800 wide viewport fills half at scale 4.
-		expect(fitBox({ minX: 100, minY: 100, maxX: 200, maxY: 120 }, viewport, image)).toEqual({
+		expect(fitBox({ minX: 100, minY: 100, maxX: 200, maxY: 120 }, viewport, frame)).toEqual({
 			centerX: 150,
 			centerY: 110,
 			zoom: 2,
@@ -60,7 +61,7 @@ describe("fitBox", () => {
 	})
 
 	test("a box with no size zooms all the way in", () => {
-		expect(fitBox({ minX: 5, minY: 5, maxX: 5, maxY: 5 }, viewport, image).zoom).toBe(MAX_ZOOM)
+		expect(fitBox({ minX: 5, minY: 5, maxX: 5, maxY: 5 }, viewport, frame).zoom).toBe(3)
 	})
 })
 
