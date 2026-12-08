@@ -398,8 +398,8 @@ const layerMarkers: MapMarker[] = [
 			{ x: 0.43, y: 0.339, area: "toolshed" },
 			{ x: 0.574, y: 0.294, area: "garage" },
 			{ x: 0.577, y: 0.316, area: "farmhouse" },
-			{ x: 0.595, y: 0.32, area: "cellar" },
-			{ x: 0.592, y: 0.315, area: "cellar" },
+			{ x: 0.595, y: 0.32, title: "Aether Plant Spray (Farm Cellar)", area: "cellar" },
+			{ x: 0.592, y: 0.315, title: "Aether Plant Spray (Farm Cellar)", area: "cellar" },
 			{ x: 0.56, y: 0.561, area: "judgement-square" },
 		],
 	},
@@ -865,7 +865,7 @@ const layerMarkers: MapMarker[] = [
 	},
 	{
 		...weapons["mk-78"],
-		locations: [{ x: 0.583, y: 0.315, area: "cellar" }],
+		locations: [{ x: 0.583, y: 0.315, title: "MK.78 (Farm Cellar)", area: "cellar" }],
 	},
 	{
 		...weapons.akita,
