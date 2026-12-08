@@ -43,3 +43,6 @@ worker-configuration.d.ts
 .output
 dist
 .vitest/
+
+# Full-resolution layer originals, too large for git. See effect-ui/vite.config.ts.
+/effect-ui/layer-sources/

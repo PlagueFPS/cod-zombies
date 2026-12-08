@@ -34,25 +34,38 @@ const effectEntries = [
 
 const publicDir = path.resolve(import.meta.dirname, "../public")
 
+/**
+ * Originals of layer images, before any lossy pass, at the same path as the layer under
+ * `public/layers`. They stay out of `public` so they never ship. Every tile quality is cut
+ * from them, so a quality change never stacks one lossy encode on another.
+ */
+const sourcesDir = path.resolve(import.meta.dirname, "layer-sources")
+
 interface LayerImage {
 	readonly width: number
 	readonly height: number
 	/**
-	 * The tiles are cut from `source`: a `name@2x.webp` sibling when there is one, which adds
-	 * sharper levels, or else the layer image itself.
+	 * The tiles are cut from `source`: the original in `layer-sources` when there is one, else
+	 * a `name@2x.webp` sibling, which adds sharper levels, or else the layer image itself.
 	 */
 	readonly tiles: TileSet & { readonly source: string }
 }
+
+/** Every `.webp` under `dir`, as a path with `/` separators. */
+const webpFiles = async (dir: string): Promise<Set<string>> =>
+	new Set(
+		Arr.flatMap(await readdir(dir, { recursive: true }), file =>
+			Str.endsWith(".webp")(file) ? [Arr.join(Str.split(path.sep)(file), "/")] : [],
+		),
+	)
 
 /** Every layer image by URL. */
 const readLayers = async (): Promise<Map<string, LayerImage>> => {
 	const root = path.join(publicDir, "layers")
 
-	const files = new Set(
-		Arr.flatMap(await readdir(root, { recursive: true }), file =>
-			Str.endsWith(".webp")(file) ? [Arr.join(Str.split(path.sep)(file), "/")] : [],
-		),
-	)
+	const files = await webpFiles(root)
+	// Most layers have no original yet, and a fresh clone has no folder at all.
+	const originals = await webpFiles(sourcesDir).catch(() => new Set<string>())
 
 	const layers = new Map<string, LayerImage>()
 
@@ -60,7 +73,11 @@ const readLayers = async (): Promise<Map<string, LayerImage>> => {
 		if (Str.endsWith("@2x.webp")(file)) continue
 		const { width, height } = await sharp(path.join(root, file)).metadata()
 		const sharper = Str.replace(/\.webp$/, "@2x.webp")(file)
-		const source = path.join(root, files.has(sharper) ? sharper : file)
+
+		const source = originals.has(file)
+			? path.join(sourcesDir, file)
+			: path.join(root, files.has(sharper) ? sharper : file)
+
 		const bytes = await readFile(source)
 		const version = Str.slice(0, 10)(createHash("sha256").update(bytes).digest("hex"))
 		const maxLevel = maxLevelOf(width, (await sharp(bytes).metadata()).width)
@@ -83,17 +100,10 @@ const PLACEHOLDER_PATH = /^\/map-tiles\/(\w+)(\/layers\/.+)\/placeholder\.webp$/
 const TILE_CACHE_CONTROL = "public, max-age=31536000, immutable"
 
 /**
- * WebP quality of the tiles above level 0. Side by side at max zoom on a phone, 75 looked
- * like 90 and 60 looked worse. At 75 the sharper tiles of Astra Malorum total 588 KB,
- * against 1.2 MB at 90.
+ * WebP quality of every tile. Cut from an 8192 px original, a 90 tile matched Activision's
+ * lossless 256 px tile of the same spot by eye. The largest such 512 px tile is 63 KB.
  */
-const TILE_QUALITY = 75
-
-/**
- * WebP quality of level 0, the whole map at its base size. It matches the old single layer
- * image, which showed the same pixels: 16 tiles of Astra Malorum total about 180 KB.
- */
-const BASE_QUALITY = 80
+const TILE_QUALITY = 90
 
 /** The width of the blurry stand-in the page shows until tiles arrive, under 1 KB. */
 const PLACEHOLDER_WIDTH = 32
@@ -136,7 +146,7 @@ const mapLayers = (): Plugin => {
 
 		return sharp(data, { raw: { width: info.width, height: info.height, channels: info.channels } })
 			.extract(tileRect(info.width, info.height, col, row))
-			.webp({ quality: level === 0 ? BASE_QUALITY : TILE_QUALITY })
+			.webp({ quality: TILE_QUALITY })
 			.toBuffer()
 	}
 
