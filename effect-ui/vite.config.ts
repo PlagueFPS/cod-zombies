@@ -83,11 +83,11 @@ const PLACEHOLDER_PATH = /^\/map-tiles\/(\w+)(\/layers\/.+)\/placeholder\.webp$/
 const TILE_CACHE_CONTROL = "public, max-age=31536000, immutable"
 
 /**
- * WebP quality of the tiles. Cutting a lossy WebP means decoding and encoding it again.
- * At 90 the tiles of Astra Malorum total about the size of their source files and stay
- * within 45 to 50 dB PSNR of them. Lossless tiles are exact but about 5 times larger.
+ * WebP quality of the tiles above level 0. Side by side at max zoom on a phone, 75 looked
+ * like 90 and 60 looked worse. At 75 the sharper tiles of Astra Malorum total 588 KB,
+ * against 1.2 MB at 90.
  */
-const TILE_QUALITY = 90
+const TILE_QUALITY = 75
 
 /**
  * WebP quality of level 0, the whole map at its base size. It matches the old single layer
