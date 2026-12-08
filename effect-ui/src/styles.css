@@ -1,21 +1,11 @@
 @import "../../src/globals.css";
 @source "./";
 
-/* Every tac map is dark, so the space around a whole map reads as more of it. */
-:root {
-	--map-ground: #0b0d10;
-}
-/*
- * A browser that keeps the page out of a phone's notch in landscape, despite `viewport-fit`,
- * paints the page's background beside it.
- */
-:root:has(.map-page) {
-	background: var(--map-ground);
-}
 .map-viewport {
 	/* The fitted scale the server draws measures this box. See `fitScaleCss`. */
 	container-type: size;
-	background: var(--map-ground);
+	/* Every tac map is dark, so the space around a whole map reads as more of it. */
+	background: #0b0d10;
 	touch-action: none;
 	cursor: grab;
 	/* Panning with a mouse would otherwise select the map, and a selection drags like an image. */
