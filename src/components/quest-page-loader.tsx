@@ -13,7 +13,7 @@ interface IQuestPageLoader {
 /** The guide header from `QuestGuideLayout`, with skeletons where its text goes. */
 export function QuestPageLoader({ mainQuest = false, links }: IQuestPageLoader) {
 	return (
-		<div className="-mt-10 flex w-full justify-center xl:mt-0">
+		<div aria-busy className="-mt-10 flex w-full justify-center xl:mt-0">
 			<div className="mx-auto flex w-svw flex-col items-center justify-start xl:mx-4">
 				<div className="flex w-full flex-col-reverse xl:flex-row">
 					<div className="flex w-full flex-col items-center justify-center">

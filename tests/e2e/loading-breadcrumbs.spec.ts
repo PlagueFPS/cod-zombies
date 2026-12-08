@@ -30,8 +30,8 @@ for (const { listing, guide, title } of guides) {
 		await page.goto(listing, { waitUntil: "networkidle" })
 		await page.locator(`a[href="${guide}"]`).first().click()
 
-		// Only the loading state disables Share, so the breadcrumbs below belong to it.
-		await expect(page.getByRole("button", { name: "Share" })).toBeDisabled({ timeout: 15_000 })
+		// Only the loader is aria-busy, so the breadcrumbs below belong to it.
+		await expect(page.locator('[aria-busy="true"]')).toBeVisible({ timeout: 15_000 })
 		await expect(
 			page
 				.getByRole("navigation", { name: "breadcrumb" })
