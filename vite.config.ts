@@ -307,7 +307,18 @@ export default defineConfig(({ command }) => ({
 						cloudflare({
 							viteEnvironment: { name: "ssr" },
 							...(command === "serve" &&
-								mocksEmail && { config: { vars: { E2E_MOCK_EMAIL: "success" } } }),
+								mocksEmail && {
+									config: loaded => ({
+										...loaded,
+										worker: {
+											...loaded.worker,
+											env: {
+												...loaded.worker.env,
+												E2E_MOCK_EMAIL: { type: "text", value: "success" },
+											},
+										},
+									}),
+								}),
 						}),
 						tanstackStart({
 							prerender: {
