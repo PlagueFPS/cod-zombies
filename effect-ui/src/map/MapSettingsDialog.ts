@@ -4,7 +4,13 @@ import { Html } from "effect/ui/html"
 import { Dialog, Slider, Switch } from "effect/ui/kit"
 import { DEFAULT_SETTINGS, MapSettings, Settings } from "./settings"
 
-type Toggle = "groupMarkers" | "popupColors" | "animatePopups" | "animateZoom" | "animateFlyTo"
+type Toggle =
+	| "groupMarkers"
+	| "popupColors"
+	| "animatePopups"
+	| "animateZoom"
+	| "animateFlyTo"
+	| "panButtons"
 
 const TOGGLES: ReadonlyArray<{ readonly field: Toggle; readonly label: string }> = [
 	{ field: "groupMarkers", label: "Group nearby markers" },
@@ -12,6 +18,7 @@ const TOGGLES: ReadonlyArray<{ readonly field: Toggle; readonly label: string }>
 	{ field: "animatePopups", label: "Animate popups" },
 	{ field: "animateZoom", label: "Animate zoom" },
 	{ field: "animateFlyTo", label: "Glide to opened markers" },
+	{ field: "panButtons", label: "Show pan buttons" },
 ]
 
 const SettingsMessage = UiSchema.TaggedEnum({

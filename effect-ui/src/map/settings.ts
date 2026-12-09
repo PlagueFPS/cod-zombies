@@ -11,6 +11,7 @@ export const DEFAULT_SETTINGS = {
 	animatePopups: true,
 	animateZoom: true,
 	animateFlyTo: true,
+	panButtons: true,
 } as const satisfies Record<string, number | boolean>
 
 /**
@@ -45,6 +46,13 @@ export const MapSettings = Schema.Struct({
 	/** Whether the map glides to a marker that opens. */
 	animateFlyTo: Schema.Boolean.pipe(
 		Schema.withDecodingDefaultKey(Effect.succeed(DEFAULT_SETTINGS.animateFlyTo)),
+	),
+	/**
+	 * Whether the pan buttons show. They're on by default, so a reader who can tap but can't drag
+	 * can still move the map (WCAG 2.5.7), and a reader who doesn't need them can hide them.
+	 */
+	panButtons: Schema.Boolean.pipe(
+		Schema.withDecodingDefaultKey(Effect.succeed(DEFAULT_SETTINGS.panButtons)),
 	),
 })
 

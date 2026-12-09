@@ -14,12 +14,14 @@ export interface ImageSize {
 }
 
 /** A box on the image, in image pixels. */
-export interface Box {
-	readonly minX: number
-	readonly minY: number
-	readonly maxX: number
-	readonly maxY: number
-}
+export const Box = Schema.Struct({
+	minX: Schema.Finite,
+	minY: Schema.Finite,
+	maxX: Schema.Finite,
+	maxY: Schema.Finite,
+})
+
+export type Box = typeof Box.Type
 
 export interface OffsetFromCenter {
 	readonly dx: number

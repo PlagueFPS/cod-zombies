@@ -14,6 +14,7 @@ import { HtmlSubscription } from "effect/ui/html"
 import { sharpenerFor } from "./sharpen"
 import { TileSet } from "./tiles"
 import {
+	Box,
 	MapView,
 	PAN_STEP_PX,
 	clampView,
@@ -118,6 +119,19 @@ interface Sample {
 
 const easeOut = (t: number) => 1 - (1 - t) ** 3
 
+/**
+ * A search result for the map to show. An area fits its box. A marker, at `at` in image
+ * pixels, is centered at no less than the zoom that fits its area. `seq` tells one pick from the
+ * next, so picking the same result twice shows it twice.
+ */
+export const Reveal = Schema.Struct({
+	seq: Schema.Int,
+	box: Box,
+	at: Schema.NullOr(Schema.Struct({ x: Schema.Finite, y: Schema.Finite })),
+})
+
+export type Reveal = typeof Reveal.Type
+
 export const DriveMap = Mount.makeStream(
 	"DriveMap",
 	{
@@ -130,6 +144,8 @@ export const DriveMap = Mount.makeStream(
 			tiles: Schema.NullOr(TileSet),
 			/** The id of the marker whose popup is open. The map centers it when it opens. */
 			openPlace: Schema.NullOr(Schema.String),
+			/** The last search result picked, which the map moves to when it changes. */
+			reveal: Schema.NullOr(Reveal),
 			/** Whether the controls, keys and clusters animate to their view. */
 			animateZoom: Schema.Boolean,
 			/** Whether the map glides to a marker that opens or takes focus. */
@@ -232,11 +248,27 @@ export const DriveMap = Mount.makeStream(
 				// Gives the page the zoom range, and a view in numbers for the server's fitted one.
 				settle()
 
+				const focusPopup = () =>
+					node.ownerDocument
+						.getElementById(POPUP_ID)
+						?.querySelector<HTMLElement>("button")
+						?.focus({ preventScroll: true })
+
+				// The popup hides while its marker is off screen, which a marker can be for a moment
+				// as the map flies to it, and focus inside falls to the page. Once the map stops, it
+				// goes back.
+				let refocus = false
+
 				const rest = () => {
 					delete node.dataset.moving
 					sharpen(view, viewport, false)
 
 					if (pointers.size === 0 && cancelFrames === null) settle()
+					const fell = node.ownerDocument.activeElement === node.ownerDocument.body
+
+					if (refocus && fell) focusPopup()
+
+					refocus = false
 				}
 
 				const stop = () => {
@@ -452,8 +484,16 @@ export const DriveMap = Mount.makeStream(
 					)
 				}
 
+				// A marker keeps the keys too. Closing its popup hands focus back to it.
 				const onKeyDown = (event: KeyboardEvent) => {
-					if (event.target !== node || event.ctrlKey || event.metaKey || event.altKey) return
+					if (
+						!(event.target instanceof Node) ||
+						!node.contains(event.target) ||
+						event.ctrlKey ||
+						event.metaKey ||
+						event.altKey
+					)
+						return
 					const action = ACTIONS.get(KEYS.get(event.key) ?? "")
 
 					if (action === undefined) return
@@ -495,6 +535,15 @@ export const DriveMap = Mount.makeStream(
 						event.target.contains(top)
 
 					if (!shown) centerOn(event.target)
+				}
+
+				const reveal = ({ box, at }: Reveal) => {
+					const area = fitBox(box, viewport, frame)
+
+					if (at === null) return animateTo(area, "zoom")
+					const zoom = Math.max((goal ?? view).zoom, area.zoom)
+
+					animateTo(clampView({ centerX: at.x, centerY: at.y, zoom }, frame), "flyTo")
 				}
 
 				// A cluster zooms to the box around its markers, then hands focus to the first one.
@@ -605,25 +654,33 @@ export const DriveMap = Mount.makeStream(
 					Effect.forkScoped,
 				)
 
-				// The page passes back the views this map settles, so only an opened popup is news.
+				// The page passes back the views this map settles, so only a picked search result and
+				// an opened popup are news.
+				let revealed = initial.reveal?.seq ?? null
+
 				yield* Stream.runForEach(changes, args =>
 					Effect.sync(() => {
 						animate = { zoom: args.animateZoom, flyTo: args.animateFlyTo }
+						const picked = args.reveal !== null && args.reveal.seq !== revealed
+
+						if (args.reveal !== null && picked) {
+							revealed = args.reveal.seq
+							reveal(args.reveal)
+						}
 
 						if (args.openPlace === openPlace) return
 						const switched = openPlace !== null && args.openPlace !== null
 						openPlace = args.openPlace
 						const marker = openPlace === null ? null : node.ownerDocument.getElementById(openPlace)
 
-						if (marker !== null) centerOn(marker)
+						// A picked marker is already on its way.
+						if (marker !== null && !picked) centerOn(marker)
 
-						// The popup takes focus when it opens, but not when it switches markers. Moving
-						// it there too lets a screen reader read the new marker.
-						if (switched)
-							node.ownerDocument
-								.getElementById(POPUP_ID)
-								?.querySelector<HTMLElement>("button")
-								?.focus({ preventScroll: true })
+						// The popup takes focus when it opens, but not when it switches markers. Moving it
+						// there too lets a screen reader read the new marker.
+						refocus = openPlace !== null
+
+						if (switched) node.ownerDocument.defaultView?.requestAnimationFrame(focusPopup)
 					}),
 				).pipe(Effect.forkScoped)
 			}),

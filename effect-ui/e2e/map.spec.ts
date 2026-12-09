@@ -74,20 +74,13 @@ const visibleMarkers = (page: Page, below = false) =>
 		})
 	}, below)
 
-/** Tabs from the focused map to the first marker, past the area names before it. */
-const tabToMarker = async (page: Page) => {
-	for (let presses = 0; presses < 60; presses++) {
-		await page.keyboard.press("Tab")
-
-		const onMarker = await page.evaluate(
-			() =>
-				document.activeElement?.matches("button.map-marker:not(.map-cluster, .map-label)") ?? false,
-		)
-
-		if (onMarker) return
-	}
-
-	throw new Error("no marker in Tab order")
+/** Picks the first search result for `query`, the way a keyboard user reaches a marker. */
+const search = async (page: Page, query: string) => {
+	await page.keyboard.press("/")
+	await expect(page.getByRole("combobox", { name: "Search areas and markers" })).toBeFocused()
+	await page.keyboard.type(query)
+	await expect(page.getByRole("option").first()).toBeVisible()
+	await page.keyboard.press("Enter")
 }
 
 /** A point on the map with no marker under it. */
@@ -306,12 +299,11 @@ test.describe("re-review", () => {
 
 	test("focused controls and the focused map show a ring", async ({ page }) => {
 		await open(page)
-		await page.keyboard.press("Tab")
+		// The controls come right before the map.
+		await page.keyboard.press("Shift+Tab")
 
 		await expect(page.locator(":focus")).toHaveCSS("box-shadow", /4px/)
 
-		await viewport(page).focus()
-		await page.keyboard.press("Shift+Tab")
 		await page.keyboard.press("Tab")
 
 		expect(
@@ -336,9 +328,7 @@ test.describe("re-review", () => {
 	test("the popup fits a 320 px screen", async ({ page }) => {
 		await page.setViewportSize({ width: 320, height: 640 })
 		await open(page)
-		await viewport(page).focus()
-		await tabToMarker(page)
-		await page.keyboard.press("Enter")
+		await search(page, "ammo")
 		await expect(popup(page)).toBeVisible()
 
 		const right = await popup(page).evaluate(node => node.getBoundingClientRect().right)
@@ -394,12 +384,9 @@ test.describe("re-review", () => {
 	for (const key of ["Tab", "Shift+Tab"])
 		test(`${key} out of the popup closes it and returns to its marker`, async ({ page }) => {
 			await open(page)
-			await viewport(page).focus()
-			await tabToMarker(page)
-			const marker = await page.evaluate(() => document.activeElement?.id)
-
-			await page.keyboard.press("Enter")
+			await search(page, "ammo")
 			await expect(popup(page).getByRole("button", { name: "Close" })).toBeFocused()
+			const marker = await page.locator("[aria-expanded='true'].map-marker").getAttribute("id")
 			await page.keyboard.press(key)
 
 			await expect(popup(page)).toBeHidden()
@@ -489,6 +476,58 @@ test.describe("accessibility", () => {
 		}
 
 		await expect(page.locator(":focus")).toHaveAttribute("aria-label", "Zoom in")
+	})
+
+	test("the map is one Tab stop, without its markers", async ({ page }) => {
+		await openWhole(page)
+		await viewport(page).focus()
+		await page.keyboard.press("Tab")
+
+		expect(await page.evaluate(() => document.activeElement?.closest(".map-viewport"))).toBeNull()
+	})
+
+	test("slash opens the sidebar and its search, and a pick closes it again", async ({ page }) => {
+		await page.setViewportSize({ width: 390, height: 844 })
+		await openWhole(page)
+		await expect(page.locator("#map-sidebar")).toBeHidden()
+
+		await search(page, "ammo")
+
+		await expect(popup(page).getByRole("button", { name: "Close" })).toBeFocused()
+		await expect(page.locator("#map-sidebar")).toBeHidden()
+	})
+
+	test("a marker result opens its popup with the map at least at its area's zoom", async ({
+		page,
+	}) => {
+		await openWhole(page)
+		const before = await modelView(page)
+
+		await search(page, "ammo cache in security overlook")
+
+		await expect(popup(page)).toContainText("Ammo Cache")
+		await expect(popup(page).getByRole("button", { name: "Close" })).toBeFocused()
+		await expect.poll(async () => (await modelView(page)).scale).toBeGreaterThan(before.scale)
+	})
+
+	test("an area result zooms in to the area and opens nothing", async ({ page }) => {
+		await openWhole(page)
+		const before = await modelView(page)
+
+		await search(page, "holding cells")
+
+		await expect.poll(async () => (await modelView(page)).scale).toBeGreaterThan(before.scale)
+		await expect(popup(page)).toBeHidden()
+	})
+
+	test("the pan buttons can be turned off", async ({ page }) => {
+		await openWhole(page)
+		await page.getByRole("button", { name: "Map settings" }).click()
+		await page.getByRole("switch", { name: "Show pan buttons" }).click()
+		await page.keyboard.press("Escape")
+
+		await expect(page.getByRole("button", { name: "Pan left" })).toHaveCount(0)
+		await expect(page.getByRole("button", { name: "Zoom in" })).toBeVisible()
 	})
 
 	test("focusing a marker off screen brings it into view", async ({ page }) => {

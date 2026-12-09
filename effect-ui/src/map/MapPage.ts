@@ -8,7 +8,7 @@ import layerSizes from "virtual:map-layer-sizes"
 import { markerIconSize } from "@/map-state/markers"
 import { MapRoute } from "../routes"
 import { boundsOf, centerOf, clusterPins } from "./cluster"
-import { DriveMap, MapEvent, POPUP_ID } from "./drive-map"
+import { DriveMap, MapEvent, POPUP_ID, Reveal } from "./drive-map"
 import { filterIdsOf, hiddenOf } from "./filters"
 import { isFirstLayer, layerOf, maps, type LayerRef } from "./maps"
 import { MapSettingsDialog } from "./MapSettingsDialog"
@@ -16,7 +16,7 @@ import { MapSidebar, SIDEBAR_ID } from "./MapSidebar"
 import { iconOf, isLabel, numberRepeats, placesOf, type Place } from "./places"
 import { Settings } from "./settings"
 import { allTiles, placeholderUrl, tileUrl } from "./tiles"
-import { MapView, maxZoomOf, scaleOf, viewStyle, type Box } from "./view"
+import { MapView, maxZoomOf, scaleOf, viewStyle, type Box, type ImageSize } from "./view"
 
 const HELP_ID = "map-keyboard-help"
 
@@ -51,6 +51,24 @@ const refOf = (props: { readonly route: MapRoute; readonly layerId: string }): L
 const at = ({ x, y }: { readonly x: number; readonly y: number }) =>
 	`--x:${x * 100}%;--y:${y * 100}%`
 
+/**
+ * The box an area's name zooms to: around every marker in it, hidden ones included, so the area
+ * frames the same way whatever the filters show.
+ */
+const areaBoxOf = (layer: MapConfigLayer, size: ImageSize, name: Place): Box => {
+	const members = Arr.filter(placesOf(layer), place => place.area === name.marker.id)
+
+	if (members.length > 0) return boundsOf([name, ...members], size)
+	const reach = { x: AREA_FALLBACK * size.width, y: AREA_FALLBACK * size.height }
+
+	return {
+		minX: name.x * size.width - reach.x,
+		minY: name.y * size.height - reach.y,
+		maxX: name.x * size.width + reach.x,
+		maxY: name.y * size.height + reach.y,
+	}
+}
+
 /** Names a cluster by what it holds. */
 const clusterName = (group: ReadonlyArray<Place>): string => {
 	const titles = Arr.dedupe(Arr.map(group, place => place.title))
@@ -65,6 +83,8 @@ const MapMessage = UiSchema.TaggedEnum({
 	RequestedClosePlace: {},
 	ClickedSidebarToggle: {},
 	ChangedWidth: { wide: Schema.Boolean },
+	PickedResult: { key: Schema.String },
+	RequestedSearch: {},
 })
 
 const MapPageNoDeps = Html.component({
@@ -76,6 +96,8 @@ const MapPageNoDeps = Html.component({
 		/** The zoom that fits the whole map on this screen, null until the map measures it. */
 		minZoom: Schema.NullOr(Schema.Finite),
 		openPlace: Schema.NullOr(Schema.String),
+		/** The last search result picked, for the map to move to. */
+		reveal: Schema.NullOr(Reveal),
 		/** Whether the reader opened or closed the sidebar, or null to follow the width. */
 		sidebar: Schema.NullOr(Schema.Boolean),
 		wide: Schema.Boolean,
@@ -87,6 +109,7 @@ const MapPageNoDeps = Html.component({
 		view: null,
 		minZoom: null,
 		openPlace: null,
+		reveal: null,
 		sidebar: null,
 		// The server can't know the width. It renders the wide layout, and CSS hides the sidebar
 		// on a narrow screen until the first media query match arrives.
@@ -99,6 +122,34 @@ const MapPageNoDeps = Html.component({
 		RequestedClosePlace: $ => $.evolve({ openPlace: null }),
 		ClickedSidebarToggle: $ => $.evolve({ sidebar: !($.model.sidebar ?? $.model.wide) }),
 		ChangedWidth: ($, { wide }) => $.evolve({ wide }),
+		// An area zooms to its box. A marker opens, centered at no less than its area's zoom. On a
+		// narrow screen the sidebar covers the map, so it closes.
+		PickedResult: ($, { key }) => {
+			const layer = layerOf(refOf($.props))
+			const size = sizeOf(layer)
+			const places = placesOf(layer)
+			const place = Arr.findFirst(places, p => p.key === key)
+
+			if (Option.isNone(place)) return $.evolve({})
+			const picked = place.value
+
+			const area = isLabel(picked)
+				? picked
+				: Option.getOrElse(
+						Arr.findFirst(places, p => isLabel(p) && p.marker.id === picked.area),
+						() => picked,
+					)
+
+			const seq = ($.model.reveal?.seq ?? 0) + 1
+			const at = isLabel(picked) ? null : { x: picked.x * size.width, y: picked.y * size.height }
+
+			return $.evolve({
+				reveal: { seq, box: areaBoxOf(layer, size, area), at },
+				openPlace: isLabel(picked) ? null : key,
+				sidebar: $.model.wide ? $.model.sidebar : false,
+			})
+		},
+		RequestedSearch: $ => $.evolve({ sidebar: true }),
 	},
 	subscriptions: () => [
 		HtmlSubscription.onMediaQuery(WIDE, wide => MapMessage.ChangedWidth({ wide })),
@@ -152,24 +203,10 @@ const MapPageNoDeps = Html.component({
 			]
 		}
 
-		// An area's name zooms to the box around every marker in it, hidden ones included, so the
-		// area frames the same way whatever the filters show.
-		const areaBox = (name: Place): Box => {
-			const members = Arr.filter(placesOf(layer), place => place.area === name.marker.id)
-
-			if (members.length > 0) return boundsOf([name, ...members], size)
-			const reach = { x: AREA_FALLBACK * size.width, y: AREA_FALLBACK * size.height }
-
-			return {
-				minX: name.x * size.width - reach.x,
-				minY: name.y * size.height - reach.y,
-				maxX: name.x * size.width + reach.x,
-				maxY: name.y * size.height + reach.y,
-			}
-		}
-
+		// The map is one Tab stop. Markers, area names and clusters answer clicks, and the search
+		// reaches them from the keyboard.
 		const label = (place: Place) => {
-			const box = areaBox(place)
+			const box = areaBoxOf(layer, size, place)
 
 			return h.button
 				.key(place.key)
@@ -177,6 +214,7 @@ const MapPageNoDeps = Html.component({
 				.class(
 					"map-marker map-label rounded bg-black/60 px-2 py-1 text-sm whitespace-nowrap text-white shadow-lg",
 				)
+				.attr("tabindex", "-1")
 				.attr("data-map-action", "fit")
 				.attr("data-map-box", `${box.minX},${box.minY},${box.maxX},${box.maxY}`)
 				.attr("style", at(place))
@@ -191,6 +229,7 @@ const MapPageNoDeps = Html.component({
 					.key(place.key)
 					.attr("id", place.key)
 					.attr("aria-label", place.name)
+					.attr("tabindex", "-1")
 					.class("map-marker cursor-pointer")
 					.attr("style", at(place)),
 				props: { open: model.openPlace === place.key, popupId: POPUP_ID },
@@ -217,6 +256,7 @@ const MapPageNoDeps = Html.component({
 				.attr("id", `cluster-${first.key}`)
 				.class("map-marker map-cluster")
 				.attr("aria-label", name)
+				.attr("tabindex", "-1")
 				.attr("data-map-action", "fit")
 				.attr("data-map-box", `${box.minX},${box.minY},${box.maxX},${box.maxY}`)
 				.attr("data-map-focus", first.key)
@@ -263,10 +303,14 @@ const MapPageNoDeps = Html.component({
 			{ value: "zoom-in", label: "Zoom in", icon: "+", disabled: atMax },
 			{ value: "zoom-out", label: "Zoom out", icon: "−", disabled: atMin },
 			{ value: "reset", label: "Reset view", icon: "⟲" },
-			{ value: "pan-up", label: "Pan up", icon: "↑" },
-			{ value: "pan-left", label: "Pan left", icon: "←" },
-			{ value: "pan-right", label: "Pan right", icon: "→" },
-			{ value: "pan-down", label: "Pan down", icon: "↓" },
+			...(settings.panButtons
+				? [
+						{ value: "pan-up", label: "Pan up", icon: "↑" },
+						{ value: "pan-left", label: "Pan left", icon: "←" },
+						{ value: "pan-right", label: "Pan right", icon: "→" },
+						{ value: "pan-down", label: "Pan down", icon: "↓" },
+					]
+				: []),
 		]
 
 		const toolbar = Toolbar(h, {
@@ -279,7 +323,8 @@ const MapPageNoDeps = Html.component({
 					.root(
 						h.div
 							.class("map-controls absolute top-8 right-4 bottom-8 z-10")
-							.attr("aria-label", "Map controls"),
+							.attr("aria-label", "Map controls")
+							.attr("data-pan-buttons", settings.panButtons ? "" : undefined),
 					)
 					.children(
 						...Arr.map(controls, ({ value, label, icon }) =>
@@ -360,7 +405,14 @@ const MapPageNoDeps = Html.component({
 						.children("☰"),
 					MapSettingsDialog(h, { key: "settings" }),
 				),
-				MapSidebar(h, { key: "sidebar", props: { ...h.props, open: sidebarOpen } }),
+				MapSidebar(h, {
+					key: "sidebar",
+					props: { ...h.props, open: sidebarOpen },
+					onEmit: {
+						Picked: ({ key }) => MapMessage.PickedResult({ key }),
+						RequestedSearch: () => MapMessage.RequestedSearch(),
+					},
+				}),
 				h.main.class("relative h-dvh min-w-0 flex-1 overflow-clip bg-accent").children(
 					h.h1.class("sr-only").children(pageTitle(ref)),
 					toolbar,
@@ -368,7 +420,7 @@ const MapPageNoDeps = Html.component({
 						.class("sr-only")
 						.attr("id", HELP_ID)
 						.children(
-							"Drag to pan, scroll or pinch to zoom. With the map focused, the arrow keys pan, plus and minus zoom, and 0 resets. Tab moves through the markers.",
+							"Drag to pan, scroll or pinch to zoom. With the map focused, the arrow keys pan, plus and minus zoom, and 0 resets. To reach a marker or an area from the keyboard, press slash to search.",
 						),
 					h.div
 						.class("map-viewport absolute inset-0")
@@ -389,6 +441,7 @@ const MapPageNoDeps = Html.component({
 								image: layer.image,
 								tiles: size.tiles ?? null,
 								openPlace: model.openPlace,
+								reveal: model.reveal,
 								animateZoom: settings.animateZoom,
 								animateFlyTo: settings.animateFlyTo,
 							}).pipe(
