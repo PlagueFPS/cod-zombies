@@ -257,7 +257,7 @@ export const config: MapConfig = {
 						{ x: 0.559, y: 0.383, area: "backstreet-parking" },
 						{ x: 0.607, y: 0.505, area: "savings-and-loan" },
 						{ x: 0.593, y: 0.555, area: "savings-and-loan" },
-						{ x: 0.524, y: 0.453, area: "savings-and-loan" },
+						{ x: 0.524, y: 0.453, area: "washington-ave" },
 						{ x: 0.512, y: 0.65, area: "west-main-street" },
 						{ x: 0.349, y: 0.641, area: "hilltop-stairs" },
 						{ x: 0.335, y: 0.663, area: "hilltop-stairs" },
