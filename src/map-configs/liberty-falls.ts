@@ -216,7 +216,7 @@ export const config: MapConfig = {
 						{ x: 0.452, y: 0.669, area: "west-main-street" },
 						{ x: 0.441, y: 0.379, area: "washington-ave" },
 						{ x: 0.568, y: 0.431, area: "savings-and-loan" },
-						{ x: 0.299, y: 0.665, area: "forecourt" },
+						{ x: 0.299, y: 0.665, area: "hilltop" },
 						{ x: 0.154, y: 0.477, area: "cemetery" },
 						{ x: 0.226, y: 0.582, area: "dark-aether" },
 					],
@@ -262,13 +262,13 @@ export const config: MapConfig = {
 						{ x: 0.349, y: 0.641, area: "hilltop-stairs" },
 						{ x: 0.335, y: 0.663, area: "hilltop-stairs" },
 						{ x: 0.342, y: 0.521, area: "hill-street" },
-						{ x: 0.231, y: 0.618, area: "forecourt" },
+						{ x: 0.231, y: 0.618, area: "dark-aether" },
 						{ x: 0.133, y: 0.556, area: "dark-aether" },
 					],
 				},
 				{
 					...sharedMarkers.exfil,
-					locations: [{ x: 0.842, y: 0.551, area: "abandoned-rooftop" }],
+					locations: [{ x: 0.842, y: 0.551, area: "east-main-street" }],
 				},
 				{
 					...sharedMarkers["fast-travel"],
@@ -337,7 +337,7 @@ export const config: MapConfig = {
 				{
 					...sharedMarkers["mystery-box"],
 					locations: [
-						{ x: 0.81, y: 0.67, area: "pump-and-pay" },
+						{ x: 0.81, y: 0.67, area: "east-main-street" },
 						{ x: 0.754, y: 0.421, area: "riverside" },
 						{ x: 0.55, y: 0.775, area: "fullers-liberty-lanes" },
 						{ x: 0.536, y: 0.568, area: "west-main-street" },
@@ -356,7 +356,7 @@ export const config: MapConfig = {
 				{
 					...sharedMarkers.trap,
 					locations: [
-						{ x: 0.739, y: 0.627, title: "Dark Aether Field Generator", area: "pump-and-pay" },
+						{ x: 0.739, y: 0.627, title: "Dark Aether Field Generator", area: "east-main-street" },
 						{
 							x: 0.452,
 							y: 0.482,
