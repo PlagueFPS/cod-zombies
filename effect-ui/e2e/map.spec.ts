@@ -405,6 +405,7 @@ test.describe("re-review", () => {
 	})
 
 	test("a marker focused under the controls is moved clear of them", async ({ page }) => {
+		await withSettings(page, '{"panButtons":true}')
 		await open(page)
 		const markers = await visibleMarkers(page)
 		const target = page.locator(`[id="${markers.at(-1)}"]`)
@@ -520,14 +521,15 @@ test.describe("accessibility", () => {
 		await expect(popup(page)).toBeHidden()
 	})
 
-	test("the pan buttons can be turned off", async ({ page }) => {
+	test("the pan buttons start hidden and can be turned on", async ({ page }) => {
 		await openWhole(page)
+		await expect(page.getByRole("button", { name: "Pan left" })).toHaveCount(0)
+
 		await page.getByRole("button", { name: "Map settings" }).click()
 		await page.getByRole("switch", { name: "Show pan buttons" }).click()
 		await page.keyboard.press("Escape")
 
-		await expect(page.getByRole("button", { name: "Pan left" })).toHaveCount(0)
-		await expect(page.getByRole("button", { name: "Zoom in" })).toBeVisible()
+		await expect(page.getByRole("button", { name: "Pan left" })).toBeVisible()
 	})
 
 	test("focusing a marker off screen brings it into view", async ({ page }) => {
@@ -562,6 +564,7 @@ test.describe("accessibility", () => {
 	})
 
 	test("pan buttons move the map without dragging", async ({ page }) => {
+		await withSettings(page, '{"panButtons":true}')
 		await open(page)
 		const before = await modelView(page)
 
