@@ -6,6 +6,7 @@ import { config as citadelleDesMorts } from "@/map-configs/citadelle-des-morts"
 import { config as libertyFalls } from "@/map-configs/liberty-falls"
 import { config as reckoning } from "@/map-configs/reckoning"
 import { config as terminus } from "@/map-configs/terminus"
+import { config as theTomb } from "@/map-configs/the-tomb"
 
 export const MapId = Schema.Literals([
 	"terminus",
@@ -14,6 +15,7 @@ export const MapId = Schema.Literals([
 	"ashes-of-the-damned",
 	"citadelle-des-morts",
 	"liberty-falls",
+	"the-tomb",
 ])
 
 export type MapId = typeof MapId.Type
@@ -30,6 +32,7 @@ export const maps = {
 	},
 	"citadelle-des-morts": { title: "Citadelle des Morts", config: citadelleDesMorts },
 	"liberty-falls": { title: "Liberty Falls", config: libertyFalls },
+	"the-tomb": { title: "The Tomb", config: theTomb },
 } satisfies Record<MapId, { readonly title: string; readonly config: MapConfig }>
 
 /** A map's first layer has the map's own URL. Every other layer adds its id. */
