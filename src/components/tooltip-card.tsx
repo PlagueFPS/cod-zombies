@@ -90,7 +90,8 @@ export function TooltipBanner({
 				sizes={fit === "icon" ? "80px" : "320px"}
 				className={cn("relative", {
 					"size-20 object-contain [@media(max-height:30rem)]:size-14": fit === "icon",
-					"max-h-20 w-auto max-w-[85%] object-contain": fit === "wide",
+					"max-h-20 w-auto max-w-[85%] object-contain [@media(max-height:30rem)]:max-h-14":
+						fit === "wide",
 					"size-full object-cover object-[50%_20%]": fit === "portrait",
 				})}
 			/>

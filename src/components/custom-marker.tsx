@@ -65,7 +65,7 @@ export default function CustomMarker({ id, marker, position, children }: CustomM
 		const zoom = map.getZoom()
 		// A popup opens above its marker, so center the map above the marker instead of on it.
 		// The marker then sits below the middle and its popup fits under the site header.
-		const lift = children === undefined ? 0 : Math.min(POPUP_LIFT, map.getSize().y / 2 - 24)
+		const lift = marker.type === "label" ? 0 : Math.min(POPUP_LIFT, map.getSize().y / 2 - 24)
 		const target = map.unproject(map.project(position, zoom).subtract([0, Math.max(lift, 0)]), zoom)
 
 		map.flyTo(target, zoom, {
