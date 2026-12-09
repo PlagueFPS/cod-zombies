@@ -74,7 +74,8 @@ export function TooltipBanner({
 		<div
 			className={cn(
 				"relative grid shrink-0 place-items-center overflow-hidden bg-muted/40",
-				fit === "portrait" ? "h-36" : "h-28",
+				// Shorter on short screens, such as a phone held sideways, so the card fits.
+				fit === "portrait" ? "h-36" : "h-28 [@media(max-height:30rem)]:h-20",
 			)}
 		>
 			<div
@@ -88,7 +89,7 @@ export function TooltipBanner({
 				height={fit === "icon" ? 80 : 144}
 				sizes={fit === "icon" ? "80px" : "320px"}
 				className={cn("relative", {
-					"size-20 object-contain": fit === "icon",
+					"size-20 object-contain [@media(max-height:30rem)]:size-14": fit === "icon",
 					"max-h-20 w-auto max-w-[85%] object-contain": fit === "wide",
 					"size-full object-cover object-[50%_20%]": fit === "portrait",
 				})}

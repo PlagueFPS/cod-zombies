@@ -81,19 +81,19 @@ export function MapPreviewCard({ map, summary, priority }: IMapPreviewCard) {
 				{Option.match(summary, {
 					onNone: () => <span />,
 					onSome: ({ layers, markers }) => (
-						<span className="inline-flex items-center gap-3 tabular-nums">
-							<span className="inline-flex items-center gap-1.5">
+						<span className="inline-flex flex-wrap items-center gap-x-3 gap-y-1 tabular-nums">
+							<span className="inline-flex items-center gap-1.5 whitespace-nowrap">
 								<LayersIcon aria-hidden className="size-3.5" />
 								{layers} {layers === 1 ? "layer" : "layers"}
 							</span>
-							<span className="inline-flex items-center gap-1.5">
+							<span className="inline-flex items-center gap-1.5 whitespace-nowrap">
 								<MapPinIcon aria-hidden className="size-3.5" />
 								{markers} markers
 							</span>
 						</span>
 					),
 				})}
-				<span className="inline-flex items-center gap-1 font-medium text-brand-700 dark:text-brand-500">
+				<span className="inline-flex shrink-0 items-center gap-1 font-medium whitespace-nowrap text-brand-700 dark:text-brand-500">
 					Open map
 					<ArrowRightIcon
 						aria-hidden

@@ -203,7 +203,7 @@ summary {
 		--brand-foreground: var(--brand-700);
 		--brand-surface: color-mix(in oklab, var(--brand-100) 20%, transparent);
 		--brand-border: var(--brand-200);
-		/* Map names on side quest cards: the readable blue in light mode, a stronger blue than `--map-foreground` in dark mode. */
+		/* Map names on side quest cards: blue-700 in light mode and a lighter blue in dark mode, both readable as text. */
 		--map-label: var(--color-blue-700);
 		--tier-common: var(--color-gray-600);
 		--tier-common-foreground: var(--color-gray-700);

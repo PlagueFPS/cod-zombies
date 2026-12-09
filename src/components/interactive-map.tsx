@@ -186,8 +186,13 @@ const markerGlow = classTable({
 	intel: "from-marker-intel/25",
 } satisfies Record<MarkerCategory, string>)
 
-/** Leaflet pans an opening popup clear of the map controls' column at the right edge. */
-const popupPanPadding: PointTuple = [80, 8]
+/**
+ * When the map doesn't fly to a clicked marker, Leaflet pans its popup into view: clear of the
+ * sidebar button at the top left and the map controls at the right edge.
+ */
+const popupPanPaddingTopLeft: PointTuple = [8, 48]
+
+const popupPanPaddingBottomRight: PointTuple = [80, 8]
 
 /**
  * A marker's popup, built like a guide tooltip: the icon on a banner with a glow in the
@@ -196,7 +201,10 @@ const popupPanPadding: PointTuple = [80, 8]
  */
 function CustomPopup({ marker, location }: { marker: MapMarker; location: Location }) {
 	return (
-		<Popup autoPanPaddingBottomRight={popupPanPadding}>
+		<Popup
+			autoPanPaddingTopLeft={popupPanPaddingTopLeft}
+			autoPanPaddingBottomRight={popupPanPaddingBottomRight}
+		>
 			<TooltipCard>
 				{Option.match(marker.icon, {
 					onNone: () => null,
