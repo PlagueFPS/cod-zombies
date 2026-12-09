@@ -254,9 +254,9 @@ export const config: MapConfig = {
 						{ x: 0.651, y: 0.345, area: "ollys-comics" },
 						{ x: 0.625, y: 0.406, area: "ollys-comics" },
 						{ x: 0.521, y: 0.39, area: "washington-ave" },
+						{ x: 0.559, y: 0.383, area: "backstreet-parking" },
 						{ x: 0.607, y: 0.505, area: "savings-and-loan" },
 						{ x: 0.593, y: 0.555, area: "savings-and-loan" },
-						{ x: 0.567, y: 0.558, area: "west-main-street" },
 						{ x: 0.524, y: 0.453, area: "savings-and-loan" },
 						{ x: 0.512, y: 0.65, area: "west-main-street" },
 						{ x: 0.349, y: 0.641, area: "hilltop-stairs" },
@@ -264,7 +264,6 @@ export const config: MapConfig = {
 						{ x: 0.342, y: 0.521, area: "hill-street" },
 						{ x: 0.231, y: 0.618, area: "forecourt" },
 						{ x: 0.133, y: 0.556, area: "dark-aether" },
-						{ x: 0.31, y: 0.502, area: "cemetery" },
 					],
 				},
 				{
