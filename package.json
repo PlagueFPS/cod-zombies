@@ -9,7 +9,7 @@
 		"preview": "vp preview",
 		"check": "effect-tsgo --tsrs-lint vp check",
 		"typecheck": "tsrs --noEmit",
-		"typegen": "wrangler types",
+		"typegen": "cf workers types",
 		"lint": "effect-tsgo --tsrs-lint vp lint",
 		"lint:fix": "effect-tsgo --tsrs-lint vp lint --fix",
 		"format": "vp fmt",
@@ -55,7 +55,7 @@
 	},
 	"devDependencies": {
 		"@babel/core": "8.0.6",
-		"@cloudflare/vite-plugin": "1.62.3",
+		"@cloudflare/vite-plugin": "2.0.0",
 		"@effect/language-service": "0.87.3",
 		"@effect/platform-bun": "4.2.0",
 		"@effect/tsgo": "0.70.0",
@@ -78,6 +78,7 @@
 		"@types/node": "26.6.3",
 		"@types/react": "19.3.0",
 		"@types/react-dom": "19.3.0",
+		"cf": "1.0.0",
 		"happy-dom": "20.14.5",
 		"mdast-util-gfm-table": "2.0.1",
 		"micromark-extension-gfm-table": "2.1.2",
@@ -92,8 +93,7 @@
 		"typescript": "7.0.2",
 		"vite": "npm:@voidzero-dev/vite-plus-core@8.3.8000",
 		"vite-plus": "1.7.0",
-		"vitest": "5.1.0",
-		"wrangler": "4.145.0"
+		"vitest": "5.1.0"
 	},
 	"overrides": {
 		"vite": "npm:@voidzero-dev/vite-plus-core@8.3.8000",

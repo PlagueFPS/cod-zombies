@@ -30,7 +30,7 @@ oldassets
 /.repos
 
 #cloudflare
-worker-configuration.d.ts
+.cloudflare
 .dev.vars
 .wrangler
 /bundled
