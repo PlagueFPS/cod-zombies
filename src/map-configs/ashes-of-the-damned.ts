@@ -20,7 +20,7 @@ const layerMarkers: MapMarker[] = [
 		description: "",
 		icon: Option.none(),
 		category: "general",
-		locations: [{ x: 0.51, y: 0.105 }],
+		locations: [{ x: 0.51, y: 0.105, area: "janus-towers-plaza" }],
 	},
 	{
 		id: "monolith-forest",
@@ -56,7 +56,7 @@ const layerMarkers: MapMarker[] = [
 		description: "",
 		icon: Option.none(),
 		category: "general",
-		locations: [{ x: 0.451, y: 0.325 }],
+		locations: [{ x: 0.451, y: 0.325, area: "blackwater-lake" }],
 	},
 	{
 		id: "boathouse",
@@ -65,7 +65,7 @@ const layerMarkers: MapMarker[] = [
 		description: "",
 		icon: Option.none(),
 		category: "general",
-		locations: [{ x: 0.447, y: 0.299 }],
+		locations: [{ x: 0.447, y: 0.299, area: "blackwater-lake" }],
 	},
 	{
 		id: "toolshed",
@@ -74,7 +74,7 @@ const layerMarkers: MapMarker[] = [
 		description: "",
 		icon: Option.none(),
 		category: "general",
-		locations: [{ x: 0.433, y: 0.341 }],
+		locations: [{ x: 0.433, y: 0.341, area: "blackwater-lake" }],
 	},
 	{
 		id: "vandorn-farm",
@@ -92,7 +92,7 @@ const layerMarkers: MapMarker[] = [
 		description: "",
 		icon: Option.none(),
 		category: "general",
-		locations: [{ x: 0.606, y: 0.323 }],
+		locations: [{ x: 0.606, y: 0.323, area: "vandorn-farm" }],
 	},
 	{
 		id: "farmhouse",
@@ -101,7 +101,7 @@ const layerMarkers: MapMarker[] = [
 		description: "",
 		icon: Option.none(),
 		category: "general",
-		locations: [{ x: 0.576, y: 0.322 }],
+		locations: [{ x: 0.576, y: 0.322, area: "vandorn-farm" }],
 	},
 	{
 		id: "garage",
@@ -110,7 +110,7 @@ const layerMarkers: MapMarker[] = [
 		description: "",
 		icon: Option.none(),
 		category: "general",
-		locations: [{ x: 0.571, y: 0.296 }],
+		locations: [{ x: 0.571, y: 0.296, area: "vandorn-farm" }],
 	},
 	{
 		id: "cellar",
@@ -119,7 +119,7 @@ const layerMarkers: MapMarker[] = [
 		description: "",
 		icon: Option.none(),
 		category: "general",
-		locations: [{ x: 0.595, y: 0.322 }],
+		locations: [{ x: 0.595, y: 0.322, area: "vandorn-farm" }],
 	},
 	{
 		id: "lost-cabins",
@@ -155,7 +155,7 @@ const layerMarkers: MapMarker[] = [
 		description: "",
 		icon: Option.none(),
 		category: "general",
-		locations: [{ x: 0.572, y: 0.523 }],
+		locations: [{ x: 0.572, y: 0.523, area: "ashwood" }],
 	},
 	{
 		id: "judgement-square",
@@ -164,7 +164,7 @@ const layerMarkers: MapMarker[] = [
 		description: "",
 		icon: Option.none(),
 		category: "general",
-		locations: [{ x: 0.573, y: 0.562 }],
+		locations: [{ x: 0.573, y: 0.562, area: "ashwood" }],
 	},
 	{
 		id: "ashwood-bridge",
@@ -173,7 +173,7 @@ const layerMarkers: MapMarker[] = [
 		description: "",
 		icon: Option.none(),
 		category: "general",
-		locations: [{ x: 0.535, y: 0.563 }],
+		locations: [{ x: 0.535, y: 0.563, area: "ashwood" }],
 	},
 	{
 		id: "the-ruby-rabbit",
@@ -182,7 +182,7 @@ const layerMarkers: MapMarker[] = [
 		description: "",
 		icon: Option.none(),
 		category: "general",
-		locations: [{ x: 0.507, y: 0.558 }],
+		locations: [{ x: 0.507, y: 0.558, area: "ashwood" }],
 	},
 	{
 		id: "hargroves-mercentile",
@@ -191,7 +191,7 @@ const layerMarkers: MapMarker[] = [
 		description: "",
 		icon: Option.none(),
 		category: "general",
-		locations: [{ x: 0.564, y: 0.549 }],
+		locations: [{ x: 0.564, y: 0.549, area: "ashwood" }],
 	},
 	{
 		id: "tailor-shop",
@@ -200,7 +200,7 @@ const layerMarkers: MapMarker[] = [
 		description: "",
 		icon: Option.none(),
 		category: "general",
-		locations: [{ x: 0.579, y: 0.546 }],
+		locations: [{ x: 0.579, y: 0.546, area: "ashwood" }],
 	},
 	{
 		id: "rabbit-alley",
@@ -209,7 +209,7 @@ const layerMarkers: MapMarker[] = [
 		description: "",
 		icon: Option.none(),
 		category: "general",
-		locations: [{ x: 0.489, y: 0.558 }],
+		locations: [{ x: 0.489, y: 0.558, area: "ashwood" }],
 	},
 	{
 		id: "crashed-rocket",
@@ -245,7 +245,7 @@ const layerMarkers: MapMarker[] = [
 		description: "",
 		icon: Option.none(),
 		category: "general",
-		locations: [{ x: 0.628, y: 0.807 }],
+		locations: [{ x: 0.628, y: 0.807, area: "zarya-cosmodrome" }],
 	},
 	{
 		id: "yuris-lab",
@@ -254,7 +254,7 @@ const layerMarkers: MapMarker[] = [
 		description: "",
 		icon: Option.none(),
 		category: "general",
-		locations: [{ x: 0.609, y: 0.837 }],
+		locations: [{ x: 0.609, y: 0.837, area: "zarya-cosmodrome" }],
 	},
 	{
 		id: "control-room",
@@ -263,7 +263,7 @@ const layerMarkers: MapMarker[] = [
 		description: "",
 		icon: Option.none(),
 		category: "general",
-		locations: [{ x: 0.637, y: 0.781 }],
+		locations: [{ x: 0.637, y: 0.781, area: "zarya-cosmodrome" }],
 	},
 	{
 		id: "flame-trench",
@@ -272,7 +272,7 @@ const layerMarkers: MapMarker[] = [
 		description: "",
 		icon: Option.none(),
 		category: "general",
-		locations: [{ x: 0.654, y: 0.826 }],
+		locations: [{ x: 0.654, y: 0.826, area: "zarya-cosmodrome" }],
 	},
 	{
 		id: "exit-115",
@@ -290,7 +290,7 @@ const layerMarkers: MapMarker[] = [
 		description: "",
 		icon: Option.none(),
 		category: "general",
-		locations: [{ x: 0.424, y: 0.9 }],
+		locations: [{ x: 0.424, y: 0.9, area: "exit-115" }],
 	},
 	{
 		id: "mcdougals-service-station",
@@ -299,7 +299,7 @@ const layerMarkers: MapMarker[] = [
 		description: "",
 		icon: Option.none(),
 		category: "general",
-		locations: [{ x: 0.409, y: 0.933 }],
+		locations: [{ x: 0.409, y: 0.933, area: "exit-115" }],
 	},
 	{
 		id: "crashed-plane",

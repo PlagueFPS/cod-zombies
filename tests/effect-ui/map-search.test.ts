@@ -72,6 +72,28 @@ describe("search", () => {
 		)
 	})
 
+	test("a town's name finds what's in its buildings", () => {
+		const { entries } = entriesFor("ashes-of-the-damned")
+
+		expect(labels(searchFor(entries, "ashwood ammo"))).toEqual([
+			"Ammo Cache (8 of 13) in Judgement Square",
+			"Ammo Cache (6 of 13) in Ashwood Bridge",
+			"Ammo Cache (7 of 13) in The Ruby Rabbit",
+		])
+	})
+
+	test.each(MapId.literals)("on %s each area sits in an area that exists, or none", mapId => {
+		const { places } = entriesFor(mapId)
+		const labelIds = new Set(Arr.map(Arr.filter(places, isLabel), place => place.marker.id))
+
+		const lost = Arr.filter(
+			places,
+			place => isLabel(place) && place.area !== undefined && !labelIds.has(place.area),
+		)
+
+		expect(Arr.map(lost, place => place.marker.id)).toEqual([])
+	})
+
 	test("an empty query keeps every entry", () => {
 		const { entries } = entriesFor("reckoning")
 

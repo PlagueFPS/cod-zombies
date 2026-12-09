@@ -1,6 +1,6 @@
 import { Array as Arr, String as Str } from "effect"
 import { makeAutocompleteFilter } from "effect/ui/kit"
-import { isLabel, type Place } from "./places"
+import { areasAround, isLabel, type Place } from "./places"
 
 /** One result in the map search: an area, or a marker in one. */
 export interface SearchEntry {
@@ -9,13 +9,16 @@ export interface SearchEntry {
 	readonly kind: "area" | "marker"
 	/** What the list shows and the input takes when picked, "Ammo Cache in Museum Infinitum". */
 	readonly label: string
-	/** The label plus the marker's kind, so "perk" finds every perk. */
+	/**
+	 * The label, the marker's kind and every area around it, so "perk" finds every perk and
+	 * "ashwood ammo" finds the ammo in Ashwood's buildings.
+	 */
 	readonly matches: string
 }
 
 /**
- * Every area on the layer, each followed by its markers, in the order the map data lists them.
- * `kindOf` names a marker's kind, as its filter in the sidebar does.
+ * Every area on the layer, each followed by its markers and then the areas inside it, in the
+ * order the map data lists them. `kindOf` names a marker's kind, as its filter in the sidebar does.
  */
 export const searchEntriesOf = (
 	places: ReadonlyArray<Place>,
@@ -28,27 +31,49 @@ export const searchEntriesOf = (
 	)
 
 	const markers = Arr.filter(places, place => !isLabel(place))
+	const titles = new Map(Arr.map(areas, area => [area.marker.id, area.marker.title] as const))
 
-	return Arr.flatMap(areas, area => {
+	const around = (place: Place) =>
+		Arr.join(
+			Arr.flatMap(areasAround(places, place), id => {
+				const title = titles.get(id)
+
+				return title === undefined ? [] : [title]
+			}),
+			" ",
+		)
+
+	const known = (id: string | undefined) => id !== undefined && titles.has(id)
+
+	const entriesIn = (area: Place): ReadonlyArray<SearchEntry> => {
 		const title = area.marker.title
 
 		return [
-			{ value: area.key, kind: "area" as const, label: title, matches: title },
+			{ value: area.key, kind: "area", label: title, matches: `${title} ${around(area)}` },
 			...Arr.map(
 				Arr.filter(markers, marker => marker.area === area.marker.id),
-				marker => {
+				(marker): SearchEntry => {
 					const label = `${marker.name} in ${title}`
 
 					return {
 						value: marker.key,
-						kind: "marker" as const,
+						kind: "marker",
 						label,
-						matches: `${label} ${kindOf(marker)}`,
+						matches: `${label} ${kindOf(marker)} ${around(marker)}`,
 					}
 				},
 			),
+			...Arr.flatMap(
+				Arr.filter(areas, inner => inner.area === area.marker.id),
+				entriesIn,
+			),
 		]
-	})
+	}
+
+	return Arr.flatMap(
+		Arr.filter(areas, area => !known(area.area)),
+		entriesIn,
+	)
 }
 
 const filter = makeAutocompleteFilter()

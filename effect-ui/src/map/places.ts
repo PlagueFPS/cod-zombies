@@ -16,11 +16,30 @@ export interface Place {
 	/** The title, numbered when it repeats in the layer, so each button's name is its own. */
 	readonly name: string
 	readonly description: string
-	/** The id of the area name it sits in. On a layer with one area name, that one. */
+	/**
+	 * The id of the area name it sits in. On a layer with one area name, that one. An area name
+	 * can sit in a larger area too, as a building does in its town.
+	 */
 	readonly area: string | undefined
 }
 
 export const isLabel = (place: Place): boolean => place.marker.type === "label"
+
+/** The ids of the areas a place sits in, the nearest first: its building, then its town. */
+export const areasAround = (places: ReadonlyArray<Place>, place: Place): ReadonlyArray<string> => {
+	const parents = new Map(
+		Arr.flatMap(places, (other: Place) =>
+			isLabel(other) && other.area !== undefined ? [[other.marker.id, other.area] as const] : [],
+		),
+	)
+
+	const chain: Array<string> = []
+
+	for (let at = place.area; at !== undefined && !chain.includes(at); at = parents.get(at))
+		chain.push(at)
+
+	return chain
+}
 
 export const placesOf = (layer: MapConfigLayer): ReadonlyArray<Place> => {
 	const areas = Arr.filter(layer.markers, marker => marker.type === "label")
@@ -36,7 +55,7 @@ export const placesOf = (layer: MapConfigLayer): ReadonlyArray<Place> => {
 			y: location.y,
 			title: location.title || marker.title,
 			description: location.description || marker.description,
-			area: marker.type === "label" ? undefined : (location.area ?? onlyArea),
+			area: location.area ?? (marker.type === "label" ? undefined : onlyArea),
 		})),
 	)
 

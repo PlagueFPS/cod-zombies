@@ -187,6 +187,8 @@ button.map-marker:focus-visible {
 }
 .map-controls > .map-control {
 	pointer-events: auto;
+	/* Quick taps on a button step the map, and must not zoom the page as a double tap. */
+	touch-action: manipulation;
 }
 .map-controls > [data-map-action^="pan-"] {
 	z-index: 1;
