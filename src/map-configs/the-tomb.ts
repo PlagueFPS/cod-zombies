@@ -82,15 +82,6 @@ export const config: MapConfig = {
 					locations: [{ x: 0.813, y: 0.5 }],
 				},
 				{
-					id: "dark-aether-nexus",
-					type: "label",
-					category: "general",
-					title: "Dark Aether Nexus",
-					description: "",
-					icon: Option.none(),
-					locations: [{ x: 0.772, y: 0.776 }],
-				},
-				{
 					id: "aether-lantern",
 					category: "objectives",
 					title: "Dark Aether Lantern",
@@ -162,9 +153,6 @@ export const config: MapConfig = {
 						{ x: 0.491, y: 0.629 },
 						{ x: 0.608, y: 0.557 },
 						{ x: 0.798, y: 0.431 },
-						{ x: 0.745, y: 0.888 },
-						{ x: 0.878, y: 0.768 },
-						{ x: 0.758, y: 0.673 },
 					],
 				},
 				{
@@ -192,7 +180,6 @@ export const config: MapConfig = {
 					locations: [
 						{ x: 0.362, y: 0.578 },
 						{ x: 0.567, y: 0.381 },
-						{ x: 0.677, y: 0.762 },
 					],
 				},
 				{
@@ -230,10 +217,7 @@ export const config: MapConfig = {
 				},
 				{
 					...sharedMarkers["pack-a-punch"],
-					locations: [
-						{ x: 0.318, y: 0.482 },
-						{ x: 0.748, y: 0.796 },
-					],
+					locations: [{ x: 0.318, y: 0.482 }],
 				},
 				{
 					...sharedMarkers.portal,
@@ -261,25 +245,6 @@ export const config: MapConfig = {
 							y: 0.498,
 							title: "Dark Aether Nexus Portal",
 							description: "Teleport to the Dark Aether Nexus",
-						},
-						{ x: 0.6, y: 0.776, title: "Ossurary Portal", description: "Teleport to the Ossurary" },
-						{
-							x: 0.768,
-							y: 0.626,
-							title: "Dig Site Portal",
-							description: "Teleport to the Dig Site",
-						},
-						{
-							x: 0.942,
-							y: 0.772,
-							title: "Shrine of the Hierophants Portal",
-							description: "Teleport to the Shrine of the Hierophants.",
-						},
-						{
-							x: 0.775,
-							y: 0.953,
-							title: "Subterranean Temple Portal",
-							description: "Teleport to the Subterranean Temple",
 						},
 					],
 				},
@@ -309,7 +274,6 @@ export const config: MapConfig = {
 						{ x: 0.549, y: 0.406, title: "Against A Wall" },
 						{ x: 0.648, y: 0.486, title: "The Knaves" },
 						{ x: 0.786, y: 0.463, title: "Deep Trouble" },
-						{ x: 0.668, y: 0.792, title: "Tortured Artist" },
 						{ x: 0.302, y: 0.569, title: "A Fabrication" },
 						{ x: 0.525, y: 0.615, title: "Making A Monacle" },
 					],
@@ -350,20 +314,12 @@ export const config: MapConfig = {
 					],
 				},
 				{
-					...perks["der-wunderfizz"],
-					locations: [{ x: 0.665, y: 0.814 }],
-				},
-				{
 					...perks["phd-flopper"],
 					locations: [{ x: 0.148, y: 0.601 }],
 				},
 				{
 					...perks["death-perception"],
 					locations: [{ x: 0.291, y: 0.37 }],
-				},
-				{
-					...perks.juggernog,
-					locations: [{ x: 0.864, y: 0.738 }],
 				},
 				{
 					...perks["quick-revive"],
@@ -404,6 +360,79 @@ export const config: MapConfig = {
 				{
 					...weapons["gpmg-7"],
 					locations: [{ x: 0.68, y: 0.476 }],
+				},
+			],
+		},
+		{
+			id: "dark-aether-nexus",
+			title: "Dark Aether Nexus",
+			image: "/layers/the-tomb/the-tomb-dark-aether-nexus-layer.webp",
+			markers: [
+				{
+					id: "dark-aether-nexus",
+					type: "label",
+					category: "general",
+					title: "Dark Aether Nexus",
+					description: "",
+					icon: Option.none(),
+					locations: [{ x: 0.502, y: 0.488 }],
+				},
+				{
+					...sharedMarkers["ammo-cache"],
+					locations: [
+						{ x: 0.464, y: 0.645 },
+						{ x: 0.65, y: 0.477 },
+						{ x: 0.482, y: 0.344 },
+					],
+				},
+				{
+					...sharedMarkers["crafting-table"],
+					locations: [{ x: 0.369, y: 0.469 }],
+				},
+				{
+					...sharedMarkers["pack-a-punch"],
+					locations: [{ x: 0.468, y: 0.516 }],
+				},
+				{
+					...sharedMarkers.portal,
+					locations: [
+						{
+							x: 0.261,
+							y: 0.488,
+							title: "Ossurary Portal",
+							description: "Teleport to the Ossurary",
+						},
+						{
+							x: 0.496,
+							y: 0.278,
+							title: "Dig Site Portal",
+							description: "Teleport to the Dig Site",
+						},
+						{
+							x: 0.74,
+							y: 0.483,
+							title: "Shrine of the Hierophants Portal",
+							description: "Teleport to the Shrine of the Hierophants.",
+						},
+						{
+							x: 0.506,
+							y: 0.736,
+							title: "Subterranean Temple Portal",
+							description: "Teleport to the Subterranean Temple",
+						},
+					],
+				},
+				{
+					...sharedMarkers["audio-log"],
+					locations: [{ x: 0.356, y: 0.511, title: "Tortured Artist" }],
+				},
+				{
+					...perks["der-wunderfizz"],
+					locations: [{ x: 0.352, y: 0.541 }],
+				},
+				{
+					...perks.juggernog,
+					locations: [{ x: 0.63, y: 0.435 }],
 				},
 			],
 		},

@@ -142,10 +142,7 @@ export const config: MapConfig = {
 					category: "general",
 					type: "label",
 					icon: Option.none(),
-					locations: [
-						{ x: 0.435, y: 0.612 },
-						{ x: 0.807, y: 0.909 },
-					],
+					locations: [{ x: 0.435, y: 0.612 }],
 				},
 				{
 					id: "sea-tower",
@@ -154,10 +151,7 @@ export const config: MapConfig = {
 					category: "general",
 					type: "label",
 					icon: Option.none(),
-					locations: [
-						{ x: 0.542, y: 0.619 },
-						{ x: 0.903, y: 0.919 },
-					],
+					locations: [{ x: 0.542, y: 0.619 }],
 				},
 				{
 					id: "crab-island",
@@ -205,42 +199,6 @@ export const config: MapConfig = {
 					locations: [{ x: 0.228, y: 0.585 }],
 				},
 				{
-					id: "docks",
-					title: "Docks",
-					description: "",
-					category: "general",
-					type: "label",
-					icon: Option.none(),
-					locations: [{ x: 0.868, y: 0.911 }],
-				},
-				{
-					id: "sea-caves",
-					title: "Sea Caves",
-					description: "",
-					category: "general",
-					type: "label",
-					icon: Option.none(),
-					locations: [{ x: 0.815, y: 0.843 }],
-				},
-				{
-					id: "mining-tunnels",
-					title: "Mining Tunnels",
-					description: "",
-					category: "general",
-					type: "label",
-					icon: Option.none(),
-					locations: [{ x: 0.896, y: 0.843 }],
-				},
-				{
-					id: "bio-lab",
-					title: "Bio Lab",
-					description: "",
-					category: "general",
-					type: "label",
-					icon: Option.none(),
-					locations: [{ x: 0.863, y: 0.77 }],
-				},
-				{
 					id: "submarine-pier",
 					title: "Submarine Pier",
 					description: "",
@@ -258,7 +216,6 @@ export const config: MapConfig = {
 					locations: [
 						{ x: 0.49, y: 0.47, area: "guard-station" },
 						{ x: 0.498, y: 0.552, area: "living-quarters" },
-						{ x: 0.863, y: 0.782, area: "bio-lab" },
 					],
 				},
 				{
@@ -269,8 +226,6 @@ export const config: MapConfig = {
 						"Possible Location. Opening this chest will reward you with loot and potentially a Ray Gun, Perks, Aetherium Crystals, and Aether Tools. Open all chests on the map for a guaranteed Free Perk.",
 					icon: Option.some("/icons/objectives/chest.webp"),
 					locations: [
-						{ x: 0.897, y: 0.767, area: "bio-lab" },
-						{ x: 0.816, y: 0.778, area: "bio-lab" },
 						{ x: 0.504, y: 0.723, area: "crab-island" },
 						{ x: 0.255, y: 0.586, area: "workshop" },
 						{ x: 0.221, y: 0.602, area: "workshop" },
@@ -278,7 +233,6 @@ export const config: MapConfig = {
 						{ x: 0.361, y: 0.312, area: "temple-island" },
 						{ x: 0.726, y: 0.495, area: "castle-rock-island" },
 						{ x: 0.737, y: 0.43401, area: "castle-rock-island" },
-						{ x: 0.923, y: 0.836, area: "mining-tunnels" },
 						{ x: 0.22, y: 0.578, area: "workshop" },
 						{ x: 0.557, y: 0.793, area: "crab-island" },
 						{ x: 0.426, y: 0.712, area: "crab-island" },
@@ -292,27 +246,10 @@ export const config: MapConfig = {
 						"Possible Location. Killing these fish with an explosive will reward you with one loot item per fish. Killing a total of 50 fish will reward you with a Perkaholic.",
 					icon: Option.some("/icons/objectives/fish.webp"),
 					locations: [
-						// Bio Lab
-						{ x: 0.816, y: 0.763, area: "bio-lab" },
-						{ x: 0.829, y: 0.764, area: "bio-lab" },
-						{ x: 0.848, y: 0.747, area: "bio-lab" },
-						{ x: 0.872, y: 0.746, area: "bio-lab" },
-						{ x: 0.895, y: 0.765, area: "bio-lab" },
-						{ x: 0.91, y: 0.767, area: "bio-lab" },
-						// Docks
-						{ x: 0.865, y: 0.931, area: "docks" },
-						{ x: 0.877, y: 0.923, area: "docks" },
-						{ x: 0.888, y: 0.903, area: "sea-tower" },
-						{ x: 0.912, y: 0.892, area: "sea-tower" },
-						{ x: 0.928, y: 0.911, area: "sea-tower" },
-						{ x: 0.918, y: 0.93, area: "sea-tower" },
-						{ x: 0.889, y: 0.945, area: "sea-tower" },
-						// Crab Island
 						{ x: 0.414, y: 0.703, area: "crab-island" },
 						{ x: 0.495, y: 0.731, area: "crab-island" },
 						{ x: 0.462, y: 0.73, area: "crab-island" },
 						{ x: 0.441, y: 0.714, area: "crab-island" },
-						// Shipwreck
 						{ x: 0.307, y: 0.692, area: "shipwreck" },
 						{ x: 0.273, y: 0.713, area: "shipwreck" },
 						{ x: 0.255, y: 0.593, area: "workshop" },
@@ -329,28 +266,18 @@ export const config: MapConfig = {
 						"Use a shovel to potentially get salvage, equipment, perks, and other items.",
 					icon: Option.some("/icons/objectives/dig-site.webp"),
 					locations: [
-						{ x: 0.819, y: 0.826, area: "sea-caves" },
-						{ x: 0.834, y: 0.833, area: "sea-caves" },
 						{ x: 0.546, y: 0.781, area: "crab-island" },
 						{ x: 0.397, y: 0.748, area: "crab-island" },
 						{ x: 0.369, y: 0.277, area: "temple-island" },
-						{ x: 0.822, y: 0.864, area: "sea-caves" },
-						{ x: 0.807, y: 0.813, area: "sea-caves" },
 						{ x: 0.488, y: 0.777, area: "crab-island" },
-						{ x: 0.889, y: 0.867, area: "mining-tunnels" },
-						{ x: 0.887, y: 0.839, area: "mining-tunnels" },
 						{ x: 0.313, y: 0.323, area: "temple-island" },
 						{ x: 0.782, y: 0.473, area: "castle-rock-island" },
 						{ x: 0.772, y: 0.448, area: "castle-rock-island" },
-						{ x: 0.905, y: 0.833, area: "mining-tunnels" },
-						{ x: 0.901, y: 0.807, area: "mining-tunnels" },
 					],
 				},
 				{
 					...sharedMarkers.shovel,
 					locations: [
-						{ x: 0.845, y: 0.883, area: "sea-caves" },
-						{ x: 0.897, y: 0.825, area: "mining-tunnels" },
 						{ x: 0.342, y: 0.33, area: "temple-island" },
 						{ x: 0.765, y: 0.439, area: "castle-rock-island" },
 					],
@@ -368,8 +295,6 @@ export const config: MapConfig = {
 						{ x: 0.225, y: 0.576, area: "workshop" },
 						{ x: 0.76, y: 0.45, area: "castle-rock-island" },
 						{ x: 0.35, y: 0.295, area: "temple-island" },
-						{ x: 0.91, y: 0.758, area: "bio-lab" },
-						{ x: 0.815, y: 0.786, area: "bio-lab" },
 					],
 				},
 				{
@@ -377,24 +302,17 @@ export const config: MapConfig = {
 					locations: [
 						{ x: 0.526, y: 0.617, title: "Tier II Armor", area: "sea-tower" },
 						{ x: 0.448, y: 0.64, title: "Tier II Armor", area: "seaside-path" },
-						{ x: 0.818, y: 0.936, title: "Tier II Armor", area: "seaside-path" },
 						{ x: 0.53, y: 0.783, title: "Tier III Armor", area: "crab-island" },
-						{ x: 0.836, y: 0.738, title: "Tier III Armor", area: "bio-lab" },
 					],
 				},
 				{
 					...sharedMarkers.arsenal,
-					locations: [
-						{ x: 0.435, y: 0.571, area: "mess-hall" },
-						{ x: 0.899, y: 0.787, area: "bio-lab" },
-						{ x: 0.868, y: 0.925, area: "docks" },
-					],
+					locations: [{ x: 0.435, y: 0.571, area: "mess-hall" }],
 				},
 				{
 					...sharedMarkers["crafting-table"],
 					locations: [
 						{ x: 0.543, y: 0.547, area: "engineering" },
-						{ x: 0.825, y: 0.762, area: "bio-lab" },
 						{ x: 0.365, y: 0.78, area: "crab-island" },
 					],
 				},
@@ -407,10 +325,6 @@ export const config: MapConfig = {
 						{ x: 0.542, y: 0.573, area: "engineering" },
 						{ x: 0.542, y: 0.598, area: "sea-tower" },
 						{ x: 0.428, y: 0.573, area: "mess-hall" },
-						{ x: 0.839, y: 0.887, area: "sea-caves" },
-						{ x: 0.878, y: 0.876, area: "mining-tunnels" },
-						{ x: 0.822, y: 0.798, area: "bio-lab" },
-						{ x: 0.903, y: 0.798, area: "bio-lab" },
 					],
 				},
 				{
@@ -435,25 +349,11 @@ export const config: MapConfig = {
 							area: "sea-tower",
 						},
 						{
-							x: 0.905,
-							y: 0.744,
-							title: "Elevator",
-							description: "Use to Fast Travel to the Holding Cells.",
-							area: "bio-lab",
-						},
-						{
 							x: 0.497,
 							y: 0.518,
 							title: "Inclined Lift",
 							description: "Use to Fast Travel to the Bio Lab.",
 							area: "storage-area",
-						},
-						{
-							x: 0.863,
-							y: 0.802,
-							title: "Inclined Lift",
-							description: "Use to Fast Travel to the Storage Area.",
-							area: "bio-lab",
 						},
 					],
 				},
@@ -462,7 +362,6 @@ export const config: MapConfig = {
 					locations: [
 						{ x: 0.502, y: 0.49, area: "security-overlook" },
 						{ x: 0.424, y: 0.554, area: "mess-hall" },
-						{ x: 0.903, y: 0.863, area: "mining-tunnels" },
 						{ x: 0.757, y: 0.507, area: "castle-rock-island" },
 					],
 				},
@@ -473,16 +372,12 @@ export const config: MapConfig = {
 						{ x: 0.561, y: 0.545, area: "communications" },
 						{ x: 0.275, y: 0.639, area: "shipwreck" },
 						{ x: 0.335, y: 0.321, area: "temple-island" },
-						{ x: 0.868, y: 0.894, area: "docks" },
 						{ x: 0.425, y: 0.635, area: "seaside-path" },
 					],
 				},
 				{
 					...sharedMarkers["pack-a-punch"],
-					locations: [
-						{ x: 0.863, y: 0.809, area: "bio-lab" },
-						{ x: 0.497, y: 0.525, area: "storage-area" },
-					],
+					locations: [{ x: 0.497, y: 0.525, area: "storage-area" }],
 				},
 				{
 					...sharedMarkers["power-door"],
@@ -494,8 +389,6 @@ export const config: MapConfig = {
 						{ x: 0.449, y: 0.553, area: "mess-hall" },
 						{ x: 0.486, y: 0.62, area: "gun-platform" },
 						{ x: 0.518, y: 0.62, area: "sea-tower" },
-						{ x: 0.852, y: 0.889, area: "docks" },
-						{ x: 0.941, y: 0.835, area: "mining-tunnels" },
 					],
 				},
 				{
@@ -507,8 +400,6 @@ export const config: MapConfig = {
 					locations: [
 						{ x: 0.512, y: 0.459, title: "Tentacle Trap", area: "holding-cells" },
 						{ x: 0.497, y: 0.557, title: "Tentacle Trap", area: "living-quarters" },
-						{ x: 0.819, y: 0.798, title: "Tentacle Trap", area: "bio-lab" },
-						{ x: 0.902, y: 0.801, title: "Tentacle Trap", area: "bio-lab" },
 						{ x: 0.487, y: 0.592, title: "Void Cannon", area: "gun-platform" },
 					],
 				},
@@ -522,12 +413,10 @@ export const config: MapConfig = {
 					description: "Spawns in a boat vehicle.",
 					icon: Option.some("/icons/transportation/boat.webp"),
 					locations: [
-						{ x: 0.877, y: 0.933, area: "docks" },
 						{ x: 0.489, y: 0.743, area: "crab-island" },
 						{ x: 0.296, y: 0.7, area: "shipwreck" },
 						{ x: 0.7, y: 0.474, area: "castle-rock-island" },
 						{ x: 0.382, y: 0.283, area: "temple-island" },
-						{ x: 0.889, y: 0.753, area: "bio-lab" },
 					],
 				},
 				{
@@ -538,10 +427,6 @@ export const config: MapConfig = {
 						{ x: 0.559, y: 0.52, title: "Doctor's Orders", area: "communications" },
 						{ x: 0.481, y: 0.466, title: "The Hard Way", area: "interrogation-rooms" },
 						{ x: 0.429, y: 0.538, title: "Food For Thought", area: "mess-hall" },
-						{ x: 0.871, y: 0.732, title: "Onboarding", area: "bio-lab" },
-						{ x: 0.852, y: 0.905, title: "I Hope You're Watching", area: "docks" },
-						{ x: 0.825, y: 0.804, title: "Red Tape", area: "sea-caves" },
-						{ x: 0.899, y: 0.863, title: "Noble Purpose", area: "mining-tunnels" },
 						{ x: 0.535, y: 0.619, title: "Listen...", area: "sea-tower" },
 						{ x: 0.485, y: 0.483, title: "Pleasing Results", area: "security-overlook" },
 						{ x: 0.342, y: 0.311, title: "Surveyor Says", area: "temple-island" },
@@ -553,13 +438,6 @@ export const config: MapConfig = {
 							description:
 								"You must first acquire the A.M.P. Munition for the Beamsmasher before this audio log appears.",
 							area: "elevator",
-						},
-						{
-							x: 0.858,
-							y: 0.78,
-							title: "Code Words",
-							description: "Only appears after giving the Hard Drive to Peck to locate Nathan.",
-							area: "bio-lab",
 						},
 						{
 							x: 0.231,
@@ -633,14 +511,6 @@ export const config: MapConfig = {
 							description: "Obtained from one of the dig spots on Castle Rock Island.",
 							area: "castle-rock-island",
 						},
-						{
-							x: 0.926,
-							y: 0.923,
-							title: "What Have You Done?",
-							description:
-								"After defeating Nathan, kill any school of fish under the Sea Tower to drop the document.",
-							area: "sea-tower",
-						},
 					],
 				},
 				{
@@ -649,10 +519,7 @@ export const config: MapConfig = {
 				},
 				{
 					...perks["deadshot-daiquiri"],
-					locations: [
-						{ x: 0.468, y: 0.641, area: "seaside-path" },
-						{ x: 0.838, y: 0.937, area: "seaside-path" },
-					],
+					locations: [{ x: 0.468, y: 0.641, area: "seaside-path" }],
 				},
 				{
 					...perks["elemental-pop"],
@@ -663,20 +530,8 @@ export const config: MapConfig = {
 					locations: [{ x: 0.499, y: 0.571, area: "living-quarters" }],
 				},
 				{
-					...perks["melee-macchiato"],
-					locations: [{ x: 0.863, y: 0.732, area: "bio-lab" }],
-				},
-				{
-					...perks["phd-flopper"],
-					locations: [{ x: 0.878, y: 0.853, area: "mining-tunnels" }],
-				},
-				{
 					...perks["quick-revive"],
 					locations: [{ x: 0.481, y: 0.469, area: "interrogation-rooms" }],
-				},
-				{
-					...perks["speed-cola"],
-					locations: [{ x: 0.813, y: 0.832, area: "sea-caves" }],
 				},
 				{
 					...perks["stamin-up"],
@@ -722,17 +577,281 @@ export const config: MapConfig = {
 					...weapons["pu-21"],
 					locations: [{ x: 0.326, y: 0.287, area: "temple-island" }],
 				},
+			],
+		},
+		{
+			id: "underground",
+			title: "Underground",
+			image: "/layers/terminus/terminus-underground-layer.webp",
+			markers: [
+				{
+					id: "seaside-path",
+					title: "Seaside Path",
+					description: "",
+					category: "general",
+					type: "label",
+					icon: Option.none(),
+					locations: [{ x: 0.436, y: 0.607 }],
+				},
+				{
+					id: "sea-tower",
+					title: "Sea Tower",
+					description: "",
+					category: "general",
+					type: "label",
+					icon: Option.none(),
+					locations: [{ x: 0.541, y: 0.618 }],
+				},
+				{
+					id: "docks",
+					title: "Docks",
+					description: "",
+					category: "general",
+					type: "label",
+					icon: Option.none(),
+					locations: [{ x: 0.503, y: 0.61 }],
+				},
+				{
+					id: "sea-caves",
+					title: "Sea Caves",
+					description: "",
+					category: "general",
+					type: "label",
+					icon: Option.none(),
+					locations: [{ x: 0.445, y: 0.535 }],
+				},
+				{
+					id: "mining-tunnels",
+					title: "Mining Tunnels",
+					description: "",
+					category: "general",
+					type: "label",
+					icon: Option.none(),
+					locations: [{ x: 0.534, y: 0.535 }],
+				},
+				{
+					id: "bio-lab",
+					title: "Bio Lab",
+					description: "",
+					category: "general",
+					type: "label",
+					icon: Option.none(),
+					locations: [{ x: 0.497, y: 0.455 }],
+				},
+				{
+					id: "aetherium-maturation-pod",
+					title: "Aetherium Maturation Pod",
+					category: "objectives",
+					description: "Activate and defend the A.M.P. to restore power to the area.",
+					icon: Option.some("/icons/objectives/aetherium-maturation-pod.webp"),
+					locations: [{ x: 0.497, y: 0.468, area: "bio-lab" }],
+				},
+				{
+					id: "underwater-chest",
+					title: "Underwater Chest",
+					category: "objectives",
+					description:
+						"Possible Location. Opening this chest will reward you with loot and potentially a Ray Gun, Perks, Aetherium Crystals, and Aether Tools. Open all chests on the map for a guaranteed Free Perk.",
+					icon: Option.some("/icons/objectives/chest.webp"),
+					locations: [
+						{ x: 0.535, y: 0.451, area: "bio-lab" },
+						{ x: 0.446, y: 0.463, area: "bio-lab" },
+						{ x: 0.563, y: 0.527, area: "mining-tunnels" },
+					],
+				},
+				{
+					id: "fish-spawn",
+					title: "Fish Spawn",
+					category: "objectives",
+					description:
+						"Possible Location. Killing these fish with an explosive will reward you with one loot item per fish. Killing a total of 50 fish will reward you with a Perkaholic.",
+					icon: Option.some("/icons/objectives/fish.webp"),
+					locations: [
+						{ x: 0.446, y: 0.447, area: "bio-lab" },
+						{ x: 0.46, y: 0.448, area: "bio-lab" },
+						{ x: 0.481, y: 0.429, area: "bio-lab" },
+						{ x: 0.507, y: 0.428, area: "bio-lab" },
+						{ x: 0.532, y: 0.449, area: "bio-lab" },
+						{ x: 0.549, y: 0.451, area: "bio-lab" },
+						{ x: 0.499, y: 0.632, area: "docks" },
+						{ x: 0.513, y: 0.623, area: "docks" },
+						{ x: 0.525, y: 0.601, area: "sea-tower" },
+						{ x: 0.551, y: 0.589, area: "sea-tower" },
+						{ x: 0.569, y: 0.61, area: "sea-tower" },
+						{ x: 0.558, y: 0.63, area: "sea-tower" },
+						{ x: 0.526, y: 0.647, area: "sea-tower" },
+					],
+				},
+				{
+					id: "dig-spot",
+					category: "objectives",
+					title: "Dig Spot",
+					description:
+						"Use a shovel to potentially get salvage, equipment, perks, and other items.",
+					icon: Option.some("/icons/objectives/dig-site.webp"),
+					locations: [
+						{ x: 0.449, y: 0.516, area: "sea-caves" },
+						{ x: 0.465, y: 0.524, area: "sea-caves" },
+						{ x: 0.452, y: 0.558, area: "sea-caves" },
+						{ x: 0.436, y: 0.502, area: "sea-caves" },
+						{ x: 0.526, y: 0.561, area: "mining-tunnels" },
+						{ x: 0.524, y: 0.531, area: "mining-tunnels" },
+						{ x: 0.543, y: 0.524, area: "mining-tunnels" },
+						{ x: 0.539, y: 0.495, area: "mining-tunnels" },
+					],
+				},
+				{
+					...sharedMarkers.shovel,
+					locations: [
+						{ x: 0.477, y: 0.579, area: "sea-caves" },
+						{ x: 0.535, y: 0.515, area: "mining-tunnels" },
+					],
+				},
+				{
+					...sharedMarkers["ammo-cache"],
+					locations: [
+						{ x: 0.549, y: 0.442, area: "bio-lab" },
+						{ x: 0.445, y: 0.472, area: "bio-lab" },
+					],
+				},
+				{
+					...sharedMarkers["armor-wall-buy"],
+					locations: [
+						{ x: 0.448, y: 0.637, title: "Tier II Armor", area: "seaside-path" },
+						{ x: 0.468, y: 0.42, title: "Tier III Armor", area: "bio-lab" },
+					],
+				},
+				{
+					...sharedMarkers.arsenal,
+					locations: [
+						{ x: 0.537, y: 0.473, area: "bio-lab" },
+						{ x: 0.503, y: 0.625, area: "docks" },
+					],
+				},
+				{
+					...sharedMarkers["crafting-table"],
+					locations: [{ x: 0.456, y: 0.446, area: "bio-lab" }],
+				},
+				{
+					...sharedMarkers["door-buy"],
+					locations: [
+						{ x: 0.471, y: 0.583, area: "sea-caves" },
+						{ x: 0.514, y: 0.571, area: "mining-tunnels" },
+						{ x: 0.452, y: 0.485, area: "bio-lab" },
+						{ x: 0.541, y: 0.485, area: "bio-lab" },
+					],
+				},
+				{
+					...sharedMarkers["fast-travel"],
+					locations: [
+						{
+							x: 0.543,
+							y: 0.426,
+							title: "Elevator",
+							description: "Use to Fast Travel to the Holding Cells.",
+							area: "bio-lab",
+						},
+						{
+							x: 0.497,
+							y: 0.49,
+							title: "Inclined Lift",
+							description: "Use to Fast Travel to the Storage Area.",
+							area: "bio-lab",
+						},
+					],
+				},
+				{
+					...sharedMarkers["gobblegum-machine"],
+					locations: [{ x: 0.541, y: 0.557, area: "mining-tunnels" }],
+				},
+				{
+					...sharedMarkers["mystery-box"],
+					locations: [{ x: 0.503, y: 0.591, area: "docks" }],
+				},
+				{
+					...sharedMarkers["pack-a-punch"],
+					locations: [{ x: 0.497, y: 0.498, area: "bio-lab" }],
+				},
+				{
+					...sharedMarkers["power-door"],
+					locations: [
+						{ x: 0.485, y: 0.585, area: "docks" },
+						{ x: 0.583, y: 0.526, area: "mining-tunnels" },
+					],
+				},
+				{
+					...sharedMarkers.trap,
+					locations: [
+						{ x: 0.449, y: 0.485, title: "Tentacle Trap", area: "bio-lab" },
+						{ x: 0.54, y: 0.489, title: "Tentacle Trap", area: "bio-lab" },
+					],
+				},
+				{
+					...sharedMarkers["vehicle-spawn"],
+					title: "Boat Spawn",
+					description: "Spawns in a boat vehicle.",
+					icon: Option.some("/icons/transportation/boat.webp"),
+					locations: [
+						{ x: 0.513, y: 0.634, area: "docks" },
+						{ x: 0.526, y: 0.436, area: "bio-lab" },
+					],
+				},
+				{
+					...sharedMarkers["audio-log"],
+					locations: [
+						{ x: 0.506, y: 0.413, title: "Onboarding", area: "bio-lab" },
+						{ x: 0.485, y: 0.603, title: "I Hope You're Watching", area: "docks" },
+						{ x: 0.456, y: 0.492, title: "Red Tape", area: "sea-caves" },
+						{ x: 0.537, y: 0.557, title: "Noble Purpose", area: "mining-tunnels" },
+						{
+							x: 0.492,
+							y: 0.466,
+							title: "Code Words",
+							description: "Only appears after giving the Hard Drive to Peck to locate Nathan.",
+							area: "bio-lab",
+						},
+					],
+				},
+				{
+					...sharedMarkers.document,
+					locations: [
+						{
+							x: 0.566,
+							y: 0.623,
+							title: "What Have You Done?",
+							description:
+								"After defeating Nathan, kill any school of fish under the Sea Tower to drop the document.",
+							area: "sea-tower",
+						},
+					],
+				},
+				{
+					...perks["deadshot-daiquiri"],
+					locations: [{ x: 0.47, y: 0.638, area: "seaside-path" }],
+				},
+				{
+					...perks["melee-macchiato"],
+					locations: [{ x: 0.497, y: 0.413, area: "bio-lab" }],
+				},
+				{
+					...perks["phd-flopper"],
+					locations: [{ x: 0.514, y: 0.546, area: "mining-tunnels" }],
+				},
+				{
+					...perks["speed-cola"],
+					locations: [{ x: 0.442, y: 0.523, area: "sea-caves" }],
+				},
 				{
 					...weapons["as-val"],
-					locations: [{ x: 0.84, y: 0.876, area: "sea-caves" }],
+					locations: [{ x: 0.472, y: 0.571, area: "sea-caves" }],
 				},
 				{
 					...weapons["ak-74"],
-					locations: [{ x: 0.914, y: 0.805, area: "mining-tunnels" }],
+					locations: [{ x: 0.553, y: 0.493, area: "mining-tunnels" }],
 				},
 				{
 					...weapons.xm4,
-					locations: [{ x: 0.88, y: 0.731, area: "bio-lab" }],
+					locations: [{ x: 0.516, y: 0.412, area: "bio-lab" }],
 				},
 			],
 		},

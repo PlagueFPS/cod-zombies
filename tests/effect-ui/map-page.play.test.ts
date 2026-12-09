@@ -147,10 +147,10 @@ describe("MapPage", () => {
 
 	it.effect("a map with one layer has no layer switcher", () =>
 		Effect.gen(function* () {
-			const play = yield* HtmlPlay.make(MapPage, terminus)
+			const play = yield* HtmlPlay.make(MapPage, pageAt("/maps/ashes-of-the-damned"))
 
 			yield* play.expect(HtmlLocator.role("navigation", { name: "Layers" })).toHaveCount(0)
-		}).pipe(Effect.provide(pageLayer("/maps/terminus"))),
+		}).pipe(Effect.provide(pageLayer("/maps/ashes-of-the-damned"))),
 	)
 
 	it.effect("the layer switcher lists all 11 layers of Reckoning in the sidebar", () =>

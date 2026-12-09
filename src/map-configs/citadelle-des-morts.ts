@@ -136,33 +136,6 @@ export const config: MapConfig = {
 					locations: [{ x: 0.412, y: 0.192 }],
 				},
 				{
-					id: "undercroft",
-					type: "label",
-					category: "general",
-					title: "Undercroft",
-					description: "",
-					icon: Option.none(),
-					locations: [{ x: 0.694, y: 0.287 }],
-				},
-				{
-					id: "dungeon",
-					type: "label",
-					category: "general",
-					title: "Dungeon",
-					description: "",
-					icon: Option.none(),
-					locations: [{ x: 0.885, y: 0.271 }],
-				},
-				{
-					id: "oubilette-room",
-					type: "label",
-					category: "general",
-					title: "Oubilette Room",
-					description: "",
-					icon: Option.none(),
-					locations: [{ x: 0.789, y: 0.336 }],
-				},
-				{
 					...sharedMarkers["ammo-cache"],
 					locations: [
 						{ x: 0.553, y: 0.724 },
@@ -172,9 +145,6 @@ export const config: MapConfig = {
 						{ x: 0.5, y: 0.265 },
 						{ x: 0.527, y: 0.191 },
 						{ x: 0.428, y: 0.215 },
-						{ x: 0.698, y: 0.256 },
-						{ x: 0.926, y: 0.283 },
-						{ x: 0.755, y: 0.337 },
 						{ x: 0.66, y: 0.602 },
 					],
 				},
@@ -184,7 +154,6 @@ export const config: MapConfig = {
 						{ x: 0.435, y: 0.673, title: "Tier II Armor" },
 						{ x: 0.485, y: 0.31, title: "Tier II Armor" },
 						{ x: 0.468, y: 0.115, title: "Tier III Armor" },
-						{ x: 0.801, y: 0.312, title: "Tier III Armor" },
 					],
 				},
 				{
@@ -218,12 +187,6 @@ export const config: MapConfig = {
 						{ x: 0.563, y: 0.198 },
 						{ x: 0.596, y: 0.133 },
 						{ x: 0.385, y: 0.149 },
-						{ x: 0.664, y: 0.241 },
-						{ x: 0.725, y: 0.302 },
-						{ x: 0.751, y: 0.302 },
-						{ x: 0.827, y: 0.359 },
-						{ x: 0.856, y: 0.328 },
-						{ x: 0.931, y: 0.227 },
 					],
 				},
 				{
@@ -245,12 +208,6 @@ export const config: MapConfig = {
 							title: "Entrance Hall Door",
 							description: "Blow open the door using the Lion Cannon to gain access.",
 						},
-						{
-							x: 0.787,
-							y: 0.394,
-							title: "Cave Slide",
-							description: "Use to Fast Travel to the Tavern Cellar.",
-						},
 					],
 				},
 				{
@@ -258,7 +215,6 @@ export const config: MapConfig = {
 					locations: [
 						{ x: 0.465, y: 0.701 },
 						{ x: 0.532, y: 0.36 },
-						{ x: 0.778, y: 0.285 },
 					],
 				},
 				{
@@ -268,13 +224,7 @@ export const config: MapConfig = {
 						{ x: 0.663, y: 0.662 },
 						{ x: 0.426, y: 0.566 },
 						{ x: 0.534, y: 0.3 },
-						{ x: 0.666, y: 0.301 },
-						{ x: 0.896, y: 0.29 },
 					],
-				},
-				{
-					...sharedMarkers["pack-a-punch"],
-					locations: [{ x: 0.775, y: 0.365 }],
 				},
 				{
 					...sharedMarkers.portal,
@@ -302,8 +252,6 @@ export const config: MapConfig = {
 						{ x: 0.414, y: 0.481, title: "Oil Trap" },
 						{ x: 0.402, y: 0.47, title: "Oil Trap" },
 						{ x: 0.403, y: 0.183, title: "Points of Power Trap" },
-						{ x: 0.788, y: 0.329, title: "Points of Power Trap" },
-						{ x: 0.909, y: 0.272, title: "Points of Power Trap" },
 					],
 				},
 				{
@@ -312,9 +260,7 @@ export const config: MapConfig = {
 						{ x: 0.576, y: 0.497, title: "Good Afternoon Mr. Richtofen" },
 						{ x: 0.378, y: 0.412, title: "You Would've Done the Same" },
 						{ x: 0.431, y: 0.666, title: "Historically Speaking" },
-						{ x: 0.667, y: 0.341, title: "Get It Done" },
 						{ x: 0.467, y: 0.345, title: "Do Your Damn Job" },
-						{ x: 0.873, y: 0.265, title: "Fair Enough" },
 						{ x: 0.695, y: 0.598, title: "Survival of the Fittest" },
 						{ x: 0.323, y: 0.62, title: "The Foundling" },
 						{ x: 0.417, y: 0.245, title: "New Horizons" },
@@ -373,10 +319,6 @@ export const config: MapConfig = {
 					locations: [{ x: 0.622, y: 0.369 }],
 				},
 				{
-					...perks["quick-revive"],
-					locations: [{ x: 0.866, y: 0.244 }],
-				},
-				{
 					...perks["speed-cola"],
 					locations: [{ x: 0.646, y: 0.507 }],
 				},
@@ -416,13 +358,114 @@ export const config: MapConfig = {
 					...weapons["marine-sp"],
 					locations: [{ x: 0.413, y: 0.225 }],
 				},
+			],
+		},
+		{
+			id: "underground",
+			title: "Underground",
+			image: "/layers/citadelle-des-morts/citadelle-des-morts-underground-layer.webp",
+			markers: [
+				{
+					id: "undercroft",
+					type: "label",
+					category: "general",
+					title: "Undercroft",
+					description: "",
+					icon: Option.none(),
+					locations: [{ x: 0.404, y: 0.25 }],
+				},
+				{
+					id: "dungeon",
+					type: "label",
+					category: "general",
+					title: "Dungeon",
+					description: "",
+					icon: Option.none(),
+					locations: [{ x: 0.599, y: 0.234 }],
+				},
+				{
+					id: "oubilette-room",
+					type: "label",
+					category: "general",
+					title: "Oubilette Room",
+					description: "",
+					icon: Option.none(),
+					locations: [{ x: 0.501, y: 0.301 }],
+				},
+				{
+					...sharedMarkers["ammo-cache"],
+					locations: [
+						{ x: 0.408, y: 0.219 },
+						{ x: 0.641, y: 0.246 },
+						{ x: 0.466, y: 0.302 },
+					],
+				},
+				{
+					...sharedMarkers["armor-wall-buy"],
+					locations: [{ x: 0.513, y: 0.276, title: "Tier III Armor" }],
+				},
+				{
+					...sharedMarkers["door-buy"],
+					locations: [
+						{ x: 0.373, y: 0.203 },
+						{ x: 0.436, y: 0.266 },
+						{ x: 0.462, y: 0.266 },
+						{ x: 0.54, y: 0.324 },
+						{ x: 0.569, y: 0.292 },
+						{ x: 0.646, y: 0.189 },
+					],
+				},
+				{
+					...sharedMarkers["fast-travel"],
+					locations: [
+						{
+							x: 0.499,
+							y: 0.36,
+							title: "Cave Slide",
+							description: "Use to Fast Travel to the Tavern Cellar.",
+						},
+					],
+				},
+				{
+					...sharedMarkers["gobblegum-machine"],
+					locations: [{ x: 0.49, y: 0.248 }],
+				},
+				{
+					...sharedMarkers["mystery-box"],
+					locations: [
+						{ x: 0.375, y: 0.265 },
+						{ x: 0.61, y: 0.254 },
+					],
+				},
+				{
+					...sharedMarkers["pack-a-punch"],
+					locations: [{ x: 0.487, y: 0.33 }],
+				},
+				{
+					...sharedMarkers.trap,
+					locations: [
+						{ x: 0.5, y: 0.293, title: "Points of Power Trap" },
+						{ x: 0.624, y: 0.235, title: "Points of Power Trap" },
+					],
+				},
+				{
+					...sharedMarkers["audio-log"],
+					locations: [
+						{ x: 0.376, y: 0.306, title: "Get It Done" },
+						{ x: 0.587, y: 0.228, title: "Fair Enough" },
+					],
+				},
+				{
+					...perks["quick-revive"],
+					locations: [{ x: 0.58, y: 0.207 }],
+				},
 				{
 					...weapons["gpmg-7"],
-					locations: [{ x: 0.7, y: 0.226 }],
+					locations: [{ x: 0.41, y: 0.188 }],
 				},
 				{
 					...weapons.ksv,
-					locations: [{ x: 0.914, y: 0.228 }],
+					locations: [{ x: 0.629, y: 0.19 }],
 				},
 			],
 		},
