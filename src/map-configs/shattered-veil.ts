@@ -5,8 +5,8 @@ import { perks, sharedMarkers, weapons } from "@/map-configs/markers"
 export const config: MapConfig = {
 	layers: [
 		{
-			id: "shattered-veil",
-			title: "Shattered Veil",
+			id: "main",
+			title: "Main",
 			image: "/layers/shattered-veil/shattered-veil-layer.webp",
 			markers: [
 				{

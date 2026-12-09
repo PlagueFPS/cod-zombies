@@ -133,7 +133,7 @@ describe("MapPage", () => {
 	it.effect("the layer switcher links each layer and marks the one on screen", () =>
 		Effect.gen(function* () {
 			const play = yield* HtmlPlay.make(MapPage, mars)
-			const main = HtmlLocator.role("link", { name: "Main Map" })
+			const main = HtmlLocator.role("link", { name: "Main" })
 			const other = HtmlLocator.role("link", { name: "Mars" })
 
 			yield* play
@@ -199,7 +199,7 @@ describe("routes", () => {
 	it("answers 404 for unknown maps and layers, and for a first layer under its own id", () => {
 		expect(pageAt("/maps/nope")).toBe(false)
 		expect(pageAt("/maps/terminus/nope")).toBe(false)
-		expect(pageAt("/maps/astra-malorum/main-map")).toBe(false)
+		expect(pageAt("/maps/astra-malorum/main")).toBe(false)
 		expect(pageAt("/nope")).toBe(false)
 	})
 })

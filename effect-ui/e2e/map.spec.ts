@@ -749,7 +749,7 @@ test.describe("features", () => {
 		await page.getByRole("link", { name: "Mars" }).click()
 		// Mars has no perks, so the filter only rides along in the URL until the reader comes back.
 		await expect(page).toHaveURL(/\/maps\/astra-malorum\/mars\?exclude=perk$/)
-		await page.getByRole("link", { name: "Main Map" }).click()
+		await page.getByRole("link", { name: "Main" }).click()
 		await expect(page.getByRole("switch", { name: /^Perk/ })).toHaveAttribute(
 			"aria-checked",
 			"false",

@@ -906,8 +906,8 @@ const layerMarkers: MapMarker[] = [
 export const config: MapConfig = {
 	layers: [
 		{
-			id: "default-tac-map",
-			title: "Default Tac-Map",
+			id: "main",
+			title: "Main",
 			image: "/layers/ashes-of-the-damned/ashes-of-the-damned-layer.webp",
 			markers: layerMarkers,
 		},

@@ -5,8 +5,8 @@ import { perks, sharedMarkers, weapons } from "@/map-configs/markers"
 export const config: MapConfig = {
 	layers: [
 		{
-			id: "liberty-falls",
-			title: "Liberty Falls",
+			id: "main",
+			title: "Main",
 			image: "/layers/liberty-falls/liberty-falls-layer.webp",
 			markers: [
 				{

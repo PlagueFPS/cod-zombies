@@ -5,8 +5,8 @@ import { perks, sharedMarkers, weapons } from "@/map-configs/markers"
 export const config: MapConfig = {
 	layers: [
 		{
-			id: "main-map",
-			title: "Main Map",
+			id: "main",
+			title: "Main",
 			image: "/layers/astra-malorum/astra-malorum-layer.webp",
 			markers: [
 				{

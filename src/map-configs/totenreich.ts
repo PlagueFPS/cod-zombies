@@ -5,8 +5,8 @@ import { perks, sharedMarkers, weapons } from "./markers"
 export const config: MapConfig = {
 	layers: [
 		{
-			id: "eidskallen",
-			title: "Eidskallen",
+			id: "main",
+			title: "Main",
 			image: "/layers/totenreich/totenreich-eidskallen-layer.webp",
 			markers: [
 				{

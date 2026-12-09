@@ -5,8 +5,8 @@ import { perks, sharedMarkers, weapons } from "@/map-configs/markers"
 export const config: MapConfig = {
 	layers: [
 		{
-			id: "the-tomb",
-			title: "The Tomb",
+			id: "main",
+			title: "Main",
 			image: "/layers/the-tomb/the-tomb-layer.webp",
 			markers: [
 				{

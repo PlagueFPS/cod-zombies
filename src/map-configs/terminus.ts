@@ -5,8 +5,8 @@ import { perks, sharedMarkers, weapons } from "@/map-configs/markers"
 export const config: MapConfig = {
 	layers: [
 		{
-			id: "terminus",
-			title: "Terminus",
+			id: "main",
+			title: "Main",
 			image: "/layers/terminus/terminus-layer.webp",
 			markers: [
 				{

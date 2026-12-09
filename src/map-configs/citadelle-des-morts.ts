@@ -5,8 +5,8 @@ import { perks, sharedMarkers, weapons } from "@/map-configs/markers"
 export const config: MapConfig = {
 	layers: [
 		{
-			id: "citadelle-des-morts",
-			title: "Citadelle Des Morts",
+			id: "main",
+			title: "Main",
 			image: "/layers/citadelle-des-morts/citadelle-des-morts-layer.webp",
 			markers: [
 				{
