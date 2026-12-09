@@ -2,6 +2,7 @@ import type { MapConfig, MapConfigLayer } from "@/data/interactive-map"
 import { Array as Arr, Option, Schema } from "effect"
 import { config as ashesOfTheDamned } from "@/map-configs/ashes-of-the-damned"
 import { config as astraMalorum } from "@/map-configs/astra-malorum"
+import { config as citadelleDesMorts } from "@/map-configs/citadelle-des-morts"
 import { config as reckoning } from "@/map-configs/reckoning"
 import { config as terminus } from "@/map-configs/terminus"
 
@@ -10,6 +11,7 @@ export const MapId = Schema.Literals([
 	"astra-malorum",
 	"reckoning",
 	"ashes-of-the-damned",
+	"citadelle-des-morts",
 ])
 
 export type MapId = typeof MapId.Type
@@ -24,6 +26,7 @@ export const maps = {
 		title: "Ashes of the Damned",
 		config: { ...ashesOfTheDamned, layers: Arr.take(ashesOfTheDamned.layers, 1) },
 	},
+	"citadelle-des-morts": { title: "Citadelle des Morts", config: citadelleDesMorts },
 } satisfies Record<MapId, { readonly title: string; readonly config: MapConfig }>
 
 /** A map's first layer has the map's own URL. Every other layer adds its id. */
