@@ -657,6 +657,13 @@ export const config: MapConfig = {
 						{ x: 0.535, y: 0.451, area: "bio-lab" },
 						{ x: 0.446, y: 0.463, area: "bio-lab" },
 						{ x: 0.563, y: 0.527, area: "mining-tunnels" },
+						{ x: 0.504, y: 0.723, area: "crab-island" },
+						{ x: 0.391, y: 0.267, area: "temple-island" },
+						{ x: 0.361, y: 0.312, area: "temple-island" },
+						{ x: 0.726, y: 0.495, area: "castle-rock-island" },
+						{ x: 0.737, y: 0.43401, area: "castle-rock-island" },
+						{ x: 0.557, y: 0.793, area: "crab-island" },
+						{ x: 0.426, y: 0.712, area: "crab-island" },
 					],
 				},
 				{
@@ -680,6 +687,12 @@ export const config: MapConfig = {
 						{ x: 0.569, y: 0.61, area: "sea-tower" },
 						{ x: 0.558, y: 0.63, area: "sea-tower" },
 						{ x: 0.526, y: 0.647, area: "sea-tower" },
+						{ x: 0.414, y: 0.703, area: "crab-island" },
+						{ x: 0.495, y: 0.731, area: "crab-island" },
+						{ x: 0.462, y: 0.73, area: "crab-island" },
+						{ x: 0.441, y: 0.714, area: "crab-island" },
+						{ x: 0.307, y: 0.692, area: "shipwreck" },
+						{ x: 0.273, y: 0.713, area: "shipwreck" },
 					],
 				},
 				{
@@ -698,6 +711,13 @@ export const config: MapConfig = {
 						{ x: 0.524, y: 0.531, area: "mining-tunnels" },
 						{ x: 0.543, y: 0.524, area: "mining-tunnels" },
 						{ x: 0.539, y: 0.495, area: "mining-tunnels" },
+						{ x: 0.546, y: 0.781, area: "crab-island" },
+						{ x: 0.397, y: 0.748, area: "crab-island" },
+						{ x: 0.369, y: 0.277, area: "temple-island" },
+						{ x: 0.488, y: 0.777, area: "crab-island" },
+						{ x: 0.313, y: 0.323, area: "temple-island" },
+						{ x: 0.782, y: 0.473, area: "castle-rock-island" },
+						{ x: 0.772, y: 0.448, area: "castle-rock-island" },
 					],
 				},
 				{
@@ -705,6 +725,8 @@ export const config: MapConfig = {
 					locations: [
 						{ x: 0.477, y: 0.579, area: "sea-caves" },
 						{ x: 0.535, y: 0.515, area: "mining-tunnels" },
+						{ x: 0.342, y: 0.33, area: "temple-island" },
+						{ x: 0.765, y: 0.439, area: "castle-rock-island" },
 					],
 				},
 				{
@@ -712,6 +734,10 @@ export const config: MapConfig = {
 					locations: [
 						{ x: 0.549, y: 0.442, area: "bio-lab" },
 						{ x: 0.445, y: 0.472, area: "bio-lab" },
+						{ x: 0.423, y: 0.613, area: "seaside-path" },
+						{ x: 0.472, y: 0.772, area: "crab-island" },
+						{ x: 0.76, y: 0.45, area: "castle-rock-island" },
+						{ x: 0.35, y: 0.295, area: "temple-island" },
 					],
 				},
 				{
@@ -719,6 +745,7 @@ export const config: MapConfig = {
 					locations: [
 						{ x: 0.448, y: 0.637, title: "Tier II Armor", area: "seaside-path" },
 						{ x: 0.468, y: 0.42, title: "Tier III Armor", area: "bio-lab" },
+						{ x: 0.53, y: 0.783, title: "Tier III Armor", area: "crab-island" },
 					],
 				},
 				{
@@ -730,7 +757,10 @@ export const config: MapConfig = {
 				},
 				{
 					...sharedMarkers["crafting-table"],
-					locations: [{ x: 0.456, y: 0.446, area: "bio-lab" }],
+					locations: [
+						{ x: 0.456, y: 0.446, area: "bio-lab" },
+						{ x: 0.365, y: 0.78, area: "crab-island" },
+					],
 				},
 				{
 					...sharedMarkers["door-buy"],
@@ -762,11 +792,19 @@ export const config: MapConfig = {
 				},
 				{
 					...sharedMarkers["gobblegum-machine"],
-					locations: [{ x: 0.541, y: 0.557, area: "mining-tunnels" }],
+					locations: [
+						{ x: 0.541, y: 0.557, area: "mining-tunnels" },
+						{ x: 0.757, y: 0.507, area: "castle-rock-island" },
+					],
 				},
 				{
 					...sharedMarkers["mystery-box"],
-					locations: [{ x: 0.503, y: 0.591, area: "docks" }],
+					locations: [
+						{ x: 0.503, y: 0.591, area: "docks" },
+						{ x: 0.275, y: 0.639, area: "shipwreck" },
+						{ x: 0.335, y: 0.321, area: "temple-island" },
+						{ x: 0.425, y: 0.635, area: "seaside-path" },
+					],
 				},
 				{
 					...sharedMarkers["pack-a-punch"],
@@ -794,6 +832,10 @@ export const config: MapConfig = {
 					locations: [
 						{ x: 0.513, y: 0.634, area: "docks" },
 						{ x: 0.526, y: 0.436, area: "bio-lab" },
+						{ x: 0.489, y: 0.743, area: "crab-island" },
+						{ x: 0.296, y: 0.7, area: "shipwreck" },
+						{ x: 0.7, y: 0.474, area: "castle-rock-island" },
+						{ x: 0.382, y: 0.283, area: "temple-island" },
 					],
 				},
 				{
@@ -810,6 +852,7 @@ export const config: MapConfig = {
 							description: "Only appears after giving the Hard Drive to Peck to locate Nathan.",
 							area: "bio-lab",
 						},
+						{ x: 0.342, y: 0.311, title: "Surveyor Says", area: "temple-island" },
 					],
 				},
 				{
@@ -822,6 +865,34 @@ export const config: MapConfig = {
 							description:
 								"After defeating Nathan, kill any school of fish under the Sea Tower to drop the document.",
 							area: "sea-tower",
+						},
+						{
+							x: 0.42,
+							y: 0.762,
+							title: "Subject File #511",
+							description: "Obtained from one of the dig spots on Crab Island.",
+							area: "crab-island",
+						},
+						{
+							x: 0.52,
+							y: 0.762,
+							title: "Subject File #272",
+							description: "Obtained from one of the dig spots on Crab Island.",
+							area: "crab-island",
+						},
+						{
+							x: 0.343,
+							y: 0.279,
+							title: "Subject File #704",
+							description: "Obtained from one of the dig spots on Temple Island.",
+							area: "temple-island",
+						},
+						{
+							x: 0.773,
+							y: 0.498,
+							title: "Subject File #398",
+							description: "Obtained from one of the dig spots on Castle Rock Island.",
+							area: "castle-rock-island",
 						},
 					],
 				},
@@ -852,6 +923,58 @@ export const config: MapConfig = {
 				{
 					...weapons.xm4,
 					locations: [{ x: 0.516, y: 0.412, area: "bio-lab" }],
+				},
+				{
+					id: "crab-island",
+					title: "Crab Island",
+					description: "",
+					category: "general",
+					type: "label",
+					icon: Option.none(),
+					locations: [{ x: 0.46, y: 0.766 }],
+				},
+				{
+					id: "castle-rock-island",
+					title: "Castle Rock Island",
+					description: "",
+					category: "general",
+					type: "label",
+					icon: Option.none(),
+					locations: [{ x: 0.758, y: 0.479 }],
+				},
+				{
+					id: "temple-island",
+					title: "Temple Island",
+					description: "",
+					category: "general",
+					type: "label",
+					icon: Option.none(),
+					locations: [{ x: 0.335, y: 0.304 }],
+				},
+				{
+					id: "shipwreck",
+					title: "Shipwreck",
+					description: "",
+					category: "general",
+					type: "label",
+					icon: Option.none(),
+					locations: [{ x: 0.252, y: 0.641 }],
+				},
+				{
+					...weapons["tsarkov-7.62"],
+					locations: [{ x: 0.419, y: 0.779, area: "crab-island" }],
+				},
+				{
+					...weapons.svd,
+					locations: [{ x: 0.241, y: 0.655, area: "shipwreck" }],
+				},
+				{
+					...weapons.xmg,
+					locations: [{ x: 0.746, y: 0.493, area: "castle-rock-island" }],
+				},
+				{
+					...weapons["pu-21"],
+					locations: [{ x: 0.326, y: 0.287, area: "temple-island" }],
 				},
 			],
 		},
