@@ -1133,7 +1133,6 @@ async function driveMaps(page: Page, dir: string) {
 		.getByRole("button", { name: "Map Settings. Keyboard Shortcut: ?", exact: true })
 		.click()
 	const settingsDialog = page.getByRole("dialog", { name: "Interactive Map Settings", exact: true })
-	await settingsDialog.getByRole("tab", { name: "General", exact: true }).click()
 	await settingsDialog.getByRole("switch", { name: "Disable Zoom Animation", exact: true }).click()
 	await expect(
 		settingsDialog.getByRole("switch", { name: "Disable Zoom Animation", exact: true }),
@@ -1146,7 +1145,6 @@ async function driveMaps(page: Page, dir: string) {
 	await page
 		.getByRole("button", { name: "Map Settings. Keyboard Shortcut: ?", exact: true })
 		.click()
-	await settingsDialog.getByRole("tab", { name: "General", exact: true }).click()
 	await expect(
 		settingsDialog.getByRole("switch", { name: "Disable Zoom Animation", exact: true }),
 	).toBeChecked()

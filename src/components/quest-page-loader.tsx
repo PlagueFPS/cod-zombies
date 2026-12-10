@@ -32,7 +32,7 @@ export function QuestPageLoader({ mainQuest = false, links }: IQuestPageLoader) 
 										<Skeleton className="h-3 w-24" />
 										{!mainQuest && (
 											<>
-												<Dot caps />
+												<Dot />
 												<Skeleton className="h-3 w-28" />
 											</>
 										)}

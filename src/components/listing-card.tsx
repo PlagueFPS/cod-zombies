@@ -73,13 +73,13 @@ export function ListingCard({
 					<CardHeader className="flex flex-col gap-3">
 						<div className={cn("w-full", dim)}>{media}</div>
 						<div className="flex w-full flex-col gap-1">
-							<div className="flex min-h-5 w-full min-w-0 items-center gap-2 text-[11px] font-semibold tracking-[0.08em] uppercase">
+							<div className="flex min-h-5 w-full min-w-0 items-center gap-2 text-xs font-medium">
 								<span className={cn("shrink-0 text-brand-700 dark:text-brand-500", dim)}>
 									{game}
 								</span>
 								{map !== undefined && (
 									<>
-										<Dot caps className={cn("mx-0.5", dim)} />
+										<Dot className={cn("mx-0.5", dim)} />
 										<span className={cn("min-w-0 truncate text-map-label", dim)}>{map}</span>
 									</>
 								)}

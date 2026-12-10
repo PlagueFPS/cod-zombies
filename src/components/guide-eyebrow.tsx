@@ -48,14 +48,14 @@ export function GuideEyebrow({ game, map, state, align = "start", className }: G
 			<span className="text-brand-700 dark:text-brand-500">{game}</span>
 			{map !== undefined && (
 				<>
-					<Dot caps />
+					<Dot />
 					<span className="text-map-label">{map}</span>
 				</>
 			)}
 		</>
 	)
 
-	const text = "text-xs font-semibold tracking-[0.1em] uppercase"
+	const text = "text-[13px] font-medium"
 
 	if (align === "center")
 		return (

@@ -43,6 +43,11 @@ export interface Zombie {
 	readonly releaseDate: string
 	/** Image of the zombie */
 	readonly image: ZombiesImagePath
+	/**
+	 * Where crops of the image are anchored. Most art frames the enemy near the top, so crops keep
+	 * the top; `center` is for art whose subject sits in the middle, such as a close-up face.
+	 */
+	readonly imagePosition: "top" | "center"
 	/** Games the zombie is available in */
 	readonly games: GameKey[]
 	/** Maps the zombie is available in */
@@ -207,8 +212,9 @@ class ZombieRecord extends Data.TaggedClass("Zombie")<Omit<Zombie, "_tag">> {}
 /** `variants` keys are limited to the zombie's own `games`, so an override for another game fails to compile */
 type ZombieInput<G extends GameKey> = Omit<
 	Zombie,
-	"_tag" | "id" | "games" | "attacks" | "variants"
+	"_tag" | "id" | "games" | "attacks" | "variants" | "imagePosition"
 > & {
+	readonly imagePosition?: Zombie["imagePosition"]
 	readonly games: G[]
 	readonly attacks: ZombieAttackUse[]
 	readonly variants?: Partial<Record<NoInfer<G>, ZombieVariant>>
@@ -216,12 +222,13 @@ type ZombieInput<G extends GameKey> = Omit<
 
 const makeZombie = <T extends string, G extends GameKey>(
 	identifier: T,
-	{ attacks, variants, ...zombie }: ZombieInput<G>,
+	{ attacks, variants, imagePosition = "top", ...zombie }: ZombieInput<G>,
 ): [T, Zombie] => [
 	identifier,
 	new ZombieRecord({
 		id: identifier,
 		...zombie,
+		imagePosition,
 		attacks: Arr.map(attacks, resolveZombieAttack),
 		variants: Option.fromNullishOr(variants),
 	}),
@@ -245,7 +252,14 @@ const ZOMBIES = uniqueMap([
 		maps: Arr.map(getMaps().reverse(), map => map.id) as MapKey[],
 		elementalWeakness: [],
 		weakPoints: ["head"],
-		attacks: ["melee-swing"],
+		attacks: [
+			"melee-swing",
+			{
+				attack: "flesh-throw",
+				description:
+					"From Black Ops Cold War on, hurls a piece of flesh at players only when unable to path towards them.",
+			},
+		],
 		combatStrategy: "content/zombies/zombie",
 	}),
 	makeZombie("hellhound", {
@@ -1319,6 +1333,7 @@ const ZOMBIES = uniqueMap([
 		state: Option.none(),
 		releaseDate: "2017-07-06",
 		image: "/zombies/crog-zilla.webp",
+		imagePosition: "center",
 		description:
 			"Crog-Zilla is the boss of Attack of the Radioactive Thing, the giant Radioactive Thing that waits in the bay and launches Crog eggs at the shore.",
 		games: ["infinite-warfare"],
@@ -1659,6 +1674,7 @@ const ZOMBIES = uniqueMap([
 		state: Option.none(),
 		releaseDate: "2018-08-28",
 		image: "/zombies/god-king.webp",
+		imagePosition: "center",
 		description:
 			"The God-King is the boss of The Frozen Dawn, the ancient Thulian ruler woken in the throne room at the end of Kingfall.",
 		games: ["wwii"],
@@ -2003,6 +2019,7 @@ const ZOMBIES = uniqueMap([
 		state: Option.none(),
 		releaseDate: "2019-07-09",
 		image: "/zombies/adam-unit.webp",
+		imagePosition: "center",
 		description:
 			"The A.D.A.M. Unit is a unique variant of the standard zombie originating on the map Alpha Omega in Black Ops 4, being tankier, faster, and robotic.",
 		games: ["black-ops-4"],
@@ -2415,6 +2432,7 @@ const ZOMBIES = uniqueMap([
 		state: Option.none(),
 		releaseDate: "2024-10-25",
 		image: "/zombies/nathan.webp",
+		imagePosition: "center",
 		description:
 			"Nathan Aguinaldo is a mini-boss originating on the map Terminus in Black Ops 6, serving as Maya's younger brother who was experimented on by Dr. Modi for Project Janus.",
 		games: ["black-ops-6"],
@@ -2644,6 +2662,7 @@ const ZOMBIES = uniqueMap([
 		state: Option.none(),
 		releaseDate: "2025-08-07",
 		image: "/zombies/sam.webp",
+		imagePosition: "center",
 		description:
 			"An Artificial Intelligence based on a snapshot of Samantha Maxis, obsessed with the idea of using Maxis' body to become Human.",
 		games: ["black-ops-6"],
@@ -2714,6 +2733,7 @@ const ZOMBIES = uniqueMap([
 		state: Option.none(),
 		releaseDate: "2025-11-14",
 		image: "/zombies/veytharion.webp",
+		imagePosition: "center",
 		description:
 			"A tormented shadowsmith controlled by the Warden, tasked with containing our crew and the Dark Aether in Ashes of the Damned.",
 		games: ["black-ops-7"],
@@ -2874,6 +2894,7 @@ const ZOMBIES = uniqueMap([
 		state: Option.none(),
 		releaseDate: "2026-04-30",
 		image: "/zombies/gjallarfrost.webp",
+		imagePosition: "center",
 		description:
 			"An icy golem-like figure summoned by Dravakar serving as an extension of the Shadowsmith.",
 		games: ["black-ops-7"],
@@ -2982,6 +3003,7 @@ const ZOMBIES = uniqueMap([
 		state: Option.none(),
 		releaseDate: "2026-08-20",
 		image: "/zombies/dread-skull-v1.webp",
+		imagePosition: "center",
 		description:
 			"These summoned helpers of the Warden serve as protectors of the Warden's domain and help strengthen the Warden.",
 		games: ["black-ops-7"],

@@ -120,10 +120,10 @@ export function BestiaryCard({ zombie, games, priority, fetchPriority }: IBestia
 					}
 					fetchPriority={fetchPriority}
 					sizes="272px"
-					className={cn("h-44 rounded-md object-cover object-top", {
-						"object-center":
-							zombie.id === "dread-skull" || zombie.id === "veytharion" || zombie.id === "nathan",
-					})}
+					className={cn(
+						"h-44 rounded-md object-cover",
+						zombie.imagePosition === "center" ? "object-center" : "object-top",
+					)}
 				/>
 			}
 			title={<CardTitle className="text-xl leading-snug">{zombie.title}</CardTitle>}

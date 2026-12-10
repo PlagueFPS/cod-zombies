@@ -161,11 +161,16 @@ function RelicGuide() {
 								state={Option.fromNullishOr(relic.state)}
 								align="center"
 							/>
-							<h2 className="text-4xl font-bold tracking-tight text-balance md:text-5xl">
+							<h2 className="text-gradient pb-1 text-4xl font-extrabold text-balance md:text-5xl dark:dark-text-gradient">
 								{relic.title}
 							</h2>
 
 							<div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 pt-2 text-sm text-muted-foreground sm:gap-x-3">
+								{/* Same order as the quest guides: the relic's facts, then the page's. */}
+								<RelicTypeLabel type={relic.type} className="text-sm" />
+								<Dot className="hidden sm:block" />
+								<CompletionTimeDisplay timeRange={relic.estimatedTimeMins} />
+								<Dot className="hidden sm:block" />
 								<span className="flex items-center gap-1">
 									<Calendar aria-hidden className="size-4" />
 									<LastUpdatedDisplay
@@ -179,10 +184,6 @@ function RelicGuide() {
 									<Clock aria-hidden className="size-4" />
 									<span>{meta.timeToRead} min read</span>
 								</span>
-								<Dot className="hidden sm:block" />
-								<RelicTypeLabel type={relic.type} className="text-sm" />
-								<Dot className="hidden sm:block" />
-								<CompletionTimeDisplay timeRange={relic.estimatedTimeMins} />
 								<Dot className="hidden sm:block" />
 								<ShareButton url={`${serverUrl}/relics/${game.id}/${relic.id}`} className="w-fit" />
 							</div>
@@ -198,7 +199,8 @@ function RelicGuide() {
 						</RichBlockquote>
 						<MdxContent Component={component.Component} />
 					</div>
-					<div className="mx-auto mt-8 flex w-full max-w-4xl flex-col items-center justify-center gap-4 px-4 sm:flex-row sm:items-stretch">
+					{/* Stacked, Next comes first, as on the guides. */}
+					<div className="mx-auto mt-8 flex w-full max-w-4xl flex-col-reverse items-center justify-center gap-4 px-4 sm:flex-row sm:items-stretch">
 						{Predicate.isNotNullish(prev) && Predicate.isTruthy(prev) ? (
 							<PrevOrNextRelicCard relic={prev} prev />
 						) : null}
@@ -279,7 +281,7 @@ function RelicPending() {
 							{/* The eyebrow: game · map. */}
 							<div className="flex h-4 items-center justify-center gap-3">
 								<Skeleton className="h-3 w-24" />
-								<Dot caps />
+								<Dot />
 								<Skeleton className="h-3 w-28" />
 							</div>
 							<Skeleton className="mx-auto h-10 w-3/4 md:h-12 md:w-1/2" />
@@ -314,7 +316,8 @@ function RelicPending() {
 						<Skeleton className="h-[50svh] w-full" />
 					</div>
 
-					<div className="mx-auto mt-8 flex w-full max-w-4xl flex-col items-center justify-center gap-4 px-4 sm:flex-row sm:items-stretch">
+					{/* Stacked, Next comes first, as on the guides. */}
+					<div className="mx-auto mt-8 flex w-full max-w-4xl flex-col-reverse items-center justify-center gap-4 px-4 sm:flex-row sm:items-stretch">
 						<PrevOrNextLoader type="Relic" />
 					</div>
 				</article>

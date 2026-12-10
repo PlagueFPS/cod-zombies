@@ -61,7 +61,7 @@ const ZombieTooltipContent = ({
 				image={zombie.image}
 				alt={`${zombie.title} Image`}
 				glow={typeGlow[zombie.type]}
-				fit="portrait"
+				fit={zombie.imagePosition === "center" ? "portrait-center" : "portrait"}
 			/>
 			{/* The meters stand in for the eyebrow: the type would only repeat what they show. */}
 			<TooltipHeading
@@ -90,7 +90,7 @@ const ZombieTooltipContent = ({
 						),
 					},
 					{
-						label: "Elemental",
+						label: "Weaknesses",
 						// Each weakness opens its ammo mod's tooltip.
 						value: Arr.isArrayNonEmpty(zombie.elementalWeakness) ? (
 							<span className="flex flex-wrap gap-x-3 gap-y-1">

@@ -66,14 +66,13 @@ test.describe("interactive map", () => {
 		await resetButton("Opacity").click()
 		await expect(opacity).toHaveValue("1")
 
-		await dialog.getByRole("tab", { name: "Popups", exact: true }).click()
-		await settingSwitch("Disable Animations").click()
-		await expect(settingSwitch("Disable Animations")).toBeChecked()
-		await resetButton("Disable Animations").click()
-		await expect(settingSwitch("Disable Animations")).not.toBeChecked()
-		await expect(resetButton("Disable Animations")).toHaveCount(0)
+		const popup = "Disable Popup Animation"
+		await settingSwitch(popup).click()
+		await expect(settingSwitch(popup)).toBeChecked()
+		await resetButton(popup).click()
+		await expect(settingSwitch(popup)).not.toBeChecked()
+		await expect(resetButton(popup)).toHaveCount(0)
 
-		await dialog.getByRole("tab", { name: "General", exact: true }).click()
 		const zoom = "Disable Zoom Animation"
 		const flying = "Disable Flying Animation"
 		await settingSwitch(zoom).click()

@@ -17,6 +17,8 @@ interface PrevOrNextCardProps {
 	title: string
 	description: string
 	image: ImagePaths
+	/** Where crops of the image are anchored. */
+	imagePosition?: "top" | "center" | undefined
 	imageAlt: string
 	state: ContentState | null | undefined
 	/** The game line above the title. */
@@ -50,6 +52,7 @@ export function PrevOrNextCard({
 	title,
 	description,
 	image,
+	imagePosition = "top",
 	imageAlt,
 	state,
 	game,
@@ -70,13 +73,13 @@ export function PrevOrNextCard({
 			 * Game and map wrap like a sentence instead of truncating, so neither is cut off on a phone.
 			 * The dot sits on the game's line, and the tag stays at the top right.
 			 */}
-			<div className="flex min-h-5 w-full items-start gap-2 text-[11px] leading-5 font-semibold tracking-[0.08em] uppercase">
+			<div className="flex min-h-5 w-full items-start gap-2 text-xs leading-5 font-medium">
 				<p className={cn("min-w-0 flex-1", dim)}>
 					<span className="text-brand-700 dark:text-brand-500">{game}</span>
 					{map !== undefined && (
 						<>
 							{/* A text dot after a no-break space, so it stays at the end of the game's line. */}
-							<span aria-hidden className="relative -top-px mx-0.5 text-foreground/35">
+							<span aria-hidden className="mx-0.5 text-foreground/35">
 								{"\u00A0•"}
 							</span>{" "}
 							<span className="text-map-label">{map}</span>
@@ -121,7 +124,10 @@ export function PrevOrNextCard({
 						width={576}
 						height={96}
 						sizes="(max-width: 640px) 100vw, 576px"
-						className="aspect-auto size-full object-cover object-top"
+						className={cn(
+							"aspect-auto size-full object-cover",
+							imagePosition === "center" ? "object-center" : "object-top",
+						)}
 					/>
 				</div>
 				<div className="relative z-20 flex flex-1 flex-col gap-2 p-5">{text}</div>
@@ -143,7 +149,10 @@ export function PrevOrNextCard({
 						height={256}
 						sizes="128px"
 						containerClassName="absolute inset-0"
-						className="aspect-auto size-full object-cover object-top"
+						className={cn(
+							"aspect-auto size-full object-cover",
+							imagePosition === "center" ? "object-center" : "object-top",
+						)}
 					/>
 				</div>
 				<div className="flex min-w-0 flex-1 flex-col gap-2 p-4">{text}</div>

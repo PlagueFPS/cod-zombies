@@ -97,7 +97,23 @@ export function QuestGuideLayout({
 							</p>
 							{/* Share sits beside the metadata: top right on mobile, end of the row on desktop. */}
 							<div className="mt-4 flex items-start justify-between gap-4 pb-6 text-sm text-muted-foreground md:mt-0 md:items-center md:pb-0">
+								{/* The quest's own facts lead, with the colored difficulty first; the page's facts follow. */}
 								<div className="flex flex-col items-start gap-2 md:flex-row md:items-center md:gap-3">
+									{Option.match(difficulty, {
+										onNone: () => null,
+										onSome: difficulty => (
+											<>
+												<DifficultyMeter difficulty={difficulty} className="text-sm" />
+												<Dot className="hidden md:block" />
+											</>
+										),
+									})}
+									{Predicate.isNotNullish(estimatedTime) && Predicate.isTruthy(estimatedTime) ? (
+										<>
+											<CompletionTimeDisplay timeRange={estimatedTime} />
+											<Dot className="hidden md:block" />
+										</>
+									) : null}
 									<div className="flex items-center gap-1">
 										<Calendar aria-hidden className="size-4" />
 										<LastUpdatedDisplay
@@ -111,21 +127,6 @@ export function QuestGuideLayout({
 										<Clock aria-hidden className="size-4" />
 										<span>{meta.timeToRead} min read</span>
 									</div>
-									{Option.match(difficulty, {
-										onNone: () => null,
-										onSome: difficulty => (
-											<>
-												<Dot className="hidden md:block" />
-												<DifficultyMeter difficulty={difficulty} className="text-sm" />
-											</>
-										),
-									})}
-									{Predicate.isNotNullish(estimatedTime) && Predicate.isTruthy(estimatedTime) ? (
-										<>
-											<Dot className="hidden md:block" />
-											<CompletionTimeDisplay timeRange={estimatedTime} />
-										</>
-									) : null}
 								</div>
 								<ShareButton url={shareUrl} className="-my-1.5 w-fit md:my-0" />
 							</div>
@@ -140,7 +141,8 @@ export function QuestGuideLayout({
 						>
 							<MdxContent Component={component.Component} />
 						</div>
-						<div className="mt-8 flex w-full flex-col items-center justify-center gap-4 xl:flex-row xl:items-stretch">
+						{/* Stacked, Next comes first: it's where a reader most likely goes. */}
+						<div className="mt-8 flex w-full flex-col-reverse items-center justify-center gap-4 xl:flex-row xl:items-stretch">
 							{children}
 						</div>
 					</article>

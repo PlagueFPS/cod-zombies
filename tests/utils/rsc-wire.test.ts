@@ -77,6 +77,7 @@ const sampleZombie = new ZombieRecord({
 	state: Option.some("New"),
 	releaseDate: "2019-03-01",
 	image: "/zombies/abomination.webp",
+	imagePosition: "top",
 	games: ["world-at-war"],
 	maps: ["nacht-der-untoten"],
 	type: "Normal",

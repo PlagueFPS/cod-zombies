@@ -52,11 +52,12 @@ export function TooltipCard({ children }: { children: ReactNode }) {
 	return <div className="flex flex-col pb-4 has-[>[data-slot=tooltip-footer]]:pb-0">{children}</div>
 }
 
-type BannerFit = "icon" | "wide" | "portrait"
+type BannerFit = "icon" | "wide" | "portrait" | "portrait-center"
 
 /**
  * The image across the top of the card, on a muted panel with a glow in the item's tone.
- * `icon` centers square art, `wide` fits a weapon, and `portrait` crops character art from the top.
+ * `icon` centers square art, `wide` fits a weapon, and `portrait` crops character art from the top
+ * (`portrait-center` from the middle, for art whose subject sits there).
  */
 export function TooltipBanner({
 	image,
@@ -75,7 +76,9 @@ export function TooltipBanner({
 			className={cn(
 				"relative grid shrink-0 place-items-center overflow-hidden bg-muted/40",
 				// Shorter on short screens, such as a phone held sideways, so the card fits.
-				fit === "portrait" ? "h-36" : "h-28 [@media(max-height:30rem)]:h-20",
+				fit === "portrait" || fit === "portrait-center"
+					? "h-36"
+					: "h-28 [@media(max-height:30rem)]:h-20",
 			)}
 		>
 			<div
@@ -88,11 +91,14 @@ export function TooltipBanner({
 				width={fit === "icon" ? 80 : 320}
 				height={fit === "icon" ? 80 : 144}
 				sizes={fit === "icon" ? "80px" : "320px"}
-				className={cn("relative", {
-					"size-20 object-contain [@media(max-height:30rem)]:size-14": fit === "icon",
-					"max-h-20 w-auto max-w-[85%] object-contain [@media(max-height:30rem)]:max-h-14":
+				className={cn({
+					"relative size-20 object-contain [@media(max-height:30rem)]:size-14": fit === "icon",
+					"relative max-h-20 w-auto max-w-[85%] object-contain [@media(max-height:30rem)]:max-h-14":
 						fit === "wide",
-					"size-full object-cover object-[50%_20%]": fit === "portrait",
+					// Pinned to the banner's box: in the grid, the image would grow to its own height and
+					// be clipped from the top, whatever its object position.
+					"absolute inset-0 size-full object-cover object-top": fit === "portrait",
+					"absolute inset-0 size-full object-cover object-center": fit === "portrait-center",
 				})}
 			/>
 		</div>

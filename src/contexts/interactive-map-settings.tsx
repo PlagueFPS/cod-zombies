@@ -1,5 +1,5 @@
 import { Option, Predicate } from "effect"
-import { createContext, useContext } from "react"
+import { createContext, useContext, useState } from "react"
 import { useLocalStorage } from "@/hooks/use-local-storage"
 import {
 	DEFAULT_MAP_SETTINGS,
@@ -13,8 +13,12 @@ const STORAGE_KEY = "map-settings"
 interface IMapSettingsContext {
 	/** Default settings */
 	defaultSettings: TMapSettings
-	/** Current map settings */
+	/** The settings the map shows: the preview while the settings panel is open, else the saved ones */
 	settings: TMapSettings
+	/** The stored settings, without the preview */
+	savedSettings: TMapSettings
+	/** Shows unsaved settings on the map, or `Option.none()` to go back to the saved ones */
+	setPreview: (preview: Option.Option<TMapSettings>) => void
 	/** Updates the current map settings */
 	updateSettings: (newSettings: Partial<TMapSettings>) => void
 	/** Resets the current map settings to default */
@@ -24,6 +28,8 @@ interface IMapSettingsContext {
 const MapSettingsContext = createContext<IMapSettingsContext>({
 	defaultSettings: DEFAULT_MAP_SETTINGS,
 	settings: DEFAULT_MAP_SETTINGS,
+	savedSettings: DEFAULT_MAP_SETTINGS,
+	setPreview: () => {},
 	updateSettings: () => {},
 	resetSettings: () => {},
 })
@@ -34,6 +40,8 @@ export function MapSettingsProvider({ children }: { children: React.ReactNode })
 		DEFAULT_MAP_SETTINGS,
 		MapSettingsSchema,
 	)
+
+	const [preview, setPreview] = useState<Option.Option<TMapSettings>>(Option.none())
 
 	const migrated = migrateSettings(settings)
 
@@ -54,7 +62,14 @@ export function MapSettingsProvider({ children }: { children: React.ReactNode })
 
 	return (
 		<MapSettingsContext
-			value={{ defaultSettings: DEFAULT_MAP_SETTINGS, settings, updateSettings, resetSettings }}
+			value={{
+				defaultSettings: DEFAULT_MAP_SETTINGS,
+				settings: Option.getOrElse(preview, () => settings),
+				savedSettings: settings,
+				setPreview,
+				updateSettings,
+				resetSettings,
+			}}
 		>
 			{children}
 		</MapSettingsContext>
