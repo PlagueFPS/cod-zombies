@@ -548,7 +548,7 @@ export const config: MapConfig = {
 				},
 				{
 					...sharedMarkers["aether-crystal"],
-					locations: [{ x: 0.308, y: 0.496, area: "armory" }],
+					locations: [{ x: 0.308, y: 0.496, area: "service-tunnel" }],
 				},
 				{
 					...perks["der-wunderfizz"],
@@ -560,7 +560,7 @@ export const config: MapConfig = {
 					locations: [
 						{ x: 0.458, y: 0.433, area: "security-overlook" },
 						{ x: 0.368, y: 0.442, area: "service-tunnel" },
-						{ x: 0.306, y: 0.506, area: "armory" },
+						{ x: 0.306, y: 0.506, area: "service-tunnel" },
 						{ x: 0.34, y: 0.543, area: "armory" },
 					],
 				},
@@ -596,7 +596,7 @@ export const config: MapConfig = {
 				},
 				{
 					...sharedMarkers["door-buy"],
-					locations: [{ x: 0.344, y: 0.507, area: "armory" }],
+					locations: [{ x: 0.344, y: 0.507, area: "supply-depot" }],
 				},
 				{
 					...sharedMarkers["crafting-table"],
