@@ -755,9 +755,10 @@ async function driveMainQuests(page: Page, dir: string) {
 	await page.setViewportSize({ width: 390, height: 844 })
 	await page.getByRole("button", { name: "Toggle Nav" }).click()
 	// SheetClose renders the route anchor with role="button", so it is not a link.
-	await page.getByRole("button", { name: "Navigate to Main Quests page" }).click()
+	const menuItem = page.getByRole("dialog").getByRole("button", { name: "Main Quests", exact: true })
+	await menuItem.click()
 	await waitForListing(page, "Main Quests")
-	await expect(page.getByRole("button", { name: "Navigate to Main Quests page" })).toHaveCount(0)
+	await expect(menuItem).toHaveCount(0)
 	await shot(page, dir, "03-main-quests-mobile.png")
 	logStep(dir, `url=${page.url()}`)
 	await page.setViewportSize({ width: 1280, height: 900 })

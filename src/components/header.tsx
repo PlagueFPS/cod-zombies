@@ -36,7 +36,8 @@ export function Header() {
 						<CustomLink
 							key={route.id}
 							to={route.href}
-							activeOptions={{ exact: true, includeHash: true, includeSearch: false }}
+							// Prefix match, so a guide, zombie or map page lights up its section too.
+							activeOptions={{ includeSearch: false }}
 							activeProps={{ className: "text-primary" }}
 							aria-label={`Go to ${route.title} page`}
 							className="flex items-center justify-center gap-2 text-foreground/80 transition-colors hover:text-foreground"

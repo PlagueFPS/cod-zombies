@@ -181,16 +181,16 @@ export default function MapSidebar({
 					<SidebarMenuButton
 						onClick={() => showAll()}
 						aria-label="Show All Markers"
-						className="mx-2 cursor-pointer items-center justify-center bg-accent font-medium tracking-wide uppercase transition-colors hover:bg-primary dark:bg-accent/50 hover:dark:bg-primary"
+						className="mx-2 cursor-pointer items-center justify-center bg-accent font-medium transition-colors hover:bg-primary dark:bg-accent/50 hover:dark:bg-primary"
 					>
-						All
+						Show all
 					</SidebarMenuButton>
 					<SidebarMenuButton
 						onClick={() => hideAll(mapMarkers)}
 						aria-label="Hide All Markers"
-						className="mx-2 cursor-pointer items-center justify-center bg-accent font-medium tracking-wide uppercase transition-colors hover:bg-primary dark:bg-accent/50 hover:dark:bg-primary"
+						className="mx-2 cursor-pointer items-center justify-center bg-accent font-medium transition-colors hover:bg-primary dark:bg-accent/50 hover:dark:bg-primary"
 					>
-						None
+						Hide all
 					</SidebarMenuButton>
 				</SidebarMenu>
 

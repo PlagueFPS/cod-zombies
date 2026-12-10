@@ -23,8 +23,8 @@ function ContactFallback() {
 
 export function LazyNewsletter() {
 	return (
-		<div className="flex flex-col items-center text-center md:items-start md:text-start">
-			<div className="text-base">Subscribe to our newsletter</div>
+		<div className="flex w-full max-w-md flex-col items-start">
+			<div className="text-base font-medium">Subscribe to our newsletter</div>
 			<p className="mb-2 text-sm text-muted-foreground">
 				Stay updated on new releases, important updates, and features.
 			</p>

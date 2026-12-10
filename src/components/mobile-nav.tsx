@@ -1,14 +1,12 @@
 import { Link } from "@tanstack/react-router"
 import { Array as Arr } from "effect"
-import { MenuIcon } from "lucide-react"
+import { ChevronRightIcon, MenuIcon } from "lucide-react"
 import { Image } from "@/components/image"
 import { LazyFeedbackForm } from "@/components/lazy-feedback-form"
 import { Socials } from "@/components/socials"
 import { ThemeToggle } from "@/components/theme-toggle"
 import { Button } from "@/components/ui/button"
 import DonateButton from "@/components/ui/donate-button"
-import { Item, ItemContent, ItemTitle } from "@/components/ui/item"
-import { Separator } from "@/components/ui/separator"
 import {
 	Sheet,
 	SheetClose,
@@ -25,34 +23,30 @@ export function MobileNav() {
 			<SheetTrigger render={<Button size="icon" variant="ghost" aria-label="Toggle Nav" />}>
 				<MenuIcon className="size-6 text-muted-foreground" />
 			</SheetTrigger>
-			<SheetContent showCloseButton={false}>
-				<SheetHeader>
+			<SheetContent showCloseButton={false} className="gap-0">
+				{/* The same logo as the header, at the header's height, so opening the menu doesn't jump. */}
+				<SheetHeader className="h-16 justify-center border-b px-6 py-0">
 					{/* Each close renders as the link itself, so there's one tab stop and no button-in-link nesting. */}
 					<SheetClose
 						nativeButton={false}
 						render={
-							<Link
-								to="/"
-								aria-label="Go to Home Page"
-								className="flex flex-col items-center justify-center gap-2"
-							/>
+							<Link to="/" aria-label="Go to Home Page" className="flex w-fit items-center gap-2" />
 						}
 					>
 						<Image
 							src="/logo.webp"
-							height={128}
-							width={128}
+							width={20}
+							height={20}
 							alt="Call of Duty: Zombies Guides Logo"
-							className="size-10 rounded"
+							className="size-5 rounded"
 						/>
-						<div className="text-center text-2xl font-extrabold">
+						<div className="text-xl font-extrabold">
 							<span className="text-gradient dark:dark-text-gradient">COD:</span>
-							<span className="text-primary-gradient"> ZG</span>
+							<span className="ml-0.5 text-primary-gradient">ZG</span>
 						</div>
 					</SheetClose>
-					<Separator className="mx-auto mt-4 w-4/5!" />
 				</SheetHeader>
-				<nav className="flex flex-col items-center justify-center gap-2 px-6">
+				<nav aria-label="Main" className="flex flex-col px-6">
 					{Arr.map(NAV_ROUTES, route => (
 						<SheetClose
 							nativeButton={false}
@@ -60,27 +54,27 @@ export function MobileNav() {
 							render={
 								<Link
 									to={route.href}
-									activeProps={{ className: "text-primary" }}
-									aria-label={`Navigate to ${route.title} page`}
-									className="w-full"
+									className="group flex items-center justify-between border-b py-4 text-lg font-medium text-foreground/80 transition-colors hover:text-foreground data-[status=active]:text-primary"
 								/>
 							}
 						>
-							<Item>
-								<ItemContent>
-									<ItemTitle className="text-lg text-muted-foreground">{route.title}</ItemTitle>
-								</ItemContent>
-							</Item>
+							{route.title}
+							<ChevronRightIcon
+								aria-hidden
+								className="size-4 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-data-[status=active]:text-primary"
+							/>
 						</SheetClose>
 					))}
 				</nav>
-				<Separator className="mx-auto mt-auto w-4/5!" />
-				<SheetFooter className="mt-0 mb-4 items-center justify-center gap-4">
-					<div className="flex w-full items-center justify-evenly gap-3">
-						<LazyFeedbackForm />
-						<DonateButton />
+				<SheetFooter className="gap-4 border-t px-6 py-4">
+					<div className="grid grid-cols-2 gap-3">
+						<LazyFeedbackForm className="w-full" />
+						<DonateButton className="w-full" />
 					</div>
-					<Socials className="w-full justify-evenly" leading={<ThemeToggle hotkey={false} />} />
+					<div className="flex items-center justify-between gap-3">
+						<Socials />
+						<ThemeToggle hotkey={false} className="p-0" />
+					</div>
 				</SheetFooter>
 			</SheetContent>
 		</Sheet>

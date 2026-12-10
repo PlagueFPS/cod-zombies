@@ -20,7 +20,7 @@ export default function Copyright({ className }: CopyrightProps) {
 			)}
 		>
 			<p>&copy; {year} Call of Duty: Zombies Guides</p>
-			<p className="md:pr-12">
+			<p className="max-w-2xl">
 				This website is an independent, unofficial Call of Duty: Zombies fan site. It is not
 				affiliated with or endorsed by Activision Blizzard. All trademarks, service marks, trade
 				names, trade dress, product names, and logos appearing on this site are the property of
