@@ -8,26 +8,26 @@ import { ThemeToggle } from "@/components/theme-toggle"
 import { Button } from "@/components/ui/button"
 import DonateButton from "@/components/ui/donate-button"
 import {
-	Sheet,
-	SheetClose,
-	SheetContent,
-	SheetFooter,
-	SheetHeader,
-	SheetTrigger,
-} from "@/components/ui/sheet"
+	Drawer,
+	DrawerClose,
+	DrawerContent,
+	DrawerTitle,
+	DrawerTrigger,
+} from "@/components/ui/drawer"
 import { NAV_ROUTES } from "@/utils/nav-routes"
 
 export function MobileNav() {
 	return (
-		<Sheet>
-			<SheetTrigger render={<Button size="icon" variant="ghost" aria-label="Toggle Nav" />}>
+		<Drawer>
+			<DrawerTrigger render={<Button size="icon" variant="ghost" aria-label="Toggle Nav" />}>
 				<MenuIcon className="size-6 text-muted-foreground" />
-			</SheetTrigger>
-			<SheetContent showCloseButton={false} className="gap-0">
+			</DrawerTrigger>
+			<DrawerContent>
+				<DrawerTitle className="sr-only">Menu</DrawerTitle>
 				{/* The same logo as the header, at the header's height, so opening the menu doesn't jump. */}
-				<SheetHeader className="h-16 justify-center border-b px-6 py-0">
+				<div className="flex h-16 shrink-0 flex-col justify-center border-b px-6">
 					{/* Each close renders as the link itself, so there's one tab stop and no button-in-link nesting. */}
-					<SheetClose
+					<DrawerClose
 						nativeButton={false}
 						render={
 							<Link to="/" aria-label="Go to Home Page" className="flex w-fit items-center gap-2" />
@@ -44,11 +44,11 @@ export function MobileNav() {
 							<span className="text-gradient dark:dark-text-gradient">COD:</span>
 							<span className="ml-0.5 text-primary-gradient">ZG</span>
 						</div>
-					</SheetClose>
-				</SheetHeader>
+					</DrawerClose>
+				</div>
 				<nav aria-label="Main" className="flex flex-col px-6">
 					{Arr.map(NAV_ROUTES, route => (
-						<SheetClose
+						<DrawerClose
 							nativeButton={false}
 							key={route.id}
 							render={
@@ -63,10 +63,10 @@ export function MobileNav() {
 								aria-hidden
 								className="size-4 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-data-[status=active]:text-primary"
 							/>
-						</SheetClose>
+						</DrawerClose>
 					))}
 				</nav>
-				<SheetFooter className="gap-4 border-t px-6 py-4">
+				<div className="mt-auto flex flex-col gap-4 border-t px-6 py-4">
 					<div className="grid grid-cols-2 gap-3">
 						<LazyFeedbackForm className="w-full" />
 						<DonateButton className="w-full" />
@@ -75,8 +75,8 @@ export function MobileNav() {
 						<Socials />
 						<ThemeToggle hotkey={false} className="p-0" />
 					</div>
-				</SheetFooter>
-			</SheetContent>
-		</Sheet>
+				</div>
+			</DrawerContent>
+		</Drawer>
 	)
 }

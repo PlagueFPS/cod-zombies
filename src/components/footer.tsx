@@ -10,7 +10,7 @@ import { NAV_ROUTES } from "@/utils/nav-routes"
 export function Footer() {
 	return (
 		<footer className="relative container m-auto border-t px-4 py-10 text-sm">
-			{/* One left-aligned order at every width: who we are, where to go, then the newsletter. */}
+			{/* Left-aligned at every width: who we are, where to go, then the newsletter. */}
 			<div className="grid gap-10 md:grid-cols-[minmax(0,1fr)_minmax(0,0.7fr)_minmax(0,1.3fr)]">
 				<div className="flex flex-col items-start gap-4">
 					<CustomLink to="/" aria-label="Go to Home Page" className="flex items-center gap-2">
@@ -48,7 +48,10 @@ export function Footer() {
 						))}
 					</ul>
 				</nav>
-				<LazyNewsletter />
+				{/* Phones lead with the newsletter, the footer's one action; wider screens read it last. */}
+				<div className="order-first md:order-none">
+					<LazyNewsletter />
+				</div>
 			</div>
 			<div className="mt-10 flex flex-col gap-6 border-t pt-6 md:flex-row md:items-start md:justify-between">
 				<div className="flex flex-col gap-3">

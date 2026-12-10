@@ -566,7 +566,7 @@ async function openPage(baseUrl: string) {
 		await page.goto(baseUrl, { waitUntil: "domcontentloaded" })
 		await page.getByRole("heading", { name: /Unlock the Secrets of/ }).waitFor()
 		await page.waitForFunction(() => {
-			const trigger = document.querySelector('header [data-slot="sheet-trigger"]')
+			const trigger = document.querySelector('header [data-slot="drawer-trigger"]')
 			return trigger && Object.keys(trigger).some(key => key.startsWith("__react"))
 		})
 		return { browser, page }

@@ -1,5 +1,4 @@
 import { createFileRoute } from "@tanstack/react-router"
-import { PageShell } from "@/components/page-header"
 import { UnsubscribeForm } from "@/components/unsubscribe-form"
 
 export const Route = createFileRoute("/newsletter/unsubscribe/")({
@@ -11,14 +10,15 @@ export const Route = createFileRoute("/newsletter/unsubscribe/")({
 
 function UnsubscribePage() {
 	return (
-		<PageShell
-			links={[{ title: "Unsubscribe", href: "/newsletter/unsubscribe" }]}
-			title="Unsubscribe from Newsletter"
-			description="Enter your email address below. We'll send you a confirmation link to complete the unsubscribe process."
-		>
-			<div className="w-full max-w-md">
-				<UnsubscribeForm />
-			</div>
-		</PageShell>
+		<div className="mx-auto max-w-xl px-4 py-12">
+			<h1 className="mb-6 text-2xl font-extrabold md:text-3xl lg:text-4xl">
+				Unsubscribe from Newsletter
+			</h1>
+			<p className="mb-6 text-muted-foreground">
+				Enter your email address below. We&apos;ll send you a confirmation link to complete the
+				unsubscribe process.
+			</p>
+			<UnsubscribeForm />
+		</div>
 	)
 }
