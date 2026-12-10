@@ -7,6 +7,7 @@ import { config as kowakujo } from "@/map-configs/kowakujo"
 import { config as libertyFalls } from "@/map-configs/liberty-falls"
 import { config as paradoxJunction } from "@/map-configs/paradox-junction"
 import { config as reckoning } from "@/map-configs/reckoning"
+import { config as rexInfernus } from "@/map-configs/rex-infernus"
 import { config as shatteredVeil } from "@/map-configs/shattered-veil"
 import { config as terminus } from "@/map-configs/terminus"
 import { config as theTomb } from "@/map-configs/the-tomb"
@@ -22,6 +23,7 @@ export const MapId = Schema.Literals([
 	"kowakujo",
 	"shattered-veil",
 	"paradox-junction",
+	"rex-infernus",
 ])
 
 export type MapId = typeof MapId.Type
@@ -42,6 +44,7 @@ export const maps = {
 	kowakujo: { title: "Kowakujo", config: kowakujo },
 	"shattered-veil": { title: "Shattered Veil", config: shatteredVeil },
 	"paradox-junction": { title: "Paradox Junction", config: paradoxJunction },
+	"rex-infernus": { title: "Rex Infernus", config: rexInfernus },
 } satisfies Record<MapId, { readonly title: string; readonly config: MapConfig }>
 
 /** A map's first layer has the map's own URL. Every other layer adds its id. */
