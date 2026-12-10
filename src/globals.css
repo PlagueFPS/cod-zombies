@@ -356,10 +356,10 @@ summary {
 		--success-foreground: var(--color-green-200);
 		--success-tag: color-mix(in oklab, var(--color-green-500) 20%, transparent);
 		--success-tag-foreground: var(--color-green-400);
-		/* A solid, bright green in dark mode, so it reads as the call to action, with dark text on it. */
-		--donate: var(--color-green-500);
-		--donate-hover: var(--color-green-400);
-		--donate-border: var(--color-green-400);
+		/* A solid green in dark mode, so it reads as the call to action, with dark text on it (4.6:1). */
+		--donate: var(--color-green-600);
+		--donate-hover: var(--color-green-500);
+		--donate-border: var(--color-green-500);
 		--donate-foreground: var(--color-green-950);
 		--warning: var(--color-amber-300);
 		--warning-foreground: var(--color-amber-200);
