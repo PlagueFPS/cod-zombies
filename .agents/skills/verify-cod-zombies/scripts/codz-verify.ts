@@ -1054,9 +1054,10 @@ async function driveBestiary(page: Page, dir: string) {
 	logStep(dir, "entry=weaknesses-by-game-search")
 	await searchAndOpen(page, "Hellhound")
 	await page.waitForURL(/\/bestiary\/hellhound/)
-	// Appearances lists each game on its own row, with that game's elemental weaknesses.
-	const appearance = (game: string) =>
-		page.locator("#appearances li").filter({ hasText: new RegExp(`^${game}`) })
+	// Appearances is a timeline, newest game first, with each game's weaknesses when they vary. The
+	// Hellhound's seven games fold to four, so World at War only shows once the list is open.
+	await page.getByRole("button", { name: "Show all 7 games" }).click()
+	const appearance = (game: string) => page.locator("#appearances li").filter({ hasText: game })
 	await expect(appearance("World at War")).toBeVisible()
 	await expect(appearance("World at War")).not.toContainText("Cryo Freeze")
 	await expect(appearance("Black Ops Cold War")).toContainText("Cryo Freeze")
