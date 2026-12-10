@@ -225,7 +225,7 @@ export const config: MapConfig = {
 					locations: [
 						{ x: 0.24, y: 0.511, area: "conservatory" },
 						{ x: 0.531, y: 0.373, area: "east-foyer" },
-						{ x: 0.389, y: 0.409, area: "nursery" },
+						{ x: 0.389, y: 0.409, area: "south-west-balcony" },
 					],
 				},
 				{
@@ -272,7 +272,7 @@ export const config: MapConfig = {
 						{ x: 0.508, y: 0.542, area: "motor-court" },
 						{ x: 0.422, y: 0.479, area: "motor-court" },
 						{ x: 0.484, y: 0.424, area: "grand-foyer" },
-						{ x: 0.515, y: 0.358, area: "east-foyer" },
+						{ x: 0.515, y: 0.358, area: "overlook" },
 						{ x: 0.505, y: 0.345, area: "overlook" },
 						{ x: 0.43, y: 0.322, area: "west-hallways" },
 						{ x: 0.581, y: 0.292, area: "library" },
@@ -303,7 +303,7 @@ export const config: MapConfig = {
 						{ x: 0.27, y: 0.431, area: "conservatory" },
 						{ x: 0.379, y: 0.666, area: "shems-henge" },
 						{ x: 0.436, y: 0.559, area: "motor-court" },
-						{ x: 0.439, y: 0.435, area: "grand-foyer" },
+						{ x: 0.439, y: 0.435, area: "overlook" },
 						{ x: 0.602, y: 0.33, area: "library" },
 						{ x: 0.406, y: 0.208, area: "west-balcony" },
 						{ x: 0.339, y: 0.341, area: "south-west-balcony" },
@@ -372,7 +372,7 @@ export const config: MapConfig = {
 					...sharedMarkers["crafting-table"],
 					locations: [
 						{ x: 0.492, y: 0.576, area: "motor-court" },
-						{ x: 0.486, y: 0.231, area: "kitchen" },
+						{ x: 0.486, y: 0.231, area: "rear-patio" },
 					],
 				},
 				{
@@ -421,7 +421,7 @@ export const config: MapConfig = {
 						{ x: 0.397, y: 0.217, title: "Thesis Statement", area: "west-balcony" },
 						{ x: 0.389, y: 0.404, title: "Bodily Harm", area: "nursery" },
 						{ x: 0.515, y: 0.255, title: "Specter", area: "kitchen" },
-						{ x: 0.573, y: 0.283, title: "Shem's Folly", area: "study" },
+						{ x: 0.573, y: 0.283, title: "Shem's Folly", area: "library" },
 					],
 				},
 				{
@@ -463,11 +463,11 @@ export const config: MapConfig = {
 				},
 				{
 					...weapons["ames-85"],
-					locations: [{ x: 0.473, y: 0.36, area: "overlook" }],
+					locations: [{ x: 0.473, y: 0.36, area: "grand-foyer" }],
 				},
 				{
 					...weapons.xm4,
-					locations: [{ x: 0.417, y: 0.37, area: "nursery" }],
+					locations: [{ x: 0.417, y: 0.37, area: "west-hallways" }],
 				},
 				{
 					...weapons["ak-74"],
@@ -558,7 +558,7 @@ export const config: MapConfig = {
 					...sharedMarkers["janus-crate"],
 					description: "Each crate drops salvage. Destroy 8 crates to obtain the Essence Bomb.",
 					locations: [
-						{ x: 0.458, y: 0.433, area: "security-overlook" },
+						{ x: 0.458, y: 0.433, area: "service-tunnel" },
 						{ x: 0.368, y: 0.442, area: "service-tunnel" },
 						{ x: 0.306, y: 0.506, area: "service-tunnel" },
 						{ x: 0.34, y: 0.543, area: "armory" },
@@ -582,7 +582,7 @@ export const config: MapConfig = {
 				},
 				{
 					...sharedMarkers["gobblegum-machine"],
-					locations: [{ x: 0.486, y: 0.479, area: "security-overlook" }],
+					locations: [{ x: 0.486, y: 0.479, area: "service-tunnel" }],
 				},
 				{
 					...sharedMarkers.arsenal,
