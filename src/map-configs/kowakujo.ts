@@ -238,7 +238,7 @@ export const config: MapConfig = {
 							y: 0.232,
 							title: "Takeo's Resolve",
 							description: "Obtainable after the first main quest in-game cutscene",
-							area: "workshop",
+							area: "shoguns-sanctum",
 						},
 						{
 							x: 0.408,
@@ -286,7 +286,7 @@ export const config: MapConfig = {
 							title: "Hair Rising",
 							description:
 								"After unlocking Pack-a-Punch, melee the stack of papers on the shelf before the Tenshu Rooftops",
-							area: "workshop",
+							area: "shoguns-sanctum",
 						},
 						{
 							x: 0.714,
@@ -331,7 +331,7 @@ export const config: MapConfig = {
 						{ x: 0.504, y: 0.54, area: "central-courtyard" },
 						{ x: 0.452, y: 0.436, area: "tenshu-entrance" },
 						{ x: 0.448, y: 0.247, area: "workshop" },
-						{ x: 0.453, y: 0.236, area: "workshop" },
+						{ x: 0.453, y: 0.236, area: "tenshu-rooftops" },
 					],
 				},
 				{
@@ -347,7 +347,7 @@ export const config: MapConfig = {
 					...sharedMarkers["fast-travel"],
 					title: "Ninja Kite",
 					locations: [
-						{ x: 0.443, y: 0.242, description: "Glide to the Grounds", area: "workshop" },
+						{ x: 0.443, y: 0.242, description: "Glide to the Grounds", area: "tenshu-rooftops" },
 						{ x: 0.5, y: 0.664, description: "Glide to the Castle", area: "staging-area" },
 					],
 				},
@@ -358,7 +358,7 @@ export const config: MapConfig = {
 						{ x: 0.616, y: 0.657, area: "flower-garden" },
 						{ x: 0.335, y: 0.682, area: "stables" },
 						{ x: 0.543, y: 0.463, area: "central-courtyard" },
-						{ x: 0.419, y: 0.262, area: "tenshu-rooftops" },
+						{ x: 0.419, y: 0.262, area: "tenshu-entrance" },
 					],
 				},
 				{
@@ -370,7 +370,7 @@ export const config: MapConfig = {
 						{ x: 0.351, y: 0.533, area: "tea-garden" },
 						{ x: 0.634, y: 0.455, area: "kitchens" },
 						{ x: 0.482, y: 0.496, area: "central-courtyard" },
-						{ x: 0.511, y: 0.38, area: "tenshu-entrance" },
+						{ x: 0.511, y: 0.38, area: "onsen-baths" },
 						{ x: 0.384, y: 0.32, area: "storage-rooms" },
 						{ x: 0.429, y: 0.319, area: "tenshu-rooftops" },
 					],
@@ -393,8 +393,8 @@ export const config: MapConfig = {
 						{ x: 0.696, y: 0.618, area: "flower-garden" },
 						{ x: 0.31, y: 0.656, area: "stables" },
 						{ x: 0.313, y: 0.632, area: "stables" },
-						{ x: 0.447, y: 0.438, area: "tenshu-entrance" },
-						{ x: 0.457, y: 0.436, area: "tenshu-entrance" },
+						{ x: 0.447, y: 0.438, area: "central-courtyard" },
+						{ x: 0.457, y: 0.436, area: "central-courtyard" },
 					],
 				},
 				{
@@ -422,7 +422,7 @@ export const config: MapConfig = {
 				},
 				{
 					...perks.juggernog,
-					locations: [{ x: 0.501, y: 0.429, area: "tenshu-entrance" }],
+					locations: [{ x: 0.501, y: 0.429, area: "central-courtyard" }],
 				},
 				{
 					...perks["melee-macchiato"],
@@ -470,7 +470,7 @@ export const config: MapConfig = {
 				},
 				{
 					...weapons["peacekeeper-mk1"],
-					locations: [{ x: 0.482, y: 0.431, area: "tenshu-entrance" }],
+					locations: [{ x: 0.482, y: 0.431, area: "central-courtyard" }],
 				},
 				{
 					...weapons["warden-308"],
@@ -502,7 +502,7 @@ export const config: MapConfig = {
 				},
 				{
 					...weapons["mk-78"],
-					locations: [{ x: 0.378, y: 0.284, area: "tenshu-rooftops" }],
+					locations: [{ x: 0.378, y: 0.284, area: "storage-rooms" }],
 				},
 			],
 		},
