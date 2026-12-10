@@ -355,7 +355,7 @@ export const config: MapConfig = {
 						{ x: 0.606, y: 0.287, area: "aranea-insula" },
 						{ x: 0.223, y: 0.578, area: "nxyara-main-chamber" },
 						{ x: 0.884, y: 0.424, area: "ruina-insula" },
-						{ x: 0.785, y: 0.584, area: "caltheris-entrance" },
+						{ x: 0.785, y: 0.584, area: "caltheris-main-chamber" },
 						{ x: 0.767, y: 0.355, area: "dravakar-main-chamber" },
 						{ x: 0.32, y: 0.275, area: "veytharion-sanctuary" },
 						{ x: 0.206, y: 0.385, area: "spira-insula" },
@@ -431,7 +431,7 @@ export const config: MapConfig = {
 					locations: [
 						{ x: 0.13, y: 0.59, title: "The Long Game", area: "nxyara-sanctuary" },
 						{ x: 0.386, y: 0.256, title: "Pecking Order", area: "veytharion-sanctuary" },
-						{ x: 0.786, y: 0.521, title: "The Mark", area: "caltheris-entrance" },
+						{ x: 0.786, y: 0.521, title: "The Mark", area: "caltheris-main-chamber" },
 						{
 							x: 0.738,
 							y: 0.287,
@@ -450,7 +450,7 @@ export const config: MapConfig = {
 				},
 				{
 					...perks["stamin-up"],
-					locations: [{ x: 0.419, y: 0.641, area: "nxyara-entrance" }],
+					locations: [{ x: 0.419, y: 0.641, area: "nxyara-passage" }],
 				},
 				{
 					...perks["double-tap"],
