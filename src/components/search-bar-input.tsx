@@ -16,7 +16,7 @@ import {
 	MapIcon,
 	Search,
 } from "lucide-react"
-import { Fragment, startTransition, useDeferredValue, useState } from "react"
+import { Fragment, useState } from "react"
 import { Shortcut } from "@/components/shortcut"
 import { Button } from "@/components/ui/button"
 import {
@@ -77,7 +77,6 @@ export function SearchBarInput() {
 	const navigate = useNavigate()
 	const queryClient = useQueryClient()
 	const [open, setOpen] = useState(false)
-	const [query, setQuery] = useState("")
 
 	const {
 		data: searchItems = NO_SEARCH_ITEMS,
@@ -88,35 +87,17 @@ export function SearchBarInput() {
 		enabled: open,
 	})
 
-	/*
-	 * Rendering every result takes long enough on a phone to hold the dialog back. So the results
-	 * render in the background once they load, and the dialog stays mounted when closed: the first
-	 * open shows "Loading…" while they fill in, and every later open is instant.
-	 */
-	const listItems = useDeferredValue(searchItems)
-	const isFilling = listItems !== searchItems
-
 	const preloadSearchItems = () => void queryClient.prefetchQuery(searchItemsQueryOptions)
 
 	useHotkey("Mod+K", () => setOpen(prev => !prev))
 
 	const onClickHandler = (url: keyof FileRoutesByTo) => {
 		setOpen(false)
-		// Closing from here doesn't report a finished close, so the search is cleared here too.
-		startTransition(() => setQuery(""))
 		void navigate({ to: url })
 	}
 
 	return (
-		<CommandDialog
-			open={open}
-			onOpenChange={setOpen}
-			// Each open starts with an empty search. Cleared once the dialog is out of sight, in the
-			// background, since showing every result again is the slow part.
-			onOpenChangeComplete={isOpen => {
-				if (!isOpen) startTransition(() => setQuery(""))
-			}}
-		>
+		<CommandDialog open={open} onOpenChange={setOpen}>
 			<CommandDialogTrigger
 				render={<Button variant="outline" size="sm" />}
 				className={cn("relative gap-x-2 rounded-sm text-xs text-muted-foreground")}
@@ -127,15 +108,13 @@ export function SearchBarInput() {
 				<span className="mr-auto text-sm">Search</span>
 				<Shortcut shortcut="Mod+K" size="sm" />
 			</CommandDialogTrigger>
-			<CommandDialogPopup keepMounted>
-				<Command items={listItems} value={query} onValueChange={setQuery}>
+			<CommandDialogPopup>
+				<Command items={searchItems}>
 					<CommandInput placeholder="Search quests, relics, zombies, maps" enterKeyHint="search" />
 					{/* One height for loading, results, and no results, so the footer never moves while typing. */}
 					{/* On touch the footer is hidden, so the panel takes the rounded bottom it gets when there's no footer. */}
 					<CommandPanel className="h-81.25 pointer-coarse:-mb-px pointer-coarse:rounded-b-2xl pointer-coarse:[clip-path:inset(0_1px_1px_1px_round_0_0_calc(var(--radius-2xl)-1px)_calc(var(--radius-2xl)-1px))]">
-						<CommandEmpty>
-							{getEmptyMessage({ isPending: isPending || isFilling, isError })}
-						</CommandEmpty>
+						<CommandEmpty>{getEmptyMessage({ isPending, isError })}</CommandEmpty>
 						<CommandList>
 							{(group: SearchItem, index: number) => (
 								<Fragment key={group.value}>
@@ -162,7 +141,7 @@ export function SearchBarInput() {
 											}}
 										</CommandCollection>
 									</CommandGroup>
-									{index < listItems.length - 1 && <CommandSeparator />}
+									{index < searchItems.length - 1 && <CommandSeparator />}
 								</Fragment>
 							)}
 						</CommandList>

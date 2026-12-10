@@ -47,14 +47,9 @@ function CommandDialogViewport({ className, ...props }: CommandDialogPrimitive.V
 	)
 }
 
-function CommandDialogPopup({
-	className,
-	children,
-	keepMounted,
-	...props
-}: CommandDialogPrimitive.Popup.Props & Pick<CommandDialogPrimitive.Portal.Props, "keepMounted">) {
+function CommandDialogPopup({ className, children, ...props }: CommandDialogPrimitive.Popup.Props) {
 	return (
-		<CommandDialogPortal keepMounted={keepMounted}>
+		<CommandDialogPortal>
 			<CommandDialogBackdrop />
 			<CommandDialogViewport>
 				<CommandDialogPrimitive.Popup
