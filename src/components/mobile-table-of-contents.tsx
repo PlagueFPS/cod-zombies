@@ -1,5 +1,5 @@
 import type { Heading } from "@/components/table-of-contents"
-import { useNavigate } from "@tanstack/react-router"
+import { Link } from "@tanstack/react-router"
 import { cn } from "cn"
 import { Array as Arr } from "effect"
 import { ChevronDown } from "lucide-react"
@@ -22,13 +22,7 @@ export function MobileTableOfContents({
 	currentHeading,
 	progress,
 }: MobileTableOfContentsProps) {
-	const navigate = useNavigate()
 	const [open, setOpen] = useState(false)
-
-	const handleHeadingClick = (id: string) => {
-		void navigate({ hash: id })
-		setOpen(false)
-	}
 
 	return (
 		<div className="sticky top-16 z-50 w-full bg-background/90 backdrop-blur-xs xl:hidden">
@@ -63,14 +57,22 @@ export function MobileTableOfContents({
 									{Arr.map(headings, heading => (
 										<li
 											key={`mobile-toc-${heading.id}`}
-											onClick={() => handleHeadingClick(heading.id)}
 											className={cn("w-fit transition-colors hover:text-primary", {
 												"pl-3 font-medium text-foreground/70": heading.type === "h3",
 												"pl-6 font-normal text-foreground/50": heading.type === "h4",
 												"text-primary": activeHeading === heading.id,
 											})}
 										>
-											{heading.text}
+											{/* Real links, like the desktop list, so screen readers can reach and follow them. */}
+											<Link
+												to="."
+												hash={heading.id}
+												// Every entry is this page; without the hash, the router marks them all as the current page.
+												activeOptions={{ includeHash: true }}
+												onClick={() => setOpen(false)}
+											>
+												{heading.text}
+											</Link>
 										</li>
 									))}
 								</ul>

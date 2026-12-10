@@ -7,10 +7,9 @@ export default function DonateButton({ className }: { className?: string }) {
 		<Button
 			variant={"outline"}
 			size={"sm"}
-			// The dark: classes override the outline variant's own dark background and border. The border is
-			// the fill's own green, a shade stronger, so it frames the tint instead of outlining it in neon.
+			// The dark: classes override the outline variant's own dark background and border.
 			className={cn(
-				"flex items-center gap-2 border-success/35 bg-success/20 hover:bg-success/30 dark:border-success/35 dark:bg-success/20 dark:hover:bg-success/30",
+				"flex items-center gap-2 border-donate-border bg-donate text-donate-foreground hover:bg-donate-hover hover:text-donate-foreground dark:border-donate-border dark:bg-donate dark:hover:bg-donate-hover",
 				className,
 			)}
 			nativeButton={false}

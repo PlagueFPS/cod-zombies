@@ -99,7 +99,10 @@ export function TableOfContents({ headings, className }: TableOfContentsProps) {
 										"text-primary": activeHeading === heading.id,
 									})}
 								>
-									<CustomLink hash={heading.id}>{heading.text}</CustomLink>
+									{/* Every entry is this page; without the hash, the router marks them all as the current page. */}
+									<CustomLink hash={heading.id} activeOptions={{ includeHash: true }}>
+										{heading.text}
+									</CustomLink>
 								</li>
 							))}
 						</ul>
