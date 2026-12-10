@@ -269,7 +269,7 @@ export const config: MapConfig = {
 				{
 					...sharedMarkers["audio-log"],
 					locations: [
-						{ title: "Buidling Blocks", x: 0.594, y: 0.786, area: "liefs-boat-repair" },
+						{ title: "Buidling Blocks", x: 0.594, y: 0.786, area: "eidskallen-landing" },
 						{
 							title: "The Serpent's Head",
 							x: 0.485,
@@ -393,7 +393,7 @@ export const config: MapConfig = {
 							x: 0.612,
 							y: 0.817,
 							description: "Travel to Beacon Island",
-							area: "liefs-boat-repair",
+							area: "eidskallen-landing",
 						},
 						{ x: 0.692, y: 0.763, description: "Travel to Eidskallen Landing", area: "lighthouse" },
 						{
