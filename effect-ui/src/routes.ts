@@ -42,3 +42,24 @@ export const layerOfRoute = (route: typeof AppRoute.Type): Option.Option<LayerRe
 /** Whether a route is a page, rather than one that answers 404. */
 export const isPage = (route: typeof AppRoute.Type): boolean =>
 	Predicate.isTagged(route, "Home") || Option.isSome(layerOfRoute(route))
+
+/**
+ * Where an old link to a layer, such as `/maps/terminus?layer=underground`, lives now. Layers
+ * moved into the path and base layers were renamed, so a layer that no longer exists goes to the
+ * map's own URL. Filters carry over.
+ */
+export const oldLayerLink = (url: URL): Option.Option<string> => {
+	const layerId = url.searchParams.get("layer")
+
+	if (layerId === null) return Option.none()
+
+	return AppRoute.parse(url.pathname + url.search).pipe(
+		Option.filter(AppRoute.guards.Map),
+		Option.flatMap(({ params, search }) =>
+			findLayer(params.mapId, layerId).pipe(
+				Option.orElse(() => findLayer(params.mapId)),
+				Option.map(ref => layerHref(ref, search)),
+			),
+		),
+	)
+}
