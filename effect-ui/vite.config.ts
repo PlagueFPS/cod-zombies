@@ -2,6 +2,7 @@ import { createHash } from "node:crypto"
 import { mkdir, readFile, readdir, writeFile } from "node:fs/promises"
 import path from "node:path"
 import { cloudflare } from "@cloudflare/vite-plugin"
+import { DevToolsVite } from "@effect/ui-devtools/node"
 import tailwindcss from "@tailwindcss/vite"
 import { Array as Arr, String as Str } from "effect"
 import { plugin as htmlServer } from "effect/ui/html/HtmlServerVite"
@@ -318,6 +319,8 @@ export default defineConfig({
 	// and every reload got 504 Outdated Optimize Dep.
 	optimizeDeps: { noDiscovery: true, include: [] },
 	plugins: [
+		// Swaps an edited component in place and keeps the page's state, in dev only.
+		DevToolsVite.plugin(),
 		tailwindcss(),
 		mapLayers(),
 		renderInWorkerd(htmlServer({ entry: "/src/entry.server.ts", serverOutDir: "dist/server" })),
