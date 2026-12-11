@@ -3,6 +3,7 @@ import { describe, expect, test } from "vite-plus/test"
 import {
 	compareZombieReleaseDescending,
 	getAdjacentZombies,
+	getZombieCardWeaknesses,
 	getZombies,
 	getZombieWeaknessesByGame,
 	type Zombie,
@@ -130,5 +131,36 @@ describe("zombieHasWeakness", () => {
 	test("a selected game the zombie is not in never matches its default list", () => {
 		expect(zombieHasWeakness(zombie, "napalm-burst", ["black-ops-7"])).toBe(false)
 		expect(zombieHasWeakness(zombie, "napalm-burst", ["black-ops-7", "black-ops-6"])).toBe(false)
+	})
+})
+
+describe("getZombieCardWeaknesses", () => {
+	const zombie = fixtureZombie(Option.some({ "black-ops-6": { elementalWeakness: ["brain-rot"] } }))
+
+	test("without a game filter, shows the newest game's list and flags that it varies", () => {
+		expect(getZombieCardWeaknesses(zombie)).toEqual({
+			game: Option.some("black-ops-6"),
+			weaknesses: ["brain-rot"],
+			varies: true,
+		})
+	})
+
+	test("with a game filter, shows the newest filtered game the zombie is in", () => {
+		expect(getZombieCardWeaknesses(zombie, ["black-ops-1", "black-ops-3"])).toEqual({
+			game: Option.some("black-ops-3"),
+			weaknesses: ["napalm-burst"],
+			varies: true,
+		})
+	})
+
+	test("falls back to the newest game when none of the filtered games are the zombie's", () => {
+		expect(getZombieCardWeaknesses(zombie, ["black-ops-7"]).game).toEqual(
+			Option.some("black-ops-6"),
+		)
+	})
+
+	test("does not flag a zombie whose games all share one list", () => {
+		const uniform = fixtureZombie(Option.none())
+		expect(getZombieCardWeaknesses(uniform).varies).toBe(false)
 	})
 })

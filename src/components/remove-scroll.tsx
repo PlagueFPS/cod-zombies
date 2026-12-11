@@ -59,7 +59,9 @@ export function RemoveScroll({ children, enabled = true }: RemoveScrollProps) {
 				return
 			}
 
-			if (!gestureAllowsScroll(resolved.el, deltaY, deltaX, "touch")) e.preventDefault()
+			// A finger moving up scrolls content down, so flip the finger's delta into scroll direction,
+			// the sign the wheel already uses.
+			if (!gestureAllowsScroll(resolved.el, -deltaY, -deltaX, "touch")) e.preventDefault()
 		}
 
 		const onWheel = (e: WheelEvent) => {

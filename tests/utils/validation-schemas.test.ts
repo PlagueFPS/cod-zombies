@@ -29,6 +29,7 @@ describe("search param validation schemas", () => {
 		expect(bestiaryValue.game).toEqual(["black-ops-6"])
 		expect(bestiaryValue.map).toEqual(["terminus", "reckoning"])
 		expect(bestiaryValue.type).toEqual([])
+		expect(bestiaryValue.speed).toEqual([])
 	})
 
 	test.each([0, -1, 1.5, "abc", null, true, ["1", "2"]])(

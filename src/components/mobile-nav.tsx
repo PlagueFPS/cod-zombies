@@ -1,88 +1,86 @@
 import { Link } from "@tanstack/react-router"
 import { Array as Arr } from "effect"
-import { MenuIcon } from "lucide-react"
+import { ChevronRightIcon, MenuIcon } from "lucide-react"
 import { Image } from "@/components/image"
 import { LazyFeedbackForm } from "@/components/lazy-feedback-form"
 import { Socials } from "@/components/socials"
 import { ThemeToggle } from "@/components/theme-toggle"
 import { Button } from "@/components/ui/button"
 import DonateButton from "@/components/ui/donate-button"
-import { Item, ItemContent, ItemTitle } from "@/components/ui/item"
-import { Separator } from "@/components/ui/separator"
 import {
-	Sheet,
-	SheetClose,
-	SheetContent,
-	SheetFooter,
-	SheetHeader,
-	SheetTrigger,
-} from "@/components/ui/sheet"
+	Drawer,
+	DrawerClose,
+	DrawerContent,
+	DrawerTitle,
+	DrawerTrigger,
+} from "@/components/ui/drawer"
 import { NAV_ROUTES } from "@/utils/nav-routes"
 
 export function MobileNav() {
 	return (
-		<Sheet>
-			<SheetTrigger render={<Button size="icon" variant="ghost" aria-label="Toggle Nav" />}>
+		<Drawer>
+			<DrawerTrigger render={<Button size="icon" variant="ghost" aria-label="Toggle Nav" />}>
 				<MenuIcon className="size-6 text-muted-foreground" />
-			</SheetTrigger>
-			<SheetContent showCloseButton={false}>
-				<SheetHeader>
+			</DrawerTrigger>
+			<DrawerContent>
+				<DrawerTitle className="sr-only">Menu</DrawerTitle>
+				{/* The same logo as the header, at the header's height, so opening the menu doesn't jump. */}
+				<div className="flex h-16 shrink-0 flex-col justify-center border-b px-6">
 					{/* Each close renders as the link itself, so there's one tab stop and no button-in-link nesting. */}
-					<SheetClose
+					<DrawerClose
 						nativeButton={false}
 						render={
-							<Link
-								to="/"
-								aria-label="Go to Home Page"
-								className="flex flex-col items-center justify-center gap-2"
-							/>
+							<Link to="/" aria-label="Go to Home Page" className="flex w-fit items-center gap-2" />
 						}
 					>
 						<Image
 							src="/logo.webp"
-							height={128}
-							width={128}
+							width={20}
+							height={20}
 							alt="Call of Duty: Zombies Guides Logo"
-							className="size-10 rounded"
+							className="size-5 rounded"
 						/>
-						<div className="text-center text-2xl font-extrabold">
+						<div className="text-xl font-extrabold">
 							<span className="text-gradient dark:dark-text-gradient">COD:</span>
-							<span className="text-primary-gradient"> ZG</span>
+							<span className="ml-0.5 text-primary-gradient">ZG</span>
 						</div>
-					</SheetClose>
-					<Separator className="mx-auto mt-4 w-4/5!" />
-				</SheetHeader>
-				<nav className="flex flex-col items-center justify-center gap-2 px-6">
+					</DrawerClose>
+				</div>
+				{/* On a short screen, like a phone on its side, the links scroll between the logo and the footer. */}
+				<nav
+					aria-label="Main"
+					className="flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain px-6"
+				>
 					{Arr.map(NAV_ROUTES, route => (
-						<SheetClose
+						<DrawerClose
 							nativeButton={false}
 							key={route.id}
 							render={
 								<Link
 									to={route.href}
-									activeProps={{ className: "text-primary" }}
-									aria-label={`Navigate to ${route.title} page`}
-									className="w-full"
+									className="group flex items-center justify-between border-b py-4 text-lg font-medium text-foreground/80 transition-colors hover:text-foreground data-[status=active]:text-primary"
 								/>
 							}
 						>
-							<Item>
-								<ItemContent>
-									<ItemTitle className="text-lg text-muted-foreground">{route.title}</ItemTitle>
-								</ItemContent>
-							</Item>
-						</SheetClose>
+							{route.title}
+							<ChevronRightIcon
+								aria-hidden
+								className="size-4 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-data-[status=active]:text-primary"
+							/>
+						</DrawerClose>
 					))}
 				</nav>
-				<Separator className="mx-auto mt-auto w-4/5!" />
-				<SheetFooter className="mt-0 mb-4 items-center justify-center gap-4">
-					<div className="flex w-full items-center justify-evenly gap-3">
-						<LazyFeedbackForm />
-						<DonateButton />
+				<div className="flex shrink-0 flex-col gap-4 border-t px-6 py-4">
+					<div className="grid grid-cols-2 gap-3">
+						<LazyFeedbackForm className="w-full" />
+						<DonateButton className="w-full" />
 					</div>
-					<Socials className="w-full justify-evenly" leading={<ThemeToggle hotkey={false} />} />
-				</SheetFooter>
-			</SheetContent>
-		</Sheet>
+					<div className="flex items-center justify-between gap-3">
+						<Socials />
+						<ThemeToggle hotkey={false} className="p-0" />
+					</div>
+				</div>
+			</DrawerContent>
+		</Drawer>
 	)
 }

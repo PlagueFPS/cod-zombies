@@ -6,9 +6,11 @@ import { decodeZombie, type EncodedZombie } from "@/utils/rsc-wire"
 
 interface IBestiaryGrid {
 	zombies: EncodedZombie[]
+	/** The game filter, so cards show those games' weaknesses. */
+	games?: readonly string[] | undefined
 }
 
-export function BestiaryGrid({ zombies }: IBestiaryGrid) {
+export function BestiaryGrid({ zombies, games }: IBestiaryGrid) {
 	const isMobile = useIsMobile()
 
 	return (
@@ -18,6 +20,7 @@ export function BestiaryGrid({ zombies }: IBestiaryGrid) {
 					<BestiaryCard
 						key={zombie.id}
 						zombie={decodeZombie(zombie)}
+						games={games}
 						priority={!isMobile ? index <= 3 : index === 0}
 					/>
 				))

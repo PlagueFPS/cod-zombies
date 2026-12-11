@@ -1,15 +1,16 @@
 import type { SideQuest } from "@/data/side-quests"
 import type { PreviewCard } from "@/types/preview-card"
 import { Match, Option, Predicate } from "effect"
-import { DifficultyBadge, EstimatedTimeBadge } from "@/components/custom-badges"
+import { ClockIcon } from "lucide-react"
 import { FeaturedImage } from "@/components/featured-image"
-import { PreviewCardFrame } from "@/components/preview-card-frame"
+import { ListingCard } from "@/components/listing-card"
+import { DifficultyMeter } from "@/components/meter"
 import { ScrollingDescription } from "@/components/scrolling-description"
-import { Badge } from "@/components/ui/badge"
-import { CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { CardDescription, CardTitle } from "@/components/ui/card"
 import { getGameByKey } from "@/data/games"
 import { getMapByKey, type MapEntry } from "@/data/maps"
 import { isMapQuest, isSideQuest } from "@/utils/rsc-wire"
+import { formatEstimatedTimeMidpoint } from "@/utils/shared-functions"
 
 interface IQuestPreviewCard extends PreviewCard {
 	quest: Omit<MapEntry, "mainQuest"> | Omit<SideQuest, "content">
@@ -54,57 +55,76 @@ export function QuestPreviewCard({ quest, priority, fetchPriority }: IQuestPrevi
 		}),
 	)
 
-	const renderSpecificBadge = () => {
-		if (isSideQuest(quest)) {
-			return <Badge tone="map">{map?.title}</Badge>
-		}
+	const isComingSoon = Option.contains(quest.state, "Coming Soon")
+
+	const renderFooter = () => {
+		const mapLabel = (
+			<span className="min-w-0 truncate font-medium text-map-label">{map?.title}</span>
+		)
+
+		const inProgress = <span className="shrink-0">Guide in progress</span>
+
+		// A side quest keeps its map while its guide is written; a main quest's map is its title.
+		if (isComingSoon)
+			return isSideQuest(quest) ? (
+				<>
+					{mapLabel}
+					{inProgress}
+				</>
+			) : (
+				inProgress
+			)
+
+		if (isSideQuest(quest)) return mapLabel
+
+		if (Option.isNone(quest.difficulty) && Option.isNone(quest.estimatedTimeMins)) return null
 
 		return (
 			<>
-				{Option.isSome(quest.difficulty) && <DifficultyBadge difficulty={quest.difficulty.value} />}
-				{Option.isSome(quest.estimatedTimeMins) && (
-					<EstimatedTimeBadge timeRange={quest.estimatedTimeMins.value} />
-				)}
+				{Option.match(quest.difficulty, {
+					onNone: () => <span />,
+					onSome: difficulty => <DifficultyMeter difficulty={difficulty} />,
+				})}
+				{Option.match(quest.estimatedTimeMins, {
+					onNone: () => null,
+					onSome: timeRange => (
+						<span className="inline-flex items-center gap-1.5 font-medium tabular-nums">
+							<ClockIcon aria-hidden className="size-3.5" />
+							{formatEstimatedTimeMidpoint(timeRange)}
+						</span>
+					),
+				})}
 			</>
 		)
 	}
 
 	return (
-		<PreviewCardFrame
+		<ListingCard
 			to={questLink.to}
 			params={questLink.params}
-			aria-label={`View Guide for ${title}`}
 			state={quest.state}
-			badges={
-				<>
-					{renderSpecificBadge()}
-					<Badge tone="brand">{game.title}</Badge>
-				</>
-			}
+			game={game.title}
 			image={image}
-			glowClassName="scale-150"
-			className="max-h-110"
+			media={
+				<FeaturedImage
+					featuredImage={image}
+					alt={alt}
+					width={272}
+					height={176}
+					sizes="384px"
+					loading={
+						Predicate.isNotNullish(priority) && Predicate.isTruthy(priority) ? "eager" : "lazy"
+					}
+					fetchPriority={fetchPriority}
+					className="h-44 rounded-md object-cover"
+				/>
+			}
+			title={<CardTitle className="text-xl text-balance">{title}</CardTitle>}
+			footer={renderFooter()}
 		>
-			<CardHeader className="flex flex-col gap-2">
-				<div className="relative h-full w-full overflow-hidden">
-					<FeaturedImage
-						featuredImage={image}
-						alt={alt}
-						width={272}
-						height={176}
-						sizes="384px"
-						loading={
-							Predicate.isNotNullish(priority) && Predicate.isTruthy(priority) ? "eager" : "lazy"
-						}
-						fetchPriority={fetchPriority}
-						className="h-44 rounded-md object-cover"
-					/>
-				</div>
-				<CardTitle className="text-xl text-balance">{title}</CardTitle>
-				<CardDescription className="shrink-0 text-foreground/85">
-					<ScrollingDescription>{description}</ScrollingDescription>
-				</CardDescription>
-			</CardHeader>
-		</PreviewCardFrame>
+			<CardDescription className="text-foreground/85">
+				<ScrollingDescription>{description}</ScrollingDescription>
+			</CardDescription>
+		</ListingCard>
 	)
 }

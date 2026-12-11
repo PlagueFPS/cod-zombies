@@ -2,28 +2,29 @@ import { useSuspenseQuery } from "@tanstack/react-query"
 import { createFileRoute, notFound, redirect } from "@tanstack/react-router"
 import { cn } from "cn"
 import { Option, Predicate } from "effect"
-import { Calendar, ChevronLeft, ChevronRight, Clock } from "lucide-react"
+import { Calendar, Clock, Hourglass, Link2Icon } from "lucide-react"
 import { Breadcrumbs, type Link } from "@/components/breadcrumbs"
 import { CompletionTimeDisplay } from "@/components/completion-time-display"
-import { NewBadge, TypeBadge } from "@/components/custom-badges"
-import { CustomLink } from "@/components/custom-link"
 import { FeaturedImage } from "@/components/featured-image"
+import { Dot, GuideEyebrow } from "@/components/guide-eyebrow"
 import ImageLoader from "@/components/image-loader"
 import { LastUpdatedDisplay } from "@/components/last-updated-display"
 import { MdxContent } from "@/components/mdx-content"
+import { RelicTypeLabel } from "@/components/meter"
 import NotFoundContent from "@/components/not-found-content"
+import { PrevOrNextCard } from "@/components/prev-or-next-card"
+import PrevOrNextLoader from "@/components/prev-or-next-card-loader"
 import { RichBlockquote } from "@/components/rich-blockquote"
 import { ShareButton } from "@/components/share-button"
 import { TableOfContents } from "@/components/table-of-contents"
-import { Badge } from "@/components/ui/badge"
-import { Button, buttonVariants } from "@/components/ui/button"
+import { TableOfContentsLoader } from "@/components/table-of-contents-loader"
 import { Skeleton } from "@/components/ui/skeleton"
 import { getGameByKey } from "@/data/games"
 import { getMapByKey } from "@/data/maps"
 import { mdxComponentQueryOptions, mdxMetaQueryOptions } from "@/data/queries"
 import { getOgImgUrl } from "@/data/server-functions/content"
 import { type EncodedRelic, encodeRelic } from "@/utils/rsc-wire"
-import { capitalize, createSeoTitle } from "@/utils/shared-functions"
+import { capitalize, createSeoTitle, formatEstimatedTimeMidpoint } from "@/utils/shared-functions"
 import richStyles from "@/rich-text.module.css"
 
 export const Route = createFileRoute("/relics/$gameId/$relicId")({
@@ -154,32 +155,36 @@ function RelicGuide() {
 							/>
 						</div>
 						<div className="space-y-4">
-							<h2 className="text-4xl font-bold tracking-tight text-balance md:text-5xl">
+							<GuideEyebrow
+								game={game.title}
+								map={map.title}
+								state={Option.fromNullishOr(relic.state)}
+								align="center"
+							/>
+							<h2 className="text-gradient pb-1 text-4xl font-extrabold text-balance md:text-5xl dark:dark-text-gradient">
 								{relic.title}
 							</h2>
-							<div className="flex flex-wrap items-center justify-center gap-3">
-								{relic.state === "New" ? <NewBadge /> : null}
-								<TypeBadge type={relic.type} />
-								<Badge tone="map">{map.title}</Badge>
-							</div>
 
-							<div className="flex flex-wrap items-center justify-center gap-2 pt-2 text-sm text-muted-foreground">
+							<div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 pt-2 text-sm text-muted-foreground sm:gap-x-3">
+								{/* Same order as the quest guides: the relic's facts, then the page's. */}
+								<RelicTypeLabel type={relic.type} className="text-sm" />
+								<Dot className="hidden sm:block" />
+								<CompletionTimeDisplay timeRange={relic.estimatedTimeMins} />
+								<Dot className="hidden sm:block" />
 								<span className="flex items-center gap-1">
-									<Calendar className="size-4" />
+									<Calendar aria-hidden className="size-4" />
 									<LastUpdatedDisplay
 										lastModified={meta.lastModified}
 										lastModifiedFormatted={meta.lastModifiedFormatted}
 										lastModifiedRelative={meta.lastModifiedRelative}
 									/>
 								</span>
-								<span>&bull;</span>
+								<Dot className="hidden sm:block" />
 								<span className="inline-flex items-center gap-1">
-									<Clock className="size-4" />
+									<Clock aria-hidden className="size-4" />
 									<span>{meta.timeToRead} min read</span>
 								</span>
-								<span className="hidden md:inline">&bull;</span>
-								<CompletionTimeDisplay timeRange={relic.estimatedTimeMins} />
-								<span>&bull;</span>
+								<Dot className="hidden sm:block" />
 								<ShareButton url={`${serverUrl}/relics/${game.id}/${relic.id}`} className="w-fit" />
 							</div>
 						</div>
@@ -194,7 +199,8 @@ function RelicGuide() {
 						</RichBlockquote>
 						<MdxContent Component={component.Component} />
 					</div>
-					<div className="mx-auto mt-8 flex w-full max-w-4xl items-center justify-evenly gap-4 px-4">
+					{/* Stacked, Next comes first, as on the guides. */}
+					<div className="mx-auto mt-8 flex w-full max-w-4xl flex-col-reverse items-center justify-center gap-4 px-4 sm:flex-row sm:items-stretch">
 						{Predicate.isNotNullish(prev) && Predicate.isTruthy(prev) ? (
 							<PrevOrNextRelicCard relic={prev} prev />
 						) : null}
@@ -220,22 +226,29 @@ function PrevOrNextRelicCard({ relic, prev = false }: PrevOrNextRelicCardProps) 
 	const game = getGameByKey(map.game).pipe(Option.getOrThrow)
 
 	return (
-		<CustomLink
+		<PrevOrNextCard
 			to="/relics/$gameId/$relicId"
 			params={{ gameId: game.id, relicId: relic.id }}
-			className={cn(
-				buttonVariants({ variant: "outline" }),
-				"group w-fit gap-1 hover:text-primary focus-visible:text-primary",
-			)}
-		>
-			{prev && (
-				<ChevronLeft className="transition-transform duration-150 ease-out motion-safe:group-hover:-translate-x-1" />
-			)}
-			<span>{relic.title}</span>
-			{!prev && (
-				<ChevronRight className="transition-transform duration-150 ease-out motion-safe:group-hover:translate-x-1" />
-			)}
-		</CustomLink>
+			title={relic.title}
+			description={relic.description}
+			image={relic.image}
+			imageAlt={`${relic.title} image`}
+			state={relic.state}
+			game={game.title}
+			map={map.title}
+			facts={
+				<>
+					<RelicTypeLabel type={relic.type} />
+					<span className="inline-flex items-center gap-1.5 font-medium whitespace-nowrap tabular-nums">
+						<Clock aria-hidden className="size-3.5" />
+						{formatEstimatedTimeMidpoint(relic.estimatedTimeMins)}
+					</span>
+				</>
+			}
+			noun="Relic"
+			prev={prev}
+			variant="tile"
+		/>
 	)
 }
 
@@ -246,58 +259,69 @@ function RelicPending() {
 		{ href: "/relics", title: "Relics" },
 		{
 			href: `/relics/$gameId/$relicId`,
-			title: params.relicId,
+			title: capitalize(params.relicId),
 			params: { gameId: params.gameId, relicId: params.relicId },
 		},
 	]
 
 	return (
-		<section className="container mx-auto -mt-10 max-w-4xl px-4 md:py-12">
-			<Breadcrumbs links={links} className="mb-14" />
-			<article className="space-y-8">
-				<header className="space-y-6 border-b pb-8 text-center">
-					<div className="relative mx-auto size-64 overflow-hidden rounded-lg bg-muted dark:bg-accent/30">
-						<ImageLoader className="object-cover" />
-					</div>
-
-					<div className="space-y-4">
-						<Skeleton className="mx-auto h-12 w-3/4 md:h-14" />
-						<div className="flex flex-wrap items-center justify-center gap-3">
-							<Skeleton className="h-6 w-24 rounded-full" />
-							<Skeleton className="h-6 w-20 rounded-full" />
-							<Skeleton className="h-6 w-28 rounded-full badge-map" />
+		<section className="mx-auto -mt-10 md:py-12 xl:mt-0">
+			<div className="flex w-full flex-col xl:flex-row-reverse">
+				<TableOfContentsLoader />
+				<article className="mx-auto w-full max-w-6xl min-w-0 space-y-8">
+					<header className="relative mx-4 mt-16 max-w-4xl space-y-6 border-b pb-8 text-center lg:mx-auto xl:mt-0">
+						<div className="relative mx-auto size-64 overflow-hidden rounded-lg bg-muted dark:bg-accent/30">
+							<ImageLoader className="object-cover" />
+						</div>
+						<div className="absolute -top-10 left-0 flex w-full justify-center pl-4 xl:pl-0">
+							<Breadcrumbs links={links} />
 						</div>
 
-						<div className="flex items-center justify-center gap-2 pt-2 text-sm text-muted-foreground">
-							<span className="flex items-center gap-1 text-muted-foreground">
-								<Calendar className="size-4" />
-								<span>Updated:</span>
-								<Skeleton className="h-5 w-32" />
-							</span>
-							<span>&bull;</span>
-							<span className="inline-flex items-center gap-1 text-sm text-muted-foreground">
-								<Clock className="size-4" />
-								<Skeleton className="h-5 w-20" />
-							</span>
+						<div className="space-y-4">
+							{/* The eyebrow: game · map. */}
+							<div className="flex h-4 items-center justify-center gap-3">
+								<Skeleton className="h-3 w-24" />
+								<Dot />
+								<Skeleton className="h-3 w-28" />
+							</div>
+							<Skeleton className="mx-auto h-10 w-3/4 md:h-12 md:w-1/2" />
+
+							<div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 pt-2 text-sm text-muted-foreground sm:gap-x-3">
+								<span className="flex items-center gap-1">
+									<Calendar aria-hidden className="size-4" />
+									<Skeleton className="h-4 w-36" />
+								</span>
+								<Dot className="hidden sm:block" />
+								<span className="inline-flex items-center gap-1">
+									<Clock aria-hidden className="size-4" />
+									<Skeleton className="h-4 w-20" />
+								</span>
+								<Dot className="hidden sm:block" />
+								<Skeleton className="h-4 w-20" />
+								<Dot className="hidden sm:block" />
+								<span className="inline-flex items-center gap-1">
+									<Hourglass aria-hidden className="size-4" />
+									<Skeleton className="h-4 w-36" />
+								</span>
+								<Dot className="hidden sm:block" />
+								<span className="flex h-8 items-center gap-1 text-muted-foreground/60">
+									<Link2Icon aria-hidden className="size-4" />
+									Copy URL
+								</span>
+							</div>
 						</div>
+					</header>
+
+					<div className="relative w-full px-4">
+						<Skeleton className="h-[50svh] w-full" />
 					</div>
-				</header>
 
-				<div className="relative mx-auto w-full max-w-176 space-y-4 px-4">
-					<Skeleton className="h-[50svh] w-full" />
-				</div>
-
-				<div className="mt-8 flex w-full items-center justify-evenly gap-4">
-					<Button variant="outline" disabled aria-disabled className="gap-1">
-						<ChevronLeft className="size-4" />
-						<Skeleton className="h-5 w-24" />
-					</Button>
-					<Button variant="outline" disabled aria-disabled className="gap-1">
-						<Skeleton className="h-5 w-24" />
-						<ChevronRight className="size-4" />
-					</Button>
-				</div>
-			</article>
+					{/* Stacked, Next comes first, as on the guides. */}
+					<div className="mx-auto mt-8 flex w-full max-w-4xl flex-col-reverse items-center justify-center gap-4 px-4 sm:flex-row sm:items-stretch">
+						<PrevOrNextLoader type="Relic" />
+					</div>
+				</article>
+			</div>
 		</section>
 	)
 }

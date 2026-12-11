@@ -17,7 +17,7 @@ import { nowMillis } from "@/utils/system-time"
 export type ZombieType = "Normal" | "Special" | "Elite" | "Boss"
 
 /** Union type of all zombie speeds */
-export type ZombieSpeed = "Slow" | "Medium" | "Fast"
+export type ZombieSpeed = "Slow" | "Moderate" | "Fast"
 
 /** Union type of all zombies */
 export type ZombieKey = Parameters<typeof ZOMBIES.get>[0]
@@ -43,6 +43,11 @@ export interface Zombie {
 	readonly releaseDate: string
 	/** Image of the zombie */
 	readonly image: ZombiesImagePath
+	/**
+	 * Where crops of the image are anchored. Most art frames the enemy near the top, so crops keep
+	 * the top; `center` is for art whose subject sits in the middle, such as a close-up face.
+	 */
+	readonly imagePosition: "top" | "center"
 	/** Games the zombie is available in */
 	readonly games: GameKey[]
 	/** Maps the zombie is available in */
@@ -136,6 +141,37 @@ export const getZombieWeaknessesByGame = (
 	return groups
 }
 
+/** The elemental weaknesses a listing card shows for a zombie, and the game they come from */
+export interface ZombieCardWeaknesses {
+	/** The game whose list is shown, or None for a zombie without games */
+	readonly game: Option.Option<GameKey>
+	readonly weaknesses: AmmoModKey[]
+	/** True when the zombie's weaknesses differ in its other games */
+	readonly varies: boolean
+}
+
+/**
+ * Picks one game's weaknesses for a listing card: the newest of the zombie's games among `games` (the
+ * game filter), or its newest game when no filter is set or none of the filtered games are its own.
+ */
+export const getZombieCardWeaknesses = (
+	zombie: Pick<Zombie, "games" | "elementalWeakness" | "variants">,
+	games: readonly string[] = [],
+): ZombieCardWeaknesses => {
+	const groups = getZombieWeaknessesByGame(zombie)
+	const filtered = Arr.filter(zombie.games, game => games.includes(game))
+	const game = Arr.last(Arr.isReadonlyArrayNonEmpty(filtered) ? filtered : zombie.games)
+
+	const weaknesses = Option.flatMap(game, key =>
+		Arr.findFirst(groups, group => Arr.some(group.games, g => g === key)),
+	).pipe(
+		Option.map(group => group.weaknesses),
+		Option.getOrElse((): AmmoModKey[] => []),
+	)
+
+	return { game, weaknesses, varies: groups.length > 1 }
+}
+
 /**
  * Whether the zombie has `weakness` in any of `games`, or in any of its games when `games` is empty.
  * Games the zombie does not appear in never match.
@@ -176,8 +212,9 @@ class ZombieRecord extends Data.TaggedClass("Zombie")<Omit<Zombie, "_tag">> {}
 /** `variants` keys are limited to the zombie's own `games`, so an override for another game fails to compile */
 type ZombieInput<G extends GameKey> = Omit<
 	Zombie,
-	"_tag" | "id" | "games" | "attacks" | "variants"
+	"_tag" | "id" | "games" | "attacks" | "variants" | "imagePosition"
 > & {
+	readonly imagePosition?: Zombie["imagePosition"]
 	readonly games: G[]
 	readonly attacks: ZombieAttackUse[]
 	readonly variants?: Partial<Record<NoInfer<G>, ZombieVariant>>
@@ -185,12 +222,13 @@ type ZombieInput<G extends GameKey> = Omit<
 
 const makeZombie = <T extends string, G extends GameKey>(
 	identifier: T,
-	{ attacks, variants, ...zombie }: ZombieInput<G>,
+	{ attacks, variants, imagePosition = "top", ...zombie }: ZombieInput<G>,
 ): [T, Zombie] => [
 	identifier,
 	new ZombieRecord({
 		id: identifier,
 		...zombie,
+		imagePosition,
 		attacks: Arr.map(attacks, resolveZombieAttack),
 		variants: Option.fromNullishOr(variants),
 	}),
@@ -205,7 +243,7 @@ const ZOMBIES = uniqueMap([
 		releaseDate: "2008-11-11",
 		image: "/zombies/base-zombie.webp",
 		type: "Normal",
-		speed: "Medium",
+		speed: "Moderate",
 		spawnBehavior:
 			"Zombies spawn at the start of and throughout each round. Special situations like boss fights or main quest interactions may alter the spawns of zombies, changing them or completely removing them temporarily.",
 		// SAFETY: catalog ids are GameKey; Array.map widens them to string[].
@@ -214,7 +252,14 @@ const ZOMBIES = uniqueMap([
 		maps: Arr.map(getMaps().reverse(), map => map.id) as MapKey[],
 		elementalWeakness: [],
 		weakPoints: ["head"],
-		attacks: ["melee-swing"],
+		attacks: [
+			"melee-swing",
+			{
+				attack: "flesh-throw",
+				description:
+					"From Black Ops Cold War on, hurls a piece of flesh at players only when unable to path towards them.",
+			},
+		],
 		combatStrategy: "content/zombies/zombie",
 	}),
 	makeZombie("hellhound", {
@@ -309,7 +354,7 @@ const ZOMBIES = uniqueMap([
 		games: ["black-ops-1", "black-ops-3"],
 		maps: ["ascension"],
 		type: "Special",
-		speed: "Medium",
+		speed: "Moderate",
 		weakPoints: ["head"],
 		elementalWeakness: [],
 		attacks: ["melee-swing", "perk-steal"],
@@ -327,7 +372,7 @@ const ZOMBIES = uniqueMap([
 		games: ["black-ops-1"],
 		maps: ["call-of-the-dead"],
 		type: "Special",
-		speed: "Medium",
+		speed: "Moderate",
 		weakPoints: ["head"],
 		elementalWeakness: [],
 		attacks: ["melee-swing", "rally-cry"],
@@ -345,7 +390,7 @@ const ZOMBIES = uniqueMap([
 		games: ["black-ops-1", "black-ops-3"],
 		maps: ["shangri-la"],
 		type: "Special",
-		speed: "Medium",
+		speed: "Moderate",
 		weakPoints: ["head"],
 		elementalWeakness: [],
 		attacks: ["melee-swing", "power-up-steal"],
@@ -438,7 +483,7 @@ const ZOMBIES = uniqueMap([
 		games: ["black-ops-2", "black-ops-4"],
 		maps: ["tranzit", "alpha-omega"],
 		type: "Boss",
-		speed: "Medium",
+		speed: "Moderate",
 		weakPoints: ["head"],
 		elementalWeakness: [],
 		attacks: [
@@ -485,7 +530,7 @@ const ZOMBIES = uniqueMap([
 		games: ["black-ops-2"],
 		maps: ["mob-of-the-dead", "blood-of-the-dead"],
 		type: "Boss",
-		speed: "Medium",
+		speed: "Moderate",
 		weakPoints: ["head"],
 		elementalWeakness: [],
 		attacks: ["melee-swing"],
@@ -503,7 +548,7 @@ const ZOMBIES = uniqueMap([
 		games: ["black-ops-2"],
 		maps: ["buried"],
 		type: "Special",
-		speed: "Medium",
+		speed: "Moderate",
 		weakPoints: ["head"],
 		elementalWeakness: [],
 		attacks: ["point-steal"],
@@ -521,7 +566,7 @@ const ZOMBIES = uniqueMap([
 		games: ["black-ops-2"],
 		maps: ["origins"],
 		type: "Special",
-		speed: "Medium",
+		speed: "Moderate",
 		weakPoints: ["head"],
 		elementalWeakness: [],
 		attacks: ["melee-swing", "generator-siphon"],
@@ -539,7 +584,7 @@ const ZOMBIES = uniqueMap([
 		games: ["black-ops-2"],
 		maps: ["origins", "der-eisendrache", "revelations"],
 		type: "Elite",
-		speed: "Medium",
+		speed: "Moderate",
 		weakPoints: ["head", "power-core"],
 		elementalWeakness: [],
 		attacks: ["flamethrower", "claw-grab", "emp-launcher"],
@@ -582,7 +627,7 @@ const ZOMBIES = uniqueMap([
 		games: ["advanced-warfare"],
 		maps: ["outbreak-aw", "infection", "carrier", "descent"],
 		type: "Special",
-		speed: "Medium",
+		speed: "Moderate",
 		weakPoints: ["head"],
 		elementalWeakness: [],
 		attacks: ["melee-swing", "emp-pulse", "emz-discharge"],
@@ -636,7 +681,7 @@ const ZOMBIES = uniqueMap([
 		games: ["advanced-warfare"],
 		maps: ["outbreak-aw", "infection", "carrier", "descent"],
 		type: "Special",
-		speed: "Medium",
+		speed: "Moderate",
 		weakPoints: ["head"],
 		elementalWeakness: [],
 		attacks: ["melee-swing", "self-destruct", "explosion"],
@@ -654,7 +699,7 @@ const ZOMBIES = uniqueMap([
 		games: ["advanced-warfare"],
 		maps: ["infection", "carrier", "descent"],
 		type: "Special",
-		speed: "Medium",
+		speed: "Moderate",
 		weakPoints: ["head"],
 		elementalWeakness: [],
 		attacks: ["melee-swing"],
@@ -672,7 +717,7 @@ const ZOMBIES = uniqueMap([
 		games: ["advanced-warfare"],
 		maps: ["infection", "carrier", "descent"],
 		type: "Special",
-		speed: "Medium",
+		speed: "Moderate",
 		weakPoints: ["head"],
 		elementalWeakness: [],
 		attacks: ["melee-swing", "spike-shrapnel"],
@@ -690,7 +735,7 @@ const ZOMBIES = uniqueMap([
 		games: ["advanced-warfare"],
 		maps: ["infection"],
 		type: "Special",
-		speed: "Medium",
+		speed: "Moderate",
 		weakPoints: ["head"],
 		elementalWeakness: [],
 		attacks: ["melee-swing", "acid-trail"],
@@ -748,7 +793,7 @@ const ZOMBIES = uniqueMap([
 		games: ["advanced-warfare"],
 		maps: ["carrier", "descent"],
 		type: "Special",
-		speed: "Medium",
+		speed: "Moderate",
 		weakPoints: ["head"],
 		elementalWeakness: [],
 		attacks: ["melee-swing", "blink"],
@@ -813,7 +858,7 @@ const ZOMBIES = uniqueMap([
 		games: ["black-ops-3"],
 		maps: ["shadows-of-evil", "revelations"],
 		type: "Special",
-		speed: "Medium",
+		speed: "Moderate",
 		weakPoints: ["head"],
 		elementalWeakness: [],
 		attacks: ["melee-swing"],
@@ -877,7 +922,7 @@ const ZOMBIES = uniqueMap([
 		games: ["black-ops-3"],
 		maps: ["shadows-of-evil", "revelations"],
 		type: "Elite",
-		speed: "Medium",
+		speed: "Moderate",
 		weakPoints: ["glowing-mouths"],
 		elementalWeakness: [],
 		attacks: ["melee-swing", "ground-slam"],
@@ -895,7 +940,7 @@ const ZOMBIES = uniqueMap([
 		games: ["black-ops-3", "infinite-warfare", "black-ops-4"],
 		maps: ["der-eisendrache", "rave-in-the-redwoods", "the-beast-from-beyond", "ancient-evil"],
 		type: "Normal",
-		speed: "Medium",
+		speed: "Moderate",
 		weakPoints: ["head"],
 		elementalWeakness: [],
 		attacks: ["melee-swing"],
@@ -949,7 +994,7 @@ const ZOMBIES = uniqueMap([
 		games: ["black-ops-3"],
 		maps: ["zetsubou-no-shima"],
 		type: "Elite",
-		speed: "Medium",
+		speed: "Moderate",
 		weakPoints: ["head", "spores"],
 		elementalWeakness: [],
 		attacks: ["powerful-melee", "toxic-gas"],
@@ -1003,7 +1048,7 @@ const ZOMBIES = uniqueMap([
 		games: ["black-ops-3"],
 		maps: ["gorod-krovi"],
 		type: "Special",
-		speed: "Medium",
+		speed: "Moderate",
 		weakPoints: ["red-camera"],
 		elementalWeakness: [],
 		attacks: ["lightning-beam", "self-destruct"],
@@ -1087,7 +1132,7 @@ const ZOMBIES = uniqueMap([
 		games: ["black-ops-3"],
 		maps: ["revelations"],
 		type: "Special",
-		speed: "Medium",
+		speed: "Moderate",
 		weakPoints: ["head"],
 		elementalWeakness: [],
 		attacks: ["melee-swing"],
@@ -1123,7 +1168,7 @@ const ZOMBIES = uniqueMap([
 		games: ["infinite-warfare"],
 		maps: ["zombies-in-spaceland"],
 		type: "Elite",
-		speed: "Medium",
+		speed: "Moderate",
 		weakPoints: ["head"],
 		elementalWeakness: [],
 		attacks: ["melee-swing", "eye-beam"],
@@ -1159,7 +1204,7 @@ const ZOMBIES = uniqueMap([
 		games: ["infinite-warfare"],
 		maps: ["rave-in-the-redwoods"],
 		type: "Special",
-		speed: "Medium",
+		speed: "Moderate",
 		weakPoints: ["head"],
 		elementalWeakness: [],
 		attacks: ["melee-swing", "rock-throw"],
@@ -1231,7 +1276,7 @@ const ZOMBIES = uniqueMap([
 		games: ["infinite-warfare"],
 		maps: ["shaolin-shuffle"],
 		type: "Boss",
-		speed: "Medium",
+		speed: "Moderate",
 		weakPoints: ["head"],
 		elementalWeakness: [],
 		attacks: [
@@ -1288,6 +1333,7 @@ const ZOMBIES = uniqueMap([
 		state: Option.none(),
 		releaseDate: "2017-07-06",
 		image: "/zombies/crog-zilla.webp",
+		imagePosition: "center",
 		description:
 			"Crog-Zilla is the boss of Attack of the Radioactive Thing, the giant Radioactive Thing that waits in the bay and launches Crog eggs at the shore.",
 		games: ["infinite-warfare"],
@@ -1363,7 +1409,7 @@ const ZOMBIES = uniqueMap([
 		games: ["infinite-warfare"],
 		maps: ["the-beast-from-beyond"],
 		type: "Elite",
-		speed: "Medium",
+		speed: "Moderate",
 		weakPoints: ["eyes", "mouth"],
 		elementalWeakness: [],
 		attacks: ["charge"],
@@ -1381,7 +1427,7 @@ const ZOMBIES = uniqueMap([
 		games: ["infinite-warfare"],
 		maps: ["the-beast-from-beyond"],
 		type: "Boss",
-		speed: "Medium",
+		speed: "Moderate",
 		weakPoints: ["mouth", "head"],
 		elementalWeakness: [],
 		attacks: ["charge", "blue-flame"],
@@ -1417,7 +1463,7 @@ const ZOMBIES = uniqueMap([
 		games: ["wwii"],
 		maps: ["the-final-reich", "the-darkest-shore", "the-tortured-path", "the-frozen-dawn"],
 		type: "Special",
-		speed: "Medium",
+		speed: "Moderate",
 		weakPoints: ["bomb"],
 		elementalWeakness: [],
 		attacks: ["carried-bomb"],
@@ -1441,7 +1487,7 @@ const ZOMBIES = uniqueMap([
 			"the-frozen-dawn",
 		],
 		type: "Elite",
-		speed: "Medium",
+		speed: "Moderate",
 		weakPoints: ["head"],
 		elementalWeakness: [],
 		attacks: [
@@ -1463,7 +1509,7 @@ const ZOMBIES = uniqueMap([
 		games: ["wwii"],
 		maps: ["the-final-reich", "the-darkest-shore"],
 		type: "Elite",
-		speed: "Medium",
+		speed: "Moderate",
 		weakPoints: ["head"],
 		elementalWeakness: [],
 		attacks: ["flamethrower", "melee-swing"],
@@ -1558,7 +1604,7 @@ const ZOMBIES = uniqueMap([
 		games: ["wwii"],
 		maps: ["the-shadowed-throne", "the-tortured-path"],
 		type: "Boss",
-		speed: "Medium",
+		speed: "Moderate",
 		weakPoints: ["chest-engine"],
 		elementalWeakness: [],
 		attacks: [
@@ -1580,7 +1626,7 @@ const ZOMBIES = uniqueMap([
 		games: ["wwii"],
 		maps: ["the-tortured-path"],
 		type: "Boss",
-		speed: "Medium",
+		speed: "Moderate",
 		weakPoints: ["body"],
 		elementalWeakness: [],
 		attacks: ["energy-shield"],
@@ -1597,7 +1643,7 @@ const ZOMBIES = uniqueMap([
 		games: ["wwii"],
 		maps: ["the-tortured-path"],
 		type: "Boss",
-		speed: "Medium",
+		speed: "Moderate",
 		weakPoints: ["hands"],
 		elementalWeakness: [],
 		attacks: ["player-pull", "statue-drain", "melee-swing"],
@@ -1628,12 +1674,13 @@ const ZOMBIES = uniqueMap([
 		state: Option.none(),
 		releaseDate: "2018-08-28",
 		image: "/zombies/god-king.webp",
+		imagePosition: "center",
 		description:
 			"The God-King is the boss of The Frozen Dawn, the ancient Thulian ruler woken in the throne room at the end of Kingfall.",
 		games: ["wwii"],
 		maps: ["the-frozen-dawn"],
 		type: "Boss",
-		speed: "Medium",
+		speed: "Moderate",
 		weakPoints: [],
 		elementalWeakness: [],
 		attacks: [
@@ -1658,7 +1705,7 @@ const ZOMBIES = uniqueMap([
 		games: ["black-ops-4"],
 		maps: ["voyage-of-despair", "ix", "dead-of-the-night", "ancient-evil"],
 		type: "Special",
-		speed: "Medium",
+		speed: "Moderate",
 		weakPoints: ["head"],
 		elementalWeakness: [],
 		attacks: ["fiery-explosion"],
@@ -1676,7 +1723,7 @@ const ZOMBIES = uniqueMap([
 		games: ["black-ops-4"],
 		maps: ["voyage-of-despair", "ix", "dead-of-the-night", "ancient-evil"],
 		type: "Special",
-		speed: "Medium",
+		speed: "Moderate",
 		weakPoints: ["head"],
 		elementalWeakness: [],
 		attacks: ["melee-swing", "poison-aura"],
@@ -1694,7 +1741,7 @@ const ZOMBIES = uniqueMap([
 		games: ["black-ops-4"],
 		maps: ["voyage-of-despair", "ix", "dead-of-the-night", "ancient-evil"],
 		type: "Special",
-		speed: "Medium",
+		speed: "Moderate",
 		weakPoints: ["head"],
 		elementalWeakness: [],
 		attacks: ["melee-swing", "zombie-buff"],
@@ -1712,7 +1759,7 @@ const ZOMBIES = uniqueMap([
 		games: ["black-ops-4"],
 		maps: ["voyage-of-despair", "ix", "dead-of-the-night", "ancient-evil"],
 		type: "Special",
-		speed: "Medium",
+		speed: "Moderate",
 		weakPoints: ["head"],
 		elementalWeakness: [],
 		attacks: ["sonic-screech"],
@@ -1730,7 +1777,7 @@ const ZOMBIES = uniqueMap([
 		games: ["black-ops-4"],
 		maps: ["voyage-of-despair"],
 		type: "Elite",
-		speed: "Medium",
+		speed: "Moderate",
 		weakPoints: ["head", "encrusted-lava", "red-glowing-spots"],
 		elementalWeakness: [],
 		attacks: ["melee-swing", "fireball"],
@@ -1747,7 +1794,7 @@ const ZOMBIES = uniqueMap([
 		games: ["black-ops-4"],
 		maps: ["voyage-of-despair", "ix", "ancient-evil"],
 		type: "Elite",
-		speed: "Medium",
+		speed: "Moderate",
 		weakPoints: ["back-sacs", "elbow-sacs"],
 		elementalWeakness: [],
 		attacks: [
@@ -1791,7 +1838,7 @@ const ZOMBIES = uniqueMap([
 		games: ["black-ops-4"],
 		maps: ["ix"],
 		type: "Special",
-		speed: "Medium",
+		speed: "Moderate",
 		weakPoints: ["head"],
 		elementalWeakness: [],
 		attacks: ["bite", "lunge"],
@@ -1809,7 +1856,7 @@ const ZOMBIES = uniqueMap([
 		games: ["black-ops-4"],
 		maps: ["ix"],
 		type: "Special",
-		speed: "Medium",
+		speed: "Moderate",
 		weakPoints: ["head"],
 		elementalWeakness: [],
 		attacks: ["melee-swing", "axe-throw"],
@@ -1845,7 +1892,7 @@ const ZOMBIES = uniqueMap([
 		games: ["black-ops-4"],
 		maps: ["ix"],
 		type: "Boss",
-		speed: "Medium",
+		speed: "Moderate",
 		weakPoints: ["forehead-crystal", "red-glowing-spots"],
 		elementalWeakness: [],
 		attacks: ["charge"],
@@ -1881,7 +1928,7 @@ const ZOMBIES = uniqueMap([
 		games: ["black-ops-4"],
 		maps: ["dead-of-the-night"],
 		type: "Elite",
-		speed: "Medium",
+		speed: "Moderate",
 		weakPoints: ["head"],
 		elementalWeakness: [],
 		attacks: ["melee-swing", "pounce"],
@@ -1917,7 +1964,7 @@ const ZOMBIES = uniqueMap([
 		games: ["black-ops-4"],
 		maps: ["ancient-evil"],
 		type: "Elite",
-		speed: "Medium",
+		speed: "Moderate",
 		weakPoints: ["red-glowing-spots"],
 		elementalWeakness: [],
 		attacks: [
@@ -1972,12 +2019,13 @@ const ZOMBIES = uniqueMap([
 		state: Option.none(),
 		releaseDate: "2019-07-09",
 		image: "/zombies/adam-unit.webp",
+		imagePosition: "center",
 		description:
 			"The A.D.A.M. Unit is a unique variant of the standard zombie originating on the map Alpha Omega in Black Ops 4, being tankier, faster, and robotic.",
 		games: ["black-ops-4"],
 		maps: ["alpha-omega"],
 		type: "Normal",
-		speed: "Medium",
+		speed: "Moderate",
 		weakPoints: ["head"],
 		elementalWeakness: [],
 		attacks: ["melee-swing"],
@@ -2013,7 +2061,7 @@ const ZOMBIES = uniqueMap([
 		games: ["black-ops-4"],
 		maps: ["alpha-omega"],
 		type: "Special",
-		speed: "Medium",
+		speed: "Moderate",
 		weakPoints: ["head"],
 		elementalWeakness: [],
 		attacks: ["melee-swing", "lightning-bolts"],
@@ -2048,7 +2096,7 @@ const ZOMBIES = uniqueMap([
 			"rex-infernus",
 		],
 		type: "Normal",
-		speed: "Medium",
+		speed: "Moderate",
 		weakPoints: ["head"],
 		elementalWeakness: [],
 		attacks: ["melee-swing", "flesh-throw"],
@@ -2083,7 +2131,7 @@ const ZOMBIES = uniqueMap([
 			"rex-infernus",
 		],
 		type: "Normal",
-		speed: "Medium",
+		speed: "Moderate",
 		weakPoints: ["head"],
 		elementalWeakness: [],
 		attacks: ["melee-swing", "flesh-throw"],
@@ -2119,7 +2167,7 @@ const ZOMBIES = uniqueMap([
 		games: ["black-ops-cold-war"],
 		maps: ["die-maschine", "outbreak", "mauer-der-toten", "forsaken"],
 		type: "Elite",
-		speed: "Medium",
+		speed: "Moderate",
 		weakPoints: ["head"],
 		elementalWeakness: ["dead-wire"],
 		attacks: ["powerful-melee", "radioactive-blast", "radioactive-flurry"],
@@ -2137,7 +2185,7 @@ const ZOMBIES = uniqueMap([
 		games: ["black-ops-cold-war", "black-ops-7"],
 		maps: ["firebase-z", "outbreak", "mauer-der-toten", "forsaken", "paradox-junction"],
 		type: "Special",
-		speed: "Medium",
+		speed: "Moderate",
 		weakPoints: ["mouth"],
 		elementalWeakness: ["brain-rot"],
 		attacks: ["melee-swing", "tentacle-grab"],
@@ -2155,7 +2203,7 @@ const ZOMBIES = uniqueMap([
 		games: ["black-ops-cold-war"],
 		maps: ["firebase-z", "outbreak"],
 		type: "Boss",
-		speed: "Medium",
+		speed: "Moderate",
 		weakPoints: ["mouth"],
 		elementalWeakness: [],
 		attacks: [
@@ -2180,7 +2228,7 @@ const ZOMBIES = uniqueMap([
 		games: ["black-ops-cold-war"],
 		maps: ["outbreak"],
 		type: "Boss",
-		speed: "Medium",
+		speed: "Moderate",
 		weakPoints: ["chest"],
 		elementalWeakness: [],
 		attacks: ["lightning-beam"],
@@ -2234,7 +2282,7 @@ const ZOMBIES = uniqueMap([
 		games: ["black-ops-cold-war"],
 		maps: ["mauer-der-toten", "outbreak"],
 		type: "Special",
-		speed: "Medium",
+		speed: "Moderate",
 		weakPoints: ["head"],
 		elementalWeakness: ["brain-rot"],
 		attacks: ["melee-swing", "lightning-bolts"],
@@ -2252,7 +2300,7 @@ const ZOMBIES = uniqueMap([
 		games: ["black-ops-cold-war"],
 		maps: ["mauer-der-toten", "outbreak"],
 		type: "Elite",
-		speed: "Medium",
+		speed: "Moderate",
 		weakPoints: ["head", "power-core"],
 		elementalWeakness: ["cryo-freeze"],
 		attacks: ["melee-swing", "flamethrower", "molotov-cannon"],
@@ -2346,7 +2394,7 @@ const ZOMBIES = uniqueMap([
 			"reckoning",
 		],
 		type: "Special",
-		speed: "Medium",
+		speed: "Moderate",
 		weakPoints: ["head"],
 		elementalWeakness: ["cryo-freeze"],
 		attacks: ["bite", "lunge"],
@@ -2371,7 +2419,7 @@ const ZOMBIES = uniqueMap([
 			"totenreich",
 		],
 		type: "Elite",
-		speed: "Medium",
+		speed: "Moderate",
 		weakPoints: ["glowing-heads"],
 		elementalWeakness: ["dead-wire", "shadow-rift"],
 		attacks: ["melee-swing", "tongue-grab"],
@@ -2384,12 +2432,13 @@ const ZOMBIES = uniqueMap([
 		state: Option.none(),
 		releaseDate: "2024-10-25",
 		image: "/zombies/nathan.webp",
+		imagePosition: "center",
 		description:
 			"Nathan Aguinaldo is a mini-boss originating on the map Terminus in Black Ops 6, serving as Maya's younger brother who was experimented on by Dr. Modi for Project Janus.",
 		games: ["black-ops-6"],
 		maps: ["terminus"],
 		type: "Boss",
-		speed: "Medium",
+		speed: "Moderate",
 		weakPoints: ["glowing-heads"],
 		elementalWeakness: ["dead-wire", "shadow-rift"],
 		attacks: ["melee-swing", "tongue-grab"],
@@ -2407,7 +2456,7 @@ const ZOMBIES = uniqueMap([
 		games: ["black-ops-6"],
 		maps: ["terminus"],
 		type: "Boss",
-		speed: "Medium",
+		speed: "Moderate",
 		weakPoints: ["red-cysts", "glowing-tentacles", "mouth", "eyes"],
 		elementalWeakness: [
 			"dead-wire",
@@ -2485,7 +2534,7 @@ const ZOMBIES = uniqueMap([
 		games: ["black-ops-6", "black-ops-7"],
 		maps: ["the-tomb", "ashes-of-the-damned", "astra-malorum", "paradox-junction", "totenreich"],
 		type: "Special",
-		speed: "Medium",
+		speed: "Moderate",
 		weakPoints: ["mouth"],
 		elementalWeakness: ["brain-rot"],
 		attacks: ["melee-swing", "tentacle-grab", "shock-burst"],
@@ -2528,7 +2577,7 @@ const ZOMBIES = uniqueMap([
 			"totenreich",
 		],
 		type: "Special",
-		speed: "Medium",
+		speed: "Moderate",
 		weakPoints: ["head"],
 		elementalWeakness: ["shadow-rift"],
 		attacks: ["melee-swing", "acid-explosion"],
@@ -2546,7 +2595,7 @@ const ZOMBIES = uniqueMap([
 		games: ["black-ops-6"],
 		maps: ["shattered-veil", "reckoning"],
 		type: "Special",
-		speed: "Medium",
+		speed: "Moderate",
 		weakPoints: ["head"],
 		elementalWeakness: ["dead-wire", "light-mend"],
 		attacks: ["zombie-buff", "zombie-evolution"],
@@ -2600,7 +2649,7 @@ const ZOMBIES = uniqueMap([
 		games: ["black-ops-6", "black-ops-7"],
 		maps: ["reckoning", "ashes-of-the-damned", "astra-malorum"],
 		type: "Elite",
-		speed: "Medium",
+		speed: "Moderate",
 		weakPoints: ["head", "power-core", "shoulders"],
 		elementalWeakness: ["cryo-freeze", "napalm-burst"],
 		attacks: ["powerful-melee", "electrical-bolts"],
@@ -2613,12 +2662,13 @@ const ZOMBIES = uniqueMap([
 		state: Option.none(),
 		releaseDate: "2025-08-07",
 		image: "/zombies/sam.webp",
+		imagePosition: "center",
 		description:
 			"An Artificial Intelligence based on a snapshot of Samantha Maxis, obsessed with the idea of using Maxis' body to become Human.",
 		games: ["black-ops-6"],
 		maps: ["reckoning"],
 		type: "Boss",
-		speed: "Medium",
+		speed: "Moderate",
 		weakPoints: ["glowing-lights", "power-core"],
 		elementalWeakness: [],
 		attacks: ["eye-beam", "electrical-bolts", "aether-barrage"],
@@ -2635,7 +2685,7 @@ const ZOMBIES = uniqueMap([
 		games: ["black-ops-6"],
 		maps: ["reckoning"],
 		type: "Boss",
-		speed: "Medium",
+		speed: "Moderate",
 		weakPoints: ["shoulders", "power-core", "head", "jetpack"],
 		elementalWeakness: [],
 		attacks: ["powerful-melee", "electrical-bolts", "wunderwaffe-shot", "aerial-bomber"],
@@ -2670,7 +2720,7 @@ const ZOMBIES = uniqueMap([
 		games: ["black-ops-7"],
 		maps: ["ashes-of-the-damned", "kowakujo"],
 		type: "Elite",
-		speed: "Medium",
+		speed: "Moderate",
 		weakPoints: ["red-glowing-spots", "bee-nests"],
 		elementalWeakness: ["napalm-burst", "brain-rot"],
 		attacks: ["maul", "bee-swarm"],
@@ -2683,6 +2733,7 @@ const ZOMBIES = uniqueMap([
 		state: Option.none(),
 		releaseDate: "2025-11-14",
 		image: "/zombies/veytharion.webp",
+		imagePosition: "center",
 		description:
 			"A tormented shadowsmith controlled by the Warden, tasked with containing our crew and the Dark Aether in Ashes of the Damned.",
 		games: ["black-ops-7"],
@@ -2794,7 +2845,7 @@ const ZOMBIES = uniqueMap([
 		games: ["black-ops-7"],
 		maps: ["totenreich", "ashes-of-the-damned", "astra-malorum", "paradox-junction"],
 		type: "Special",
-		speed: "Medium",
+		speed: "Moderate",
 		weakPoints: ["head"],
 		elementalWeakness: ["napalm-burst"],
 		attacks: ["melee-swing"],
@@ -2843,6 +2894,7 @@ const ZOMBIES = uniqueMap([
 		state: Option.none(),
 		releaseDate: "2026-04-30",
 		image: "/zombies/gjallarfrost.webp",
+		imagePosition: "center",
 		description:
 			"An icy golem-like figure summoned by Dravakar serving as an extension of the Shadowsmith.",
 		games: ["black-ops-7"],
@@ -2866,7 +2918,7 @@ const ZOMBIES = uniqueMap([
 		games: ["black-ops-7"],
 		maps: ["kowakujo"],
 		type: "Special",
-		speed: "Medium",
+		speed: "Moderate",
 		weakPoints: ["head"],
 		elementalWeakness: ["cryo-freeze"],
 		attacks: ["melee-swing"],
@@ -2884,7 +2936,7 @@ const ZOMBIES = uniqueMap([
 		games: ["black-ops-7"],
 		maps: ["kowakujo"],
 		type: "Special",
-		speed: "Medium",
+		speed: "Moderate",
 		weakPoints: ["head"],
 		elementalWeakness: ["shadow-rift"],
 		attacks: ["melee-swing", "electrical-bolts"],
@@ -2951,12 +3003,13 @@ const ZOMBIES = uniqueMap([
 		state: Option.none(),
 		releaseDate: "2026-08-20",
 		image: "/zombies/dread-skull-v1.webp",
+		imagePosition: "center",
 		description:
 			"These summoned helpers of the Warden serve as protectors of the Warden's domain and help strengthen the Warden.",
 		games: ["black-ops-7"],
 		maps: ["rex-infernus"],
 		type: "Special",
-		speed: "Medium",
+		speed: "Moderate",
 		weakPoints: [],
 		elementalWeakness: ["dead-wire"],
 		attacks: ["downed-life-drain"],
@@ -2991,7 +3044,7 @@ const ZOMBIES = uniqueMap([
 		games: ["black-ops-7"],
 		maps: ["rex-infernus"],
 		type: "Elite",
-		speed: "Medium",
+		speed: "Moderate",
 		weakPoints: ["head"],
 		elementalWeakness: ["light-mend", "shadow-rift"],
 		attacks: ["lunge", "sonic-screech", "cocoon"],

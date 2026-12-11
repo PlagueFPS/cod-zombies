@@ -1,11 +1,16 @@
-import type { Augment, AugmentKey } from "@/data/augments"
+import type { Augment, AugmentKey, AugmentTuple } from "@/data/augments"
 import type { GameKey } from "@/data/games"
 import type { RegistryKeyInput } from "@/data/registry-helpers"
-import { cn } from "cn"
-import { Predicate, Option } from "effect"
-import { TypeBadge } from "@/components/custom-badges"
+import { Array as Arr, Option, Predicate } from "effect"
 import { GuideTooltip } from "@/components/guide-tooltip"
-import IconImage from "@/components/icon-image"
+import {
+	TooltipBanner,
+	TooltipCard,
+	TooltipEyebrow,
+	TooltipHeading,
+	TooltipSection,
+	TooltipText,
+} from "@/components/tooltip-card"
 import { getAugmentByKey } from "@/data/augments"
 
 interface AugmentTooltipPropsWithKey {
@@ -35,76 +40,71 @@ export default function AugmentTooltip(props: AugmentTooltipProps) {
 
 	return (
 		<GuideTooltip
-			label={augment.value.title}
-			trigger={<AugmentTrigger augment={augment.value} />}
-			className="p-0"
+			title={augment.value.title}
+			image={augment.value.image}
+			tone={
+				augment.value.type === "Major"
+					? "text-major-augment-foreground decoration-major-augment"
+					: undefined
+			}
 		>
 			<AugmentTooltipContent augment={augment.value} />
 		</GuideTooltip>
 	)
 }
 
-const AugmentTrigger = ({ augment }: { augment: Augment }) => (
-	<span className="inline-flex items-baseline justify-center gap-0.5">
-		<IconImage
-			featuredImage={augment.image}
-			alt={`${augment.title} Image`}
-			width={24}
-			height={24}
-			sizes="64px"
-			className="my-auto h-[1.35em] w-auto"
-		/>
-		<span
-			className={cn(
-				"text-center underline decoration-dotted underline-offset-4 group-hover:no-underline",
-				{
-					"text-major-augment decoration-major-augment": augment.type === "Major",
-					"text-tooltip-foreground decoration-tooltip-foreground": augment.type === "Minor",
-				},
-			)}
-		>
-			{augment.title}
-		</span>
-	</span>
-)
+const AugmentTooltipContent = ({ augment }: { augment: Augment }) => {
+	const tone = typeTone[augment.type]
 
-const AugmentTooltipContent = ({ augment }: { augment: Augment }) => (
-	<div
-		className={cn("relative flex w-full flex-col rounded-lg p-2", {
-			"bg-major-augment-radial": augment.type === "Major",
-			"bg-minor-augment-radial": augment.type === "Minor",
-		})}
-	>
-		<div className="relative flex items-center justify-center">
-			<IconImage
-				featuredImage={augment.image}
-				alt={`${augment.title} Image`}
-				width={80}
-				height={80}
-				sizes="64px"
-				className="relative z-10 h-20 w-auto p-2"
+	return (
+		<TooltipCard>
+			<TooltipBanner image={augment.image} alt={`${augment.title} Image`} glow={tone.glow} />
+			<TooltipHeading
+				title={augment.title}
+				eyebrow={
+					<TooltipEyebrow items={[{ label: `${augment.type} augment`, className: tone.text }]} />
+				}
 			/>
-		</div>
-		<TypeBadge type={augment.type} className="absolute top-4 left-4" />
-		<div className="relative z-10 -mt-3">
-			<div
-				className={cn("px-4 text-center text-lg font-bold", {
-					"text-major-augment": augment.type === "Major",
-					"text-tooltip-foreground": augment.type === "Minor",
-				})}
-			>
-				{augment.title}
-			</div>
-			<div className="mt-6 pb-8">
-				<div
-					className={cn("text-center text-sm", {
-						"text-major-augment-foreground": augment.type === "Major",
-						"text-tooltip-foreground": augment.type === "Minor",
-					})}
-				>
-					{augment.description}
+			<TooltipText>{augment.description}</TooltipText>
+		</TooltipCard>
+	)
+}
+
+const typeTone = {
+	Major: { text: "text-major-augment-foreground", glow: "from-major-augment/25" },
+	Minor: { text: "text-brand-700 dark:text-brand-500", glow: "from-brand/25" },
+} as const satisfies Record<Augment["type"], { text: string; glow: string }>
+
+/**
+ * The augments of a perk, ammo mod or field upgrade, Major then Minor. Each is a name that opens its
+ * own augment tooltip, so the card stays short and the details are one hover or tap away.
+ */
+export function AugmentSections({
+	augments,
+	game,
+}: {
+	augments: Option.Option<AugmentTuple>
+	game?: RegistryKeyInput<GameKey> | undefined
+}) {
+	const all = Option.match(augments, {
+		onNone: () => [],
+		onSome: keys =>
+			Arr.getSomes(
+				Arr.map(Arr.filter(keys, Predicate.isNotUndefined), key => getAugmentByKey(key, game)),
+			),
+	})
+
+	return Arr.map(["Major", "Minor"] as const, type => {
+		const group = Arr.filter(all, augment => augment.type === type)
+
+		return Arr.isArrayNonEmpty(group) ? (
+			<TooltipSection key={type} label={`${type} augments`} labelClassName={typeTone[type].text}>
+				<div className="flex flex-wrap gap-x-4 gap-y-1.5 text-[13px] font-medium">
+					{Arr.map(group, augment => (
+						<AugmentTooltip key={augment.id} augment={augment} game={game} />
+					))}
 				</div>
-			</div>
-		</div>
-	</div>
-)
+			</TooltipSection>
+		) : null
+	})
+}

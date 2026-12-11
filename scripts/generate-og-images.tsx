@@ -1,6 +1,9 @@
 import type { ReactNode } from "react"
+import { readFile } from "node:fs/promises"
+import { join } from "node:path"
 import { runMain } from "@effect/platform-bun/BunRuntime"
 import { layer as BunServicesLayer } from "@effect/platform-bun/BunServices"
+import { Renderer } from "@takumi-rs/core"
 import {
 	pipe,
 	Array as Arr,
@@ -50,6 +53,10 @@ import geistMonoCss from "@fontsource-variable/geist-mono/wght.css" with { type:
 /** App CSS + Geist Mono only for OG renders (Mono is not loaded on the site). */
 
 const ogStylesheets = [stylesheet, geistMonoCss]
+
+// Content dates are calendar days ("2026-09-18"). Format them in UTC so a run in another
+// time zone doesn't print the day before.
+process.env.TZ = "UTC"
 
 const OPENGRAPH_KINDS = [
 	"main-quests",
@@ -121,12 +128,13 @@ const clampText = (text: string, maxChars: number) => {
 	return `${Str.trimEnd(i > maxChars * 0.5 ? Str.slice(0, i)(slice) : slice)}…`
 }
 
+/** The dark-mode text colors of the site's difficulty meter (`--threat-<level>-foreground`). */
 const difficultyCrumbColor = Match.type<MainQuestDifficulty>().pipe(
 	Match.literalsExhaustive({
 		Easy: () => "oklch(91% 0.096 180.426)",
 		Medium: () => "oklch(94.5% 0.129 101.54)",
-		Hard: () => "oklch(88.5% 0.062 18.334)",
-		"Very Hard": () => "oklch(80.8% 0.114 19.571)",
+		Hard: () => "oklch(89.2% 0.058 10.001)",
+		"Very Hard": () => "oklch(70.4% 0.191 22.216)",
 	}),
 )
 
@@ -281,19 +289,23 @@ function OgQuestImage({
 	)
 }
 
+/** The dark-mode text colors of the site's type meter (`--threat-<level>-foreground`). */
 const ZOMBIE_TYPE_OG_COLOR: Record<ZombieType, string> = {
 	Normal: "oklch(91% 0.096 180.426)",
 	Special: "oklch(94.5% 0.129 101.54)",
 	Elite: "oklch(89.2% 0.058 10.001)",
-	Boss: "oklch(88.5% 0.062 18.334)",
+	Boss: "oklch(70.4% 0.191 22.216)",
 }
 
-/** Aligns with `TypeBadge` + `dark-*-badge-*-gradient` (Grim=easy, Sinister/Special=medium, Wicked=hard). */
+/**
+ * The dark-mode text colors of the site's meters: `--threat-<level>-foreground` for Grim, Sinister and Wicked.
+ * Special is iridescent on the site; one hue of that gradient stands in for it here.
+ */
 const RELIC_TYPE_OG_COLOR: Record<RelicType, string> = {
 	Grim: "oklch(91% 0.096 180.426)",
 	Sinister: "oklch(94.5% 0.129 101.54)",
-	Wicked: "oklch(88.5% 0.062 18.334)",
-	Special: "oklch(94.5% 0.129 101.54)",
+	Wicked: "oklch(89.2% 0.058 10.001)",
+	Special: "oklch(0.8 0.17 300)",
 }
 
 /** Relic OG route backdrop overlay — softer than zombie OG gradient. */
@@ -315,12 +327,34 @@ const OG_AMMO_ICON_PX = 52
 const resolveAmmoModForOg = (key: AmmoModKey, game: GameKey | undefined): AmmoMod | null =>
 	Option.getOrNull(getAmmoModByKey(key, game)) ?? Option.getOrNull(getAmmoModByKey(key))
 
+/**
+ * Takumi's built-in Geist covers Latin only, so "Ō" (Kowakujō) fell back to an O with a loose
+ * combining macron. Registering Geist's Latin Extended face fills those glyphs and leaves the rest as is.
+ */
+let ogRenderer: Promise<Renderer> | undefined
+
+const getOgRenderer = () =>
+	(ogRenderer ??= (async () => {
+		const renderer = new Renderer()
+
+		await renderer.registerFont(
+			await readFile(
+				join(
+					process.cwd(),
+					"node_modules/@fontsource-variable/geist/files/geist-latin-ext-wght-normal.woff2",
+				),
+			),
+		)
+
+		return renderer
+	})())
+
 const renderOg = (
 	element: Parameters<typeof render>[0],
 	options: NonNullable<Parameters<typeof render>[1]>,
 ) =>
 	Effect.tryPromise({
-		try: () => render(element, options),
+		try: async () => render(element, { ...options, renderer: await getOgRenderer() }),
 		catch: cause => ImageGenerationError.make({ cause }),
 	}).pipe(Effect.map(data => new Uint8Array(data)))
 

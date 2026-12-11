@@ -36,6 +36,7 @@ export const Route = createFileRoute("/bestiary/")({
 		game: search.game,
 		map: search.map,
 		type: search.type,
+		speed: search.speed,
 		weakness: search.weakness,
 		sort: search.sort,
 		page: search.page ?? 1,
@@ -79,6 +80,14 @@ export const Route = createFileRoute("/bestiary/")({
 			}),
 		)
 
+		const speedFilters = Arr.map(
+			Array.from(new Set(Arr.map(allZombies, zombie => zombie.speed).sort(sortZombieSpeeds))),
+			speed => ({
+				value: slugify(speed),
+				label: speed,
+			}),
+		)
+
 		const weaknessFilters = Arr.flatMap(
 			Array.from(
 				new Set(
@@ -111,6 +120,10 @@ export const Route = createFileRoute("/bestiary/")({
 			{
 				values: deps.type,
 				match: (z, slug) => Str.toLowerCase(z.type) === slug,
+			},
+			{
+				values: deps.speed,
+				match: (z, slug) => Str.toLowerCase(z.speed) === slug,
 			},
 			{
 				values: deps.weakness,
@@ -148,6 +161,7 @@ export const Route = createFileRoute("/bestiary/")({
 			games,
 			maps,
 			typeFilters,
+			speedFilters,
 			weaknessFilters,
 		}
 	},
@@ -182,11 +196,12 @@ export const Route = createFileRoute("/bestiary/")({
 
 function Bestiary() {
 	const data = Route.useLoaderData()
-	const { game, map, type, weakness, page } = Route.useSearch()
+	const { game, map, type, speed, weakness, page } = Route.useSearch()
 	const navigate = Route.useNavigate()
 
 	const groups: FilterGroup[] = [
 		toFilterGroup("Type", data.typeFilters),
+		toFilterGroup("Speed", data.speedFilters),
 		toFilterGroup("Weakness", data.weaknessFilters),
 		toFilterGroup("Game", data.games),
 		toFilterGroup("Map", data.maps),
@@ -199,6 +214,7 @@ function Bestiary() {
 			g.items,
 			i =>
 				(Predicate.isNotNullish(type) && Arr.some(type, t => t === i.value)) ||
+				(Predicate.isNotNullish(speed) && Arr.some(speed, s => s === i.value)) ||
 				(Predicate.isNotNullish(weakness) && Arr.some(weakness, w => w === i.value)) ||
 				(Predicate.isNotNullish(map) && Arr.some(map, d => d === i.value)) ||
 				(Predicate.isNotNullish(game) && Arr.some(game, g => g === i.value)),
@@ -227,6 +243,7 @@ function Bestiary() {
 				game: selected.get("game"),
 				map: selected.get("map"),
 				type: selected.get("type"),
+				speed: selected.get("speed"),
 				weakness: selected.get("weakness"),
 			}),
 			replace: true,
@@ -247,11 +264,11 @@ function Bestiary() {
 							groups={groups}
 							value={filterValue}
 							onValueChange={onFilterChange}
-							placeholder="Type, Game, Map, or Weakness"
+							placeholder="Type, Speed, Game, Map, or Weakness"
 						/>
 						<GridSort from="/bestiary/" options={data.sortOptions} />
 					</div>
-					<BestiaryGrid zombies={data.zombies} />
+					<BestiaryGrid zombies={data.zombies} games={game} />
 					<GridPagination
 						from="/bestiary/"
 						page={page ?? 1}

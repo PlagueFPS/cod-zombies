@@ -66,22 +66,25 @@ test.describe("interactive map", () => {
 		await resetButton("Opacity").click()
 		await expect(opacity).toHaveValue("1")
 
-		for (const [tab, first, second] of [
-			["Popups", "Disable Gradients", "Disable Animations"],
-			["General", "Disable Zoom Animation", "Disable Flying Animation"],
-		] as const) {
-			await dialog.getByRole("tab", { name: tab, exact: true }).click()
-			await settingSwitch(first).click()
-			await settingSwitch(second).click()
-			await expect(settingSwitch(first)).toBeChecked()
-			await expect(settingSwitch(second)).toBeChecked()
+		const popup = "Disable Popup Animation"
+		await settingSwitch(popup).click()
+		await expect(settingSwitch(popup)).toBeChecked()
+		await resetButton(popup).click()
+		await expect(settingSwitch(popup)).not.toBeChecked()
+		await expect(resetButton(popup)).toHaveCount(0)
 
-			await resetButton(first).click()
-			await expect(settingSwitch(first)).not.toBeChecked()
-			await expect(settingSwitch(second)).toBeChecked()
-			await expect(resetButton(first)).toHaveCount(0)
-			await resetButton(second).click()
-			await expect(settingSwitch(second)).not.toBeChecked()
-		}
+		const zoom = "Disable Zoom Animation"
+		const flying = "Disable Flying Animation"
+		await settingSwitch(zoom).click()
+		await settingSwitch(flying).click()
+		await expect(settingSwitch(zoom)).toBeChecked()
+		await expect(settingSwitch(flying)).toBeChecked()
+
+		await resetButton(zoom).click()
+		await expect(settingSwitch(zoom)).not.toBeChecked()
+		await expect(settingSwitch(flying)).toBeChecked()
+		await expect(resetButton(zoom)).toHaveCount(0)
+		await resetButton(flying).click()
+		await expect(settingSwitch(flying)).not.toBeChecked()
 	})
 })

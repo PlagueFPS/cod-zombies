@@ -10,6 +10,7 @@ import {
 } from "@/components/grid-filters"
 import { GridSection } from "@/components/grid-section"
 import { MapsGrid } from "@/components/maps-grid"
+import { getInteractiveMapSummaries } from "@/data/server-functions/interactive-maps"
 import { LIST_PAGE_CACHE_HEADERS } from "@/utils/constants"
 import { applyFilters, type FilterSpec } from "@/utils/filter-helpers"
 import { encodeInteractiveMap } from "@/utils/rsc-wire"
@@ -22,9 +23,10 @@ export const Route = createFileRoute("/maps/")({
 		game: search.game,
 	}),
 	loader: async ({ deps, context }) => {
-		const [{ getGameByKey }, { getInteractiveMaps }] = await Promise.all([
+		const [{ getGameByKey }, { getInteractiveMaps }, mapSummaries] = await Promise.all([
 			import("../data/games"),
 			import("../data/interactive-map"),
+			getInteractiveMapSummaries(),
 		])
 
 		const serverUrl = context.serverUrl
@@ -58,6 +60,7 @@ export const Route = createFileRoute("/maps/")({
 			title,
 			description,
 			maps: Arr.map(filtered, encodeInteractiveMap),
+			mapSummaries,
 			gameFilters,
 		}
 	},
@@ -147,7 +150,7 @@ function Maps() {
 							placeholder="Game"
 						/>
 					</div>
-					<MapsGrid maps={data.maps} />
+					<MapsGrid maps={data.maps} summaries={data.mapSummaries} />
 				</GridSection>
 			</div>
 		</div>

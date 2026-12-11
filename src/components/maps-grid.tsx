@@ -1,4 +1,5 @@
-import { Array as Arr } from "effect"
+import type { InteractiveMapSummary } from "@/data/interactive-map"
+import { Array as Arr, Option } from "effect"
 import { EmptyGrid } from "@/components/empty-grid"
 import { MapPreviewCard } from "@/components/map-preview-card"
 import { useIsMobile } from "@/hooks/use-mobile"
@@ -6,18 +7,20 @@ import { decodeInteractiveMap, type EncodedInteractiveMap } from "@/utils/rsc-wi
 
 interface IMapsGrid {
 	maps: EncodedInteractiveMap[]
+	summaries: Record<string, InteractiveMapSummary>
 }
 
-export function MapsGrid({ maps }: IMapsGrid) {
+export function MapsGrid({ maps, summaries }: IMapsGrid) {
 	const isMobile = useIsMobile()
 
 	return (
-		<div className="grid grid-cols-1 items-center gap-10 sm:grid-cols-2 lg:grid-cols-3">
+		<div className="grid grid-cols-1 items-center gap-4 sm:grid-cols-2 lg:grid-cols-3">
 			{maps.length > 0 ? (
 				Arr.map(maps, (map, index) => (
 					<MapPreviewCard
 						key={map.id}
 						map={decodeInteractiveMap(map)}
+						summary={Option.fromNullishOr(summaries[map.id])}
 						priority={!isMobile ? index <= 2 : index === 0}
 					/>
 				))

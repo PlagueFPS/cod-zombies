@@ -69,6 +69,7 @@ const BestiarySearchParamsSchema = Schema.Struct({
 	game: MultiValueParamSchema,
 	map: MultiValueParamSchema,
 	type: MultiValueParamSchema,
+	speed: MultiValueParamSchema,
 	weakness: MultiValueParamSchema,
 })
 

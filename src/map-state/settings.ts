@@ -19,11 +19,6 @@ export const DEFAULT_MAP_SETTINGS = {
 	},
 	popups: {
 		/**
-		 * Disable the gradient background of popups.
-		 * @default false
-		 */
-		disableGradients: false,
-		/**
 		 * Disable the animation entrance and exit animation of popups.
 		 * @default false
 		 */
@@ -48,7 +43,7 @@ export const MapSettingsSchema = Schema.Struct({
 		Schema.withDecodingDefaultKey(Effect.succeed(CURRENT_VERSION), { encodingStrategy: "omit" }),
 	),
 	markers: Schema.Struct({ iconSize: Schema.Finite, opacity: Schema.Finite }),
-	popups: Schema.Struct({ disableGradients: Schema.Boolean, disableAnimations: Schema.Boolean }),
+	popups: Schema.Struct({ disableAnimations: Schema.Boolean }),
 	general: Schema.Struct({
 		disableZoomAnimation: Schema.Boolean,
 		disableFlyToAnimation: Schema.Boolean,
@@ -77,7 +72,6 @@ export function settingValue(settings: TMapSettings, path: TSettingPath) {
 	return Match.value(path).pipe(
 		Match.when("markers.iconSize", () => settings.markers.iconSize),
 		Match.when("markers.opacity", () => settings.markers.opacity),
-		Match.when("popups.disableGradients", () => settings.popups.disableGradients),
 		Match.when("popups.disableAnimations", () => settings.popups.disableAnimations),
 		Match.when("general.disableZoomAnimation", () => settings.general.disableZoomAnimation),
 		Match.when("general.disableFlyToAnimation", () => settings.general.disableFlyToAnimation),
@@ -98,10 +92,6 @@ export function withResetSetting(
 		Match.when("markers.opacity", () => ({
 			...settings,
 			markers: { ...settings.markers, opacity: defaults.markers.opacity },
-		})),
-		Match.when("popups.disableGradients", () => ({
-			...settings,
-			popups: { ...settings.popups, disableGradients: defaults.popups.disableGradients },
 		})),
 		Match.when("popups.disableAnimations", () => ({
 			...settings,

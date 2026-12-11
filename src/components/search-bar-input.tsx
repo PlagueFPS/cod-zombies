@@ -125,7 +125,8 @@ export function SearchBarInput() {
 			>
 				<Search className="size-5" />
 				<span className="mr-auto text-sm">Search</span>
-				<Shortcut shortcut="Mod+K" size="sm" />
+				{/* Phones have no keyboard to press it with. */}
+				<Shortcut shortcut="Mod+K" size="sm" className="pointer-coarse:hidden" />
 			</CommandDialogTrigger>
 			<CommandDialogPopup keepMounted>
 				<Command items={listItems} value={query} onValueChange={setQuery}>

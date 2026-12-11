@@ -1,5 +1,5 @@
 import type { GameKey } from "@/data/games"
-import type { MapMarker } from "@/map-configs/markers"
+import type { MapMarker, MarkerCategory } from "@/map-configs/markers"
 import type { ContentState } from "@/types/data"
 import type { LayersImagePath, PreviewsImagePath } from "@/types/generated/image-paths.gen"
 import { Data, Effect, Option, Record as Rec, Schema, Array as Arr } from "effect"
@@ -91,6 +91,60 @@ export const getInteractiveMapConfig = Effect.fn("getInteractiveMapConfig")(func
 
 	return config
 })
+
+/** Marker categories in the order the map sidebar lists them. Ties in a summary keep this order. */
+const MARKER_CATEGORIES: readonly MarkerCategory[] = [
+	"general",
+	"equipment",
+	"upgrades",
+	"objectives",
+	"transportation",
+	"intel",
+]
+
+export interface InteractiveMapCategoryCount {
+	readonly category: MarkerCategory
+	readonly count: number
+}
+
+/** What a listing card shows about a map's contents. */
+export interface InteractiveMapSummary {
+	/** The number of layers in the map */
+	readonly layers: number
+	/** The number of marker locations across every layer, not counting area name labels */
+	readonly markers: number
+	/** Marker locations per category, largest first. Categories with no markers are left out. */
+	readonly categories: readonly InteractiveMapCategoryCount[]
+}
+
+/**
+ * Counts a map config's layers and marker locations for its listing card.
+ * Area name labels are text on the map, not markers, so they are not counted.
+ */
+export function summarizeMapConfig(config: MapConfig): InteractiveMapSummary {
+	const markers = Arr.filter(
+		Arr.flatMap(config.layers, layer => layer.markers),
+		marker => marker.type !== "label",
+	)
+
+	const countIn = (list: readonly MapMarker[]) =>
+		Arr.reduce(list, 0, (total, marker) => total + marker.locations.length)
+
+	const categories = Arr.filter(
+		Arr.map(MARKER_CATEGORIES, category => ({
+			category,
+			count: countIn(Arr.filter(markers, marker => marker.category === category)),
+		})),
+		({ count }) => count > 0,
+	)
+
+	return {
+		layers: config.layers.length,
+		markers: countIn(markers),
+		// `Array.prototype.sort` is stable, so equal counts keep the sidebar order.
+		categories: [...categories].sort((a, b) => b.count - a.count),
+	}
+}
 
 function withResolvedInteractiveMapState(map: InteractiveMap): InteractiveMap {
 	const nowMs = nowMillis()

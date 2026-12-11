@@ -566,7 +566,7 @@ async function openPage(baseUrl: string) {
 		await page.goto(baseUrl, { waitUntil: "domcontentloaded" })
 		await page.getByRole("heading", { name: /Unlock the Secrets of/ }).waitFor()
 		await page.waitForFunction(() => {
-			const trigger = document.querySelector('header [data-slot="sheet-trigger"]')
+			const trigger = document.querySelector('header [data-slot="drawer-trigger"]')
 			return trigger && Object.keys(trigger).some(key => key.startsWith("__react"))
 		})
 		return { browser, page }
@@ -703,17 +703,30 @@ async function chooseSelect(page: Page, triggerText: string, optionName: string)
 	await page.keyboard.press("Escape")
 }
 
-function cardLink(page: Page, name: string) {
-	return page.getByRole("link", { name, exact: true })
+/** A listing card's title: `CardTitle`, or the map card's `h3`. */
+const cardTitleSelector = '[data-slot="card-title"], h3'
+
+/**
+ * A listing card's link, found by the card's title. The link has no `aria-label`: its name is
+ * the whole card's text, so the title is the stable way to find it.
+ */
+function cardLink(page: Page, title: string) {
+	return page
+		.locator("article")
+		.filter({ has: page.locator(cardTitleSelector).getByText(title, { exact: true }) })
+		.getByRole("link")
+}
+
+function firstCardTitle(page: Page) {
+	return page.locator("article").filter({ has: page.getByRole("link") }).first().locator(cardTitleSelector)
 }
 
 /**
  * The address bar changes before the grid. Filter chips, the sort trigger, and the
  * current page come from search params, so only the cards prove that the list changed.
  */
-async function expectFirstCard(page: Page, name: string) {
-	const firstCard = page.getByRole("link", { name: /^View (Guide|details) for / }).first()
-	await expect(firstCard).toHaveAccessibleName(name)
+async function expectFirstCard(page: Page, title: string) {
+	await expect(firstCardTitle(page)).toHaveText(title)
 }
 
 function viewAllForHeading(page: Page, heading: string): Locator {
@@ -742,9 +755,10 @@ async function driveMainQuests(page: Page, dir: string) {
 	await page.setViewportSize({ width: 390, height: 844 })
 	await page.getByRole("button", { name: "Toggle Nav" }).click()
 	// SheetClose renders the route anchor with role="button", so it is not a link.
-	await page.getByRole("button", { name: "Navigate to Main Quests page" }).click()
+	const menuItem = page.getByRole("dialog").getByRole("button", { name: "Main Quests", exact: true })
+	await menuItem.click()
 	await waitForListing(page, "Main Quests")
-	await expect(page.getByRole("button", { name: "Navigate to Main Quests page" })).toHaveCount(0)
+	await expect(menuItem).toHaveCount(0)
 	await shot(page, dir, "03-main-quests-mobile.png")
 	logStep(dir, `url=${page.url()}`)
 	await page.setViewportSize({ width: 1280, height: 900 })
@@ -761,16 +775,16 @@ async function driveMainQuests(page: Page, dir: string) {
 	await waitForListing(page, "Main Quests")
 	logStep(dir, "entry=pagination")
 	await waitForHydratedButton(page, "Next")
-	const firstCard = page.getByRole("link", { name: /^View Guide for / }).first()
-	const pageOneCard = await firstCard.getAttribute("aria-label")
-	if (!pageOneCard) throw new Error("The first listing card has no aria-label")
+	const firstCard = firstCardTitle(page)
+	const pageOneCard = await firstCard.textContent()
+	if (!pageOneCard) throw new Error("The first listing card has no title")
 	await page.getByRole("button", { name: "Next", exact: true }).click()
 	await page.waitForURL(url => url.searchParams.get("page") === "2")
 	await expect(page.getByRole("button", { name: "Page 2", exact: true })).toHaveAttribute(
 		"aria-current",
 		"page",
 	)
-	await expect(firstCard).not.toHaveAccessibleName(pageOneCard)
+	await expect(firstCard).not.toHaveText(pageOneCard)
 	logStep(dir, `url=${page.url()}`)
 	logStep(dir, "entry=filter-and-open-guide")
 	await chooseFilter(page, "Filter: Game, Difficulty, Completion Time", "Black Ops 7")
@@ -781,14 +795,14 @@ async function driveMainQuests(page: Page, dir: string) {
 		"aria-current",
 		"page",
 	)
-	await cardLink(page, "View Guide for Totenreich").waitFor()
-	await expect(cardLink(page, "View Guide for Reckoning")).toHaveCount(0)
+	await cardLink(page, "Totenreich").waitFor()
+	await expect(cardLink(page, "Reckoning")).toHaveCount(0)
 	await chooseSelect(page, "Latest", "Oldest")
 	await page.waitForURL(/sort=.*oldest/)
-	await expectFirstCard(page, "View Guide for Ashes of the Damned")
+	await expectFirstCard(page, "Ashes of the Damned")
 	await shot(page, dir, "05-filtered.png")
 	logStep(dir, `url=${page.url()}`)
-	await clickLink(page, "View Guide for Totenreich")
+	await cardLink(page, "Totenreich").click()
 	await page.waitForURL(/\/main-quests\/black-ops-7\/totenreich/)
 	await page.getByRole("heading", { name: "Totenreich", exact: true }).waitFor()
 	await shot(page, dir, "06-guide.png")
@@ -808,9 +822,11 @@ async function driveMainQuests(page: Page, dir: string) {
 	await expect(
 		page.getByRole("heading", { name: "Step 2: Obtain the Wunderbarrage Controller", exact: true }),
 	).toBeInViewport()
-	await page.getByRole("button", { name: "Collapse table of contents" }).click()
-	await expect(page.getByRole("button", { name: "Expand table of contents" })).toBeVisible()
-	await page.getByRole("button", { name: "Expand table of contents" }).click()
+	const contentsToggle = page.locator("aside").getByRole("button", { name: /^On this page/ })
+	await contentsToggle.click()
+	await expect(contentsToggle).toHaveAttribute("aria-expanded", "false")
+	await contentsToggle.click()
+	await expect(contentsToggle).toHaveAttribute("aria-expanded", "true")
 	logStep(dir, `url=${page.url()}`)
 
 	logStep(dir, "entry=expanded-carousel")
@@ -930,14 +946,14 @@ async function driveSideQuests(page: Page, dir: string) {
 	await chooseFilter(page, "Filter: Game or Map", "Black Ops 3")
 	await page.getByLabel("Black Ops 3", { exact: true }).waitFor()
 	await page.waitForURL(/game=.*black-ops-3/)
-	await cardLink(page, "View Guide for Hats & Masks").waitFor()
-	await expect(cardLink(page, "View Guide for Better Box")).toHaveCount(0)
+	await cardLink(page, "Hats & Masks").waitFor()
+	await expect(cardLink(page, "Better Box")).toHaveCount(0)
 	logStep(dir, "entry=sort-oldest")
 	await chooseSelect(page, "Latest", "Oldest")
 	await page.waitForURL(/sort=.*oldest/)
 	logStep(dir, `url=${page.url()}`)
 	logStep(dir, "entry=open-guide")
-	await clickLink(page, "View Guide for Free 500 Points")
+	await cardLink(page, "Free 500 Points").click()
 	await page.waitForURL(/\/side-quests\/black-ops-3\/shadows-of-evil\/free-500-points/)
 	await page.getByRole("heading", { name: "Free 500 Points", exact: true }).first().waitFor()
 	await shot(page, dir, "02-guide.png")
@@ -977,9 +993,9 @@ async function driveRelics(page: Page, dir: string) {
 	await chooseFilter(page, "Filter: Map, Type", "Special")
 	await page.getByLabel("Special", { exact: true }).waitFor()
 	await page.waitForURL(url => typeSearchIncludes(url, ["special"]))
-	const specialCard = cardLink(page, "View Guide for the Mister Peeks Mayhem relic")
+	const specialCard = cardLink(page, "Mister Peeks Mayhem")
 	await specialCard.waitFor()
-	await expect(cardLink(page, "View Guide for the Wrestling Belt relic")).toHaveCount(0)
+	await expect(cardLink(page, "Wrestling Belt")).toHaveCount(0)
 	await shot(page, dir, "02-special.png")
 	await snapshot(page, dir, "02-special.aria.txt")
 	logStep(dir, `url=${page.url()}`)
@@ -988,7 +1004,7 @@ async function driveRelics(page: Page, dir: string) {
 	await page.getByLabel("Grim", { exact: true }).waitFor()
 	await page.waitForURL(url => typeSearchIncludes(url, ["grim", "special"]))
 	await specialCard.waitFor()
-	await cardLink(page, "View Guide for the Lawyer's Pen relic").waitFor()
+	await cardLink(page, "Lawyer's Pen").waitFor()
 	await shot(page, dir, "03-combined.png")
 	logStep(dir, `url=${page.url()}`)
 	logStep(dir, "entry=filter-type")
@@ -998,7 +1014,7 @@ async function driveRelics(page: Page, dir: string) {
 	await expect(specialCard).toHaveCount(0)
 	logStep(dir, `url=${page.url()}`)
 	logStep(dir, "entry=open-guide")
-	await clickLink(page, "View Guide for the Lawyer's Pen relic")
+	await cardLink(page, "Lawyer's Pen").click()
 	await page.waitForURL(/\/relics\/black-ops-7\/lawyers-pen/)
 	await page.getByRole("heading", { name: "Lawyer's Pen", exact: true }).waitFor()
 	await shot(page, dir, "04-guide.png")
@@ -1014,24 +1030,24 @@ async function driveBestiary(page: Page, dir: string) {
 	await shot(page, dir, "01-listing.png")
 	logStep(dir, `url=${page.url()}`)
 	logStep(dir, "entry=filter-boss")
-	await chooseFilter(page, "Filter: Type, Game, Map, or Weakness", "Boss")
+	await chooseFilter(page, "Filter: Type, Speed, Game, Map, or Weakness", "Boss")
 	await page.getByLabel("Boss", { exact: true }).waitFor()
 	await page.waitForURL(/type=.*boss/)
 	logStep(dir, "entry=sort-oldest")
 	await chooseSelect(page, "Latest", "Oldest")
 	await page.waitForURL(/sort=.*oldest/)
-	await expectFirstCard(page, "View details for Avogadro")
-	await expect(cardLink(page, "View details for Zombie")).toHaveCount(0)
+	await expectFirstCard(page, "Avogadro")
+	await expect(cardLink(page, "Zombie")).toHaveCount(0)
 	await shot(page, dir, "02-filtered.png")
 	logStep(dir, `url=${page.url()}`)
 	logStep(dir, "entry=open-detail")
-	await clickLink(page, "View details for Avogadro")
+	await cardLink(page, "Avogadro").click()
 	await page.waitForURL(/\/bestiary\/avogadro/)
 	await page.getByText("Avogadro", { exact: true }).first().waitFor()
 	await expect(page.getByRole("heading", { name: "Zombie could not be found" })).toHaveCount(0)
 	await expect(page.getByRole("heading", { name: "Attacks", exact: true })).toBeVisible()
-	await expect(page.getByRole("heading", { name: "Spawn Behavior", exact: true })).toBeVisible()
-	await expect(page.getByRole("heading", { name: "Combat Strategy", exact: true })).toBeVisible()
+	await expect(page.getByRole("heading", { name: "Spawn behavior", exact: true })).toBeVisible()
+	await expect(page.getByRole("heading", { name: "Combat strategy", exact: true })).toBeVisible()
 	await expect(page.getByText("EMP Grenade", { exact: true })).toBeVisible()
 	await expect(page.locator("h4")).toHaveText(["Ground Slam", "Lightning Bolts", "Charge"])
 	await page.evaluate(() => window.scrollTo(0, 0))
@@ -1041,14 +1057,13 @@ async function driveBestiary(page: Page, dir: string) {
 	logStep(dir, "entry=weaknesses-by-game-search")
 	await searchAndOpen(page, "Hellhound")
 	await page.waitForURL(/\/bestiary\/hellhound/)
-	await expect(
-		page.getByText("World at War, Black Ops 1, Black Ops 2, Black Ops 3, Black Ops 4", {
-			exact: true,
-		}),
-	).toBeVisible()
-	const laterGames = page.getByText("Black Ops Cold War, Black Ops 7", { exact: true })
-	await expect(laterGames.locator("..")).toContainText("Cryo Freeze")
-	await expect(page.getByText("No elemental weaknesses", { exact: true })).toHaveCount(1)
+	// Appearances is a timeline, newest game first, with each game's weaknesses when they vary. The
+	// Hellhound's seven games fold to four, so World at War only shows once the list is open.
+	await page.getByRole("button", { name: "Show all 7 games" }).click()
+	const appearance = (game: string) => page.locator("#appearances li").filter({ hasText: game })
+	await expect(appearance("World at War")).toBeVisible()
+	await expect(appearance("World at War")).not.toContainText("Cryo Freeze")
+	await expect(appearance("Black Ops Cold War")).toContainText("Cryo Freeze")
 	await shot(page, dir, "04-weaknesses-by-game.png")
 	await snapshot(page, dir, "04-weaknesses-by-game.aria.txt")
 	logStep(dir, `url=${page.url()}`)
@@ -1065,10 +1080,10 @@ async function driveMaps(page: Page, dir: string) {
 	await chooseFilter(page, "Filter: Game", "Black Ops 6")
 	await page.getByLabel("Black Ops 6", { exact: true }).waitFor()
 	await page.waitForURL(/game=.*black-ops-6/)
-	await expect(cardLink(page, "View Totenreich interactive map")).toHaveCount(0)
+	await expect(cardLink(page, "Totenreich Map")).toHaveCount(0)
 	logStep(dir, `url=${page.url()}`)
 	logStep(dir, "entry=open-terminus")
-	await clickLink(page, "View Terminus interactive map")
+	await cardLink(page, "Terminus Map").click()
 	await page.waitForURL(/\/maps\/terminus/)
 	await page.getByRole("button", { name: "Hide All Markers" }).waitFor()
 	await page.waitForFunction(() => {
@@ -1122,7 +1137,6 @@ async function driveMaps(page: Page, dir: string) {
 		.getByRole("button", { name: "Map Settings. Keyboard Shortcut: ?", exact: true })
 		.click()
 	const settingsDialog = page.getByRole("dialog", { name: "Interactive Map Settings", exact: true })
-	await settingsDialog.getByRole("tab", { name: "General", exact: true }).click()
 	await settingsDialog.getByRole("switch", { name: "Disable Zoom Animation", exact: true }).click()
 	await expect(
 		settingsDialog.getByRole("switch", { name: "Disable Zoom Animation", exact: true }),
@@ -1135,7 +1149,6 @@ async function driveMaps(page: Page, dir: string) {
 	await page
 		.getByRole("button", { name: "Map Settings. Keyboard Shortcut: ?", exact: true })
 		.click()
-	await settingsDialog.getByRole("tab", { name: "General", exact: true }).click()
 	await expect(
 		settingsDialog.getByRole("switch", { name: "Disable Zoom Animation", exact: true }),
 	).toBeChecked()

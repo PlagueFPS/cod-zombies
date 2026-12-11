@@ -1,4 +1,5 @@
-import { Array as Arr } from "effect"
+import type { InteractiveMapSummary } from "@/data/interactive-map"
+import { Array as Arr, Option } from "effect"
 import { BestiaryCard } from "@/components/bestiary-card"
 import { MapPreviewCard } from "@/components/map-preview-card"
 import { QuestPreviewCard } from "@/components/quest-preview-card"
@@ -67,13 +68,18 @@ export function HomeBestiaryPreviewGrid({ zombies }: HomeBestiaryPreviewGridProp
 
 interface HomeMapsPreviewGridProps {
 	maps: EncodedInteractiveMap[]
+	summaries: Record<string, InteractiveMapSummary>
 }
 
-export function HomeMapsPreviewGrid({ maps }: HomeMapsPreviewGridProps) {
+export function HomeMapsPreviewGrid({ maps, summaries }: HomeMapsPreviewGridProps) {
 	return (
-		<div className="grid grid-cols-1 items-center gap-10 sm:grid-cols-2 lg:grid-cols-3">
+		<div className="grid grid-cols-1 items-center gap-4 sm:grid-cols-2 lg:grid-cols-3">
 			{Arr.map(maps, map => (
-				<MapPreviewCard key={map.id} map={decodeInteractiveMap(map)} />
+				<MapPreviewCard
+					key={map.id}
+					map={decodeInteractiveMap(map)}
+					summary={Option.fromNullishOr(summaries[map.id])}
+				/>
 			))}
 		</div>
 	)

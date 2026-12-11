@@ -27,17 +27,29 @@ const EDGE_RAMP_MS = 250
 
 const EASE_OUT = "cubic-bezier(0.23, 1, 0.32, 1)"
 
+/** Each clamp pairs the viewport height with the text's line clamp, spelled out so Tailwind sees them. */
+const CLAMP = {
+	2: { viewport: "max-h-[2lh]", text: "line-clamp-2" },
+	3: { viewport: "max-h-[3lh]", text: "line-clamp-3" },
+} as const
+
 interface ScrollingDescriptionProps {
 	children: ReactNode
+	/** Lines shown at rest. */
+	lines?: keyof typeof CLAMP
 	className?: string
 }
 
 /**
- * A description clamped to three lines that, while its card link is hovered or keyboard-focused,
+ * A description clamped to three lines (or `lines`) that, while its card link is hovered or keyboard-focused,
  * scrolls through the rest of the text and loops, like a long item description in a game menu.
  * Short text that fits never moves. Touch screens and reduced motion keep the plain clamp.
  */
-export function ScrollingDescription({ children, className }: ScrollingDescriptionProps) {
+export function ScrollingDescription({
+	children,
+	lines = 3,
+	className,
+}: ScrollingDescriptionProps) {
 	const viewportRef = useRef<HTMLDivElement>(null)
 	const textRef = useRef<HTMLSpanElement>(null)
 
@@ -126,7 +138,7 @@ export function ScrollingDescription({ children, className }: ScrollingDescripti
 				return
 			}
 
-			// Unclamp first, so the full text height can be measured against the three-line viewport.
+			// Unclamp first, so the full text height can be measured against the clamped viewport.
 			text.setAttribute("data-scrolling", "")
 			const distance = text.offsetHeight - viewport.clientHeight
 
@@ -325,11 +337,12 @@ export function ScrollingDescription({ children, className }: ScrollingDescripti
 		<div
 			ref={viewportRef}
 			className={cn(
-				"max-h-[3lh] overflow-hidden has-data-scrolling:mask-[linear-gradient(to_bottom,transparent,#000_var(--edge-fade),#000_calc(100%-var(--edge-fade)),transparent)]",
+				CLAMP[lines].viewport,
+				"overflow-hidden has-data-scrolling:mask-[linear-gradient(to_bottom,transparent,#000_var(--edge-fade),#000_calc(100%-var(--edge-fade)),transparent)]",
 				className,
 			)}
 		>
-			<span ref={textRef} className="line-clamp-3 data-scrolling:line-clamp-none">
+			<span ref={textRef} className={cn(CLAMP[lines].text, "data-scrolling:line-clamp-none")}>
 				{children}
 			</span>
 		</div>

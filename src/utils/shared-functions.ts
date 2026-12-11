@@ -218,7 +218,7 @@ export const sortRelicTypes = (a: RelicType, b: RelicType) =>
  * @returns A negative number if a should come before b, a positive number if a should come after b, or 0 if they are equal.
  */
 export const sortZombieSpeeds = (a: ZombieSpeed, b: ZombieSpeed) => {
-	const speedOrder: ZombieSpeed[] = ["Slow", "Medium", "Fast"]
+	const speedOrder: ZombieSpeed[] = ["Slow", "Moderate", "Fast"]
 
 	return speedOrder.indexOf(a) - speedOrder.indexOf(b)
 }

@@ -1,9 +1,14 @@
 import type { RegistryKeyInput } from "@/data/registry-helpers"
-import { cn } from "cn"
-import { Option, Predicate } from "effect"
-import { FateAndFortuneRarityBadge, FateAndFortuneTypeBadge } from "@/components/custom-badges"
+import { Option } from "effect"
 import { GuideTooltip } from "@/components/guide-tooltip"
-import IconImage from "@/components/icon-image"
+import {
+	type EyebrowItem,
+	TooltipBanner,
+	TooltipCard,
+	TooltipEyebrow,
+	TooltipHeading,
+	TooltipText,
+} from "@/components/tooltip-card"
 import {
 	type FateAndFortuneCard,
 	type FateAndFortuneCardKey,
@@ -27,108 +32,64 @@ export default function FateAndFortuneCardTooltip({ cardKey }: FateAndFortuneCar
 	}
 
 	return (
-		<GuideTooltip
-			label={card.value.title}
-			trigger={<FateAndFortuneCardTrigger card={card.value} />}
-			variant="inline"
-			className={cn("p-0 text-brand-foreground shadow-xs", toneOf(card.value).frame)}
-		>
+		<GuideTooltip title={card.value.title} image={card.value.image} tone={toneOf(card.value).text}>
 			<FateAndFortuneCardTooltipContent card={card.value} />
 		</GuideTooltip>
 	)
 }
 
 const FateAndFortuneCardTooltipContent = ({ card }: { card: FateAndFortuneCard }) => {
-	const rarity = Option.getOrUndefined(card.rarity)
 	const tone = toneOf(card)
 
+	// A Fortune card leads with its rarity; a Fate card has none, so its type stands alone.
+	const eyebrow: ReadonlyArray<EyebrowItem> = Option.match(card.rarity, {
+		onNone: () => [{ label: card.type, className: typeTone[card.type].text }],
+		onSome: rarity => [
+			{ label: rarity, className: rarityTone[rarity].text },
+			{ label: card.type, className: typeTone[card.type].text },
+		],
+	})
+
 	return (
-		<div className={cn("relative flex w-full flex-col rounded-lg px-4 py-2", tone.surface)}>
-			{Predicate.isNotNullish(rarity) && Predicate.isTruthy(rarity) ? (
-				<FateAndFortuneRarityBadge rarity={rarity} className="absolute top-4 left-4" />
-			) : (
-				<FateAndFortuneTypeBadge type={card.type} className="absolute top-4 left-4" />
-			)}
-			{card.type === "Fortune" ? (
-				<FateAndFortuneTypeBadge type={card.type} className="absolute top-4 right-4" />
-			) : null}
-			<div className="relative flex items-center justify-center">
-				<IconImage
-					featuredImage={card.image}
-					alt={`${card.title} Image`}
-					width={96}
-					height={96}
-					sizes="96px"
-					className="relative z-10 h-24 w-auto p-2"
-				/>
-			</div>
-			<div className="relative z-10 -mt-3">
-				<div className={cn("px-4 text-center text-lg font-bold", tone.text)}>{card.title}</div>
-				<div className="mt-6 pb-8">
-					<div className={cn("text-center text-sm", tone.text)}>{card.description}</div>
-				</div>
-			</div>
-		</div>
+		<TooltipCard>
+			<TooltipBanner image={card.image} alt={`${card.title} Image`} glow={tone.glow} />
+			<TooltipHeading title={card.title} eyebrow={<TooltipEyebrow items={eyebrow} />} />
+			<TooltipText>{card.description}</TooltipText>
+		</TooltipCard>
 	)
 }
 
-const FateAndFortuneCardTrigger = ({ card }: { card: FateAndFortuneCard }) => (
-	<span className="group relative inline-flex cursor-default items-baseline justify-center gap-1 align-baseline">
-		<IconImage
-			featuredImage={card.image}
-			alt={`${card.title} Image`}
-			width={28}
-			height={28}
-			sizes="96px"
-			className="my-auto h-[1.45em] w-auto"
-		/>
-		<span
-			className={cn(
-				"text-center underline decoration-dotted underline-offset-4 group-hover:no-underline",
-				toneOf(card).text,
-			)}
-		>
-			{card.title}
-		</span>
-	</span>
-)
-
 interface Tone {
-	readonly surface?: string
 	readonly text: string
-	readonly frame: string
+	/** The banner's glow. */
+	readonly glow: string
 }
 
 /** Fate cards have no rarity, so their type picks the tone. */
 const typeTone = classTable({
 	Fate: {
-		surface: "bg-gobblegum-time-based",
 		text: "text-tier-uncommon-foreground decoration-tier-uncommon",
-		frame: "shadow-tier-uncommon ring-tier-uncommon/30",
+		glow: "from-tier-uncommon/25",
 	},
-	Fortune: { text: "text-brand-foreground decoration-brand", frame: "shadow-brand ring-brand/30" },
+	Fortune: { text: "text-brand-foreground decoration-brand", glow: "from-brand/25" },
 } satisfies Record<FateAndFortuneCardType, Tone>)
 
 const rarityTone = classTable({
 	Common: {
-		surface: "bg-equipment",
 		text: "text-tier-common-foreground decoration-tier-common",
-		frame: "shadow-tier-common ring-tier-common/30",
+		glow: "from-tier-common/25",
 	},
 	Rare: {
-		surface: "bg-gobblegum-rare",
 		text: "text-tier-rare-foreground decoration-tier-rare",
-		frame: "shadow-tier-rare ring-tier-rare/30",
+		glow: "from-tier-rare/25",
 	},
 	Legendary: {
-		surface: "bg-gobblegum-epic",
 		text: "text-tier-epic-foreground decoration-tier-epic",
-		frame: "shadow-tier-epic ring-tier-epic/30",
+		glow: "from-tier-epic/25",
 	},
 	Epic: {
-		surface: "bg-gobblegum-legendary",
 		text: "text-tier-legendary-foreground decoration-tier-legendary",
-		frame: "shadow-tier-legendary ring-tier-legendary/30",
+		glow: "from-tier-legendary/25",
 	},
 } satisfies Record<FateAndFortuneCardRarity, Tone>)
 

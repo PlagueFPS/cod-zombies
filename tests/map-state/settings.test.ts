@@ -18,14 +18,13 @@ import {
 const custom: TMapSettings = {
 	_version: 1,
 	markers: { iconSize: 48, opacity: 0.5 },
-	popups: { disableGradients: true, disableAnimations: true },
+	popups: { disableAnimations: true },
 	general: { disableZoomAnimation: true, disableFlyToAnimation: true },
 }
 
 const paths: readonly TSettingPath[] = [
 	"markers.iconSize",
 	"markers.opacity",
-	"popups.disableGradients",
 	"popups.disableAnimations",
 	"general.disableZoomAnimation",
 	"general.disableFlyToAnimation",
@@ -69,7 +68,7 @@ describe("updateSettingsDraft", () => {
 
 		const { draft: popups } = updateSettingsDraft(
 			model,
-			SettingsDraftMessage.PopupsChanged({ popups: { disableGradients: false } }),
+			SettingsDraftMessage.PopupsChanged({ popups: { disableAnimations: false } }),
 		)
 
 		const { draft: general } = updateSettingsDraft(
@@ -80,7 +79,7 @@ describe("updateSettingsDraft", () => {
 		expect(markers).toEqual({ ...custom, markers: { iconSize: 16, opacity: 0.5 } })
 		expect(popups).toEqual({
 			...custom,
-			popups: { disableGradients: false, disableAnimations: true },
+			popups: { disableAnimations: false },
 		})
 		expect(general).toEqual({
 			...custom,

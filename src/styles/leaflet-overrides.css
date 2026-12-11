@@ -21,50 +21,39 @@
 	filter: drop-shadow(0 1px 2px rgb(0 0 0 / 0.7));
 }
 
-.custom-popup .leaflet-popup-content-wrapper {
-	background-color: var(--color-background) !important;
-	border-radius: var(--radius-md);
-	border: 2px solid var(--color-border);
-	width: 24rem !important;
-	position: relative;
-	display: flex;
-	justify-content: center;
-	align-items: center;
-	flex-direction: column;
+/* Popups hold the guide tooltip card: plain, rounded, with the card filling the content box. */
+.leaflet-popup-content-wrapper {
+	background-color: var(--color-popover) !important;
+	color: var(--color-popover-foreground);
+	border-radius: var(--radius-xl);
+	box-shadow:
+		0 0 0 1px color-mix(in oklab, var(--color-foreground) 10%, transparent),
+		var(--shadow-lg);
+	padding: 0;
+	overflow: hidden;
 }
 
-.custom-popup .leaflet-popup-tip {
-	background: var(--color-background) !important;
-	border: 2px solid var(--color-border);
+.leaflet-popup-content {
+	/* Narrower on phones: the map centers a clicked marker, so this keeps its popup clear of the map controls at the right edge. */
+	width: min(20rem, calc(100vw - 8rem)) !important;
+	margin: 0;
+	font-size: inherit;
+	line-height: inherit;
 }
 
-.custom-popup .leaflet-popup-close-button {
+.leaflet-popup-content p {
+	margin: 0;
+}
+
+.leaflet-popup-tip {
+	background: var(--color-popover) !important;
+	box-shadow: 0 0 0 1px color-mix(in oklab, var(--color-foreground) 10%, transparent);
+}
+
+.leaflet-popup-close-button {
+	top: 4px !important;
+	right: 4px !important;
 	color: var(--color-muted-foreground) !important;
-}
-
-/* The wrapper rule above keeps the background colour under each category gradient. */
-.custom-popup.general-popup .leaflet-popup-content-wrapper {
-	background-image: var(--background-image-gobblegum-rare) !important;
-}
-
-.custom-popup.equipment-popup .leaflet-popup-content-wrapper {
-	background-image: var(--background-image-equipment) !important;
-}
-
-.custom-popup.upgrades-popup .leaflet-popup-content-wrapper {
-	background-image: var(--background-image-gobblegum-immediate) !important;
-}
-
-.custom-popup.objectives-popup .leaflet-popup-content-wrapper {
-	background-image: var(--background-image-objectives) !important;
-}
-
-.custom-popup.transportation-popup .leaflet-popup-content-wrapper {
-	background-image: var(--background-image-gobblegum-time-based) !important;
-}
-
-.custom-popup.intel-popup .leaflet-popup-content-wrapper {
-	background-image: var(--background-image-gobblegum-player-activated) !important;
 }
 
 .leaflet-div-icon {

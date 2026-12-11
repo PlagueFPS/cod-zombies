@@ -1,13 +1,14 @@
 import type { Heading } from "@/components/table-of-contents"
-import { useNavigate } from "@tanstack/react-router"
+import { Link } from "@tanstack/react-router"
 import { cn } from "cn"
-import { Array as Arr } from "effect"
+import { Array as Arr, Predicate } from "effect"
 import { ChevronDown } from "lucide-react"
-import { useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import { RemoveScroll } from "@/components/remove-scroll"
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible"
 import { Progress } from "@/components/ui/progress"
 import { ScrollArea } from "@/components/ui/scroll-area"
+import { scrollListToItem } from "@/utils/scroll-list-to-item"
 
 interface MobileTableOfContentsProps {
 	headings: Heading[]
@@ -22,13 +23,25 @@ export function MobileTableOfContents({
 	currentHeading,
 	progress,
 }: MobileTableOfContentsProps) {
-	const navigate = useNavigate()
 	const [open, setOpen] = useState(false)
+	const navRef = useRef<HTMLElement>(null)
 
-	const handleHeadingClick = (id: string) => {
-		void navigate({ hash: id })
-		setOpen(false)
-	}
+	// Open on the current section: deep in a long guide it would otherwise be below the fold.
+	useEffect(() => {
+		if (!open) return
+
+		const frame = requestAnimationFrame(() => {
+			const nav = navRef.current
+			const current = nav?.querySelector<HTMLElement>("[data-toc-current]")
+
+			if (Predicate.isNullish(nav) || Predicate.isNullish(current)) return
+
+			// Stop at the panel, so only the list moves, never the page behind it.
+			scrollListToItem(current, nav.closest<HTMLElement>("[data-slot=collapsible-content]"))
+		})
+
+		return () => cancelAnimationFrame(frame)
+	}, [open])
 
 	return (
 		<div className="sticky top-16 z-50 w-full bg-background/90 backdrop-blur-xs xl:hidden">
@@ -58,21 +71,44 @@ export function MobileTableOfContents({
 								"**:data-[slot=scroll-area-thumb]:bg-scrollbar! **:data-[slot=scroll-area-thumb]:hover:bg-scrollbar-hover! [&_[data-slot=scroll-area-scrollbar][data-orientation=vertical]]:w-2!",
 							)}
 						>
-							<nav className="flex flex-col gap-4 pb-12">
-								<ul className="flex max-h-full flex-col gap-3 text-sm font-medium text-foreground/90">
-									{Arr.map(headings, heading => (
-										<li
-											key={`mobile-toc-${heading.id}`}
-											onClick={() => handleHeadingClick(heading.id)}
-											className={cn("w-fit transition-colors hover:text-primary", {
-												"pl-3 font-medium text-foreground/70": heading.type === "h3",
-												"pl-6 font-normal text-foreground/50": heading.type === "h4",
-												"text-primary": activeHeading === heading.id,
-											})}
-										>
-											{heading.text}
-										</li>
-									))}
+							<nav ref={navRef} className="flex flex-col pb-12">
+								<ul className="flex flex-col text-sm">
+									{Arr.map(headings, heading => {
+										const active = activeHeading === heading.id
+										const sub = heading.type !== "h2"
+
+										return (
+											<li
+												key={`mobile-toc-${heading.id}`}
+												// Sub-entries hang off a line on the left, so it's clear which step they belong to.
+												className={cn({
+													"ml-1.5 border-l": sub,
+													"border-primary": sub && active,
+												})}
+											>
+												{/* Real links, like the desktop list, so screen readers can reach and follow them. */}
+												<Link
+													to="."
+													hash={heading.id}
+													// Every entry is this page; without the hash, the router marks them all as the current page.
+													activeOptions={{ includeHash: true }}
+													onClick={() => setOpen(false)}
+													data-toc-current={active ? "" : undefined}
+													// 44px rows: a comfortable thumb target in a list this long.
+													className={cn(
+														"flex min-h-11 items-center py-2 font-medium text-foreground/90 transition-colors hover:text-primary",
+														{
+															"pl-4 text-foreground/70": heading.type === "h3",
+															"pl-8 font-normal text-foreground/60": heading.type === "h4",
+															"text-primary": active,
+														},
+													)}
+												>
+													{heading.text}
+												</Link>
+											</li>
+										)
+									})}
 								</ul>
 							</nav>
 						</ScrollArea>

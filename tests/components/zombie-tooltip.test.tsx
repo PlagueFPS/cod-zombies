@@ -51,12 +51,13 @@ describe("ZombieTooltip", () => {
 	test("shows weaknesses from the zombie's first game by default", async () => {
 		const text = await openTooltip({ zombieKey: "mangler" })
 
-		expect(text).toContain("No elemental weaknesses")
+		// The Weaknesses row's value; textContent runs the label into it.
+		expect(text).toContain("WeaknessesNone")
 		expect(text).not.toContain("Napalm Burst")
 	})
 
 	test.each([
-		["black-ops-3", "No elemental weaknesses"],
+		["black-ops-3", "WeaknessesNone"],
 		["black-ops-6", "Napalm Burst"],
 	])("shows weaknesses for %s", async (game, expected) => {
 		expect(await openTooltip({ zombieKey: "mangler", game })).toContain(expected)

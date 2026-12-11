@@ -1,9 +1,13 @@
 import type { RegistryKeyInput } from "@/data/registry-helpers"
-import { cn } from "cn"
 import { Option } from "effect"
-import { ElixirRarityBadge } from "@/components/custom-badges"
 import { GuideTooltip } from "@/components/guide-tooltip"
-import IconImage from "@/components/icon-image"
+import {
+	TooltipBanner,
+	TooltipCard,
+	TooltipEyebrow,
+	TooltipHeading,
+	TooltipText,
+} from "@/components/tooltip-card"
 import { type Elixir, type ElixirKey, type ElixirRarity, getElixirByKey } from "@/data/elixirs"
 import { classTable } from "@/lib/class-table"
 
@@ -22,10 +26,10 @@ export default function ElixirTooltip({ elixirKey }: ElixirTooltipProps) {
 
 	return (
 		<GuideTooltip
-			label={elixir.value.title}
-			trigger={<ElixirTrigger elixir={elixir.value} />}
-			variant="inline"
-			className={cn("p-0 text-brand-foreground shadow-xs", rarityTone[elixir.value.rarity].frame)}
+			title={elixir.value.title}
+			image={elixir.value.image}
+			paddedArt
+			tone={rarityTone[elixir.value.rarity].text}
 		>
 			<ElixirTooltipContent elixir={elixir.value} />
 		</GuideTooltip>
@@ -33,81 +37,46 @@ export default function ElixirTooltip({ elixirKey }: ElixirTooltipProps) {
 }
 
 const ElixirTooltipContent = ({ elixir }: { elixir: Elixir }) => (
-	<div
-		className={cn(
-			"relative flex w-full flex-col rounded-lg px-4 py-2",
-			rarityTone[elixir.rarity].surface,
-		)}
-	>
-		<ElixirRarityBadge rarity={elixir.rarity} className="absolute top-4 left-4" />
-		<div className="relative flex items-center justify-center">
-			<IconImage
-				featuredImage={elixir.image}
-				alt={`${elixir.title} Image`}
-				width={96}
-				height={96}
-				sizes="96px"
-				className="relative z-10 h-24 w-auto p-2"
-			/>
-		</div>
-		<div className="relative z-10 -mt-3">
-			<div className={cn("px-4 text-center text-lg font-bold", rarityTone[elixir.rarity].text)}>
-				{elixir.title}
-			</div>
-			<div className="mt-6 pb-8">
-				<div className={cn("text-center text-sm", rarityTone[elixir.rarity].text)}>
-					{elixir.description}
-				</div>
-			</div>
-		</div>
-	</div>
-)
-
-const ElixirTrigger = ({ elixir }: { elixir: Elixir }) => (
-	<span className="group relative inline-flex cursor-default items-baseline justify-center align-baseline">
-		<IconImage
-			featuredImage={elixir.image}
+	<TooltipCard>
+		<TooltipBanner
+			image={elixir.image}
 			alt={`${elixir.title} Image`}
-			width={28}
-			height={28}
-			sizes="96px"
-			className="my-auto h-[1.45em] w-auto"
+			glow={rarityTone[elixir.rarity].glow}
 		/>
-		<span
-			className={cn(
-				"text-center underline decoration-dotted underline-offset-4 group-hover:no-underline",
-				rarityTone[elixir.rarity].text,
-			)}
-		>
-			{elixir.title}
-		</span>
-	</span>
+		<TooltipHeading
+			title={elixir.title}
+			eyebrow={
+				<TooltipEyebrow
+					items={[
+						{ label: elixir.rarity, className: rarityTone[elixir.rarity].text },
+						{ label: "Elixir", className: rarityTone[elixir.rarity].text },
+					]}
+				/>
+			}
+		/>
+		<TooltipText>{elixir.description}</TooltipText>
+	</TooltipCard>
 )
 
 const rarityTone = classTable({
 	Classic: {
-		surface: "bg-gobblegum-time-based",
 		text: "text-tier-uncommon-foreground decoration-tier-uncommon",
-		frame: "shadow-tier-uncommon ring-tier-uncommon/30",
+		glow: "from-tier-uncommon/25",
 	},
 	Common: {
-		surface: "bg-equipment",
 		text: "text-tier-common-foreground decoration-tier-common",
-		frame: "shadow-tier-common ring-tier-common/30",
+		glow: "from-tier-common/25",
 	},
 	Rare: {
-		surface: "bg-gobblegum-rare",
 		text: "text-tier-rare-foreground decoration-tier-rare",
-		frame: "shadow-tier-rare ring-tier-rare/30",
+		glow: "from-tier-rare/25",
 	},
 	Legendary: {
-		surface: "bg-gobblegum-epic",
 		text: "text-tier-epic-foreground decoration-tier-epic",
-		frame: "shadow-tier-epic ring-tier-epic/30",
+		glow: "from-tier-epic/25",
 	},
 	Epic: {
-		surface: "bg-gobblegum-legendary",
 		text: "text-tier-legendary-foreground decoration-tier-legendary",
-		frame: "shadow-tier-legendary ring-tier-legendary/30",
+		glow: "from-tier-legendary/25",
 	},
-} satisfies Record<ElixirRarity, { surface: string; text: string; frame: string }>)
+} satisfies Record<ElixirRarity, { text: string; glow: string }>)

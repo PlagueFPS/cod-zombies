@@ -4,7 +4,7 @@ import { cn } from "cn"
 import { Match, Option, Array as Arr, Predicate } from "effect"
 import { ChevronDown, MapPin } from "lucide-react"
 import { useEffect, useMemo } from "react"
-import { NewBadge } from "@/components/custom-badges"
+import { StatusTag } from "@/components/custom-badges"
 import { Image } from "@/components/image"
 import { LayerSwitcher } from "@/components/layer-switcher"
 import { ShareButton } from "@/components/share-button"
@@ -51,7 +51,6 @@ import {
 	type EncodedMapConfigLayer,
 } from "@/utils/rsc-wire"
 import { capitalize } from "@/utils/shared-functions"
-import { Badge } from "./ui/badge"
 
 interface IMapSidebar {
 	maps: EncodedInteractiveMap[]
@@ -158,7 +157,7 @@ export default function MapSidebar({
 													</span>
 													{Option.match(map.state, {
 														onNone: () => null,
-														onSome: state => (state === "New" ? <NewBadge /> : null),
+														onSome: state => (state === "New" ? <StatusTag state={state} /> : null),
 													})}
 												</SelectItem>,
 											]
@@ -182,16 +181,16 @@ export default function MapSidebar({
 					<SidebarMenuButton
 						onClick={() => showAll()}
 						aria-label="Show All Markers"
-						className="mx-2 cursor-pointer items-center justify-center bg-accent font-medium tracking-wide uppercase transition-colors hover:bg-primary dark:bg-accent/50 hover:dark:bg-primary"
+						className="mx-2 cursor-pointer items-center justify-center bg-accent font-medium transition-colors hover:bg-primary dark:bg-accent/50 hover:dark:bg-primary"
 					>
-						All
+						Show all
 					</SidebarMenuButton>
 					<SidebarMenuButton
 						onClick={() => hideAll(mapMarkers)}
 						aria-label="Hide All Markers"
-						className="mx-2 cursor-pointer items-center justify-center bg-accent font-medium tracking-wide uppercase transition-colors hover:bg-primary dark:bg-accent/50 hover:dark:bg-primary"
+						className="mx-2 cursor-pointer items-center justify-center bg-accent font-medium transition-colors hover:bg-primary dark:bg-accent/50 hover:dark:bg-primary"
 					>
-						None
+						Hide all
 					</SidebarMenuButton>
 				</SidebarMenu>
 
@@ -282,9 +281,9 @@ function MarkerSidebarMenuItem({
 					{capitalize(marker)}
 				</Label>
 			</div>
-			<MarkerNumberBadge marker={marker} category={category} isIncluded={isIncluded}>
+			<MarkerCount marker={marker} category={category} isIncluded={isIncluded}>
 				{countLocationsInLayer(marker)}
-			</MarkerNumberBadge>
+			</MarkerCount>
 			<Switch
 				id={`${marker}-filter`}
 				onCheckedChange={() => toggleExclude(marker)}
@@ -341,16 +340,16 @@ function MarkerFilterIcon({ marker, category, mapMarkers }: IMarkerFilterIcon) {
 	)
 }
 
-const markerBadgeTone = classTable({
-	general: "bg-marker-general/20 text-marker-general-foreground",
-	equipment: "bg-marker-equipment/20 text-marker-equipment-foreground",
-	upgrades: "bg-marker-upgrades/20 text-marker-upgrades-foreground",
-	objectives: "bg-marker-objectives/20 text-marker-objectives-foreground",
-	transportation: "bg-marker-transportation/20 text-marker-transportation-foreground",
-	intel: "bg-marker-intel/20 text-marker-intel-foreground",
+const markerCountTone = classTable({
+	general: "text-marker-general-foreground",
+	equipment: "text-marker-equipment-foreground",
+	upgrades: "text-marker-upgrades-foreground",
+	objectives: "text-marker-objectives-foreground",
+	transportation: "text-marker-transportation-foreground",
+	intel: "text-marker-intel-foreground",
 } satisfies Record<MarkerCategory, string>)
 
-interface IMarkerNumberBadge {
+interface IMarkerCount {
 	marker: string
 	category: MarkerCategory
 	isIncluded: (marker: string) => boolean
@@ -358,23 +357,18 @@ interface IMarkerNumberBadge {
 	className?: string
 }
 
-function MarkerNumberBadge({
-	marker,
-	category,
-	isIncluded,
-	children,
-	className,
-}: IMarkerNumberBadge) {
+/** How many of a marker the layer has: a plain count in the category's color, faded while it's hidden. */
+function MarkerCount({ marker, category, isIncluded, children, className }: IMarkerCount) {
 	return (
-		<Badge
+		<span
 			className={cn(
-				"flex h-5 min-w-6 items-center justify-center rounded-full text-xs font-medium transition-colors",
-				markerBadgeTone[category],
+				"min-w-6 text-right text-xs font-semibold tabular-nums transition-opacity",
+				markerCountTone[category],
 				{ "opacity-35": !isIncluded(marker) },
 				className,
 			)}
 		>
 			{children}
-		</Badge>
+		</span>
 	)
 }

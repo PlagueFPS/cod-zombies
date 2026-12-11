@@ -1,16 +1,15 @@
 import "leaflet/dist/leaflet.css"
 import "@/styles/leaflet-overrides.css"
 import type { Location, MapMarker, MarkerCategory } from "@/map-configs/markers"
-import { cn } from "cn"
 import { Option, Array as Arr, Predicate } from "effect"
-import { CRS, LatLng, LatLngBounds, type LeafletMouseEvent } from "leaflet"
+import { CRS, LatLng, LatLngBounds, type LeafletMouseEvent, type PointTuple } from "leaflet"
 import { RotateCcw, ZoomIn, ZoomOut } from "lucide-react"
 import { useEffect, useMemo, useState } from "react"
 import { ImageOverlay, MapContainer, Popup, useMap, useMapEvents } from "react-leaflet"
-import { MarkerBadge } from "@/components/custom-badges"
 import CustomMarker from "@/components/custom-marker"
-import { Image as CustomImage } from "@/components/image"
 import MapSettingsPanel from "@/components/map-settings-panel"
+import { MarkerCategoryTag } from "@/components/marker-category"
+import { TooltipBanner, TooltipCard, TooltipHeading, TooltipText } from "@/components/tooltip-card"
 import { Button } from "@/components/ui/button"
 import { ButtonGroup } from "@/components/ui/button-group"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
@@ -29,7 +28,6 @@ import {
 import { markerFilterId } from "@/map-state/markers"
 import { IN_DEVELOPMENT } from "@/utils/constants"
 import { decodeMapConfigLayer, type EncodedMapConfigLayer } from "@/utils/rsc-wire"
-import { capitalize } from "@/utils/shared-functions"
 
 interface MapController {
 	imageDimensions: Option.Option<ImageDimensions>
@@ -104,7 +102,7 @@ export function InteractiveMap({ currentLayer }: InteractiveMapProps) {
 
 					return Arr.map(marker.locations, location => (
 						<CustomMarker
-							key={`${generateMarkerKey(currentLayer.id, marker.id, location)}-gradients:${settings.popups.disableGradients}`}
+							key={generateMarkerKey(currentLayer.id, marker.id, location)}
 							id={generateMarkerKey(currentLayer.id, marker.id, location)}
 							marker={marker}
 							position={convertToLeafletCoords(location)}
@@ -178,59 +176,48 @@ function MapController({ imageDimensions }: MapController) {
 	)
 }
 
-const markerTextTone = classTable({
-	general: "text-marker-general-foreground",
-	equipment: "",
-	upgrades: "text-marker-upgrades-foreground",
-	objectives: "text-marker-objectives-foreground",
-	transportation: "text-marker-transportation-foreground",
-	intel: "text-marker-intel-foreground",
+/** The glow behind a popup's image, in its category's color. */
+const markerGlow = classTable({
+	general: "from-marker-general/25",
+	equipment: "from-marker-equipment/25",
+	upgrades: "from-marker-upgrades/25",
+	objectives: "from-marker-objectives/25",
+	transportation: "from-marker-transportation/25",
+	intel: "from-marker-intel/25",
 } satisfies Record<MarkerCategory, string>)
 
+/**
+ * When the map doesn't fly to a clicked marker, Leaflet pans its popup into view: clear of the
+ * sidebar button at the top left and the map controls at the right edge.
+ */
+const popupPanPaddingTopLeft: PointTuple = [8, 48]
+
+const popupPanPaddingBottomRight: PointTuple = [80, 8]
+
+/**
+ * A marker's popup, built like a guide tooltip: the icon on a banner with a glow in the
+ * category's color, then the category tag, title and description. leaflet-overrides.css
+ * restyles Leaflet's popup elements around it.
+ */
 function CustomPopup({ marker, location }: { marker: MapMarker; location: Location }) {
-	const { settings } = useMapSettings()
-
-	// Plain CSS from leaflet-overrides.css: each category has a gradient, e.g. `.general-popup`.
-	const getClassName = () =>
-		settings.popups.disableGradients ? "custom-popup" : `custom-popup ${marker.category}-popup`
-
 	return (
-		<Popup className={getClassName()}>
-			<div className="absolute top-4 left-4 mb-1 flex w-full items-center gap-2">
-				<MarkerBadge category={marker.category}>{capitalize(marker.category)}</MarkerBadge>
-			</div>
-			{Option.isSome(marker.icon) && (
-				<div className="flex w-full items-center justify-center">
-					<CustomImage
-						src={marker.icon.value}
-						alt={marker.title}
-						width={128}
-						height={128}
-						className={cn(
-							"size-16",
-							{
-								"size-12": marker.type === "perk" && marker.id !== "der-wunderfizz",
-							},
-							{ "size-12": marker.id === "dark-aether-lantern" },
-						)}
-					/>
-				</div>
-			)}
-			<h3
-				className={cn("text-center text-lg font-extrabold", markerTextTone[marker.category], {
-					"text-gradient dark:dark-text-gradient": marker.category === "equipment",
+		<Popup
+			autoPanPaddingTopLeft={popupPanPaddingTopLeft}
+			autoPanPaddingBottomRight={popupPanPaddingBottomRight}
+		>
+			<TooltipCard>
+				{Option.match(marker.icon, {
+					onNone: () => null,
+					onSome: icon => (
+						<TooltipBanner image={icon} alt={marker.title} glow={markerGlow[marker.category]} />
+					),
 				})}
-			>
-				{location.title || marker.title}
-			</h3>
-			<p
-				className={cn(
-					"px-2 text-center text-sm text-foreground/90",
-					markerTextTone[marker.category],
-				)}
-			>
-				{location.description || marker.description}
-			</p>
+				<TooltipHeading
+					title={location.title || marker.title}
+					eyebrow={<MarkerCategoryTag category={marker.category} className="self-start" />}
+				/>
+				<TooltipText>{location.description || marker.description}</TooltipText>
+			</TooltipCard>
 		</Popup>
 	)
 }

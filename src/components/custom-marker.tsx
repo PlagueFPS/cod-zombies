@@ -6,6 +6,9 @@ import { Marker as LeafletMarker, useMap } from "react-leaflet"
 import { useMapSettings } from "@/contexts/interactive-map-settings"
 import { markerIconSize } from "@/map-state/markers"
 
+/** About half a map popup's height, in pixels. */
+const POPUP_LIFT = 130
+
 interface CustomMarkerProps {
 	id: string
 	marker: MapMarker
@@ -59,7 +62,13 @@ export default function CustomMarker({ id, marker, position, children }: CustomM
 	}, [marker, id, settings.markers.iconSize, settings.markers.opacity])
 
 	const handleClick = () => {
-		map.flyTo(position, map.getZoom(), {
+		const zoom = map.getZoom()
+		// A popup opens above its marker, so center the map above the marker instead of on it.
+		// The marker then sits below the middle and its popup fits under the site header.
+		const lift = marker.type === "label" ? 0 : Math.min(POPUP_LIFT, map.getSize().y / 2 - 24)
+		const target = map.unproject(map.project(position, zoom).subtract([0, Math.max(lift, 0)]), zoom)
+
+		map.flyTo(target, zoom, {
 			animate: !settings.general.disableFlyToAnimation,
 		})
 	}
