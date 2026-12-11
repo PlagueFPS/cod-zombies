@@ -15,7 +15,7 @@ export default function DonateButton({ className }: { className?: string }) {
 			nativeButton={false}
 			render={
 				<a href="https://ko-fi.com/codzombiesguides" target="_blank" rel="noopener noreferrer">
-					<Heart className="fill-current text-destructive" />
+					<Heart className="fill-current text-donate-icon" />
 					Support Us
 				</a>
 			}
