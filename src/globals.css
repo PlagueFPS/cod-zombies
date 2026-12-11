@@ -116,7 +116,8 @@ summary {
 		--card-foreground: oklch(0.145 0 0);
 		--popover: oklch(1 0 0);
 		--popover-foreground: oklch(0.145 0 0);
-		--primary: var(--brand-600);
+		/* 700, not 600: orange text and the near-white label on a primary button both reach 4.5:1. */
+		--primary: var(--brand-700);
 		--primary-foreground: var(--brand-50);
 		--secondary: oklch(0.967 0.001 286.375);
 		--secondary-foreground: oklch(0.21 0.006 285.885);
@@ -136,7 +137,7 @@ summary {
 		--radius: 0.65rem;
 		--sidebar: oklch(0.985 0 0);
 		--sidebar-foreground: oklch(0.145 0 0);
-		--sidebar-primary: var(--brand-600);
+		--sidebar-primary: var(--brand-700);
 		--sidebar-primary-foreground: var(--brand-50);
 		--sidebar-accent: oklch(0.97 0 0);
 		--sidebar-accent-foreground: oklch(0.205 0 0);
@@ -155,7 +156,8 @@ summary {
 		--popover: oklch(0.205 0 0);
 		--popover-foreground: oklch(0.985 0 0);
 		--primary: var(--brand-500);
-		--primary-foreground: var(--brand-50);
+		/* Dark text on the bright orange: a near-white label there reaches only 2.7:1. */
+		--primary-foreground: var(--brand-950);
 		--secondary: oklch(0.274 0.006 286.033);
 		--secondary-foreground: oklch(0.985 0 0);
 		--muted: oklch(0.269 0 0);
@@ -174,7 +176,7 @@ summary {
 		--sidebar: oklch(0.205 0 0);
 		--sidebar-foreground: oklch(0.985 0 0);
 		--sidebar-primary: var(--brand-500);
-		--sidebar-primary-foreground: var(--brand-50);
+		--sidebar-primary-foreground: var(--brand-950);
 		--sidebar-accent: oklch(0.269 0 0);
 		--sidebar-accent-foreground: oklch(0.985 0 0);
 		--sidebar-border: oklch(1 0 0 / 10%);
