@@ -1,6 +1,9 @@
 import type { ReactNode } from "react"
+import { readFile } from "node:fs/promises"
+import { join } from "node:path"
 import { runMain } from "@effect/platform-bun/BunRuntime"
 import { layer as BunServicesLayer } from "@effect/platform-bun/BunServices"
+import { Renderer } from "@takumi-rs/core"
 import {
 	pipe,
 	Array as Arr,
@@ -50,6 +53,10 @@ import geistMonoCss from "@fontsource-variable/geist-mono/wght.css" with { type:
 /** App CSS + Geist Mono only for OG renders (Mono is not loaded on the site). */
 
 const ogStylesheets = [stylesheet, geistMonoCss]
+
+// Content dates are calendar days ("2026-09-18"). Format them in UTC so a run in another
+// time zone doesn't print the day before.
+process.env.TZ = "UTC"
 
 const OPENGRAPH_KINDS = [
 	"main-quests",
@@ -320,12 +327,34 @@ const OG_AMMO_ICON_PX = 52
 const resolveAmmoModForOg = (key: AmmoModKey, game: GameKey | undefined): AmmoMod | null =>
 	Option.getOrNull(getAmmoModByKey(key, game)) ?? Option.getOrNull(getAmmoModByKey(key))
 
+/**
+ * Takumi's built-in Geist covers Latin only, so "Ō" (Kowakujō) fell back to an O with a loose
+ * combining macron. Registering Geist's Latin Extended face fills those glyphs and leaves the rest as is.
+ */
+let ogRenderer: Promise<Renderer> | undefined
+
+const getOgRenderer = () =>
+	(ogRenderer ??= (async () => {
+		const renderer = new Renderer()
+
+		await renderer.registerFont(
+			await readFile(
+				join(
+					process.cwd(),
+					"node_modules/@fontsource-variable/geist/files/geist-latin-ext-wght-normal.woff2",
+				),
+			),
+		)
+
+		return renderer
+	})())
+
 const renderOg = (
 	element: Parameters<typeof render>[0],
 	options: NonNullable<Parameters<typeof render>[1]>,
 ) =>
 	Effect.tryPromise({
-		try: () => render(element, options),
+		try: async () => render(element, { ...options, renderer: await getOgRenderer() }),
 		catch: cause => ImageGenerationError.make({ cause }),
 	}).pipe(Effect.map(data => new Uint8Array(data)))
 
