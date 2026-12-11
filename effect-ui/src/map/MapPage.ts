@@ -13,7 +13,7 @@ import { filterIdsOf, hiddenOf } from "./filters"
 import { isFirstLayer, layerOf, maps, type LayerRef } from "./maps"
 import { MapSettingsDialog } from "./MapSettingsDialog"
 import { MapSidebar, SIDEBAR_ID } from "./MapSidebar"
-import { areasAround, iconOf, isLabel, numberRepeats, placesOf, type Place } from "./places"
+import { iconOf, isLabel, numberRepeats, placesOf, type Place } from "./places"
 import { Settings } from "./settings"
 import { allTiles, placeholderUrl, tileUrl } from "./tiles"
 import { MapView, maxZoomOf, scaleOf, viewStyle, type Box, type ImageSize } from "./view"
@@ -56,9 +56,8 @@ const at = ({ x, y }: { readonly x: number; readonly y: number }) =>
  * frames the same way whatever the filters show.
  */
 const areaBoxOf = (layer: MapConfigLayer, size: ImageSize, name: Place): Box => {
-	const places = placesOf(layer)
 	// A town's box takes in its buildings and what's in them.
-	const members = Arr.filter(places, place => areasAround(places, place).includes(name.marker.id))
+	const members = Arr.filter(placesOf(layer), place => place.areas.includes(name.marker.id))
 
 	if (members.length > 0) return boundsOf([name, ...members], size)
 	const reach = { x: AREA_FALLBACK * size.width, y: AREA_FALLBACK * size.height }

@@ -21,27 +21,27 @@ export interface Place {
 	 * can sit in a larger area too, as a building does in its town.
 	 */
 	readonly area: string | undefined
+	/** The ids of the areas it sits in, the nearest first: its building, then its town. */
+	readonly areas: ReadonlyArray<string>
 }
 
 export const isLabel = (place: Place): boolean => place.marker.type === "label"
 
-/** The ids of the areas a place sits in, the nearest first: its building, then its town. */
-export const areasAround = (places: ReadonlyArray<Place>, place: Place): ReadonlyArray<string> => {
-	const parents = new Map(
-		Arr.flatMap(places, (other: Place) =>
-			isLabel(other) && other.area !== undefined ? [[other.marker.id, other.area] as const] : [],
-		),
-	)
-
-	const chain: Array<string> = []
-
-	for (let at = place.area; at !== undefined && !chain.includes(at); at = parents.get(at))
-		chain.push(at)
-
-	return chain
-}
+// Layers are fixed config, so each one's places are worked out once.
+const cache = new WeakMap<MapConfigLayer, ReadonlyArray<Place>>()
 
 export const placesOf = (layer: MapConfigLayer): ReadonlyArray<Place> => {
+	const cached = cache.get(layer)
+
+	if (cached !== undefined) return cached
+	const places = placesIn(layer)
+
+	cache.set(layer, places)
+
+	return places
+}
+
+const placesIn = (layer: MapConfigLayer): ReadonlyArray<Place> => {
 	const areas = Arr.filter(layer.markers, marker => marker.type === "label")
 	const onlyArea = areas.length === 1 ? areas[0]?.id : undefined
 
@@ -69,7 +69,28 @@ export const placesOf = (layer: MapConfigLayer): ReadonlyArray<Place> => {
 		),
 	)
 
-	return Arr.map(places, place => ({ ...place, name: names.get(place.key) ?? place.title }))
+	const parents = new Map(
+		Arr.flatMap(places, place =>
+			place.marker.type === "label" && place.area !== undefined
+				? [[place.marker.id, place.area] as const]
+				: [],
+		),
+	)
+
+	const areasOf = (area: string | undefined) => {
+		const chain: Array<string> = []
+
+		for (let at = area; at !== undefined && !chain.includes(at); at = parents.get(at))
+			chain.push(at)
+
+		return chain
+	}
+
+	return Arr.map(places, place => ({
+		...place,
+		name: names.get(place.key) ?? place.title,
+		areas: areasOf(place.area),
+	}))
 }
 
 /** Numbers each name that repeats, `Door (2 of 3)`, so every button's name is its own. */

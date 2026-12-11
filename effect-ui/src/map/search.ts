@@ -1,6 +1,6 @@
 import { Array as Arr, String as Str } from "effect"
 import { makeAutocompleteFilter } from "effect/ui/kit"
-import { areasAround, isLabel, type Place } from "./places"
+import { isLabel, type Place } from "./places"
 
 /** One result in the map search: an area, or a marker in one. */
 export interface SearchEntry {
@@ -35,7 +35,7 @@ export const searchEntriesOf = (
 
 	const around = (place: Place) =>
 		Arr.join(
-			Arr.flatMap(areasAround(places, place), id => {
+			Arr.flatMap(place.areas, id => {
 				const title = titles.get(id)
 
 				return title === undefined ? [] : [title]
