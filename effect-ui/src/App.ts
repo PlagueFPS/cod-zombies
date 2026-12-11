@@ -1,8 +1,8 @@
-import { Array as Arr, Option, Predicate, Schema } from "effect"
-import { Head, Router, UiSchema } from "effect/ui"
+import { Array as Arr, Option, Predicate, Record as Rec, Schema } from "effect"
+import { Component, Head, Router, UiSchema } from "effect/ui"
 import { Html, HtmlHead } from "effect/ui/html"
 import { MapPage } from "./map/MapPage"
-import { MapId, maps } from "./map/maps"
+import { MapId, loadMap, maps } from "./map/maps"
 import { AppRoute, layerOfRoute } from "./routes"
 
 const notFound = <M>(h: Html.H<M>) => h.main.children(h.h1("Not found"))
@@ -21,6 +21,11 @@ const homePage = <M>(h: Html.H<M>) =>
 			),
 		),
 	)
+
+// One per map, so each page loads its own markers only. The page's code is shared.
+const mapPages = Rec.map(maps, (_, mapId) =>
+	Component.lazy("MapPage", () => loadMap(mapId).then(() => MapPage)),
+)
 
 const AppMessage = UiSchema.TaggedEnum({ ChangedRoute: { route: AppRoute } })
 
@@ -50,7 +55,18 @@ export const App = Html.component({
 			onNone: () => (Predicate.isTagged(route, "Home") ? homePage(h) : notFound(h)),
 			onSome: ref =>
 				AppRoute.guards.Map(route) || AppRoute.guards.MapLayer(route)
-					? MapPage(h, { key: AppRoute.printPath(route), props: { route, layerId: ref.layerId } })
+					? mapPages[ref.mapId](h, {
+							key: AppRoute.printPath(route),
+							props: { route, layerId: ref.layerId },
+							fallback: result =>
+								h.main.children(
+									h.p(
+										Predicate.isTagged(result, "Failure")
+											? "The map couldn't load."
+											: "Loading the map…",
+									),
+								),
+						})
 					: notFound(h),
 		}),
 })

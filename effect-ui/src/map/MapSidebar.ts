@@ -11,7 +11,7 @@ import {
 } from "effect/ui/kit"
 import { AppRoute, MapRoute, layerHref } from "../routes"
 import { filterIdsOf, hiddenOf, searchOf, toggle } from "./filters"
-import { MapId, allLayers, layerOf, maps } from "./maps"
+import { MapId, allLayers, layerOf, layerTitle, maps } from "./maps"
 import { CATEGORIES, filtersOf, iconOf, placesOf, type Filter } from "./places"
 import { searchEntriesOf, searchFor, type SearchEntry } from "./search"
 
@@ -325,7 +325,7 @@ export const MapSidebar = Html.component({
 						layers,
 						ref => ref.layerId,
 						ref => layerHref(ref, route.search),
-						ref => layerOf(ref).title,
+						layerTitle,
 						ref => ref.layerId === layerId,
 					),
 				h.h3.class("map-sidebar-heading").children("Markers"),

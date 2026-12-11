@@ -8,9 +8,12 @@ import { describe, expect } from "vite-plus/test"
 import { App } from "../../effect-ui/src/App"
 import { DriveMap, MapEvent } from "../../effect-ui/src/map/drive-map"
 import { MapPage } from "../../effect-ui/src/map/MapPage"
-import { layerOf } from "../../effect-ui/src/map/maps"
+import { MapId, layerOf, loadMap } from "../../effect-ui/src/map/maps"
 import { placesOf } from "../../effect-ui/src/map/places"
 import { AppRoute, MapRoute, isPage, layerOfRoute } from "../../effect-ui/src/routes"
+
+// Pages load their map's markers first. Tests read them directly.
+await Promise.all(Arr.map(MapId.literals, loadMap))
 
 /** MapPage's props for a URL, as App passes them. */
 const pageAt = (url: string) => {

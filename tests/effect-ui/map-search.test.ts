@@ -1,8 +1,11 @@
 import { Array as Arr, Option, String as Str } from "effect"
 import { describe, expect, test } from "vite-plus/test"
-import { MapId, allLayers, layerOf } from "../../effect-ui/src/map/maps"
+import { MapId, allLayers, layerOf, loadMap } from "../../effect-ui/src/map/maps"
 import { filtersOf, isLabel, placesOf } from "../../effect-ui/src/map/places"
 import { searchEntriesOf, searchFor } from "../../effect-ui/src/map/search"
+
+// Pages load their map's markers first. Tests read them directly.
+await Promise.all(Arr.map(MapId.literals, loadMap))
 
 const entriesFor = (mapId: MapId) => {
 	const layer = layerOf({ mapId, layerId: allLayers(mapId)[0]!.layerId })

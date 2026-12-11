@@ -10,7 +10,7 @@ import { MapRoute } from "../routes"
 import { boundsOf, centerOf, clusterPins } from "./cluster"
 import { DriveMap, MapEvent, POPUP_ID, Reveal } from "./drive-map"
 import { filterIdsOf, hiddenOf } from "./filters"
-import { isFirstLayer, layerOf, maps, type LayerRef } from "./maps"
+import { isFirstLayer, layerOf, layerTitle, maps, type LayerRef } from "./maps"
 import { MapSettingsDialog } from "./MapSettingsDialog"
 import { MapSidebar, SIDEBAR_ID } from "./MapSidebar"
 import { iconOf, isLabel, numberRepeats, placesOf, type Place } from "./places"
@@ -32,7 +32,7 @@ const ZOOM_SLACK = 1e-3
 const pageTitle = (ref: LayerRef): string => {
 	const title = `${maps[ref.mapId].title} Interactive Map`
 
-	return isFirstLayer(ref) ? title : `${title} (${layerOf(ref).title})`
+	return isFirstLayer(ref) ? title : `${title} (${layerTitle(ref)})`
 }
 
 const sizeOf = (layer: MapConfigLayer) => {
