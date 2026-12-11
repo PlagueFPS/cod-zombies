@@ -1,4 +1,4 @@
-import { ChevronDown, ChevronsRightIcon } from "lucide-react"
+import { ChevronsRightIcon, ChevronUp } from "lucide-react"
 import { BackToTopButton } from "@/components/back-to-top-button"
 import { Button } from "@/components/ui/button"
 import { Progress } from "@/components/ui/progress"
@@ -10,30 +10,26 @@ export function TableOfContentsLoader() {
 		<>
 			<aside className="sticky top-20 z-40 ml-4 hidden h-fit w-85 shrink-0 rounded-lg px-6 xl:block">
 				<div className="flex flex-col">
-					<div className="mt-4 flex flex-col items-center justify-center">
-						<div className="mb-2 flex w-full items-center justify-between">
-							<span className="text-sm text-muted-foreground">Guide progress</span>
-							<span className="text-xs font-medium">0%</span>
+					<div className="mt-4 flex flex-col gap-2">
+						<div className="flex items-center justify-between text-xs">
+							<span className="text-muted-foreground">Guide progress</span>
+							<span className="font-medium tabular-nums">0%</span>
 						</div>
 						<Progress value={0} className="h-1" />
 					</div>
-					<div className="flex items-center justify-between border-t pt-2">
-						<h3 className="text-sm font-medium text-muted-foreground">CURRENT SECTION</h3>
-						<Button variant={"ghost"} size={"sm"} disabled aria-disabled>
-							<ChevronDown className="size-4" />
-						</Button>
-					</div>
-					<div className="border-b pb-4">
+					<div className="-mx-2.5 mt-4 border-t pt-2">
 						<Button
 							variant={"ghost"}
-							className="w-full justify-start rounded-sm bg-accent font-medium dark:bg-accent/50"
+							size={"sm"}
+							className="h-auto min-h-8 w-full justify-between py-1.5"
 							disabled
 							aria-disabled
 						>
-							{"Introduction"}
+							<span className="text-sm font-medium">On this page</span>
+							<ChevronUp className="size-4" />
 						</Button>
 					</div>
-					<ScrollArea className="grid max-h-[50vh] grid-rows-[1fr] gap-1 overflow-hidden">
+					<ScrollArea className="grid max-h-[calc(100svh-17rem)] grid-rows-[1fr] gap-1 overflow-hidden">
 						<ul className="flex flex-col gap-3 overflow-hidden py-4 pl-1 text-sm font-semibold text-foreground/90">
 							{Array.from({ length: 15 }, (_, i) => (
 								<li key={`toc-loader-${i + 1}`}>

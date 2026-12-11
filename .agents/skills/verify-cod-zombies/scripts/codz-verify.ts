@@ -822,9 +822,11 @@ async function driveMainQuests(page: Page, dir: string) {
 	await expect(
 		page.getByRole("heading", { name: "Step 2: Obtain the Wunderbarrage Controller", exact: true }),
 	).toBeInViewport()
-	await page.getByRole("button", { name: "Collapse table of contents" }).click()
-	await expect(page.getByRole("button", { name: "Expand table of contents" })).toBeVisible()
-	await page.getByRole("button", { name: "Expand table of contents" }).click()
+	const contentsToggle = page.locator("aside").getByRole("button", { name: /^On this page/ })
+	await contentsToggle.click()
+	await expect(contentsToggle).toHaveAttribute("aria-expanded", "false")
+	await contentsToggle.click()
+	await expect(contentsToggle).toHaveAttribute("aria-expanded", "true")
 	logStep(dir, `url=${page.url()}`)
 
 	logStep(dir, "entry=expanded-carousel")

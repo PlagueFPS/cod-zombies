@@ -8,6 +8,7 @@ import { RemoveScroll } from "@/components/remove-scroll"
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible"
 import { Progress } from "@/components/ui/progress"
 import { ScrollArea } from "@/components/ui/scroll-area"
+import { scrollListToItem } from "@/utils/scroll-list-to-item"
 
 interface MobileTableOfContentsProps {
 	headings: Heading[]
@@ -35,24 +36,8 @@ export function MobileTableOfContents({
 
 			if (Predicate.isNullish(nav) || Predicate.isNullish(current)) return
 
-			// The nearest box that actually scrolls, looking no further out than the panel,
-			// so only the list moves, never the page behind it.
-			const panel = nav.closest<HTMLElement>("[data-slot=collapsible-content]")
-			let scroller: HTMLElement | null = current.parentElement
-
-			while (
-				Predicate.isNotNullish(scroller) &&
-				scroller !== panel &&
-				scroller.scrollHeight <= scroller.clientHeight
-			) {
-				scroller = scroller.parentElement
-			}
-
-			if (Predicate.isNullish(scroller) || scroller === panel) return
-
-			const item = current.getBoundingClientRect()
-			const box = scroller.getBoundingClientRect()
-			scroller.scrollTop += item.top - box.top - box.height / 2 + item.height / 2
+			// Stop at the panel, so only the list moves, never the page behind it.
+			scrollListToItem(current, nav.closest<HTMLElement>("[data-slot=collapsible-content]"))
 		})
 
 		return () => cancelAnimationFrame(frame)
