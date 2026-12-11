@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto"
-import { readFile, readdir } from "node:fs/promises"
+import { mkdir, readFile, readdir, writeFile } from "node:fs/promises"
 import path from "node:path"
 import { cloudflare } from "@cloudflare/vite-plugin"
 import tailwindcss from "@tailwindcss/vite"
@@ -40,6 +40,26 @@ const publicDir = path.resolve(import.meta.dirname, "../public")
  * from them, so a quality change never stacks one lossy encode on another.
  */
 const sourcesDir = path.resolve(import.meta.dirname, "layer-sources")
+
+/**
+ * Encoded tiles, by source hash, size and quality, so a build cuts only the tiles of a source
+ * that changed. Deleting it is always safe.
+ */
+const tileCacheDir = path.resolve(import.meta.dirname, "../node_modules/.cache/effect-ui-tiles")
+
+/** Reads `file` from the tile cache, or encodes it and writes it there. */
+const cached = async (file: string, encode: () => Promise<Buffer>): Promise<Buffer> => {
+	const at = path.join(tileCacheDir, file)
+	const hit = await readFile(at).catch(() => undefined)
+
+	if (hit !== undefined) return hit
+	const bytes = await encode()
+
+	await mkdir(path.dirname(at), { recursive: true })
+	await writeFile(at, bytes)
+
+	return bytes
+}
 
 interface LayerImage {
 	readonly width: number
@@ -120,9 +140,17 @@ const mapLayers = (): Plugin => {
 	const getLayers = () => (layers ??= readLayers())
 
 	const encodePlaceholder = (layer: LayerImage) =>
-		sharp(layer.tiles.source).resize(PLACEHOLDER_WIDTH).webp({ quality: 50 }).toBuffer()
+		cached(`${layer.tiles.version}/placeholder-${PLACEHOLDER_WIDTH}.webp`, () =>
+			sharp(layer.tiles.source).resize(PLACEHOLDER_WIDTH).webp({ quality: 50 }).toBuffer(),
+		)
 
-	const encodeTile = async (layer: LayerImage, level: number, col: number, row: number) => {
+	const encodeTile = (layer: LayerImage, level: number, col: number, row: number) =>
+		cached(
+			`${layer.tiles.version}/${layer.width}x${layer.height}-q${TILE_QUALITY}/${level}/${col}-${row}.webp`,
+			() => cutTile(layer, level, col, row),
+		)
+
+	const cutTile = async (layer: LayerImage, level: number, col: number, row: number) => {
 		// The version is a hash of the source, so a replaced source never serves old pixels.
 		const key = `${layer.tiles.version}#${layer.width}x${layer.height}#${level}`
 
