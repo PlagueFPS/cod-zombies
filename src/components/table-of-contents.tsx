@@ -6,7 +6,7 @@ import { useEffect, useId, useRef, useState } from "react"
 import { BackToTopButton } from "@/components/back-to-top-button"
 import { CustomLink } from "@/components/custom-link"
 import { MobileTableOfContents } from "@/components/mobile-table-of-contents"
-import { Shortcut } from "@/components/shortcut"
+import { TooltipShortcut } from "@/components/tooltip-shortcut"
 import { Button } from "@/components/ui/button"
 import { Progress } from "@/components/ui/progress"
 import { ScrollArea } from "@/components/ui/scroll-area"
@@ -86,12 +86,8 @@ export function TableOfContents({ headings, className }: TableOfContentsProps) {
 								</span>
 								{isExpanded ? <ChevronUp className="size-4" /> : <ChevronDown className="size-4" />}
 							</TooltipTrigger>
-							<TooltipContent
-								sideOffset={5}
-								className="z-999 flex items-center justify-center gap-2"
-							>
-								<Shortcut shortcut="Alt+C" size="sm" variant="ghost" />
-								<span>Toggle Expanded</span>
+							<TooltipContent>
+								<TooltipShortcut label={isExpanded ? "Collapse" : "Expand"} shortcut="Alt+C" />
 							</TooltipContent>
 						</Tooltip>
 					</div>

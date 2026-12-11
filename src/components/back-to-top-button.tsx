@@ -1,5 +1,5 @@
 import { useHotkey } from "@tanstack/react-hotkeys"
-import { Shortcut } from "@/components/shortcut"
+import { TooltipShortcut } from "@/components/tooltip-shortcut"
 import { Button, type ButtonProps } from "@/components/ui/button"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
 
@@ -38,11 +38,8 @@ export function BackToTopButton({
 			<TooltipTrigger onClick={scrollToTop} className={className} render={<Button {...props} />}>
 				<span>Scroll to Top</span>
 			</TooltipTrigger>
-			<TooltipContent side="bottom" sideOffset={6}>
-				<div className="flex items-center gap-1">
-					<Shortcut shortcut="Alt+T" size="sm" variant="ghost" />
-					<span>to scroll to top</span>
-				</div>
+			<TooltipContent side="bottom">
+				<TooltipShortcut shortcut="Alt+T" />
 			</TooltipContent>
 		</Tooltip>
 	)

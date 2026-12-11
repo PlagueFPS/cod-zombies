@@ -10,7 +10,7 @@ import {
 	CopyStatusIcon,
 	useCopyStatus,
 } from "@/components/copy-feedback"
-import { Shortcut } from "@/components/shortcut"
+import { TooltipShortcut } from "@/components/tooltip-shortcut"
 import { Button } from "@/components/ui/button"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
 
@@ -107,9 +107,8 @@ export function ShareButton({ url, withText = true, className, ...props }: Share
 						</span>
 					)}
 				</TooltipTrigger>
-				<TooltipContent sideOffset={5} className="z-999 flex items-center justify-center gap-1">
-					<Shortcut shortcut="Mod+Shift+C" size="sm" variant="ghost" />
-					{!withText && <span>Copy URL</span>}
+				<TooltipContent>
+					<TooltipShortcut label={withText ? undefined : "Copy URL"} shortcut="Mod+Shift+C" />
 				</TooltipContent>
 			</Tooltip>
 		</>

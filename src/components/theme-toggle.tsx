@@ -2,7 +2,7 @@ import { useHotkey } from "@tanstack/react-hotkeys"
 import { cn } from "cn"
 import { Predicate } from "effect"
 import { Moon, Sun } from "lucide-react"
-import { Shortcut } from "@/components/shortcut"
+import { TooltipShortcut } from "@/components/tooltip-shortcut"
 import { Button } from "@/components/ui/button"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
 import { useTheme } from "@/contexts/theme-provider"
@@ -34,9 +34,8 @@ export function ThemeToggle({ className, hotkey = true }: ThemeToggleProps) {
 				>
 					{resolvedTheme === "dark" ? <Sun className="size-4" /> : <Moon className="size-4" />}
 				</TooltipTrigger>
-				<TooltipContent sideOffset={5} className="flex items-center justify-center gap-2">
-					{hotkey && <Shortcut shortcut="T" size="sm" variant="outline" />}
-					<span>Toggle Theme</span>
+				<TooltipContent>
+					{hotkey ? <TooltipShortcut label="Toggle Theme" shortcut="T" /> : "Toggle Theme"}
 				</TooltipContent>
 			</Tooltip>
 			{/* Only one copy may register T: the hotkey manager warns about a duplicate even when it's disabled. */}
