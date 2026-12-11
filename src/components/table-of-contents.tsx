@@ -89,22 +89,38 @@ export function TableOfContents({ headings, className }: TableOfContentsProps) {
 							},
 						)}
 					>
-						<ul className="flex flex-col gap-3 py-4 text-sm font-semibold text-foreground/90">
-							{Arr.map(headings, heading => (
-								<li
-									key={`desktop-toc-${heading.id}`}
-									className={cn("w-fit pl-1 transition-colors hover:text-primary", {
-										"pl-4 font-medium text-foreground/80": heading.type === "h3",
-										"pl-7 font-normal text-foreground/60": heading.type === "h4",
-										"text-primary": activeHeading === heading.id,
-									})}
-								>
-									{/* Every entry is this page; without the hash, the router marks them all as the current page. */}
-									<CustomLink hash={heading.id} activeOptions={{ includeHash: true }}>
-										{heading.text}
-									</CustomLink>
-								</li>
-							))}
+						<ul className="flex flex-col py-4 text-sm">
+							{Arr.map(headings, heading => {
+								const active = activeHeading === heading.id
+								const sub = heading.type !== "h2"
+
+								return (
+									<li
+										key={`desktop-toc-${heading.id}`}
+										// Sub-entries hang off a line on the left, like the phone list. Rows sit flush so the line is unbroken.
+										className={cn({
+											"ml-1.5 border-l": sub,
+											"border-primary": sub && active,
+										})}
+									>
+										{/* Every entry is this page; without the hash, the router marks them all as the current page. */}
+										<CustomLink
+											hash={heading.id}
+											activeOptions={{ includeHash: true }}
+											className={cn(
+												"block py-1.5 font-medium text-foreground/90 transition-colors hover:text-primary",
+												{
+													"pl-4 text-foreground/70": heading.type === "h3",
+													"pl-8 font-normal text-foreground/60": heading.type === "h4",
+													"text-primary": active,
+												},
+											)}
+										>
+											{heading.text}
+										</CustomLink>
+									</li>
+								)
+							})}
 						</ul>
 					</ScrollArea>
 					<div
