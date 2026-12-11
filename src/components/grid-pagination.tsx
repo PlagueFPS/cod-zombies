@@ -3,7 +3,7 @@ import { useNavigate } from "@tanstack/react-router"
 import { cn } from "cn"
 import { Match, Array as Arr } from "effect"
 import { ArrowLeftIcon, ArrowRightIcon } from "lucide-react"
-import { Button } from "@/components/ui/button"
+import { Button, buttonVariants } from "@/components/ui/button"
 import { ButtonGroup } from "@/components/ui/button-group"
 
 interface IGridPagination {
@@ -47,17 +47,20 @@ export function GridPagination({ from, page, totalCount, pageSize }: IGridPagina
 			</Button>
 		)
 
+		// A plain span in button styles, not a Button, so it's no tab stop. data-slot keeps the group's joined borders.
 		const gap = (side: "start" | "end") => (
-			<Button
+			<span
 				key={`gap-${side}`}
-				size="sm"
-				variant="outline"
-				nativeButton={false}
-				render={<span aria-hidden />}
-				className="pointer-events-none px-2 text-muted-foreground"
+				aria-hidden
+				data-slot="button"
+				className={buttonVariants({
+					variant: "outline",
+					size: "sm",
+					className: "pointer-events-none px-2 text-muted-foreground",
+				})}
 			>
 				…
-			</Button>
+			</span>
 		)
 
 		if (totalPages <= 5) {

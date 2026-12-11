@@ -46,7 +46,11 @@ export function MobileNav() {
 						</div>
 					</DrawerClose>
 				</div>
-				<nav aria-label="Main" className="flex flex-col px-6">
+				{/* On a short screen, like a phone on its side, the links scroll between the logo and the footer. */}
+				<nav
+					aria-label="Main"
+					className="flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain px-6"
+				>
 					{Arr.map(NAV_ROUTES, route => (
 						<DrawerClose
 							nativeButton={false}
@@ -66,7 +70,7 @@ export function MobileNav() {
 						</DrawerClose>
 					))}
 				</nav>
-				<div className="mt-auto flex flex-col gap-4 border-t px-6 py-4">
+				<div className="flex shrink-0 flex-col gap-4 border-t px-6 py-4">
 					<div className="grid grid-cols-2 gap-3">
 						<LazyFeedbackForm className="w-full" />
 						<DonateButton className="w-full" />
