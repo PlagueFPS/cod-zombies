@@ -10,6 +10,7 @@ test.beforeEach(async ({ page }) => {
 
 test("the server renders the whole guide", async ({ page }) => {
 	await expect(page.locator("h1")).toHaveText("Dead of the Night")
+	await expect(page.locator("#body h4")).toHaveCount(17)
 	await expect(page.locator("#body figure img")).toHaveCount(150)
 	await expect(page.locator("#body .guide-carousel")).toHaveCount(28)
 	await expect(page.locator("#body .guide-tip")).toHaveCount(59)

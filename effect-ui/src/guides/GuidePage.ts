@@ -219,9 +219,11 @@ export const GuidePage = Html.component({
 				Heading: (h, heading, content) => {
 					const id = slugify(textOf(heading.content))
 
-					return heading.level === 2
-						? h.h2.attr("id", id).children(...content)
-						: h.h3.attr("id", id).children(...content)
+					if (heading.level === 2) return h.h2.attr("id", id).children(...content)
+
+					if (heading.level === 3) return h.h3.attr("id", id).children(...content)
+
+					return h.h4.attr("id", id).children(...content)
 				},
 			},
 			islands: Markdown.islandsFor(GuideIslands, {
