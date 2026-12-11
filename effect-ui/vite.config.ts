@@ -4,10 +4,13 @@ import path from "node:path"
 import { cloudflare } from "@cloudflare/vite-plugin"
 import { DevToolsVite } from "@effect/ui-devtools/node"
 import tailwindcss from "@tailwindcss/vite"
-import { Array as Arr, String as Str } from "effect"
+import { Array as Arr, Record as Rec, String as Str } from "effect"
 import { plugin as htmlServer } from "effect/ui/html/HtmlServerVite"
+import { markdown } from "effect/ui/html/MarkdownVite"
 import sharp, { type OutputInfo } from "sharp"
 import { defineConfig, type Plugin } from "vite-plus"
+import { CONTENT_IMAGE_WIDTHS } from "../src/types/generated/content-image-widths.gen"
+import { GuideInlineIslands, GuideIslands } from "./src/guides/islands"
 import {
 	allTiles,
 	levelSize,
@@ -302,6 +305,43 @@ const renderInWorkerd = (plugin: ReturnType<typeof htmlServer>): Plugin => ({
 	},
 })
 
+/**
+ * Adds each guide image's source width, so it gets the smaller variant the build made of it. The
+ * widths are generated from the files, so guides never write them.
+ */
+const contentImageWidths = new Map<string, number>(Rec.toEntries(CONTENT_IMAGE_WIDTHS))
+
+/** Replaces each match of `pattern`, which has two groups, with `f` of them. */
+const replaceEach =
+	(pattern: RegExp, f: (first: string, second: string) => string) =>
+	(source: string): string => {
+		const [head, ...rest] = Str.split(pattern)(source)
+
+		return Arr.join(
+			[
+				head,
+				...Arr.map(
+					Arr.chunksOf(rest, 3),
+					([first, second = "", tail = ""]) => f(first, second) + tail,
+				),
+			],
+			"",
+		)
+	}
+
+const guideImageWidths = (): Plugin => ({
+	name: "guide-image-widths",
+	enforce: "pre",
+	transform: (source, id) =>
+		Str.endsWith(".md")(id)
+			? replaceEach(/^(::Image\{src="([^"]+)")/m, (line, src) => {
+					const width = contentImageWidths.get(src)
+
+					return width === undefined ? line : `${line} width="${width}"`
+				})(source)
+			: undefined,
+})
+
 export default defineConfig({
 	root: import.meta.dirname,
 	publicDir,
@@ -323,6 +363,8 @@ export default defineConfig({
 		DevToolsVite.plugin(),
 		tailwindcss(),
 		mapLayers(),
+		guideImageWidths(),
+		markdown({ islands: GuideIslands, inlineIslands: GuideInlineIslands }),
 		renderInWorkerd(htmlServer({ entry: "/src/entry.server.ts", serverOutDir: "dist/server" })),
 		cloudflare({ viteEnvironment: { name: "ssr" } }),
 	],

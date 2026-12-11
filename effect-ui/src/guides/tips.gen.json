@@ -1,0 +1,171 @@
+{
+	"Perk~dying-wish~": {
+		"_tag": "Perk",
+		"title": "Dying Wish",
+		"image": {
+			"src": "/perks/dying-wish.webp",
+			"srcset": null
+		},
+		"description": "Instead of entering Last Stand the Player goes Berserk for 9 seconds. While Berserk, they are invulnerable and melee damage is greatly increased. Afterwards, the Player is left with 1 health. Cooldown increases with every use.",
+		"modifier": "Player will receive full health when no longer Berserk."
+	},
+	"Perk~victorious-tortoise~": {
+		"_tag": "Perk",
+		"title": "Victorious Tortoise",
+		"image": {
+			"src": "/perks/victorious-tortoise.webp",
+			"srcset": null
+		},
+		"description": "Shields block damage from all directions when held. When a Shield breaks it will trigger a defensive explosion.",
+		"modifier": "Shield bash attacks can knock down heavy and Mini-Boss enemies."
+	},
+	"Perk~winters-wail~": {
+		"_tag": "Perk",
+		"title": "Winter's Wail",
+		"image": {
+			"src": "/perks/winters-wail.webp",
+			"srcset": null
+		},
+		"description": "Getting hit by a melee attack while not at full health will cause a frost explosion that will freeze or slow enemies nearby. You can store three charges. In Realistic Difficulty, the frost explosion will trigger regardless of health.",
+		"modifier": "Frost explosion triggers a slowing field around the Player for a limited time. Store an additional charge."
+	},
+	"Perk~stamin-up~black-ops-4": {
+		"_tag": "Perk",
+		"title": "Stamin-Up",
+		"image": {
+			"src": "/perks/stamin-up.webp",
+			"srcset": null
+		},
+		"description": "Increased sprint speed and duration. Stamina regenerates faster.",
+		"modifier": "Unlimited full sprint. Player can fire weapons while sprinting."
+	},
+	"Perk~quick-revive~black-ops-4": {
+		"_tag": "Perk",
+		"title": "Quick Revive",
+		"image": {
+			"src": "/perks/quick-revive.webp",
+			"srcset": null
+		},
+		"description": "Shorter delay before regenerating health and increased regeneration rate. Revive Players faster.",
+		"modifier": "Gain a sprint speed after health regeneration starts. Reviving grants both players full health and a sprint speed boost."
+	},
+	"Elixir~anywhere-but-here~": {
+		"_tag": "Elixir",
+		"title": "Anywhere But Here!",
+		"rarity": "Classic",
+		"image": {
+			"src": "/elixirs/anywhere-but-here-elixir.webp",
+			"srcset": null
+		},
+		"description": "Instant Activation - Instantly teleport to a random location. A concussive blast knocks away any nearby zombies keeping you safe."
+	},
+	"Elixir~in-plain-sight~": {
+		"_tag": "Elixir",
+		"title": "In Plain Sight",
+		"rarity": "Common",
+		"image": {
+			"src": "/elixirs/in-plain-sight-elixir.webp",
+			"srcset": null
+		},
+		"description": "Instant Activation (Lasts 10 seconds) - You are ignored by zombies."
+	},
+	"Elixir~equip-mint~": {
+		"_tag": "Elixir",
+		"title": "Equip Mint",
+		"rarity": "Classic",
+		"image": {
+			"src": "/elixirs/equip-mint-elixir.webp",
+			"srcset": null
+		},
+		"description": "Instant Activation - Refreshes cooldown on equipment."
+	},
+	"Elixir~perkaholic~": {
+		"_tag": "Elixir",
+		"title": "Perkaholic",
+		"rarity": "Epic",
+		"image": {
+			"src": "/elixirs/perkaholic-elixir.webp",
+			"srcset": null
+		},
+		"description": "Activates Immediately - Receive all Loadout Perks and six random, extra perks that are not in your loadout. Will not stack with itself."
+	},
+	"Elixir~temporal-gift~": {
+		"_tag": "Elixir",
+		"title": "Temporal Gift",
+		"rarity": "Classic",
+		"image": {
+			"src": "/elixirs/temporal-gift-elixir.webp",
+			"srcset": null
+		},
+		"description": "Instant Activation (Lasts 5 minutes) - Power-ups last longer."
+	},
+	"Elixir~free-fire~": {
+		"_tag": "Elixir",
+		"title": "Free Fire",
+		"rarity": "Legendary",
+		"image": {
+			"src": "/elixirs/free-fire-elixir.webp",
+			"srcset": null
+		},
+		"description": "Instant Activation (Lasts 30 seconds) - Fire weapons without using up bullets."
+	},
+	"Elixir~stock-option~": {
+		"_tag": "Elixir",
+		"title": "Stock Option",
+		"rarity": "Classic",
+		"image": {
+			"src": "/elixirs/stock-option-elixir.webp",
+			"srcset": null
+		},
+		"description": "Instant Activation (Lasts 2 minutes) - Ammo is taken from your stockpile instead of your weapon's magazine."
+	},
+	"Elixir~alchemical-antithesis~": {
+		"_tag": "Elixir",
+		"title": "Alchemical Antithesis",
+		"rarity": "Rare",
+		"image": {
+			"src": "/elixirs/alchemical-antithesis-elixir.webp",
+			"srcset": null
+		},
+		"description": "Instant Activation (Lasts 1 minute) - Every 10 points earned is instead awarded 1 ammo in the stock of the current weapon."
+	},
+	"Zombie~nosferatu~": {
+		"_tag": "Zombie",
+		"title": "Nosferatu",
+		"type": "Special",
+		"image": {
+			"src": "/zombies/nosferatu.webp",
+			"srcset": "/zombies/nosferatu-384.webp 384w, /zombies/nosferatu.webp 1153w"
+		},
+		"weakPoints": [
+			"Head"
+		],
+		"weaknesses": []
+	},
+	"Zombie~werewolf~": {
+		"_tag": "Zombie",
+		"title": "Werewolf",
+		"type": "Elite",
+		"image": {
+			"src": "/zombies/werewolf.webp",
+			"srcset": "/zombies/werewolf-384.webp 384w, /zombies/werewolf-1200.webp 1200w, /zombies/werewolf.webp 2313w"
+		},
+		"weakPoints": [
+			"Head"
+		],
+		"weaknesses": []
+	},
+	"Zombie~shadow-werewolf~": {
+		"_tag": "Zombie",
+		"title": "Shadow Werewolf",
+		"type": "Boss",
+		"image": {
+			"src": "/zombies/shadow-werewolf.webp",
+			"srcset": "/zombies/shadow-werewolf-384.webp 384w, /zombies/shadow-werewolf.webp 457w"
+		},
+		"weakPoints": [
+			"Chest"
+		],
+		"weaknesses": []
+	}
+}

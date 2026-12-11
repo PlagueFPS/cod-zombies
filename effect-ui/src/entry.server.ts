@@ -14,6 +14,8 @@ import * as terminus from "@/map-configs/terminus"
 import * as theTomb from "@/map-configs/the-tomb"
 import * as totenreich from "@/map-configs/totenreich"
 import { App } from "./App"
+// Loaded up front for the same reason as the maps below: the guide page is lazy in the browser.
+import "./guides/GuidePage"
 import { MapId, allLayers, registerMap } from "./map/maps"
 import { AppRoute, isPage, layerHref } from "./routes"
 
@@ -44,5 +46,6 @@ export default layerHttp(App, {
 
 export const prerender = [
 	AppRoute.Home.href(),
+	AppRoute.Guide.href({ params: { gameId: "black-ops-4", mapId: "dead-of-the-night" } }),
 	...Arr.flatMap(MapId.literals, mapId => Arr.map(allLayers(mapId), ref => layerHref(ref))),
 ]

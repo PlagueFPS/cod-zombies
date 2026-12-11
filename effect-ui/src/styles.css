@@ -517,3 +517,28 @@ button.map-marker:focus-visible {
 	color: var(--color-muted-foreground);
 	font-size: 0.875rem;
 }
+
+/* A guide's carousel scrolls one image at a time, by swipe or by its arrows. */
+.guide-carousel-track {
+	display: flex;
+	overflow-x: auto;
+	scroll-snap-type: x mandatory;
+	scrollbar-width: none;
+}
+.guide-carousel-track > * {
+	flex: 0 0 100%;
+	margin-top: 0;
+	scroll-snap-align: center;
+}
+.guide-carousel-step {
+	position: absolute;
+	top: 40%;
+	display: grid;
+	width: 2.5rem;
+	height: 2.5rem;
+	place-items: center;
+	border-radius: 9999px;
+	background: var(--primary);
+	color: var(--primary-foreground);
+	font-size: 1.5rem;
+}

@@ -55,6 +55,7 @@ export default defineConfig(({ command }) => ({
 			".repos",
 			"**/opengraph-manifest.json",
 			"**/last-modified.json",
+			"**/tips.gen.json",
 			"**/routeTree.gen.ts",
 			"node_modules",
 			".agent/**",

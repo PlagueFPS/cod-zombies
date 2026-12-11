@@ -14,6 +14,10 @@ export const AppRoute = Route.union({
 		params: { mapId: MapId, layerId: Schema.String },
 		search: filters,
 	}),
+	// The spike's one guide, the most demanding on the site.
+	Guide: Route.make("/main-quests/:gameId/:mapId", {
+		params: { gameId: Schema.Literal("black-ops-4"), mapId: Schema.Literal("dead-of-the-night") },
+	}),
 	NotFound: Route.make("/*"),
 })
 
@@ -36,12 +40,15 @@ export const layerOfRoute = (route: typeof AppRoute.Type): Option.Option<LayerRe
 		// The first layer lives at the map's own URL only.
 		MapLayer: ({ params }) =>
 			findLayer(params.mapId, params.layerId).pipe(Option.filter(ref => !isFirstLayer(ref))),
+		Guide: () => Option.none(),
 		NotFound: () => Option.none(),
 	})
 
 /** Whether a route is a page, rather than one that answers 404. */
 export const isPage = (route: typeof AppRoute.Type): boolean =>
-	Predicate.isTagged(route, "Home") || Option.isSome(layerOfRoute(route))
+	Predicate.isTagged(route, "Home") ||
+	Predicate.isTagged(route, "Guide") ||
+	Option.isSome(layerOfRoute(route))
 
 /**
  * Where an old link to a layer, such as `/maps/terminus?layer=underground`, lives now. Layers

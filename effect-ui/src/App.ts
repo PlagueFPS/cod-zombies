@@ -27,6 +27,11 @@ const mapPages = Rec.map(maps, (_, mapId) =>
 	Component.lazy("MapPage", () => loadMap(mapId).then(() => MapPage)),
 )
 
+// The guide's Markdown, data and components load with the guide only.
+const GuidePage = Component.lazy("GuidePage", () =>
+	import("./guides/GuidePage").then(m => m.GuidePage),
+)
+
 const AppMessage = UiSchema.TaggedEnum({ ChangedRoute: { route: AppRoute } })
 
 export const App = Html.component({
@@ -44,7 +49,7 @@ export const App = Html.component({
 		Head.titleTemplate(title => `${title} | COD Zombies`),
 		// A map page sets its own title, which wins over this one and goes through the template.
 		Head.title(
-			Predicate.isTagged(model, "Home")
+			Predicate.isTagged(model, "Home") || Predicate.isTagged(model, "Guide")
 				? "Interactive Maps | COD Zombies"
 				: "Not found | COD Zombies",
 		),
@@ -52,7 +57,23 @@ export const App = Html.component({
 	],
 	view: (h, route) =>
 		Option.match(layerOfRoute(route), {
-			onNone: () => (Predicate.isTagged(route, "Home") ? homePage(h) : notFound(h)),
+			onNone: () =>
+				Predicate.isTagged(route, "Home")
+					? homePage(h)
+					: Predicate.isTagged(route, "Guide")
+						? GuidePage(h, {
+								key: "guide",
+								props: {},
+								fallback: result =>
+									h.main.children(
+										h.p(
+											Predicate.isTagged(result, "Failure")
+												? "The guide couldn't load."
+												: "Loading the guide…",
+										),
+									),
+							})
+						: notFound(h),
 			onSome: ref =>
 				AppRoute.guards.Map(route) || AppRoute.guards.MapLayer(route)
 					? mapPages[ref.mapId](h, {
