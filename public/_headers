@@ -1,0 +1,3 @@
+# A map tile's address holds its original's hash, so a new picture gets a new address.
+/map-tiles/*
+  Cache-Control: public, max-age=31536000, immutable
