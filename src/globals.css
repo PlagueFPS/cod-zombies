@@ -1,11 +1,9 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "./typeset.css";
+@import "./map/map.css";
 
-/*
- * English-first site: ship only the Latin variable face on the critical path.
- * Other subsets from `@fontsource-variable/geist/wght.css` were unused payload.
- */
+/* Only the Latin face, as the site is in English. `@fontsource-variable/geist/wght.css` would add every subset. */
 @font-face {
 	font-family: "Geist Variable";
 	font-style: normal;
@@ -135,14 +133,7 @@ summary {
 		--chart-4: var(--brand-700);
 		--chart-5: var(--brand-800);
 		--radius: 0.65rem;
-		--sidebar: oklch(0.985 0 0);
 		--sidebar-foreground: oklch(0.145 0 0);
-		--sidebar-primary: var(--brand-700);
-		--sidebar-primary-foreground: var(--brand-50);
-		--sidebar-accent: oklch(0.97 0 0);
-		--sidebar-accent-foreground: oklch(0.205 0 0);
-		--sidebar-border: oklch(0.922 0 0);
-		--sidebar-ring: oklch(0.708 0 0);
 
 		--tooltip-foreground: var(--brand-700);
 		--blockquote-foreground: var(--brand-700);
@@ -173,20 +164,13 @@ summary {
 		--chart-3: var(--brand-600);
 		--chart-4: var(--brand-700);
 		--chart-5: var(--brand-800);
-		--sidebar: oklch(0.205 0 0);
 		--sidebar-foreground: oklch(0.985 0 0);
-		--sidebar-primary: var(--brand-500);
-		--sidebar-primary-foreground: var(--brand-950);
-		--sidebar-accent: oklch(0.269 0 0);
-		--sidebar-accent-foreground: oklch(0.985 0 0);
-		--sidebar-border: oklch(1 0 0 / 10%);
-		--sidebar-ring: oklch(0.556 0 0);
 
 		--tooltip-foreground: var(--brand-200);
 		--blockquote-foreground: var(--brand-300);
 	}
 
-	/* Game, status, and title tones. `--<tone>` is the accent for borders, rings, glows, and icons; `--<tone>-foreground` is for text. Brand also has `surface` and `border` for callouts. Status tones and map marker categories also have `tag` and `tag-foreground` for the `tag-<tone>` utility (listing cards' status tags, map popups' category tags), on the same tints so the two kinds of tag match. */
+	/* `--<tone>` is for borders, rings, glows and icons, and `--<tone>-foreground` for text. Tones with `tag` and `tag-foreground` work with the `tag-<tone>` utility. */
 	:root {
 		/* The current title's palette. Swap these to retheme the site. */
 		--brand-50: var(--color-orange-50);
@@ -205,7 +189,7 @@ summary {
 		--brand-foreground: var(--brand-700);
 		--brand-surface: color-mix(in oklab, var(--brand-100) 20%, transparent);
 		--brand-border: var(--brand-200);
-		/* Map names on side quest cards: blue-700 in light mode and a lighter blue in dark mode, both readable as text. */
+		/* Both blues are readable as text on their theme's background. */
 		--map-label: var(--color-blue-700);
 		--tier-common: var(--color-gray-600);
 		--tier-common-foreground: var(--color-gray-700);
@@ -229,11 +213,7 @@ summary {
 		--gum-player-activated-foreground: var(--color-purple-700);
 		--threat-low: var(--color-teal-600);
 		--threat-low-foreground: var(--color-teal-700);
-		/*
-		 * Amber, not yellow-700, which reads orange-brown on white. The text is the lightest amber that keeps
-		 * 4.5:1 on white (#b26201). The meter bars are decoration (their label carries the meaning), so they
-		 * can be a bright amber-400.
-		 */
+		/* Amber, as yellow-700 reads orange-brown on white. The text is the lightest amber that keeps 4.5:1 there. The bars are decoration, so they can be brighter. */
 		--threat-medium: var(--color-amber-400);
 		--threat-medium-foreground: oklch(0.577 0.135 60);
 		--threat-high: var(--color-rose-600);
@@ -283,6 +263,12 @@ summary {
 		--info-foreground: var(--color-blue-700);
 		--info-tag: color-mix(in oklab, var(--color-blue-600) 14%, transparent);
 		--info-tag-foreground: var(--color-blue-700);
+		--toast-success: hsl(143, 85%, 96%);
+		--toast-success-border: hsl(145, 92%, 87%);
+		--toast-success-foreground: hsl(140, 100%, 27%);
+		--toast-error: hsl(359, 100%, 97%);
+		--toast-error-border: hsl(359, 100%, 94%);
+		--toast-error-foreground: hsl(360, 100%, 45%);
 		--valve-green: var(--color-emerald-600);
 		--valve-green-foreground: var(--color-emerald-700);
 		--valve-pink: var(--color-pink-600);
@@ -371,6 +357,12 @@ summary {
 		--info-foreground: var(--color-blue-200);
 		--info-tag: color-mix(in oklab, var(--color-blue-500) 20%, transparent);
 		--info-tag-foreground: var(--color-blue-400);
+		--toast-success: hsl(150, 100%, 6%);
+		--toast-success-border: hsl(147, 100%, 12%);
+		--toast-success-foreground: hsl(150, 86%, 65%);
+		--toast-error: hsl(358, 76%, 10%);
+		--toast-error-border: hsl(357, 89%, 16%);
+		--toast-error-foreground: hsl(358, 100%, 81%);
 		--valve-green: var(--color-emerald-300);
 		--valve-green-foreground: var(--color-emerald-200);
 		--valve-pink: var(--color-pink-300);
@@ -408,10 +400,6 @@ summary {
 		transition-property: color, background-color, border-color, text-decoration-color, opacity;
 		transition-timing-function: ease;
 		transition-duration: 150ms;
-	}
-
-	.lty-thumbnail {
-		border-radius: var(--radius);
 	}
 }
 
@@ -501,6 +489,12 @@ summary {
 	--color-info-foreground: var(--info-foreground);
 	--color-info-tag: var(--info-tag);
 	--color-info-tag-foreground: var(--info-tag-foreground);
+	--color-toast-success: var(--toast-success);
+	--color-toast-success-border: var(--toast-success-border);
+	--color-toast-success-foreground: var(--toast-success-foreground);
+	--color-toast-error: var(--toast-error);
+	--color-toast-error-border: var(--toast-error-border);
+	--color-toast-error-foreground: var(--toast-error-foreground);
 	--color-valve-green: var(--valve-green);
 	--color-valve-green-foreground: var(--valve-green-foreground);
 	--color-valve-pink: var(--valve-pink);
@@ -538,14 +532,7 @@ summary {
 	--color-card: var(--card);
 	--color-card-foreground: var(--card-foreground);
 
-	--color-sidebar: var(--sidebar);
 	--color-sidebar-foreground: var(--sidebar-foreground);
-	--color-sidebar-primary: var(--sidebar-primary);
-	--color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
-	--color-sidebar-accent: var(--sidebar-accent);
-	--color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
-	--color-sidebar-border: var(--sidebar-border);
-	--color-sidebar-ring: var(--sidebar-ring);
 
 	--color-tooltip-foreground: var(--tooltip-foreground);
 	--color-blockquote-foreground: var(--blockquote-foreground);
@@ -672,11 +659,7 @@ summary {
 	);
 }
 
-/*
- * Iridescent text for the Special relic: one full spectrum across the word, twice as wide as the text
- * so shifting it by 100% loops back to the same colors. Every stop has the same lightness, so it reads
- * evenly: L 0.52 keeps contrast on white, L 0.8 on the dark background.
- */
+/* One full spectrum, twice as wide as the text, so a 100% shift loops. Every stop has the same lightness, so it reads evenly. */
 @utility text-iridescent {
 	color: transparent;
 	background-image: linear-gradient(
@@ -715,9 +698,41 @@ summary {
 	}
 }
 
-/* `tag-<tone>` paints a status or map category tag: a flat tint and the tone's tag text color. Only tones with `tag` and `tag-foreground` tokens have one. */
+/* Only tones with `tag` and `tag-foreground` tokens have a `tag-<tone>`. */
 /* prettier-ignore */
 @utility tag-* {
 	color: --value(--color-*-tag-foreground);
 	background-color: --value(--color-*-tag);
+}
+
+/* The portal of a dialog or drawer, without the browser's popover box. */
+@utility dialog-layer {
+	margin: 0;
+	border: 0;
+	padding: 0;
+	overflow: visible;
+	background: transparent;
+	color: var(--color-foreground);
+}
+
+/*
+ * The positioner of a tooltip, popover or menu. It renders beside its trigger, in the browser's top layer,
+ * so this drops the browser's popover box and the text styles it would inherit from where it sits.
+ * A closed one stays for 150ms, which is when the popup inside plays its exit animation.
+ */
+@utility popup-layer {
+	margin: 0;
+	border: 0;
+	padding: 0;
+	overflow: visible;
+	background: transparent;
+	color: var(--color-foreground);
+	font: 400 1rem / 1.5 var(--font-sans);
+	letter-spacing: normal;
+	text-align: start;
+	text-transform: none;
+	white-space: normal;
+	transition:
+		display 150ms allow-discrete,
+		overlay 150ms allow-discrete;
 }

@@ -1,11 +1,14 @@
 import type { ONumber } from "@/utils/aotrt-o-number"
 import { Option, Match, Data, Schema, Array as Arr } from "effect"
 
-export type AotrtChemical =
-	| "1,3,5-Tera-Nitra-Phenol"
-	| "3,4-Di-Nitroxy-Methyl-Propane"
-	| "Octahydro-2,5-Nitro-3,4,7-Parazokine"
-	| "3-Methyl-2,4-Dinitro Benzene"
+export const AotrtChemical = Schema.Literals([
+	"1,3,5-Tera-Nitra-Phenol",
+	"3,4-Di-Nitroxy-Methyl-Propane",
+	"Octahydro-2,5-Nitro-3,4,7-Parazokine",
+	"3-Methyl-2,4-Dinitro Benzene",
+])
+
+export type AotrtChemical = typeof AotrtChemical.Type
 
 const diamondKey = (top: number, left: number) => `${top},${left}`
 
@@ -75,10 +78,7 @@ export const decodeAotrtDiamondInput = Schema.decodeUnknownOption(AotrtDiamondIn
 
 const isDiamondKey = Schema.is(DiamondKeySchema)
 
-/**
- * Look up the chemical-station numbers for one compound and Acetaldehyde diamond.
- * A reversed Top/Left pair is corrected to the diamond. Each board value is reduced by the session O number.
- */
+/** The numbers for one compound and Acetaldehyde diamond, less the O number. `top` and `left` can come swapped. */
 export function solveAotrtChemical(
 	chemical: AotrtChemical,
 	top: number,

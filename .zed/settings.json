@@ -178,19 +178,6 @@
         }
       ]
     },
-    "MDX": {
-      "format_on_save": "on",
-      "prettier": {
-        "allowed": false
-      },
-      "formatter": [
-        {
-          "language_server": {
-            "name": "oxfmt"
-          }
-        }
-      ]
-    },
     "SCSS": {
       "format_on_save": "on",
       "prettier": {
@@ -232,13 +219,6 @@
     }
   },
   "lsp": {
-    "mdx-analyzer": {
-      "initialization_options": {
-        "typescript": {
-          "enabled": true
-        }
-      }
-    },
     "oxlint": {
       "binary": {
         "path": "node_modules/.bin/effect-tsgo",

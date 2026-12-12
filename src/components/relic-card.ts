@@ -1,0 +1,69 @@
+import type { Relic } from "@/data/relics"
+import type { CardLoading } from "@/types/preview-card"
+import type { Html } from "effect/ui/html"
+import { Option } from "effect"
+import { Clock } from "lucide"
+import { FeaturedImage } from "@/components/featured-image"
+import { Icon } from "@/components/icon"
+import { ListingCard } from "@/components/listing-card"
+import { RelicTypeLabel } from "@/components/meter"
+import { ScrollingDescription } from "@/components/scrolling-description"
+import { CardDescription, CardTitle } from "@/components/ui/card"
+import { getGameByKey } from "@/data/games"
+import { getMapByKey } from "@/data/maps"
+import { AppRoute } from "@/routes"
+import { formatEstimatedTimeMidpoint } from "@/utils/shared-functions"
+
+export const RelicCard = <M>(
+	h: Html.H<M>,
+	{ relic, loading, fetchPriority }: CardLoading & { readonly relic: Relic },
+) => {
+	// SAFETY: we know both these keys exist since they are directly derived from the
+	// source data.
+	const map = getMapByKey(relic.map).pipe(Option.getOrThrow)
+	const game = getGameByKey(map.game).pipe(Option.getOrThrow)
+	const isComingSoon = Option.contains(relic.state, "Coming Soon")
+
+	return ListingCard(h, {
+		href: AppRoute.Relic.href({ params: { gameId: game.id, relicId: relic.id } }),
+		state: relic.state,
+		game: game.title,
+		image: relic.image,
+		media: h.div
+			.class(
+				"flex aspect-[4/3] w-full items-center justify-center overflow-hidden rounded-md bg-muted/50",
+			)
+			.children(
+				FeaturedImage(h, {
+					image: relic.image,
+					alt: relic.title,
+					width: 272,
+					height: 272,
+					loading,
+					fetchPriority,
+					sizes: "272px",
+					class:
+						"size-36 object-contain transition-transform duration-200 ease-out motion-safe:pointer-fine:group-hover:scale-105",
+				}),
+			),
+		title: CardTitle(h, { class: "text-xl leading-snug" }).children(relic.title),
+		body: CardDescription(h, { class: "text-foreground/85" }).children(
+			ScrollingDescription(h, relic.description),
+		),
+		footer: isComingSoon
+			? [
+					h.span.class("min-w-0 truncate font-medium text-map-label").children(map.title),
+					h.span.class("shrink-0").children("Guide in progress"),
+				]
+			: [
+					RelicTypeLabel(h, { type: relic.type }),
+					h.span.class("min-w-0 truncate font-medium text-map-label").children(map.title),
+					h.span
+						.class("inline-flex shrink-0 items-center gap-1.5 font-medium tabular-nums")
+						.children(
+							Icon(h, Clock, "size-3.5"),
+							formatEstimatedTimeMidpoint(relic.estimatedTimeMins),
+						),
+				],
+	})
+}

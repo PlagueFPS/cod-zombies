@@ -20,7 +20,7 @@ test.describe("interactive map", () => {
 		await page.getByText("Door Buy", { exact: true }).click()
 		await expect(doorBuy).toBeChecked()
 
-		await chooseSelectOption(page, "Eidskallen", "Boss Fight Arena")
+		await chooseSelectOption(page, "Main", "Boss Fight Arena")
 		await expect(page).toHaveURL(/layer=.*boss-fight-arena/)
 		await expect(page.getByText("Current Layer")).toBeVisible()
 	})

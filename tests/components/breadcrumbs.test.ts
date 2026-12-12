@@ -1,85 +1,40 @@
-import type { FileRoutesByTo } from "@/routeTree.gen"
-import { Array as Arr } from "effect"
+import { Data } from "effect"
 import { describe, expect, test } from "vite-plus/test"
-import { trailAfterHome, type Link } from "@/components/breadcrumbs"
+import { type TrailPiece, collapsedTrail } from "@/components/breadcrumbs"
 
-function L(href: string, title: string): Link {
-	// SAFETY: breadcrumb tests use path strings as `Link.href`; trail helpers only read `title`/`href` structurally.
-	return { href: href as keyof FileRoutesByTo, title }
-}
+const { Link, Ellipsis } = Data.taggedEnum<TrailPiece>()
 
-function ellipsisCount(pieces: ReturnType<typeof trailAfterHome>) {
-	return Arr.filter(pieces, p => p.kind === "ellipsis").length
-}
+const crumb = (title: string) => ({ href: `/${title}`, title })
 
-describe("trailAfterHome", () => {
-	test("without ellipsis flag, maps every link in order", () => {
-		const links = [L("/maps", "Maps"), L("/maps/bo6", "BO6")]
-		expect(trailAfterHome(links, false, false)).toEqual([
-			{ kind: "link", link: links[0] },
-			{ kind: "link", link: links[1] },
-		])
-		expect(ellipsisCount(trailAfterHome(links, false, false))).toBe(0)
+describe("collapsedTrail", () => {
+	test("keeps a trail of one or two links whole", () => {
+		const links = [crumb("Maps"), crumb("Terminus")] as const
+
+		expect(collapsedTrail([])).toEqual([])
+		expect(collapsedTrail(links)).toEqual([Link({ link: links[0] }), Link({ link: links[1] })])
 	})
 
-	test("without ellipsis flag, empty links yields empty trail", () => {
-		expect(trailAfterHome([], false, false)).toEqual([])
-	})
-
-	test("with ellipsis flag but no links, yields empty trail (invalid caller contract)", () => {
-		expect(trailAfterHome([], true, false)).toEqual([])
-		expect(trailAfterHome([], true, true)).toEqual([])
-	})
-
-	test("with ellipsis + standard collapse: first segment, single ellipsis, then last (3 links)", () => {
+	test("folds what is between the first and the last link", () => {
 		const links = [
-			L("/side-quests", "Side Quests"),
-			L("/side-quests/bo6", "BO6"),
-			L("/side-quests/bo6/street", "Street"),
-		]
+			crumb("Side Quests"),
+			crumb("BO6"),
+			crumb("Reckoning"),
+			crumb("Free Perk"),
+		] as const
 
-		const trail = trailAfterHome(links, true, false)
-		expect(trail).toEqual([
-			{ kind: "link", link: links[0] },
-			{ kind: "ellipsis" },
-			{ kind: "link", link: links[2] },
+		expect(collapsedTrail(links)).toEqual([
+			Link({ link: links[0] }),
+			Ellipsis({ links: [links[1], links[2]] }),
+			Link({ link: links[3] }),
 		])
-		expect(ellipsisCount(trail)).toBe(1)
 	})
 
-	test("with ellipsis + standard collapse: first segment, single ellipsis, then last (4 links)", () => {
-		const links = [L("/a", "A"), L("/a/b", "B"), L("/a/b/c", "C"), L("/a/b/c/d", "D")]
-		const trail = trailAfterHome(links, true, false)
-		expect(trail).toEqual([
-			{ kind: "link", link: links[0] },
-			{ kind: "ellipsis" },
-			{ kind: "link", link: links[3] },
+	test("folds the first link too when the last one is long", () => {
+		const links = [crumb("Relics"), crumb("BO6"), crumb("Super Long Relic Name Here")] as const
+
+		expect(collapsedTrail(links)).toEqual([
+			Ellipsis({ links: [links[0], links[1]] }),
+			Link({ link: links[2] }),
 		])
-		expect(ellipsisCount(trail)).toBe(1)
-	})
-
-	test("with ellipsis + aggressive collapse: only ellipsis then last (3 links)", () => {
-		const links = [
-			L("/relics", "Relics"),
-			L("/relics/bo6", "BO6"),
-			L("/relics/bo6/dead-wire", "Super Long Relic Name Here"),
-		]
-
-		const trail = trailAfterHome(links, true, true)
-		expect(trail).toEqual([{ kind: "ellipsis" }, { kind: "link", link: links[2] }])
-		expect(ellipsisCount(trail)).toBe(1)
-	})
-
-	test("with ellipsis + aggressive collapse: only ellipsis then last (4 links)", () => {
-		const links = [
-			L("/m", "M"),
-			L("/m/a", "A"),
-			L("/m/a/b", "B"),
-			L("/m/a/b/c", "VeryLongFinalSegmentTitle"),
-		]
-
-		const trail = trailAfterHome(links, true, true)
-		expect(trail).toEqual([{ kind: "ellipsis" }, { kind: "link", link: links[3] }])
-		expect(ellipsisCount(trail)).toBe(1)
 	})
 })

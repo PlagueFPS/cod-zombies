@@ -1,24 +1,28 @@
-import { Array as Arr, Data, Match } from "effect"
+import { Array as Arr, Data, Match, Schema } from "effect"
+import { UiSchema } from "effect/ui"
 import {
 	cycleFacing,
 	solveStatueWall,
+	STATUE_DIRECTIONS,
 	TARGET_DIRECTION,
+	WALL_IDS,
 	WALL_OFFSETS,
 	type StatueDirection,
 	type StatueLabel,
 	type StatueTurn,
-	type WallId,
 } from "@/utils/shadowed-throne-statue"
 
 const FACING_FRONT: readonly StatueDirection[] = [2, 2, 2, 2]
 
-export interface StatueSolverModel {
-	readonly wallId: WallId
+export const StatueSolverModel = Schema.Struct({
+	wallId: Schema.Literals(WALL_IDS),
 	/** All four facings are kept, even on the three-statue wall. */
-	readonly directions: readonly StatueDirection[]
+	directions: Schema.Array(Schema.Literals(STATUE_DIRECTIONS)),
 	/** The solver stays idle until the player picks a wall or turns a statue. */
-	readonly hasInput: boolean
-}
+	hasInput: Schema.Boolean,
+})
+
+export type StatueSolverModel = typeof StatueSolverModel.Type
 
 export const initialStatueSolver: StatueSolverModel = {
 	wallId: 1,
@@ -26,19 +30,19 @@ export const initialStatueSolver: StatueSolverModel = {
 	hasInput: false,
 }
 
-export type StatueSolverMessage = Data.TaggedEnum<{
-	WallSelected: { readonly wallId: WallId }
-	StatueTurned: { readonly index: number }
-	Reset: {}
-}>
+export const StatueSolverMessage = UiSchema.TaggedEnum({
+	WallSelected: { wallId: Schema.Literals(WALL_IDS) },
+	StatueTurned: { index: Schema.Finite },
+	Reset: {},
+})
 
-export const StatueSolverMessage = Data.taggedEnum<StatueSolverMessage>()
+export type StatueSolverMessage = typeof StatueSolverMessage.Type
 
 export const updateStatueSolver = (
 	model: StatueSolverModel,
 	message: StatueSolverMessage,
 ): StatueSolverModel =>
-	StatueSolverMessage.$match(message, {
+	StatueSolverMessage.match(message, {
 		WallSelected: ({ wallId }): StatueSolverModel => ({ ...model, wallId, hasInput: true }),
 		StatueTurned: ({ index }) => ({
 			...model,

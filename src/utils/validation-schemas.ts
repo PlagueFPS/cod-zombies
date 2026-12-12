@@ -1,4 +1,4 @@
-import { Effect, Schema } from "effect"
+import { Schema } from "effect"
 
 export class OpengraphManifest extends Schema.Class<
 	OpengraphManifest,
@@ -9,15 +9,6 @@ export class OpengraphManifest extends Schema.Class<
 	zombies: Schema.Record(Schema.String, Schema.Int),
 	relics: Schema.Record(Schema.String, Schema.Int),
 }) {}
-
-const ContentSchema = Schema.Struct({
-	filePath: Schema.NonEmptyString,
-})
-
-const OpengraphSchema = Schema.Struct({
-	kind: Schema.Literals(["main-quests", "side-quests", "zombies", "relics"]),
-	id: Schema.NonEmptyString,
-})
 
 const FileMetadataSchema = Schema.Struct({
 	lastModified: Schema.Int.annotate({ description: "Epoch timestamp of the last modification" }),
@@ -32,69 +23,13 @@ const LastModifiedDataSchema = Schema.Struct({
 	files: Schema.Record(Schema.String, FileMetadataSchema),
 })
 
-/**
- * An invalid page becomes page 1. It has to be set rather than dropped, because the router merges
- * validated params over the raw ones.
- */
-const PageParamSchema = Schema.Int.pipe(
-	Schema.check(Schema.isGreaterThan(0)),
-	Schema.optional,
-	Schema.catchDecoding(() => Effect.succeedSome(1)),
-)
-
-const MultiValueParamSchema = Schema.ArrayEnsure(Schema.String).pipe(
-	Schema.withDecodingDefault(Effect.succeed([]), {
-		encodingStrategy: "omit",
-	}),
-)
-
-const MainQuestSearchParamsSchema = Schema.Struct({
-	page: PageParamSchema,
-	sort: Schema.optional(Schema.String),
-	game: MultiValueParamSchema,
-	time: MultiValueParamSchema,
-	difficulty: MultiValueParamSchema,
-})
-
-const SideQuestSearchParamsSchema = Schema.Struct({
-	page: PageParamSchema,
-	sort: Schema.optional(Schema.String),
-	game: MultiValueParamSchema,
-	map: MultiValueParamSchema,
-})
-
-const BestiarySearchParamsSchema = Schema.Struct({
-	page: PageParamSchema,
-	sort: Schema.optional(Schema.String),
-	game: MultiValueParamSchema,
-	map: MultiValueParamSchema,
-	type: MultiValueParamSchema,
-	speed: MultiValueParamSchema,
-	weakness: MultiValueParamSchema,
-})
-
-const RelicSearchParamsSchema = Schema.Struct({
-	page: PageParamSchema,
-	sort: Schema.optional(Schema.String),
-	map: MultiValueParamSchema,
-	type: MultiValueParamSchema,
-})
-
-const MapsSearchParamsSchema = Schema.Struct({
-	game: MultiValueParamSchema,
-})
-
-const InteractiveMapSearchParamsSchema = Schema.Struct({
-	include: MultiValueParamSchema,
-	exclude: MultiValueParamSchema,
-	layer: Schema.optional(Schema.String),
-})
+export const EMAIL_PATTERN = /^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9-]+(?:\.[a-zA-Z0-9-]+)*$/
 
 const emailGroup = Schema.makeFilterGroup(
 	[
 		Schema.isMaxLength(256, { message: "Email must be shorter than 256 characters." }),
 		Schema.isTrimmed({ message: "Email must not contain any leading or trailing whitespace" }),
-		Schema.isPattern(/^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9-]+(?:\.[a-zA-Z0-9-]+)*$/, {
+		Schema.isPattern(EMAIL_PATTERN, {
 			message: "Please enter a valid email address.",
 		}),
 	],
@@ -140,71 +75,15 @@ const TerminusCodeSchema = Schema.Struct({
 	z: Schema.FiniteFromString.pipe(Schema.check(Schema.isInt(), isValidInt)),
 })
 
-const DEFAULT_ERROR_PAGE_MESSAGE = "Something went wrong. Please try again."
-
-const ErrorPageSchema = Schema.Struct({
-	message: Schema.String.pipe(
-		Schema.withDecodingDefaultKey(Effect.succeed(DEFAULT_ERROR_PAGE_MESSAGE), {
-			encodingStrategy: "omit",
-		}),
-	),
-})
-
 export type TFeedbackForm = typeof FeedbackFormSchema.Type
 
 export type FileMetadata = typeof FileMetadataSchema.Type
 
 export type LastModifiedData = typeof LastModifiedDataSchema.Type
 
-export type TTerminusCode = typeof TerminusCodeSchema.Encoded
-
 export type OpengraphKind = keyof typeof OpengraphManifest.Encoded
 
-export const StandardFeedbackFormSchema = Schema.toStandardSchemaV1(FeedbackFormSchema)
-
-export const StandardContactFormSchema = Schema.toStandardSchemaV1(ContactFormSchema)
-
-export const StandardNewsletterFormSchema = Schema.toStandardSchemaV1(NewsletterFormSchema)
-
-export const StandardErrorPageSchema = Schema.toStandardSchemaV1(ErrorPageSchema)
-
-export const StandardMainQuestSearchParamsSchema = Schema.toStandardSchemaV1(
-	MainQuestSearchParamsSchema,
-)
-
-export const StandardSideQuestSearchParamsSchema = Schema.toStandardSchemaV1(
-	SideQuestSearchParamsSchema,
-)
-
-export const StandardBestiarySearchParamsSchema = Schema.toStandardSchemaV1(
-	BestiarySearchParamsSchema,
-)
-
-export const StandardRelicSearchParamsSchema = Schema.toStandardSchemaV1(RelicSearchParamsSchema)
-
-export const StandardMapsSearchParamsSchema = Schema.toStandardSchemaV1(MapsSearchParamsSchema)
-
-export const StandardInteractiveMapSearchParamsSchema = Schema.toStandardSchemaV1(
-	InteractiveMapSearchParamsSchema,
-)
-
-export const StandardContentSchema = Schema.toStandardSchemaV1(ContentSchema)
-
-export const StandardOpengraphSchema = Schema.toStandardSchemaV1(OpengraphSchema)
-
-export const decodeMainQuestSearchParams = Schema.decodeUnknownExit(MainQuestSearchParamsSchema)
-
-export const decodeBestiarySearchParams = Schema.decodeUnknownExit(BestiarySearchParamsSchema)
-
-export const decodeInteractiveMapSearchParams = Schema.decodeUnknownExit(
-	InteractiveMapSearchParamsSchema,
-)
-
-export const decodeErrorPageSearchParams = Schema.decodeUnknownExit(ErrorPageSchema)
-
 export const decodeTerminusCode = Schema.decodeUnknownExit(TerminusCodeSchema)
-
-export const validateFeedbackForm = Schema.decodeExit(StandardFeedbackFormSchema)
 
 export const decodeOpengraphManifest = Schema.decodeEffect(Schema.fromJsonString(OpengraphManifest))
 

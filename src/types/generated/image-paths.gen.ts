@@ -310,42 +310,6 @@ export type IconsImagePath =
 	| "/icons/upgrades/gobblegum-machine.webp"
 	| "/icons/upgrades/pack-a-punch.webp"
 
-/** Union of images in `/layers` */
-
-export type LayersImagePath =
-	| "/layers/ashes-of-the-damned/ashes-of-the-damned-farm-cellar.webp"
-	| "/layers/ashes-of-the-damned/ashes-of-the-damned-layer.webp"
-	| "/layers/ashes-of-the-damned/ashes-of-the-damned-lower-zarya.webp"
-	| "/layers/ashes-of-the-damned/ashes-of-the-damned-upper-ashwood.webp"
-	| "/layers/astra-malorum/astra-malorum-layer.webp"
-	| "/layers/astra-malorum/astra-malorum-mars-layer.webp"
-	| "/layers/citadelle-des-morts/citadelle-des-morts-layer.webp"
-	| "/layers/kowakujo/kowakujo-main-map.webp"
-	| "/layers/liberty-falls/liberty-falls-layer.webp"
-	| "/layers/paradox-junction/paradox-junction-boss-arena-layer.webp"
-	| "/layers/paradox-junction/paradox-junction-destroyed-layer.webp"
-	| "/layers/paradox-junction/paradox-junction-normal-layer.webp"
-	| "/layers/reckoning/t1-executive-suites.webp"
-	| "/layers/reckoning/t1-mutant-research-lab.webp"
-	| "/layers/reckoning/t1-project-janus-reception.webp"
-	| "/layers/reckoning/t1-quantum-computing-core.webp"
-	| "/layers/reckoning/t2-android-assembly.webp"
-	| "/layers/reckoning/t2-dark-entity-containment.webp"
-	| "/layers/reckoning/t2-sublevel-10.webp"
-	| "/layers/reckoning/t2-teleportation-lab.webp"
-	| "/layers/reckoning/t3-dark-aether-elements-vault-1.webp"
-	| "/layers/reckoning/t3-dark-aether-elements-vault-2.webp"
-	| "/layers/reckoning/t3-rooftop.webp"
-	| "/layers/reckoning/tower-1-layer.webp"
-	| "/layers/reckoning/tower-2-layer.webp"
-	| "/layers/reckoning/tower-3-layer.webp"
-	| "/layers/rex-infernus/rex-infernus-main-layer.webp"
-	| "/layers/shattered-veil/shattered-veil-layer.webp"
-	| "/layers/terminus/terminus-layer.webp"
-	| "/layers/the-tomb/the-tomb-layer.webp"
-	| "/layers/totenreich/totenreich-boss-fight-arena-layer.webp"
-	| "/layers/totenreich/totenreich-eidskallen-layer.webp"
-
 /** Union of images in `/maps` */
 
 export type MapsImagePath =
@@ -684,7 +648,6 @@ export type ImagePaths =
 	| FieldUpgradesImagePath
 	| GobblegumsImagePath
 	| IconsImagePath
-	| LayersImagePath
 	| MapsImagePath
 	| PerksImagePath
 	| PreviewsImagePath

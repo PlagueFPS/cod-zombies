@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test"
+import { expectHydrated } from "./helpers/ui"
 
 const guides = [
 	{
@@ -22,12 +23,14 @@ for (const { listing, guide, title } of guides) {
 	test(`shows ${title} while ${guide} loads`, async ({ page }) => {
 		const { promise: released, resolve: release } = Promise.withResolvers<void>()
 
-		await page.route("**/_serverFn/**", async route => {
+		// The guide's own words are the last thing a guide page loads.
+		await page.route("**/content/**/*.md*", async route => {
 			await released
 			await route.continue()
 		})
 
 		await page.goto(listing, { waitUntil: "networkidle" })
+		await expectHydrated(page)
 		await page.locator(`a[href="${guide}"]`).first().click()
 
 		// Only the loader is aria-busy, so the breadcrumbs below belong to it.

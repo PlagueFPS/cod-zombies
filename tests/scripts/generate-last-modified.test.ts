@@ -15,9 +15,9 @@ const testLayer = Layer.mergeAll(BunFileSystemLayer, BunPathLayer)
 describe("populateFilePaths", () => {
 	test("normalizes Windows separators and strips content prefix", () => {
 		const all = MutableHashSet.empty<string>()
-		MutableHashSet.add(all, "C:\\repo\\src\\content\\maps\\a.mdx")
+		MutableHashSet.add(all, "C:\\repo\\src\\content\\maps\\a.md")
 		const out = populateFilePaths(all, "C:/repo")
-		expect(Array.from(out).sort()).toEqual(["maps/a.mdx"])
+		expect(Array.from(out).sort()).toEqual(["maps/a"])
 	})
 })
 
@@ -28,7 +28,7 @@ describe("parseGitBatchOutput", () => {
 
 	test("parses timestamp and A line and assigns metadata", async () => {
 		const all = MutableHashSet.empty<string>()
-		MutableHashSet.add(all, "/repo/src/content/maps/foo.mdx")
+		MutableHashSet.add(all, "/repo/src/content/maps/foo.md")
 
 		const git = `1700000000
 A\tsrc/content/maps/foo.mdx
@@ -37,12 +37,12 @@ A\tsrc/content/maps/foo.mdx
 		const program = parseGitBatchOutput(git, all, "/repo").pipe(Effect.provide(testLayer))
 		const exit = await Effect.runPromiseExit(program)
 		const result = expectExitSuccess(exit)
-		expect(result["maps/foo.mdx"]?.lastModified).toBe(1700000000000)
+		expect(result["maps/foo"]?.lastModified).toBe(1700000000000)
 	})
 
 	test("parses R rename lines using the new path", async () => {
 		const all = MutableHashSet.empty<string>()
-		MutableHashSet.add(all, "/repo/src/content/maps/new.mdx")
+		MutableHashSet.add(all, "/repo/src/content/maps/new.md")
 
 		const git = `1600000000
 R100\tsrc/content/maps/old.mdx\tsrc/content/maps/new.mdx
@@ -51,13 +51,13 @@ R100\tsrc/content/maps/old.mdx\tsrc/content/maps/new.mdx
 		const program = parseGitBatchOutput(git, all, "/repo").pipe(Effect.provide(testLayer))
 		const exit = await Effect.runPromiseExit(program)
 		const result = expectExitSuccess(exit)
-		expect(result["maps/new.mdx"]?.lastModified).toBe(1600000000000)
+		expect(result["maps/new"]?.lastModified).toBe(1600000000000)
 	})
 
 	test("keeps the previous date when the newest commit is marked to skip dates", async () => {
 		const all = MutableHashSet.empty<string>()
-		MutableHashSet.add(all, "/repo/src/content/maps/foo.mdx")
-		MutableHashSet.add(all, "/repo/src/content/maps/bar.mdx")
+		MutableHashSet.add(all, "/repo/src/content/maps/foo.md")
+		MutableHashSet.add(all, "/repo/src/content/maps/bar.md")
 
 		const git = `1700000000\trefactor: format guides [skip dates] (#1)
 
@@ -73,14 +73,30 @@ A\tsrc/content/maps/bar.mdx
 
 		const program = parseGitBatchOutput(git, all, "/repo").pipe(Effect.provide(testLayer))
 		const result = expectExitSuccess(await Effect.runPromiseExit(program))
-		expect(result["maps/foo.mdx"]?.lastModified).toBe(1600000000000)
-		expect(result["maps/bar.mdx"]?.lastModified).toBe(1650000000000)
+		expect(result["maps/foo"]?.lastModified).toBe(1600000000000)
+		expect(result["maps/bar"]?.lastModified).toBe(1650000000000)
+	})
+
+	test("keeps the dates from before the guides were Markdown", async () => {
+		const all = MutableHashSet.make("/repo/src/content/maps/foo.md")
+
+		const git = `1700000000\trefactor: store guides as Markdown [skip dates]
+
+R090\tsrc/content/maps/foo.mdx\tsrc/content/maps/foo.md
+1600000000\tfeat: add foo
+
+A\tsrc/content/maps/foo.mdx
+`
+
+		const program = parseGitBatchOutput(git, all, "/repo").pipe(Effect.provide(testLayer))
+		const result = expectExitSuccess(await Effect.runPromiseExit(program))
+		expect(result["maps/foo"]?.lastModified).toBe(1600000000000)
 	})
 
 	test("dates added and renamed files from a commit marked to skip dates", async () => {
 		const all = MutableHashSet.empty<string>()
-		MutableHashSet.add(all, "/repo/src/content/maps/added.mdx")
-		MutableHashSet.add(all, "/repo/src/content/maps/new.mdx")
+		MutableHashSet.add(all, "/repo/src/content/maps/added.md")
+		MutableHashSet.add(all, "/repo/src/content/maps/new.md")
 
 		const git = `1700000000\trefactor: move guides [skip dates]
 
@@ -90,8 +106,8 @@ R100\tsrc/content/maps/old.mdx\tsrc/content/maps/new.mdx
 
 		const program = parseGitBatchOutput(git, all, "/repo").pipe(Effect.provide(testLayer))
 		const result = expectExitSuccess(await Effect.runPromiseExit(program))
-		expect(result["maps/added.mdx"]?.lastModified).toBe(1700000000000)
-		expect(result["maps/new.mdx"]?.lastModified).toBe(1700000000000)
+		expect(result["maps/added"]?.lastModified).toBe(1700000000000)
+		expect(result["maps/new"]?.lastModified).toBe(1700000000000)
 	})
 
 	test("uses current date for files missing from git history", async () => {
@@ -99,11 +115,11 @@ R100\tsrc/content/maps/old.mdx\tsrc/content/maps/new.mdx
 		const fixed = dateFrom("2025-03-15T10:00:00.000Z")
 		vi.setSystemTime(fixed)
 		const all = MutableHashSet.empty<string>()
-		MutableHashSet.add(all, "/repo/src/content/maps/orphan.mdx")
+		MutableHashSet.add(all, "/repo/src/content/maps/orphan.md")
 		const program = parseGitBatchOutput("", all, "/repo").pipe(Effect.provide(testLayer))
 		const exit = await Effect.runPromiseExit(program)
 		const result = expectExitSuccess(exit)
-		expect(result["maps/orphan.mdx"]?.lastModified).toBe(fixed.getTime())
+		expect(result["maps/orphan"]?.lastModified).toBe(fixed.getTime())
 	})
 
 	test("skips R lines with fewer than three tab parts; missing files use current date", async () => {
@@ -111,7 +127,7 @@ R100\tsrc/content/maps/old.mdx\tsrc/content/maps/new.mdx
 		const fixed = dateFrom("2024-06-01T12:00:00.000Z")
 		vi.setSystemTime(fixed)
 		const all = MutableHashSet.empty<string>()
-		MutableHashSet.add(all, "/repo/src/content/x.mdx")
+		MutableHashSet.add(all, "/repo/src/content/x.md")
 
 		const git = `1700000000
 R100\tshort
@@ -120,7 +136,7 @@ R100\tshort
 		const program = parseGitBatchOutput(git, all, "/repo").pipe(Effect.provide(testLayer))
 		const exit = await Effect.runPromiseExit(program)
 		const result = expectExitSuccess(exit)
-		expect(result["x.mdx"]?.lastModified).toBe(fixed.getTime())
+		expect(result["x"]?.lastModified).toBe(fixed.getTime())
 	})
 })
 
@@ -132,7 +148,7 @@ describe("getAllContentFiles", () => {
 
 				if (Str.endsWith("/content")(n)) return Effect.succeed(["dup"])
 
-				if (Str.endsWith("/content/dup")(n)) return Effect.succeed(["a.mdx", "a.mdx"])
+				if (Str.endsWith("/content/dup")(n)) return Effect.succeed(["a.md", "a.md"])
 
 				return Effect.succeed([])
 			},

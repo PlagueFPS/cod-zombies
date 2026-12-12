@@ -8,10 +8,3 @@ export interface TimeRange {
 	/** Reason explaining why the estimates are what they are */
 	reason?: string
 }
-
-export interface APIResult {
-	/** Whether the request was successful */
-	success: boolean
-	/** The result message */
-	message: string
-}

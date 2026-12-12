@@ -1,4 +1,5 @@
-import type { ReactNode } from "react"
+/** @jsxImportSource @/scripts/og-jsx */
+import type { Node } from "@/scripts/og-jsx/jsx-runtime"
 import { readFile } from "node:fs/promises"
 import { join } from "node:path"
 import { runMain } from "@effect/platform-bun/BunRuntime"
@@ -38,7 +39,7 @@ import {
 	type Zombie,
 	type ZombieType,
 } from "@/data/zombies"
-import { getMdxDocumentMetaFromSource } from "@/lib/remark-mdx-meta"
+import { compileGuide } from "@/guides/compile"
 import { DATE_OPTIONS } from "@/utils/constants"
 import { formatEstimatedTimeRange } from "@/utils/shared-functions"
 import { dateFrom } from "@/utils/system-time"
@@ -50,7 +51,7 @@ import {
 } from "@/utils/validation-schemas"
 import stylesheet from "@/globals.css" with { type: "file" }
 import geistMonoCss from "@fontsource-variable/geist-mono/wght.css" with { type: "file" }
-/** App CSS + Geist Mono only for OG renders (Mono is not loaded on the site). */
+/** The site doesn't load Geist Mono, so the renders bring it. */
 
 const ogStylesheets = [stylesheet, geistMonoCss]
 
@@ -95,20 +96,18 @@ const PRIMARY = "oklch(0.705 0.213 47.604)"
 
 const FG = "oklch(0.955 0 0)"
 
-/** `.dark --muted-foreground` — used for meta labels in CLI OG (oklch for accuracy vs rgba). */
+/** `.dark --muted-foreground` in `globals.css` */
 const MUTED_FG = "oklch(0.708 0 0)"
 
 const CARD_SURFACE = "oklch(0.205 0 0)"
 
 const BORDER = "oklch(1 0 0 / 10%)"
 
-/** Zombie backdrop color */
 const Z_BG = "oklch(0.145 0 0)"
 
-/** Loaded only via `ogStylesheets` — not part of the site CSS. */
 const OG_FONT_MONO = "Geist Mono Variable, ui-monospace, monospace"
 
-/** ISO `YYYY-MM-DD` calendar day → long date in en-US; UTC avoids shifting the printed day by local TZ. */
+/** Formats an ISO `YYYY-MM-DD` day as a long en-US date. */
 function formatMapReleaseDay(isoDateOnly: string): string {
 	return new Intl.DateTimeFormat("en-US", { ...DATE_OPTIONS, timeZone: "UTC" }).format(
 		dateFrom(`${isoDateOnly}T00:00:00Z`),
@@ -138,7 +137,6 @@ const difficultyCrumbColor = Match.type<MainQuestDifficulty>().pipe(
 	}),
 )
 
-/** Gradient under the title + blurb; always brand orange. */
 const TITLE_BLURB_SEPARATOR_GRADIENT = `linear-gradient(90deg, ${PRIMARY} 0%, rgba(255,255,255,0.12) 55%, transparent 100%)`
 
 const metaColumn = (label: string, value: string) => (
@@ -162,7 +160,6 @@ const BreadcrumbBullet = () => (
 			lineHeight: "15px",
 			fontWeight: 700,
 		}}
-		aria-hidden
 	>
 		•
 	</span>
@@ -172,12 +169,12 @@ interface OgQuestImageProps {
 	sectionLabel: "MAIN QUESTS" | "SIDE QUESTS"
 	mapId: string
 	gameTitle: string
-	thirdCrumb: ReactNode
+	thirdCrumb: Node
 	blurb: string
 	displayTitle: string
 	titlePx: number
 	titleTracking: string
-	footerMeta: ReactNode
+	footerMeta: Node
 }
 
 function OgQuestImage({
@@ -308,7 +305,6 @@ const RELIC_TYPE_OG_COLOR: Record<RelicType, string> = {
 	Special: "oklch(0.8 0.17 300)",
 }
 
-/** Relic OG route backdrop overlay — softer than zombie OG gradient. */
 const RELIC_OG_BACKDROP_OVERLAY =
 	"linear-gradient(165deg, oklch(0.145 0 0 / 0.71) 0%, oklch(0.145 0 0 / 0.75) 45%, oklch(0.145 0 0 / 0.73) 100%)"
 
@@ -327,10 +323,7 @@ const OG_AMMO_ICON_PX = 52
 const resolveAmmoModForOg = (key: AmmoModKey, game: GameKey | undefined): AmmoMod | null =>
 	Option.getOrNull(getAmmoModByKey(key, game)) ?? Option.getOrNull(getAmmoModByKey(key))
 
-/**
- * Takumi's built-in Geist covers Latin only, so "Ō" (Kowakujō) fell back to an O with a loose
- * combining macron. Registering Geist's Latin Extended face fills those glyphs and leaves the rest as is.
- */
+/** Takumi's built-in Geist covers Latin only. Without the Latin Extended face, the "Ō" in Kowakujō draws as an O with a loose macron. */
 let ogRenderer: Promise<Renderer> | undefined
 
 const getOgRenderer = () =>
@@ -367,13 +360,13 @@ export const generateMainQuestImage = Effect.fnUntraced(
 		const fs = yield* FileSystem.FileSystem
 		const path = yield* Path.Path
 		const mainQuestPath = yield* map.mainQuest.pipe(Effect.fromOption)
-		const contentPath = path.join(process.cwd(), "src", `${mainQuestPath}.mdx`)
+		const contentPath = path.join(process.cwd(), "src", `${mainQuestPath}.md`)
 		const fileContent = yield* fs.readFileString(contentPath)
 
 		const mapImage = yield* fs.readFile(path.join(process.cwd(), "public", map.image))
 		const siteLogo = yield* fs.readFile(path.join(process.cwd(), "public", "/logo.webp"))
 
-		const timeToRead = getMdxDocumentMetaFromSource(fileContent).timeToRead
+		const timeToRead = compileGuide(fileContent, contentPath).minutesToRead
 
 		const estTime = map.estimatedTimeMins.pipe(
 			Option.map(r => formatEstimatedTimeRange(r)),
@@ -423,7 +416,7 @@ export const generateMainQuestImage = Effect.fnUntraced(
 				{Predicate.isNotNullish(estTime) && Predicate.isTruthy(estTime)
 					? metaColumn("Est. run", estTime)
 					: null}
-				{Predicate.isNotNullish(timeToRead) ? metaColumn("Guide read", `${timeToRead} min`) : null}
+				{metaColumn("Guide read", `${timeToRead} min`)}
 				{metaColumn("Map drop", dateStr)}
 			</>
 		)
@@ -462,14 +455,14 @@ export const generateSideQuestImage = Effect.fnUntraced(
 
 		const fs = yield* FileSystem.FileSystem
 		const path = yield* Path.Path
-		const contentPath = path.join(process.cwd(), "src", `${sideQuest.content}.mdx`)
+		const contentPath = path.join(process.cwd(), "src", `${sideQuest.content}.md`)
 		const fileContent = yield* fs.readFileString(contentPath)
 		const map = yield* getMapByKey(sideQuest.map).pipe(Effect.fromOption)
 		const game = yield* getGameByKey(map.game).pipe(Effect.fromOption)
 		const mapImage = yield* fs.readFile(path.join(process.cwd(), "public", map.image))
 		const siteLogo = yield* fs.readFile(path.join(process.cwd(), "public", "/logo.webp"))
 
-		const timeToRead = getMdxDocumentMetaFromSource(fileContent).timeToRead
+		const timeToRead = compileGuide(fileContent, contentPath).minutesToRead
 		const dateStr = formatMapReleaseDay(map.releaseDate)
 		const blurb = clampText(sideQuest.description, 200)
 		const displayTitle = Str.toLocaleUpperCase("en-US")(sideQuest.title)
@@ -508,7 +501,7 @@ export const generateSideQuestImage = Effect.fnUntraced(
 
 		const footerMeta = (
 			<>
-				{Predicate.isNotNullish(timeToRead) ? metaColumn("Guide read", `${timeToRead} min`) : null}
+				{metaColumn("Guide read", `${timeToRead} min`)}
 				{metaColumn("Map drop", dateStr)}
 			</>
 		)
@@ -743,7 +736,6 @@ export const generateZombieImage = Effect.fnUntraced(
 									<span
 										tw="shrink-0 text-lg leading-none"
 										style={{ color: PRIMARY, fontWeight: 700 }}
-										aria-hidden
 									>
 										•
 									</span>
@@ -881,10 +873,9 @@ export const generateZombieImage = Effect.fnUntraced(
 														tw="flex flex-row flex-wrap items-center min-w-0 shrink-0"
 														style={{ gap: 10 }}
 													>
-														{Arr.map(elementalModsOrdered, (mod, i) =>
+														{Arr.map(elementalModsOrdered, mod =>
 															Predicate.isNotNullish(mod) && Predicate.isTruthy(mod) ? (
 																<img
-																	key={`${mod.id}-${i}`}
 																	src={mod.id}
 																	alt=""
 																	tw="shrink-0 object-contain"
@@ -895,7 +886,6 @@ export const generateZombieImage = Effect.fnUntraced(
 																/>
 															) : (
 																<span
-																	key={`missing-${i}`}
 																	tw="text-lg font-semibold leading-snug"
 																	style={{
 																		color: typeMetaColor,
@@ -1050,7 +1040,6 @@ export const generateRelicImage = Effect.fnUntraced(
 									<span
 										tw="shrink-0 text-lg leading-none"
 										style={{ color: PRIMARY, fontWeight: 700 }}
-										aria-hidden
 									>
 										•
 									</span>

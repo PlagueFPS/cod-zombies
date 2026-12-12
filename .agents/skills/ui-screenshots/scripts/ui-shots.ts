@@ -165,21 +165,6 @@ function stop(checkout: string, runId: string) {
 	}
 }
 
-/** Same dev chrome that verify-cod-zombies strips: React Scan and the TanStack Devtools button. */
-async function hideDevOverlays(page: Page) {
-	await page.evaluate(() => {
-		document
-			.querySelectorAll("[data-react-scan], #react-scan-toolbar-root, #react-scan-root")
-			.forEach(node => node.remove())
-		document.querySelectorAll("canvas").forEach(canvas => {
-			if (canvas.style.position === "fixed") canvas.remove()
-		})
-		document.querySelectorAll('button[aria-label="Open TanStack Devtools"]').forEach(node => {
-			if (node instanceof HTMLElement) node.style.display = "none"
-		})
-	})
-}
-
 async function capture(baseUrl: string, side: Side, options: Options) {
 	const dir = join(options.out, "raw")
 	mkdirSync(dir, { recursive: true })
@@ -195,20 +180,13 @@ async function capture(baseUrl: string, side: Side, options: Options) {
 					viewport: VIEWPORTS[viewportName],
 					colorScheme: theme,
 				})
-				await context.addInitScript(t => {
-					localStorage.setItem("theme", t)
-					localStorage.setItem(
-						"react-scan-options",
-						JSON.stringify({ enabled: false, showToolbar: false, showFPS: false }),
-					)
-				}, theme)
+				await context.addInitScript(t => localStorage.setItem("theme", t), theme)
 				const page = await context.newPage()
 				page.setDefaultTimeout(20_000)
 				for (const shot of options.shots) {
 					const file = join(dir, `${shot.name}-${viewportName}-${theme}-${side}.png`)
 					await page.goto(baseUrl + shot.path, { waitUntil: "load", timeout: 120_000 })
 					await page.waitForLoadState("networkidle", { timeout: 15_000 }).catch(() => undefined)
-					await hideDevOverlays(page)
 					if (shot.selector) {
 						const element = page.locator(shot.selector).first()
 						if ((await element.count()) === 0) {

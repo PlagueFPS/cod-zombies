@@ -1,26 +1,12 @@
 import { expect, test } from "@playwright/test"
-
-test.beforeEach(async ({ page }) => {
-	await page.addInitScript(() =>
-		localStorage.setItem("react-scan-options", '{"enabled":false,"showToolbar":false}'),
-	)
-})
+import { expectHydrated } from "./helpers/ui"
 
 test.describe("forms", () => {
 	test("surfaces newsletter validation for invalid input", async ({ page }) => {
 		await page.goto("/newsletter/unsubscribe/")
 
-		const form = page.locator("#unsubscribe-form")
-		await expect
-			.poll(
-				() =>
-					form.evaluate(element =>
-						// oxlint-disable-next-line effecttsgo/prefer-effect-record, effecttsgo/prefer-effect-array, effecttsgo/prefer-effect-string -- Playwright serializes this callback into the browser without module imports.
-						Object.keys(element).some(key => key.startsWith("__reactProps$")),
-					),
-				{ timeout: 20_000 },
-			)
-			.toBe(true)
+		const form = page.locator("main form")
+		await expectHydrated(page)
 		await expect(page.getByRole("heading", { name: "Unsubscribe from Newsletter" })).toBeVisible()
 
 		const emailInput = form.getByPlaceholder("you@example.com")
@@ -36,17 +22,8 @@ test.describe("forms", () => {
 	test("submits the newsletter form with valid input", async ({ page }) => {
 		await page.goto("/")
 
-		const form = page.locator("#newsletter-form")
-		await expect
-			.poll(
-				() =>
-					form.evaluate(element =>
-						// oxlint-disable-next-line effecttsgo/prefer-effect-record, effecttsgo/prefer-effect-array, effecttsgo/prefer-effect-string -- Playwright serializes this callback into the browser without module imports.
-						Object.keys(element).some(key => key.startsWith("__reactProps$")),
-					),
-				{ timeout: 20_000 },
-			)
-			.toBe(true)
+		const form = page.locator("footer form")
+		await expectHydrated(page)
 		await form.getByPlaceholder("you@example.com").fill("reader@example.com")
 		await form.getByRole("button", { name: "Subscribe" }).click()
 
@@ -61,17 +38,8 @@ test.describe("forms", () => {
 	})
 	test("acknowledges an unsubscribe request neutrally", async ({ page }) => {
 		await page.goto("/newsletter/unsubscribe/")
-		const form = page.locator("#unsubscribe-form")
-		await expect
-			.poll(
-				() =>
-					form.evaluate(element =>
-						// oxlint-disable-next-line effecttsgo/prefer-effect-record, effecttsgo/prefer-effect-array, effecttsgo/prefer-effect-string -- Playwright serializes this callback into the browser without module imports.
-						Object.keys(element).some(key => key.startsWith("__reactProps$")),
-					),
-				{ timeout: 20_000 },
-			)
-			.toBe(true)
+		const form = page.locator("main form")
+		await expectHydrated(page)
 		await form.getByPlaceholder("you@example.com").fill("reader@example.com")
 		await form.getByRole("button", { name: "Send Unsubscribe Link" }).click()
 		await expect(page.getByText("We've received your request", { exact: true })).toBeVisible()
@@ -81,5 +49,18 @@ test.describe("forms", () => {
 				{ exact: true },
 			),
 		).toBeVisible()
+	})
+
+	test("gives focus back to the button that opened a form", async ({ page }) => {
+		await page.goto("/")
+		await expectHydrated(page)
+		const button = page.getByRole("button", { name: "Contact Us" })
+		await button.click()
+		await expect(page.getByRole("dialog", { name: /contact/i })).toBeVisible()
+		await expect(button).toHaveAttribute("aria-expanded", "true")
+		await page.keyboard.press("Escape")
+
+		await expect(button).toBeFocused()
+		await expect(button).toHaveAttribute("aria-expanded", "false")
 	})
 })

@@ -1,0 +1,137 @@
+import type { AotrtTvColorRow } from "@/utils/aotrt-o-number"
+import { Option } from "effect"
+import { Command } from "effect/ui"
+import { Html } from "effect/ui/html"
+import {
+	SolverCard,
+	SolverHeader,
+	SolverNumberField,
+	SolverPrompt,
+	SolverResult,
+	SolverResultReset,
+	type SolverResultTone,
+} from "@/components/solvers/solver-primitives"
+import { CardContent } from "@/components/ui/card"
+import {
+	AotrtNumberMessage,
+	AotrtNumberModel,
+	aotrtNumberStatus,
+	AotrtNumberStatus,
+	hasAnyAotrtNumber,
+	initialAotrtNumber,
+	solvedONumber,
+	updateAotrtNumber,
+} from "@/solvers/aotrt-number"
+import { SaveAotrtONumber } from "@/utils/aotrt-o-number-storage"
+
+const tvColorLabels: Record<AotrtTvColorRow, string> = {
+	top: "Top",
+	middle: "Middle",
+	bottom: "Bottom",
+}
+
+const statusTones = {
+	Incomplete: "idle",
+	Invalid: "error",
+	Solved: "solved",
+} satisfies Record<AotrtNumberStatus["_tag"], SolverResultTone>
+
+/** Finds the O number and TV color of Attack of the Radioactive Thing, and saves the O number for the chemical tools. */
+export const AotrtNumberTool = Html.component({
+	name: "AotrtNumberTool",
+	model: AotrtNumberModel,
+	message: AotrtNumberMessage,
+	restore: false,
+}).make({
+	init: () => initialAotrtNumber,
+	update: ($, message) => {
+		const values = updateAotrtNumber($.model, message)
+
+		return Option.match(solvedONumber(aotrtNumberStatus(values)), {
+			onNone: () => values,
+			onSome: oNumber => $.set(values).run(SaveAotrtONumber.make({ oNumber }).pipe(Command.asNoop)),
+		})
+	},
+	view: (h, values) => {
+		const status = aotrtNumberStatus(values)
+
+		return SolverCard(h, { class: "max-w-md" }).children(
+			SolverHeader(h, {
+				title: "Get your O Number and TV Color",
+				description: "Enter the M number from the lab and the top number on Elvira’s TV.",
+			}),
+			CardContent(h, { class: "space-y-4 px-5" }).children(
+				h.div.class("grid grid-cols-2 gap-3").children(
+					SolverNumberField(h, {
+						id: "aotrt-m",
+						name: "m",
+						title: "M number",
+						label: "M number",
+						value: values.m,
+						onUpdate: value => AotrtNumberMessage.MChanged({ value }),
+						placeholder: "7",
+						min: 1,
+					}),
+					SolverNumberField(h, {
+						id: "aotrt-top-tv-number",
+						name: "topTvNumber",
+						title: "Top TV number",
+						label: "Top TV number",
+						value: values.topTvNumber,
+						onUpdate: value => AotrtNumberMessage.TopTvNumberChanged({ value }),
+						placeholder: "61",
+						min: 1,
+					}),
+				),
+				SolverResult(h, {
+					tone: statusTones[status._tag],
+					label: "Result",
+					actions: hasAnyAotrtNumber(values)
+						? [SolverResultReset(h).on("click", AotrtNumberMessage.Reset())]
+						: [],
+					content: AotrtNumberStatus.$match(status, {
+						Incomplete: () => SolverPrompt(h).children("Enter your M and top TV numbers"),
+						Invalid: () => SolverPrompt(h).children("Enter positive whole numbers"),
+						Solved: ({ result }) =>
+							h.div
+								.class("grid grid-cols-2 gap-2.5 text-center")
+								.children(
+									h.div
+										.class(
+											"rounded-lg border border-border/60 bg-background/70 px-3 py-2.5 dark:bg-background/40",
+										)
+										.children(
+											h.p
+												.class("text-xs font-medium text-muted-foreground")
+												.children(
+													"O number",
+													h.span.class("sr-only").children(" = "),
+													h.span
+														.class(
+															"mt-0.5 block font-mono text-2xl font-bold text-foreground tabular-nums",
+														)
+														.children(String(result.oNumber)),
+												),
+										),
+									h.div
+										.class(
+											"rounded-lg border border-border/60 bg-background/70 px-3 py-2.5 dark:bg-background/40",
+										)
+										.children(
+											h.p
+												.class("text-xs font-medium text-muted-foreground")
+												.children(
+													"TV Color",
+													h.span.class("sr-only").children(" = "),
+													h.span
+														.class("mt-0.5 block text-2xl font-bold text-foreground")
+														.children(tvColorLabels[result.tvColor.row]),
+												),
+										),
+								),
+					}),
+				}),
+			),
+		)
+	},
+})

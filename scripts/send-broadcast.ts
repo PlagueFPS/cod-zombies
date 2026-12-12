@@ -1,22 +1,21 @@
 /**
  * Dry-run is the default. Pass `--send` to deliver the broadcast.
  *
- *   vpr broadcast -- content -k relic -i lawyers-pen -b "Where to light the three red candles"
- *   vpr broadcast -- content -k main-quest -i reckoning -b "How to stabilize the Aether Reactors"
- *   vpr broadcast -- content -k side-quest -i free-500-points -b "The door to open first"
- *   vpr broadcast -- content -k zombie -i avogadro
- *   vpr broadcast -- feature
- *   vpr broadcast -- policy -b "How long confirmation tokens are kept"
+ *   vpr broadcast content -k relic -i lawyers-pen -b "Where to light the three red candles"
+ *   vpr broadcast content -k main-quest -i reckoning -b "How to stabilize the Aether Reactors"
+ *   vpr broadcast content -k side-quest -i free-500-points -b "The door to open first"
+ *   vpr broadcast content -k zombie -i avogadro
+ *   vpr broadcast feature
+ *   vpr broadcast policy -b "How long confirmation tokens are kept"
  *
  * Add `-s` / `--send` to any of those to deliver it. Quest, relic, and policy need at least one `-b` / `--bullet`.
  * Zombie uses the template's fixed breakdown list, so `-b` / `--bullet` is rejected.
  * Title, description, and the guide URL come from the site catalog. Override copy with `-t` / `--title` and `-d` / `--description`.
  */
 import type { RelicType } from "@/data/relics"
+import type { EmailPart } from "@/emails/_components/email-parts"
 import type { ContentState } from "@/types/data"
-import type { ReactElement } from "react"
 import { BunServices, BunRuntime } from "@effect/platform-bun"
-import { render } from "@react-email/components"
 import {
 	Config,
 	ConfigProvider,
@@ -38,17 +37,19 @@ import { getMapByKey } from "@/data/maps"
 import { getRelicByKey } from "@/data/relics"
 import { getSideQuestByKey } from "@/data/side-quests"
 import { getZombieByKey, type ZombieType } from "@/data/zombies"
-import NewFeatureEmail, {
+import {
 	featureUpdatePreview,
 	featureUpdateSubject,
+	NewFeatureEmail,
 } from "@/emails/new-feature-email"
-import PrivacyPolicyUpdateEmail, {
+import {
+	PolicyUpdateEmail,
 	policyUpdatePreview,
 	policyUpdateSubject,
 } from "@/emails/policy-update-email"
-import QuestReleaseEmail, { questReleaseSubject } from "@/emails/quest-release-email"
-import RelicReleaseEmail, { relicReleaseSubject } from "@/emails/relic-release-email"
-import ZombieReleaseEmail, { zombieReleaseSubject } from "@/emails/zombie-release-email"
+import { QuestReleaseEmail, questReleaseSubject } from "@/emails/quest-release-email"
+import { RelicReleaseEmail, relicReleaseSubject } from "@/emails/relic-release-email"
+import { ZombieReleaseEmail, zombieReleaseSubject } from "@/emails/zombie-release-email"
 import { Email, emailLayer } from "@/lib/services/emails"
 import { NEWSLETTER_FROM_ADDRESS, SITE_ORIGIN } from "@/utils/constants"
 
@@ -167,13 +168,10 @@ export interface BroadcastSent {
 	subject: string
 }
 
-interface RenderedBroadcast {
+interface RenderedBroadcast extends EmailPart {
 	name: string
 	subject: string
 	previewText: string
-	html: string
-	text: string
-	react: ReactElement
 }
 
 function guideUrl(redirectUrl: string): string {
@@ -390,23 +388,23 @@ export const resolvePolicyBroadcast = Effect.fn("resolvePolicyBroadcast")(functi
 	} satisfies PolicyBroadcastInput
 })
 
-const renderEmail = Effect.fn("renderEmail")(function* (react: ReactElement) {
-	const html = yield* Effect.tryPromise({
-		try: () => render(react),
-		catch: cause =>
-			BroadcastRenderError.make({
-				message: "Failed to render the broadcast email.",
-				cause,
-			}),
-	})
+interface BroadcastEmail {
+	readonly subject: string
+	readonly previewText: string
+	readonly render: () => EmailPart
+	/** Why a failed render failed, when its Open Graph image isn't the reason. */
+	readonly failure: string
+}
 
-	const text = yield* Effect.tryPromise({
-		try: () => render(react, { plainText: true }),
-		catch: cause =>
-			BroadcastRenderError.make({
-				message: "Failed to render the broadcast email as text.",
-				cause,
-			}),
+const renderEmail = Effect.fn("renderEmail")(function* ({
+	subject,
+	previewText,
+	render,
+	failure,
+}: BroadcastEmail) {
+	const { html, text } = yield* Effect.try({
+		try: render,
+		catch: cause => emailBuildError(cause, failure),
 	})
 
 	if (!Str.includes("RESEND_UNSUBSCRIBE_URL")(html)) {
@@ -416,126 +414,65 @@ const renderEmail = Effect.fn("renderEmail")(function* (react: ReactElement) {
 		})
 	}
 
-	return { html, text }
+	return { name: subject, subject, previewText, html, text } satisfies RenderedBroadcast
 })
 
-const renderedBroadcast = (
-	react: ReactElement,
-	subject: string,
-	previewText: string,
-	html: string,
-	text: string,
-): RenderedBroadcast => ({
-	name: subject,
-	subject,
-	previewText,
-	react,
-	html,
-	text,
-})
+const newsletter = { unsubscribeUrl: RESEND_UNSUBSCRIBE_URL, serverUrl: SITE_ORIGIN }
 
-const renderQuestBroadcast = Effect.fnUntraced(function* (broadcast: QuestBroadcastInput) {
-	const subject = questReleaseSubject(broadcast.type, broadcast.title)
-
-	const react = yield* Effect.try({
-		try: () =>
+const renderQuestBroadcast = (broadcast: QuestBroadcastInput) =>
+	renderEmail({
+		subject: questReleaseSubject(broadcast.type, broadcast.title),
+		previewText: broadcast.description,
+		render: () =>
 			QuestReleaseEmail({
-				type: broadcast.type,
-				id: broadcast.id,
-				title: broadcast.title,
-				description: broadcast.description,
+				...broadcast,
+				...newsletter,
 				redirectUrl: guideUrl(broadcast.redirectUrl),
-				unsubscribeUrl: RESEND_UNSUBSCRIBE_URL,
-				serverUrl: SITE_ORIGIN,
-				bullets: broadcast.bullets,
 			}),
-		catch: cause => emailBuildError(cause, "Failed to build the quest email."),
+		failure: "Failed to build the quest email.",
 	})
 
-	const rendered = yield* renderEmail(react)
-
-	return renderedBroadcast(react, subject, broadcast.description, rendered.html, rendered.text)
-})
-
-const renderRelicBroadcast = Effect.fnUntraced(function* (broadcast: RelicBroadcastInput) {
-	const subject = relicReleaseSubject(broadcast.type, broadcast.title)
-
-	const react = yield* Effect.try({
-		try: () =>
+const renderRelicBroadcast = (broadcast: RelicBroadcastInput) =>
+	renderEmail({
+		subject: relicReleaseSubject(broadcast.type, broadcast.title),
+		previewText: broadcast.description,
+		render: () =>
 			RelicReleaseEmail({
-				type: broadcast.type,
-				id: broadcast.id,
-				title: broadcast.title,
-				description: broadcast.description,
+				...broadcast,
+				...newsletter,
 				redirectUrl: guideUrl(broadcast.redirectUrl),
-				unsubscribeUrl: RESEND_UNSUBSCRIBE_URL,
-				serverUrl: SITE_ORIGIN,
-				bullets: broadcast.bullets,
 			}),
-		catch: cause => emailBuildError(cause, "Failed to build the relic email."),
+		failure: "Failed to build the relic email.",
 	})
 
-	const rendered = yield* renderEmail(react)
-
-	return renderedBroadcast(react, subject, broadcast.description, rendered.html, rendered.text)
-})
-
-const renderZombieBroadcast = Effect.fnUntraced(function* (broadcast: ZombieBroadcastInput) {
-	const subject = zombieReleaseSubject(broadcast.type, broadcast.title)
-
-	const react = yield* Effect.try({
-		try: () =>
+const renderZombieBroadcast = (broadcast: ZombieBroadcastInput) =>
+	renderEmail({
+		subject: zombieReleaseSubject(broadcast.type, broadcast.title),
+		previewText: broadcast.description,
+		render: () =>
 			ZombieReleaseEmail({
-				type: broadcast.type,
-				id: broadcast.id,
-				title: broadcast.title,
-				description: broadcast.description,
+				...broadcast,
+				...newsletter,
 				redirectUrl: guideUrl(broadcast.redirectUrl),
-				unsubscribeUrl: RESEND_UNSUBSCRIBE_URL,
-				serverUrl: SITE_ORIGIN,
 			}),
-		catch: cause => emailBuildError(cause, "Failed to build the zombie email."),
+		failure: "Failed to build the zombie email.",
 	})
 
-	const rendered = yield* renderEmail(react)
-
-	return renderedBroadcast(react, subject, broadcast.description, rendered.html, rendered.text)
-})
-
-const renderPolicyBroadcast = Effect.fnUntraced(function* (broadcast: PolicyBroadcastInput) {
-	const react = PrivacyPolicyUpdateEmail({
-		unsubscribeUrl: RESEND_UNSUBSCRIBE_URL,
-		serverUrl: SITE_ORIGIN,
-		bullets: broadcast.bullets,
+const renderPolicyBroadcast = ({ bullets }: PolicyBroadcastInput) =>
+	renderEmail({
+		subject: policyUpdateSubject,
+		previewText: policyUpdatePreview,
+		render: () => PolicyUpdateEmail({ ...newsletter, bullets }),
+		failure: "Failed to build the policy email.",
 	})
 
-	const rendered = yield* renderEmail(react)
-
-	return renderedBroadcast(
-		react,
-		policyUpdateSubject,
-		policyUpdatePreview,
-		rendered.html,
-		rendered.text,
-	)
-})
-
-const renderFeatureBroadcast = Effect.fnUntraced(function* () {
-	const react = yield* Effect.try({
-		try: () => NewFeatureEmail({ unsubscribeUrl: RESEND_UNSUBSCRIBE_URL }),
-		catch: cause => emailBuildError(cause, "Failed to build the feature email."),
+const renderFeatureBroadcast = () =>
+	renderEmail({
+		subject: featureUpdateSubject,
+		previewText: featureUpdatePreview,
+		render: () => NewFeatureEmail(newsletter),
+		failure: "Failed to build the feature email.",
 	})
-
-	const rendered = yield* renderEmail(react)
-
-	return renderedBroadcast(
-		react,
-		featureUpdateSubject,
-		featureUpdatePreview,
-		rendered.html,
-		rendered.text,
-	)
-})
 
 const renderBroadcast = Effect.fn("renderBroadcast")(function* (broadcast: BroadcastInput) {
 	return yield* Match.value(broadcast).pipe(
@@ -598,7 +535,7 @@ export const sendBroadcast = Effect.fn("sendBroadcast")(function* (
 			subject: rendered.subject,
 			previewText: rendered.previewText,
 			segmentId: Redacted.value(audienceId),
-			react: rendered.react,
+			html: rendered.html,
 			text: rendered.text,
 			send: true,
 		},

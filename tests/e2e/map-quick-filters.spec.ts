@@ -1,23 +1,22 @@
 import { expect, test } from "@playwright/test"
 import { expectInteractiveMapReady } from "./helpers/ui"
 
-test("keeps quick map filter changes while the server is slow", async ({ page }) => {
+test("keeps every filter change when several come at once", async ({ page }) => {
 	await page.goto("/maps/totenreich")
 	await expectInteractiveMapReady(page)
 
-	// Never answered, so a change that waits for the server never shows.
-	await page.route("**/_serverFn/**", () => {})
+	const filter = (name: string) => page.getByRole("switch", { name, exact: true })
 
-	const doorBuy = page.getByRole("switch", { name: "Door Buy", exact: true })
-	const arsenal = page.getByRole("switch", { name: "Arsenal", exact: true })
+	// Pressed in one go, before the page can draw the first change.
+	await page.evaluate(() => {
+		for (const id of ["door-buy-filter", "arsenal-filter"]) document.getElementById(id)?.click()
+	})
 
-	await doorBuy.click()
-	await arsenal.click()
-	await expect(doorBuy).not.toBeChecked()
-	await expect(arsenal).not.toBeChecked()
+	await expect(filter("Door Buy")).not.toBeChecked()
+	await expect(filter("Arsenal")).not.toBeChecked()
 
 	await page.getByRole("button", { name: "Hide All Markers" }).click()
-	await doorBuy.click()
-	await expect(doorBuy).toBeChecked()
-	await expect(arsenal).not.toBeChecked()
+	await filter("Door Buy").click()
+	await expect(filter("Door Buy")).toBeChecked()
+	await expect(filter("Arsenal")).not.toBeChecked()
 })

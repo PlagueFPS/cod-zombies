@@ -1,21 +1,20 @@
-import { Array as Arr, Data } from "effect"
-import {
-	DISK_SELECTION_SIZE,
-	solveTbfbDiskPuzzle,
-	type TbfbDiskSymbolId,
-} from "@/data/tbfb-disk-paths"
+import { Array as Arr, Schema } from "effect"
+import { UiSchema } from "effect/ui"
+import { DISK_SELECTION_SIZE, solveTbfbDiskPuzzle, TbfbDiskSymbolId } from "@/data/tbfb-disk-paths"
 
 /** Selected symbols in the order they were picked. */
-export type DiskSolverModel = readonly TbfbDiskSymbolId[]
+export const DiskSolverModel = Schema.Array(TbfbDiskSymbolId)
+
+export type DiskSolverModel = typeof DiskSolverModel.Type
 
 export const initialDiskSolver: DiskSolverModel = []
 
-export type DiskSolverMessage = Data.TaggedEnum<{
-	SymbolToggled: { readonly symbolId: TbfbDiskSymbolId }
-	Reset: {}
-}>
+export const DiskSolverMessage = UiSchema.TaggedEnum({
+	SymbolToggled: { symbolId: TbfbDiskSymbolId },
+	Reset: {},
+})
 
-export const DiskSolverMessage = Data.taggedEnum<DiskSolverMessage>()
+export type DiskSolverMessage = typeof DiskSolverMessage.Type
 
 export const isDiskSelectionFull = (selected: DiskSolverModel) =>
 	selected.length === DISK_SELECTION_SIZE
@@ -27,7 +26,7 @@ export const updateDiskSolver = (
 	selected: DiskSolverModel,
 	message: DiskSolverMessage,
 ): DiskSolverModel =>
-	DiskSolverMessage.$match(message, {
+	DiskSolverMessage.match(message, {
 		SymbolToggled: ({ symbolId }): DiskSolverModel => {
 			if (selected.includes(symbolId)) return Arr.filter(selected, id => id !== symbolId)
 

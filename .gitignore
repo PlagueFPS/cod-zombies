@@ -28,6 +28,7 @@ yarn-error.log*
 newassets
 oldassets
 /.repos
+/layer-sources
 
 #cloudflare
 .cloudflare
@@ -38,8 +39,7 @@ oldassets
 # typescript
 *.tsbuildinfo
 
-#tanstack
-.tanstack
+# build
 .output
 dist
 .vitest/

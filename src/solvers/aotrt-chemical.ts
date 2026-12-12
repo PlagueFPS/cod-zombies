@@ -1,4 +1,5 @@
-import { Data, Option } from "effect"
+import { Data, Option, Schema } from "effect"
+import { UiSchema } from "effect/ui"
 import {
 	AotrtChemicalSolution,
 	decodeAotrtDiamondInput,
@@ -8,28 +9,30 @@ import {
 import { decodeAotrtONumberString, type ONumber } from "@/utils/aotrt-o-number"
 
 /** Raw input text. */
-export interface AotrtChemicalModel {
-	readonly top: string
-	readonly left: string
-	readonly oNumber: string
-}
+export const AotrtChemicalModel = Schema.Struct({
+	top: Schema.String,
+	left: Schema.String,
+	oNumber: Schema.String,
+})
+
+export type AotrtChemicalModel = typeof AotrtChemicalModel.Type
 
 export const initialAotrtChemical: AotrtChemicalModel = { top: "", left: "", oNumber: "" }
 
-export type AotrtChemicalMessage = Data.TaggedEnum<{
-	TopChanged: { readonly value: string }
-	LeftChanged: { readonly value: string }
-	ONumberChanged: { readonly value: string }
-	Reset: {}
-}>
+export const AotrtChemicalMessage = UiSchema.TaggedEnum({
+	TopChanged: { value: Schema.String },
+	LeftChanged: { value: Schema.String },
+	ONumberChanged: { value: Schema.String },
+	Reset: {},
+})
 
-export const AotrtChemicalMessage = Data.taggedEnum<AotrtChemicalMessage>()
+export type AotrtChemicalMessage = typeof AotrtChemicalMessage.Type
 
 export const updateAotrtChemical = (
 	model: AotrtChemicalModel,
 	message: AotrtChemicalMessage,
 ): AotrtChemicalModel =>
-	AotrtChemicalMessage.$match(message, {
+	AotrtChemicalMessage.match(message, {
 		TopChanged: ({ value }): AotrtChemicalModel => ({ ...model, top: value }),
 		LeftChanged: ({ value }) => ({ ...model, left: value }),
 		ONumberChanged: ({ value }) => ({ ...model, oNumber: value }),

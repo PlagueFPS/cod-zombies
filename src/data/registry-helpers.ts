@@ -2,7 +2,7 @@ import type { GameKey } from "@/data/games"
 import { Option, Array as Arr, Predicate } from "effect"
 /**
  * Catalog id that IntelliSense still suggests as `K`, while remaining
- * assignable from any `string` (route params, MDX attributes, missing keys).
+ * assignable from any `string` (route params, guide attributes, missing keys).
  * `K | string` would collapse to `string` and drop autocomplete.
  */
 

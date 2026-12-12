@@ -17,7 +17,7 @@ import { expectExitSuccess } from "@/tests/helpers"
 
 const testLayer = Layer.mergeAll(BunFileSystemLayer, BunPathLayer)
 
-const RelPath = Schema.String.check(Schema.isPattern(/^[a-j]{1,5}\/[a-j]{1,5}\.mdx$/))
+const RelPath = Schema.String.check(Schema.isPattern(/^[a-j]{1,5}\/[a-j]{1,5}$/))
 
 const relPathArb = Arbitrary.schema(RelPath)
 
@@ -31,12 +31,15 @@ type GitLine =
 	| { kind: "noise"; path: string; timestamp: number }
 
 const renderLine = Match.type<GitLine>().pipe(
-	Match.when({ kind: "touch" }, line => `${line.timestamp}\n${line.op}\tsrc/content/${line.path}`),
+	Match.when(
+		{ kind: "touch" },
+		line => `${line.timestamp}\n${line.op}\tsrc/content/${line.path}.md`,
+	),
 	Match.when(
 		{ kind: "rename" },
-		line => `${line.timestamp}\nR100\tsrc/content/${line.from}\tsrc/content/${line.to}`,
+		line => `${line.timestamp}\nR100\tsrc/content/${line.from}.md\tsrc/content/${line.to}.md`,
 	),
-	Match.when({ kind: "noise" }, line => `${line.timestamp}\nA\tsrc/content/${line.path}`),
+	Match.when({ kind: "noise" }, line => `${line.timestamp}\nA\tsrc/content/${line.path}.md`),
 	Match.exhaustive,
 )
 
@@ -91,7 +94,7 @@ describe("parseGitBatchOutput properties", () => {
 				const all = MutableHashSet.empty<string>()
 
 				for (const path of paths) {
-					MutableHashSet.add(all, `/repo/src/content/${path}`)
+					MutableHashSet.add(all, `/repo/src/content/${path}.md`)
 				}
 
 				const firstSeen = new Map<string, number>()

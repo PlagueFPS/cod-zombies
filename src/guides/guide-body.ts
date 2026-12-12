@@ -1,0 +1,187 @@
+import type { Guide, GuideImage } from "@/guides/guide"
+import type { Styled } from "@/types/styled"
+import type { Drawn } from "@/types/view"
+import type { Scope } from "effect"
+import type { Html as HtmlTypes } from "effect/ui/html"
+import { cn } from "cn"
+import { Array as Arr, Schema } from "effect"
+import { UiSchema } from "effect/ui"
+import { Html, Markdown } from "effect/ui/html"
+import { DialogTrigger } from "effect/ui/kit"
+import { FeaturedImage, type FeaturedImageOptions } from "@/components/featured-image"
+import { Dialog } from "@/components/ui/dialog"
+import { YouTubeEmbed } from "@/components/youtube-embed"
+import { inlineIslands } from "@/guides/inline-islands"
+import { Carousel } from "@/guides/load-guide"
+import { proseViews } from "@/guides/prose"
+import * as Solvers from "@/guides/solvers"
+import { WithTips } from "@/guides/tips"
+import { GuideIslands } from "@/guides/vocabulary"
+import { getGuideImageVariants } from "@/lib/generate-img-attrs"
+import { variantWebPath } from "@/lib/image-variant-paths"
+import { getYouTubeVideoId } from "@/utils/shared-functions"
+import richStyles from "@/rich-text.module.css"
+
+const Message = UiSchema.TaggedEnum({
+	PressedImage: { id: Schema.String, image: GuideIslands.Image },
+	Toggled: { isOpen: Schema.Boolean },
+})
+
+type GuideViews = Markdown.Islands<typeof Message.Type, Scope.Scope>
+
+const VIEWER = "guide-image-viewer"
+
+const imageOptions = ({ src, width }: GuideImage) => ({
+	image: src,
+	variants: getGuideImageVariants(src, width),
+	sizes: "(max-width: 828px) 100vw, 1200px",
+})
+
+/** The full file, or on small screens the variant that still covers them. */
+const expandedSources = ({ src, width }: GuideImage): FeaturedImageOptions["sources"] => [
+	...(Arr.contains(getGuideImageVariants(src, width)?.widths ?? [], 1200)
+		? [{ media: "(max-width: 1200px)", srcSet: variantWebPath(src, 1200) }]
+		: []),
+	{ srcSet: src },
+]
+
+const placeholder = <M>(h: HtmlTypes.H<M>) => ({
+	fallback: ({ _tag }: { readonly _tag: string }): Drawn<M> =>
+		_tag === "Failure"
+			? h.p.children("This part of the guide didn't load. Refresh the page to try again.")
+			: h.div.class("mt-8 aspect-video").attr("aria-busy", "true"),
+})
+
+interface GuideBodyOptions extends Styled {
+	/** What comes before the first line of the guide. */
+	readonly intro?: <M>(h: HtmlTypes.H<M>) => Drawn<M>
+}
+
+/** The written part of a guide, with its images, tips and puzzle solvers. */
+export const guideBody = (guide: Guide, { class: className, intro }: GuideBodyOptions = {}) => {
+	const document = Markdown.decodeDocument(guide.document)
+
+	return Html.component({
+		name: "GuideBody",
+		// One viewer serves every image of the guide. It keeps the last one while it fades out.
+		model: Schema.Struct({
+			isOpen: Schema.Boolean,
+			opened: Schema.NullOr(Schema.Struct({ id: Schema.String, image: GuideIslands.Image })),
+		}),
+		message: Message,
+		restore: false,
+	}).make({
+		init: () => ({ isOpen: false, opened: null }),
+		update: {
+			PressedImage: ($, { id, image }) => $.set({ isOpen: true, opened: { id, image } }),
+			Toggled: ($, { isOpen }) => $.evolve({ isOpen }),
+		},
+		view: (h, { isOpen, opened }) =>
+			WithTips(h, guide.tips, ({ Tip, layers }) => {
+				const placed = placeholder(h)
+
+				const islands: GuideViews = Markdown.islandsFor(GuideIslands, {
+					Image: (h, image, _content, place) => {
+						const id = `guide-image-${place}`
+
+						return h.div
+							.class("relative mt-8 w-full")
+							.attr("data-breakout", "")
+							.children(
+								DialogTrigger(h, {
+									element: h.button
+										.id(id)
+										// The viewer would be no larger than the image on a phone.
+										.class("pointer-events-none relative z-20 w-full sm:pointer-events-auto")
+										// The prose styles skip what is inside a slot, so the caption keeps its own color.
+										.attr("data-slot", "dialog-trigger"),
+									props: { open: isOpen && opened?.id === id, popupId: VIEWER },
+									onPress: Message.PressedImage({ id, image }),
+								}).children(
+									FeaturedImage(h, {
+										...imageOptions(image),
+										width: 776,
+										height: 436,
+										caption: image.caption,
+										alt: image.alt ?? image.caption ?? "",
+										class: "cursor-default rounded-lg sm:cursor-zoom-in",
+									}),
+								),
+							)
+					},
+					Carousel: (h, _attributes, _content, place) =>
+						Carousel(h, {
+							...placed,
+							key: `carousel-${place}`,
+							props: { id: `carousel-${place}`, slides: guide.carousels[place] ?? [] },
+						}),
+					YouTube: (h, { video }, _content, place) =>
+						YouTubeEmbed(h, {
+							key: `video-${place}`,
+							props: { id: getYouTubeVideoId(video) ?? "" },
+						}),
+					ChalkboardCode: h => Solvers.ShatteredVeilCode(h, placed),
+					ChemicalTool: (h, { chemical }) =>
+						Solvers.AotrtChemicalTool(h, { ...placed, key: chemical, props: { chemical } }),
+					DiskPuzzle: h => Solvers.TbfbDiskPuzzle(h, placed),
+					DravakarPuzzle: h => Solvers.DravakarPuzzle(h, placed),
+					KowakujoSolver: h => Solvers.KowakujoPuzzleSolver(h, placed),
+					NumberTool: h => Solvers.AotrtNumberTool(h, placed),
+					PillarSolver: h => Solvers.FrozenDawnPillarSolver(h, placed),
+					ReckoningCode: h => Solvers.ReckoningCode(h, placed),
+					StatueSolver: h => Solvers.ShadowedThroneStatueSolver(h, placed),
+					TerminusCode: h => Solvers.TerminusCode(h, placed),
+					ValveSolver: h => Solvers.GkValve(h, placed),
+				})
+
+				const blocks = Markdown.viewBlocks(h, document, {
+					views: proseViews(),
+					islands,
+					inlineIslands: inlineIslands(h, Tip),
+				})
+
+				const label = opened?.image.caption ?? opened?.image.alt ?? "Preview Image"
+
+				// The tips and the viewer sit outside the prose, whose styles they shouldn't take.
+				return h.div.class("contents").children(
+					h.div
+						.id("body")
+						.class(
+							cn(
+								"typeset relative mx-auto w-full max-w-6xl px-4",
+								richStyles["body"],
+								richStyles["guide"],
+								className,
+							),
+						)
+						.children(intro?.(h), ...blocks),
+					layers,
+					Dialog(h, {
+						id: VIEWER,
+						open: isOpen,
+						triggerId: opened?.id ?? null,
+						onToggle: isOpen => Message.Toggled({ isOpen }),
+						title: label,
+						hideTitle: true,
+						hideClose: true,
+						class: "border-none bg-transparent p-0 sm:max-w-[calc(80%)]",
+						content:
+							opened !== null &&
+							h.button
+								.attrs({ type: "button", "aria-label": "Close" })
+								.on("click", Message.Toggled({ isOpen: false }))
+								.children(
+									FeaturedImage(h, {
+										...imageOptions(opened.image),
+										width: 1920,
+										height: 1080,
+										alt: opened.image.alt ?? "",
+										sources: expandedSources(opened.image),
+										class: "cursor-zoom-out rounded-lg",
+									}),
+								),
+					}),
+				)
+			}),
+	})
+}

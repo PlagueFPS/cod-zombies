@@ -28,13 +28,3 @@ export function unlockDocumentScroll(): void {
 	html.style.overflow = savedHtmlOverflow
 	html.style.paddingRight = savedHtmlPaddingRight
 }
-
-/** Test-only: resets module lock state when a test leaves the document locked. */
-export function resetDocumentScrollLockForTests(): void {
-	docLockCount = 0
-	savedHtmlOverflow = ""
-	savedHtmlPaddingRight = ""
-	const html = document.documentElement
-	html.style.overflow = ""
-	html.style.paddingRight = ""
-}

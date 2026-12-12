@@ -5,10 +5,22 @@
 - Run linting and full checks via `vpr check`, `vpr lint`, and `vpr lint:fix` — **never** bare `vp check` or `vp lint`, which skip the `effect-tsgo --tsrs-lint` wrapper and fail on `effecttsgo/*` rules.
 - Run TypeScript scripts with `vpx <file>` instead of adding `tsx` or `ts-node`.
 
+## Effect UI
+
+- The site is one Effect UI app. Read the matching guide in `node_modules/effect/ai-docs/src/90_ui/` before writing a component, a query or a form.
+- `src/App.ts` maps each route of `src/routes.ts` to its page in `src/pages`, and every page loads on demand. `src/server` answers what isn't a page.
+- A component with state is an `Html.component`. Everything else is a plain function that takes `h` first, such as `Icon(h, Moon)`.
+- Pages are prerendered. A page the Worker draws must not wait on work another request started, as the Workers runtime refuses that response. See `inTurn` in `src/server/page-answers.ts`.
+
+## Guides
+
+- Guides are Markdown in `src/content`. What Markdown can't say is an island, such as `::Image{src="…" caption="…"}` on its own line or `:Perk{id="juggernog"}` in a sentence. `src/guides/vocabulary.ts` lists them all.
+- The build stops at an unknown island, attribute or item. `vp test` checks every image, link and heading a guide points to.
+
 ## Guide Dates
 
 - Do not edit `src/data/last-modified.json` by hand; `update-last-modified.yml` regenerates it from git history.
-- When editing `.mdx` guides without changing what they say (formatting, component renames), put `[skip dates]` in **both** every commit subject and the PR title (squash merges keep only the PR title).
+- When editing guides without changing what they say (formatting, component renames), put `[skip dates]` in **both** every commit subject and the PR title (squash merges keep only the PR title).
 - Keep edits that change guide content in a separate PR without `[skip dates]`.
 
 ## UI Changes

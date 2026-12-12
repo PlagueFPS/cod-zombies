@@ -1,0 +1,50 @@
+import type { Html } from "effect/ui/html"
+import { Array as Arr } from "effect"
+import { FeedbackForm } from "@/components/lazy-forms"
+import { MobileNav } from "@/components/mobile-nav"
+import { SearchDialog } from "@/components/search-dialog"
+import { SiteLogo } from "@/components/site-logo"
+import { ThemeToggle } from "@/components/theme-toggle"
+import { Separator } from "@/components/ui/separator"
+import { currentSection, NAV_ROUTES } from "@/utils/nav-routes"
+
+export const Header = <M>(h: Html.H<M>, { path }: { readonly path: string }) =>
+	h.header.class("sticky top-0 z-50 w-full border-b bg-background/90 backdrop-blur-xs").children(
+		h.div.class("container flex h-16 w-full items-center bg-transparent px-4").children(
+			SiteLogo(h, h.a.class("mr-auto flex items-center justify-center gap-2")),
+			h.nav
+				.class(
+					"mx-auto hidden h-full w-fit items-center justify-center gap-8 text-foreground/80 lg:flex",
+				)
+				.children(
+					...Arr.map(NAV_ROUTES, ({ href, title }) =>
+						h.a
+							.key(href)
+							.class(
+								"flex items-center justify-center gap-2 text-foreground/80 transition-colors hover:text-foreground data-active:text-primary",
+							)
+							.attrs({
+								href,
+								"aria-label": `Go to ${title} page`,
+								...currentSection(href, path),
+							})
+							.children(h.span.class("font-medium").children(title)),
+					),
+				),
+			h.div
+				.class("flex h-full w-fit items-center justify-center gap-2 self-end")
+				.children(
+					SearchDialog(h, {}),
+					FeedbackForm(h, { key: "header", props: { class: "hidden lg:flex" } }),
+					h.div
+						.class("hidden items-center gap-2 lg:inline-flex")
+						.children(
+							Separator(h, { orientation: "vertical", class: "min-h-6" }),
+							ThemeToggle(h, { props: { hotkey: true, class: "mr-1 xl:mr-0" } }),
+						),
+				),
+			h.div
+				.class("inline-flex items-center gap-2 lg:hidden")
+				.children(Separator(h, { orientation: "vertical" }), MobileNav(h, { props: { path } })),
+		),
+	)

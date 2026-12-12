@@ -1,37 +1,46 @@
 import { cloudflare } from "@cloudflare/vite-plugin"
 import { effectNative, recommended, style } from "@effect/tsgo/oxlint-presets"
-import mdx from "@mdx-js/rollup"
+import { DevToolsVite } from "@effect/ui-devtools/node"
 import tailwindcss from "@tailwindcss/vite"
-import { devtools } from "@tanstack/devtools-vite"
-import { tanstackStart } from "@tanstack/react-start/plugin/vite"
-import react from "@vitejs/plugin-react"
-import { String as Str } from "effect"
-import { defineConfig, lazyPlugins } from "vite-plus"
-import { remarkContentImageWidth } from "./src/lib/remark-content-image-width"
-import { remarkGfmTable } from "./src/lib/remark-gfm-table"
-import { remarkMdxMeta } from "./src/lib/remark-mdx-meta"
+import { plugin as htmlServer } from "effect/ui/html/HtmlServerVite"
+import { defineConfig, lazyPlugins, type Plugin } from "vite-plus"
 import { SITE_ORIGIN } from "./src/utils/constants"
+import { buildTimeData } from "./tools/vite/build-time-data"
+import { guides } from "./tools/vite/guides"
 
-const siteOrigin = new URL(SITE_ORIGIN)
-
-/**
- * Published maps reference paths outside the package or omit sources; Vite then
- * warns and spends time resolving them on demand. Pre-bundling folds these into
- * `.vite/deps` once at startup.
- */
-const depsWithBrokenSourcemaps = [
-	"domutils",
-	"entities",
-	"htmlparser2",
-	"html-to-text",
-	"standardwebhooks",
+/** The packages the Worker uses. Found one by one, they reload it mid-startup in dev. */
+const workerPackages = [
+	"effect",
+	"effect/Context",
+	"effect/Effect",
+	"effect/crypto",
+	"effect/encoding",
+	"effect/graphql",
+	"effect/http",
+	"effect/http-api",
+	"effect/http/HttpMiddleware",
+	"effect/http/HttpRouter",
+	"effect/persistence",
+	"effect/reactivity",
+	"effect/ui",
+	"effect/ui/html",
+	"effect/ui/html/HtmlServer",
+	"effect/ui/html/HtmlServerHttp",
+	"effect/ui/kit",
+	"resend",
 ]
 
 /**
- * Packages only reachable through `.mdx`, which Vite's dependency scanner skips.
- * Without this, the first guide load in dev finds them late, rebundles and reloads.
+ * Pages render in workerd through the Cloudflare plugin, in dev as in production.
+ * HtmlServerVite's `configureServer` records the page template, then returns a hook that adds a
+ * Node render middleware, which would answer before the Worker. This keeps only the first part.
  */
-const mdxOnlyDeps = ["@base-ui/react/toggle", "embla-carousel-react", "react-lite-youtube-embed"]
+const renderInWorkerd = (plugin: ReturnType<typeof htmlServer>): Plugin => ({
+	...plugin,
+	configureServer(server) {
+		plugin.configureServer(server)
+	},
+})
 
 // oxlint-disable-next-line effecttsgo/process-env -- Vite reads the Playwright flag before the Effect runtime starts.
 const mocksEmail = process.env.E2E_MOCK_EMAIL === "success"
@@ -55,7 +64,6 @@ export default defineConfig(({ command }) => ({
 			".repos",
 			"**/opengraph-manifest.json",
 			"**/last-modified.json",
-			"**/routeTree.gen.ts",
 			"node_modules",
 			".agent/**",
 			".agents/**",
@@ -88,7 +96,7 @@ export default defineConfig(({ command }) => ({
 		},
 	},
 	lint: {
-		plugins: ["typescript", "unicorn", "oxc", "react", "react-perf", "vitest"],
+		plugins: ["typescript", "unicorn", "oxc", "vitest"],
 		extends: [recommended, effectNative, style],
 		jsPlugins: [
 			{ name: "anti-slop", specifier: "./tools/oxlint/anti-slop/index.ts" },
@@ -103,14 +111,9 @@ export default defineConfig(({ command }) => ({
 		rules: {
 			"vitest/no-standalone-expect": [
 				"warn",
-				{ additionalTestBlockFunctions: ["it.prop", "it.effect.prop"] },
+				{ additionalTestBlockFunctions: ["it.effect", "it.prop", "it.effect.prop"] },
 			],
 			"vitest/expect-expect": ["warn", { assertFunctionNames: ["expect", "expect*", "assert*"] }],
-			"react/self-closing-comp": ["warn", { component: true, html: true }],
-			"react/jsx-key": "warn",
-			"react/exhaustive-deps": "warn",
-			"react/no-children-prop": "error",
-			"react/rules-of-hooks": "error",
 			"no-unused-vars": [
 				"warn",
 				{
@@ -153,37 +156,17 @@ export default defineConfig(({ command }) => ({
 			"project/use-cn-package": "error",
 			"effecttsgo/unstable-api-usage": "off",
 			"effecttsgo/experimental-api-usage": "off",
-			// TanStack routes, server functions, React handlers, and Vitest/Playwright must return Promises.
+			// Lazy page loaders, Vite hooks and Vitest/Playwright must return Promises.
 			"effecttsgo/async-function": "off",
 			// These helpers are called directly. Function.dual changes one-argument calls when a later parameter is optional.
 			"effecttsgo/missing-pipeable-signature": "off",
 		},
 		overrides: [
 			{
-				files: ["src/emails/**/*.{ts,tsx}"],
+				files: ["src/emails/**/*.ts"],
 				rules: {
 					// Email clients cannot read CSS variables, so emails use the hex palette in email-theme.ts.
 					"shadcn/no-raw-colors": "off",
-					// React Email's `email dev` compiles outside Vite's tsconfig alias resolver.
-					"project/prefer-at-alias": "off",
-				},
-			},
-			{
-				files: ["src/lib/remark-*.ts", "vite.config.ts"],
-				rules: {
-					// Loaded directly by vite.config.ts before Vite's `@/` alias resolver runs.
-					"project/prefer-at-alias": "off",
-				},
-			},
-			{
-				files: [
-					"src/hooks/use-local-storage.ts",
-					"src/lib/remark-mdx-meta.ts",
-					"src/utils/search-params.ts",
-				],
-				rules: {
-					// React, remark, and router parsing callbacks must return synchronously.
-					"effecttsgo/schema-sync": "off",
 				},
 			},
 			{
@@ -194,23 +177,10 @@ export default defineConfig(({ command }) => ({
 				},
 			},
 			{
-				files: ["src/components/**/*.tsx"],
+				files: ["tools/vite/**/*.ts", "tests/guides/**/*.ts"],
 				rules: {
-					// React components log with the global console and use Math.random for skeleton width.
-					"effecttsgo/global-console": "off",
-					"effecttsgo/global-random": "off",
-				},
-			},
-			{
-				files: ["src/hooks/**/*.{ts,tsx}"],
-				rules: {
-					"effecttsgo/global-console": "off",
-				},
-			},
-			{
-				files: ["src/utils/content-meta.ts"],
-				rules: {
-					"effecttsgo/global-console": "off",
+					// Guides become JSON outside an Effect runtime, from values the build made itself.
+					"effecttsgo/global-json": "off",
 				},
 			},
 			{
@@ -219,13 +189,9 @@ export default defineConfig(({ command }) => ({
 					"vitest.setup.ts",
 					"tests/**/*.{ts,tsx}",
 					"scripts/generate-og-images.tsx",
-					"src/components/**/*.{ts,tsx}",
-					"src/contexts/**/*.{ts,tsx}",
-					"src/data/**/*.{ts,tsx}",
-					"src/emails/**/*.{ts,tsx}",
-					"src/hooks/**/*.{ts,tsx}",
-					"src/routes/**/*.{ts,tsx}",
-					"src/utils/**/*.{ts,tsx}",
+					"src/data/**/*.ts",
+					"src/emails/**/*.ts",
+					"src/utils/**/*.ts",
 				],
 				rules: {
 					// Frontend, Playwright, and tests read process.env directly. Effect services keep Config.
@@ -236,9 +202,6 @@ export default defineConfig(({ command }) => ({
 		settings: {
 			// Lets shadcn lint read the classes inside src/lib/class-table.ts tables.
 			shadcn: { variantFunctions: ["classTable"] },
-			react: {
-				version: "19.3",
-			},
 		},
 		options: {
 			typeAware: true,
@@ -254,7 +217,6 @@ export default defineConfig(({ command }) => ({
 			"dist",
 			"out",
 			"coverage",
-			"**/routeTree.gen.ts",
 			".agent/**",
 			".agents/**",
 			".claude/**",
@@ -286,29 +248,12 @@ export default defineConfig(({ command }) => ({
 	resolve: {
 		tsconfigPaths: true,
 	},
-	ssr: {
-		noExternal: ["embla-carousel-react", "react-lite-youtube-embed"],
-	},
-	environments: {
-		ssr: {
-			optimizeDeps: {
-				include: [...depsWithBrokenSourcemaps, ...mdxOnlyDeps],
-				// TanStack Devtools is Solid-based; Cloudflare's worker conditions
-				// resolve solid-js/web to server.js, which does not export `use`.
-				exclude: [
-					"solid-js",
-					"solid-js/web",
-					"@tanstack/devtools",
-					"@tanstack/devtools-ui",
-					"@tanstack/react-devtools",
-				],
-			},
-		},
-	},
-	optimizeDeps: {
-		include: mdxOnlyDeps,
-		exclude: ["lucide-react"],
-	},
+	// HtmlServerVite's `buildApp` builds the client, then the Worker, then prerenders into the
+	// client output. The Cloudflare plugin's post hook skips what is already built.
+	builder: { buildApp: async () => {} },
+	environments: { ssr: { optimizeDeps: { include: workerPackages } } },
+	// The browser loads Effect's ESM as it is. Pre-bundled, its import URLs go stale on restart.
+	optimizeDeps: { noDiscovery: true, include: [] },
 	// `lazyPlugins` returns `undefined` while Vite+ reads config metadata, where no plugins run.
 	plugins:
 		lazyPlugins(() =>
@@ -316,46 +261,36 @@ export default defineConfig(({ command }) => ({
 			process.env.VITEST === "true"
 				? []
 				: [
-						devtools(),
+						// Swaps an edited component in place and keeps the page's state, in dev only.
+						DevToolsVite.plugin(),
+						tailwindcss(),
+						buildTimeData(),
+						guides(),
+						// Before `cloudflare`, so the template is recorded before it imports the Worker entry.
+						renderInWorkerd(
+							htmlServer({
+								entry: "/src/entry.server.ts",
+								origin: SITE_ORIGIN,
+								serverOutDir: ".cloudflare/output/v1/workers/default/bundle",
+							}),
+						),
 						cloudflare({
 							viteEnvironment: { name: "ssr" },
-							...(command === "serve" &&
-								mocksEmail && {
-									config: loaded => ({
-										...loaded,
-										worker: {
-											...loaded.worker,
-											env: {
-												...loaded.worker.env,
-												E2E_MOCK_EMAIL: { type: "text", value: "success" },
-											},
+							...(command === "serve" && {
+								config: loaded => ({
+									...loaded,
+									worker: {
+										...loaded.worker,
+										// Dev would answer `/` with the bare template, as it has no prerendered pages.
+										assets: { ...loaded.worker.assets, runWorkerFirst: ["/"] },
+										env: {
+											...loaded.worker.env,
+											...(mocksEmail && { E2E_MOCK_EMAIL: { type: "text", value: "success" } }),
 										},
-									}),
+									},
 								}),
-						}),
-						tanstackStart({
-							prerender: {
-								enabled: true,
-								// Files are matched by pathname, so a filtered or anchored link would
-								// overwrite the plain page. `/dev/*` routes 404 outside the dev server.
-								filter: ({ path }) => !/[?#]/.test(path) && !Str.startsWith("/dev/")(path),
-								// Vite preview binds 127.0.0.1:0 during prerender; forwarded host
-								// headers keep og:image / canonical URLs on the public origin.
-								headers: {
-									"x-forwarded-host": siteOrigin.host,
-									"x-forwarded-proto": Str.replace(":", "")(siteOrigin.protocol),
-								},
-							},
-						}),
-						react({ compiler: true }),
-						tailwindcss(),
-						{
-							enforce: "pre",
-							...mdx({
-								jsxImportSource: "react",
-								remarkPlugins: [remarkGfmTable, remarkMdxMeta, remarkContentImageWidth],
 							}),
-						},
+						}),
 					],
 		) ?? [],
 }))

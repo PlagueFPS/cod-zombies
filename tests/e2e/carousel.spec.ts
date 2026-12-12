@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test"
 import { Predicate } from "effect"
+import { expectHydrated } from "./helpers/ui"
 
 const captions = [
 	"Core Foundry - in the corner next to the VS-Recon wall buy",
@@ -9,9 +10,6 @@ const captions = [
 ] as const
 
 test.beforeEach(async ({ page }) => {
-	await page.addInitScript(() => {
-		localStorage.setItem("react-scan-options", '{"enabled":false,"showToolbar":false}')
-	})
 	await page.goto("/main-quests/black-ops-7/totenreich", { waitUntil: "domcontentloaded" })
 	await expect(page.getByRole("heading", { name: "Totenreich", exact: true })).toBeVisible({
 		timeout: 15_000,
@@ -19,10 +17,7 @@ test.beforeEach(async ({ page }) => {
 	await expect(
 		page.locator('[data-slot="carousel"]').first().getByRole("button", { name: "Next slide" }),
 	).toBeEnabled({ timeout: 15_000 })
-	await page.addStyleTag({
-		content:
-			"[data-react-scan], #react-scan-toolbar-root, #react-scan-root, canvas[style*='position: fixed'] { display: none !important; }",
-	})
+	await expectHydrated(page)
 })
 
 test("uses arrow keys immediately after expansion", async ({ page }) => {
@@ -40,6 +35,16 @@ test("uses arrow keys immediately after expansion", async ({ page }) => {
 	await expect(dialog.getByRole("img", { name: captions[0], exact: true })).toBeInViewport({
 		ratio: 0.999,
 	})
+
+	// The last slide disables an arrow button, which must not take the keys with it.
+	for (let slide = 0; slide < captions.length; slide++) await page.keyboard.press("ArrowRight")
+
+	await expect(dialog.getByRole("button", { name: "Next slide" })).toBeDisabled()
+	await page.keyboard.press("ArrowLeft")
+	await expect(dialog.getByRole("button", { name: "Slide 3 of 4" })).toHaveAttribute(
+		"aria-current",
+		"true",
+	)
 })
 
 test("browses expanded slides and returns to the selected slide", async ({ page }, testInfo) => {
@@ -53,7 +58,7 @@ test("browses expanded slides and returns to the selected slide", async ({ page 
 
 	const dialog = page.getByRole("dialog", { name: "Image carousel" })
 	await expect(
-		dialog.getByRole("tablist", { name: "Carousel slides" }).getByRole("button"),
+		dialog.getByRole("group", { name: "Carousel slides" }).getByRole("button"),
 	).toHaveCount(4)
 	await expect(dialog.getByRole("img", { name: captions[1], exact: true })).toBeInViewport({
 		ratio: 0.999,
@@ -130,7 +135,7 @@ test("closes from the caption and backdrop while navigation keeps it open", asyn
 		"aria-current",
 		"true",
 	)
-	await page.locator('[data-slot="dialog-overlay"]').click({ position: { x: 8, y: 8 } })
+	await page.mouse.click(8, 8)
 	await expect(dialog).not.toBeVisible()
 })
 
@@ -157,7 +162,7 @@ test.describe("touch navigation", () => {
 		)
 		await expect(dialog.getByRole("button", { name: "Previous slide" })).toBeDisabled()
 
-		const viewport = await dialog.locator('[data-slot="carousel-content"]').boundingBox()
+		const viewport = await dialog.boundingBox()
 
 		if (!(Predicate.isNotNullish(viewport) && Predicate.isTruthy(viewport)))
 			throw new Error("Expanded carousel has no visible viewport")
@@ -190,6 +195,7 @@ test.describe("touch navigation", () => {
 		})
 		await page.screenshot({ path: testInfo.outputPath("expanded-carousel-mobile.png") })
 		await dialog.getByRole("img", { name: captions[1], exact: true }).tap()
+		await expect(dialog).toHaveCount(0)
 		await expect(carousel.getByRole("button", { name: "Slide 2 of 4" })).toHaveAttribute(
 			"aria-current",
 			"true",

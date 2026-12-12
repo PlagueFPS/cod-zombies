@@ -1,0 +1,137 @@
+/*
+ * What the map draws with and utilities can't say. `DriveMap` moves the stage and the markers
+ * every frame through their own transforms, so a pan or zoom redraws nothing else.
+ */
+
+[data-slot="map-viewport"] {
+	/* The fitted scale the server draws measures this box. See `fitScaleCss`. */
+	container-type: size;
+	touch-action: none;
+	cursor: grab;
+	/* Panning with a mouse would otherwise select the map, and a selection drags like an image. */
+	-webkit-user-select: none;
+	user-select: none;
+	-webkit-touch-callout: none;
+	-webkit-tap-highlight-color: transparent;
+}
+[data-slot="map-viewport"][data-dragging] {
+	cursor: grabbing;
+}
+[data-slot="map-viewport"] img {
+	-webkit-user-drag: none;
+	max-width: none;
+}
+/* The stage covers the viewport's own outline, so its ring is drawn on top. */
+[data-slot="map-viewport"]:focus-visible::after {
+	content: "";
+	position: absolute;
+	inset: 0;
+	z-index: 2;
+	pointer-events: none;
+	box-shadow: inset 0 0 0 3px var(--color-ring);
+}
+
+[data-slot="map-stage"],
+[data-slot="map-markers"] {
+	--map-translate: translate(
+		calc(var(--map-x) * var(--map-scale) * -1px),
+		calc(var(--map-y) * var(--map-scale) * -1px)
+	);
+	position: absolute;
+	left: 50%;
+	top: 50%;
+	transform-origin: 0 0;
+	transform: var(--map-translate);
+}
+[data-slot="map-stage"] {
+	width: calc(var(--map-w) * 1px);
+	height: calc(var(--map-h) * 1px);
+	transform: var(--map-translate) scale(var(--map-scale));
+}
+[data-slot="map-markers"] {
+	width: calc(var(--map-w) * var(--map-scale) * 1px);
+	height: calc(var(--map-h) * var(--map-scale) * 1px);
+}
+/*
+ * The stage drops its layer at rest so the tiles redraw sharp at the new scale. The markers
+ * never scale, so they keep theirs. Dropping it would redraw them a fraction of a pixel off.
+ */
+[data-slot="map-viewport"][data-moving] [data-slot="map-stage"],
+[data-slot="map-markers"] {
+	will-change: transform;
+}
+
+[data-slot="map-placeholder"] {
+	width: 100%;
+	height: 100%;
+}
+[data-slot="map-base"],
+[data-slot="map-tiles"] {
+	position: absolute;
+	inset: 0;
+}
+[data-slot="map-base"] > img,
+[data-slot="map-tiles"] > img {
+	position: absolute;
+}
+
+/*
+ * A marker, an area's name or a group. Names sit under markers on purpose, so a marker covering
+ * part of a name reads as layering, not a collision. Groups sit lowest: a name over one zooms to
+ * its area, which holds the group.
+ */
+[data-slot="map-pin"] {
+	position: absolute;
+	left: var(--x);
+	top: var(--y);
+	z-index: 3;
+	transform: translate(-50%, -50%);
+}
+[data-slot="map-pin"][data-kind="group"] {
+	z-index: 1;
+}
+[data-slot="map-pin"][data-kind="area"] {
+	z-index: 2;
+}
+[data-slot="map-pin"]:is(:focus-visible, [data-popup-open]) {
+	z-index: 4;
+}
+/* Lifts markers off the map so they clearly sit above the names they cross. */
+[data-slot="map-pin"] > img {
+	width: round(calc(var(--size) * var(--pin-scale, 1)), 2px);
+	height: round(calc(var(--size) * var(--pin-scale, 1)), 2px);
+	opacity: var(--marker-opacity, 1);
+	filter: drop-shadow(0 1px 2px rgb(0 0 0 / 0.7));
+}
+/* A dark halo keeps each letter of an area's name readable on any part of the map. */
+[data-slot="map-pin"][data-kind="area"] {
+	-webkit-text-stroke: 3px rgb(0 0 0 / 0.85);
+	paint-order: stroke fill;
+	text-shadow: 0 1px 4px rgb(0 0 0 / 0.6);
+}
+/*
+ * An icon between two screen pixels gets resampled and looks blurry, most of all on a 1x
+ * screen. Each step from the viewport to an icon lands on a whole pixel: the layer's corner,
+ * its offset, which `layerTranslate` rounds, the marker's spot and its centering.
+ */
+@supports (left: round(1%, 1px)) {
+	[data-slot="map-stage"],
+	[data-slot="map-markers"] {
+		--map-translate: translate(
+			round(calc(var(--map-x) * var(--map-scale) * -1px), 1px),
+			round(calc(var(--map-y) * var(--map-scale) * -1px), 1px)
+		);
+		left: round(50%, 1px);
+		top: round(50%, 1px);
+	}
+	[data-slot="map-pin"] {
+		left: round(var(--x), 1px);
+		top: round(var(--y), 1px);
+		transform: translate(round(-50%, 1px), round(-50%, 1px));
+	}
+}
+
+/* Until the page is interactive, `data-sidebar-closed` on `<html>` says how the reader left it. */
+[data-sidebar-closed] [data-slot="map-page"]:not([data-ready]) [data-slot="sidebar"] {
+	display: none;
+}
