@@ -4,7 +4,7 @@ import { useServerFn } from "@tanstack/react-start"
 import { cn } from "cn"
 import { useRef, useTransition } from "react"
 import { toast } from "sonner"
-import { Shortcut } from "@/components/shortcut"
+import { TooltipShortcut } from "@/components/tooltip-shortcut"
 import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field"
 import {
 	InputGroup,
@@ -105,11 +105,8 @@ export function NewsletterForm() {
 													{isPending && <Spinner className="absolute" />}
 												</span>
 											</TooltipTrigger>
-											<TooltipContent side="top" sideOffset={6}>
-												<div className="flex items-center gap-1">
-													<Shortcut shortcut="Mod+Enter" size="sm" />
-													<span>to subscribe</span>
-												</div>
+											<TooltipContent>
+												<TooltipShortcut shortcut="Mod+Enter" />
 											</TooltipContent>
 										</Tooltip>
 									</InputGroupAddon>

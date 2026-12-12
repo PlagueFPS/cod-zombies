@@ -1,7 +1,6 @@
-import { cn } from "cn"
 import { String as Str } from "effect"
 import { useEffect, useState } from "react"
-import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
+import { InfoTooltip } from "@/components/info-tooltip"
 import { formatRelativeTimeAgo, MS_HOUR } from "@/utils/last-updated-format"
 import { dateFrom, nowMillis } from "@/utils/system-time"
 
@@ -58,24 +57,13 @@ export function LastUpdatedDisplay({
 	}, [lastModified, absoluteDate])
 
 	return (
-		<Tooltip>
-			<TooltipTrigger
-				className={cn(
-					"inline-flex cursor-help items-baseline gap-0 rounded-sm border-0 bg-transparent p-0 text-left text-sm text-muted-foreground hover:text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2",
-					className,
-				)}
-				aria-label={absoluteDate}
-			>
-				<span className="flex items-center justify-center gap-1 whitespace-nowrap">
-					{label}:
-					<time dateTime={iso} className="tabular-nums">
-						{relative}
-					</time>
-				</span>
-			</TooltipTrigger>
-			<TooltipContent side="bottom" className="max-w-xs">
-				{absoluteDate}
-			</TooltipContent>
-		</Tooltip>
+		<InfoTooltip label="Last updated" content={absoluteDate} className={className}>
+			<span className="flex items-center justify-center gap-1 whitespace-nowrap">
+				{label}:
+				<time dateTime={iso} className="tabular-nums">
+					{relative}
+				</time>
+			</span>
+		</InfoTooltip>
 	)
 }

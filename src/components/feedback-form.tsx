@@ -7,6 +7,7 @@ import { CircleAlert, MessageCircleHeart, Send } from "lucide-react"
 import { useState, useTransition } from "react"
 import { toast } from "sonner"
 import { Shortcut } from "@/components/shortcut"
+import { TooltipShortcut } from "@/components/tooltip-shortcut"
 import { Button } from "@/components/ui/button"
 import {
 	Dialog,
@@ -223,11 +224,8 @@ export function FeedbackForm({ className, ...props }: FeedbackFormProps) {
 										</div>
 									)}
 								</TooltipTrigger>
-								<TooltipContent side="bottom" sideOffset={6}>
-									<div className="flex items-center gap-1">
-										<Shortcut shortcut="Mod+Enter" size="sm" />
-										<span>to submit feedback</span>
-									</div>
+								<TooltipContent side="bottom">
+									<TooltipShortcut shortcut="Mod+Enter" />
 								</TooltipContent>
 							</Tooltip>
 						</div>

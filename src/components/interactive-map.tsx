@@ -166,9 +166,7 @@ function MapController({ imageDimensions }: MapController) {
 					>
 						<Icon className="size-4" />
 					</TooltipTrigger>
-					<TooltipContent side="left" sideOffset={5} className="z-999">
-						{label}
-					</TooltipContent>
+					<TooltipContent side="left">{label}</TooltipContent>
 				</Tooltip>
 			))}
 			<MapSettingsPanel />

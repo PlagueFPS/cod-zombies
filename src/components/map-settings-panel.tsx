@@ -4,6 +4,7 @@ import { Option } from "effect"
 import { CornerUpLeft, SettingsIcon } from "lucide-react"
 import { type ReactNode, useReducer } from "react"
 import { Shortcut } from "@/components/shortcut"
+import { TooltipShortcut } from "@/components/tooltip-shortcut"
 import { Button } from "@/components/ui/button"
 import {
 	Dialog,
@@ -57,9 +58,7 @@ function SettingLabel({
 					>
 						<CornerUpLeft className="size-4" />
 					</TooltipTrigger>
-					<TooltipContent className="z-999" side="right" sideOffset={4}>
-						Reset to Default
-					</TooltipContent>
+					<TooltipContent side="right">Reset to default</TooltipContent>
 				</Tooltip>
 			)}
 		</div>
@@ -160,13 +159,8 @@ export default function MapSettingsPanel() {
 				>
 					<SettingsIcon className="size-4" />
 				</TooltipTrigger>
-				<TooltipContent
-					side="left"
-					sideOffset={5}
-					className="z-999 flex items-center justify-center gap-2"
-				>
-					<Shortcut shortcut={settingsShortcut} size="sm" variant="ghost" />
-					<span>Map Settings</span>
+				<TooltipContent side="left">
+					<TooltipShortcut label="Map Settings" shortcut={settingsShortcut} />
 				</TooltipContent>
 			</Tooltip>
 			{/* No blur behind it, so the markers it previews stay clear. */}

@@ -5,7 +5,7 @@ import { cn } from "cn"
 import { CircleAlert, Loader2, Mail, Send } from "lucide-react"
 import { useState, useTransition } from "react"
 import { toast } from "sonner"
-import { Shortcut } from "@/components/shortcut"
+import { TooltipShortcut } from "@/components/tooltip-shortcut"
 import { Button } from "@/components/ui/button"
 import {
 	Dialog,
@@ -95,11 +95,8 @@ export default function ContactForm({ className }: ContactFormProps) {
 					<Mail className="size-5" />
 					Contact Us
 				</TooltipTrigger>
-				<TooltipContent side="top" sideOffset={6} className="z-999">
-					<div className="flex items-center gap-1">
-						<Shortcut shortcut="C" size="sm" variant="ghost" />
-						<span>to open contact form</span>
-					</div>
+				<TooltipContent>
+					<TooltipShortcut shortcut="C" />
 				</TooltipContent>
 			</Tooltip>
 			<DialogContent className="rounded-lg">
@@ -220,11 +217,8 @@ export default function ContactForm({ className }: ContactFormProps) {
 									</div>
 								)}
 							</TooltipTrigger>
-							<TooltipContent side="bottom" sideOffset={6} className="z-999">
-								<div className="flex items-center gap-1">
-									<Shortcut shortcut="Mod+Enter" size="sm" />
-									<span>to submit contact form</span>
-								</div>
+							<TooltipContent side="bottom">
+								<TooltipShortcut shortcut="Mod+Enter" />
 							</TooltipContent>
 						</Tooltip>
 					</div>
