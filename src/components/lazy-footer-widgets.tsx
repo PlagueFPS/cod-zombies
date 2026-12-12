@@ -3,10 +3,10 @@ import { CustomLink } from "@/components/custom-link"
 import { Skeleton } from "@/components/ui/skeleton"
 
 const NewsletterForm = lazy(() =>
-	import("@/components/newsletter-form").then(m => ({ default: m.NewsletterForm })),
+	import("./newsletter-form").then(m => ({ default: m.NewsletterForm })),
 )
 
-const ContactForm = lazy(() => import("@/components/contact-form"))
+const ContactForm = lazy(() => import("./contact-form"))
 
 function NewsletterFallback() {
 	return (

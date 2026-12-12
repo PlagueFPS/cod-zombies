@@ -2,6 +2,7 @@ import type { MDXComponents } from "mdx/types"
 import type { ComponentPropsWithoutRef } from "react"
 import { Predicate } from "effect"
 import { ExternalLinkIcon } from "lucide-react"
+import { CustomLink } from "@/components/custom-link"
 import { ExternalLink } from "@/components/external-link"
 import { RichBlockquote } from "@/components/rich-blockquote"
 import { Heading2, Heading3, Heading4 } from "@/components/rich-headings"
@@ -10,7 +11,6 @@ import { ScrollArea } from "@/components/ui/scroll-area"
 import { TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { omitUndefined } from "@/utils/omit-undefined"
 import { isInternalHref, slugify } from "@/utils/shared-functions"
-import { CustomLink } from "./custom-link"
 
 export const mdxComponents: MDXComponents = {
 	h2: ({ children, ...props }: ComponentPropsWithoutRef<"h2">) => (

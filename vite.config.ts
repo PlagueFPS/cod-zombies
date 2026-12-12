@@ -98,6 +98,7 @@ export default defineConfig(({ command }) => ({
 			},
 			{ name: "vite-plus", specifier: "vite-plus/oxlint-plugin" },
 			{ name: "shadcn", specifier: "@shadcn/lint" },
+			{ name: "project", specifier: "./tools/oxlint/project/index.ts" },
 		],
 		rules: {
 			"vitest/no-standalone-expect": [
@@ -147,6 +148,9 @@ export default defineConfig(({ command }) => ({
 			"shadcn/require-static-classes": "warn",
 			// Every color comes from a token in src/globals.css, so a new title palette is one edit.
 			"shadcn/no-raw-colors": "error",
+			"project/prefer-at-alias": "error",
+			"project/no-alias-in-vite-dynamic-import": "error",
+			"project/use-cn-package": "error",
 			"effecttsgo/unstable-api-usage": "off",
 			"effecttsgo/experimental-api-usage": "off",
 			// TanStack routes, server functions, React handlers, and Vitest/Playwright must return Promises.
@@ -160,6 +164,15 @@ export default defineConfig(({ command }) => ({
 				rules: {
 					// Email clients cannot read CSS variables, so emails use the hex palette in email-theme.ts.
 					"shadcn/no-raw-colors": "off",
+					// React Email's `email dev` compiles outside Vite's tsconfig alias resolver.
+					"project/prefer-at-alias": "off",
+				},
+			},
+			{
+				files: ["src/lib/remark-*.ts", "vite.config.ts"],
+				rules: {
+					// Loaded directly by vite.config.ts before Vite's `@/` alias resolver runs.
+					"project/prefer-at-alias": "off",
 				},
 			},
 			{
