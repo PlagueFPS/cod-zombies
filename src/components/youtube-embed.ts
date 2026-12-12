@@ -1,0 +1,67 @@
+import type { Html as HtmlTypes } from "effect/ui/html"
+import { Schema } from "effect"
+import { UiSchema } from "effect/ui"
+import { Html, HtmlHead } from "effect/ui/html"
+
+const PLAYER = "https://www.youtube-nocookie.com"
+
+const Message = UiSchema.TaggedEnum({ PointedAt: {}, PressedPlay: {} })
+
+const PlayButton = <M>(h: HtmlTypes.H<M>) =>
+	h.svg
+		.class(
+			"absolute top-1/2 left-1/2 h-12 w-17 -translate-1/2 opacity-80 grayscale transition-[filter] duration-100 group-hover/video:opacity-100 group-hover/video:grayscale-0 group-focus-visible/video:opacity-100 group-focus-visible/video:grayscale-0",
+		)
+		.attrs({ viewBox: "0 0 68 48", "aria-hidden": "true" })
+		.children(
+			h.path.attrs({
+				fill: "#f00",
+				d: "M66.52 7.74c-.78-2.93-2.49-5.41-5.42-6.19C55.79.13 34 0 34 0S12.21.13 6.9 1.55c-2.93.78-4.63 3.26-5.42 6.19C.06 13.05 0 24 0 24s.06 10.95 1.48 16.26c.78 2.93 2.49 5.41 5.42 6.19C12.21 47.87 34 48 34 48s21.79-.13 27.1-1.55c2.93-.78 4.64-3.26 5.42-6.19C67.94 34.95 68 24 68 24s-.06-10.95-1.48-16.26z",
+			}),
+			h.path.attrs({ fill: "#fff", d: "M45 24 27 14v20" }),
+		)
+
+/** A video's thumbnail, which turns into YouTube's player when pressed. Nothing of YouTube's runs before that. */
+export const YouTubeEmbed = Html.component({
+	name: "YouTubeEmbed",
+	props: Schema.Struct({ id: Schema.String }),
+	model: Schema.Literals(["idle", "near", "playing"]),
+	message: Message,
+	restore: false,
+}).make({
+	init: () => "idle",
+	update: {
+		// The pointer is over the video, so connecting to the player now saves time if it is pressed.
+		PointedAt: $ => ($.model === "idle" ? "near" : $.model),
+		PressedPlay: () => "playing",
+	},
+	head: ({ model }) =>
+		model === "idle" ? [] : [HtmlHead.link({ rel: "preconnect", href: PLAYER })],
+	view: (h, stage) =>
+		h.div
+			.class("not-typeset relative aspect-video bg-black contain-content")
+			.on("pointerenter", Message.PointedAt())
+			.children(
+				stage === "playing"
+					? h.iframe.class("absolute inset-0 size-full").attrs({
+							src: `${PLAYER}/embed/${h.props.id}?autoplay=1`,
+							title: "Video Guide",
+							allow:
+								"accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture",
+							allowfullscreen: "",
+						})
+					: h.button
+							.class("group/video absolute inset-0 size-full cursor-pointer")
+							.attrs({ type: "button", "aria-label": "Play the video guide" })
+							.on("click", Message.PressedPlay())
+							.children(
+								h.img.class("absolute inset-0 size-full rounded-lg object-cover").attrs({
+									loading: "lazy",
+									decoding: "async",
+									src: `https://i.ytimg.com/vi/${h.props.id}/hqdefault.jpg`,
+									alt: "",
+								}),
+								PlayButton(h),
+							),
+			),
+})

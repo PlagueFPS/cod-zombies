@@ -108,7 +108,7 @@ function generateTypeForDir(typeName: string, imagePaths: string[]) {
 	return `export type ${typeName} =\n  ${Arr.join(literals, " |\n  ")};\n`
 }
 
-/** Content images take their widths from the MDX build, which needs only the source width. */
+/** Content images take their widths from the guide compiler, which needs only the source width. */
 function generateContentImageWidthsObject(variantMap: Record<string, ImageVariantMetadata>) {
 	const entries = Rec.toEntries(variantMap).sort(([a], [b]) => Str.localeCompare(b)(a))
 

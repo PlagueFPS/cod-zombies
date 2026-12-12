@@ -1,24 +1,29 @@
-import { Array as Arr, Data, Exit, Record as Rec } from "effect"
+import { Array as Arr, Data, Exit, Record as Rec, Schema } from "effect"
+import { UiSchema } from "effect/ui"
 import { decodeTerminusCode } from "@/utils/validation-schemas"
 
 export const TERMINUS_FIELDS = ["x", "y", "z"] as const
 
-export type TerminusField = (typeof TERMINUS_FIELDS)[number]
-
 /** Raw input text for each value. */
-export type TerminusModel = Readonly<Record<TerminusField, string>>
+export const TerminusModel = Schema.Struct({
+	x: Schema.String,
+	y: Schema.String,
+	z: Schema.String,
+})
+
+export type TerminusModel = typeof TerminusModel.Type
 
 export const initialTerminus: TerminusModel = { x: "", y: "", z: "" }
 
-export type TerminusMessage = Data.TaggedEnum<{
-	ValueChanged: { readonly field: TerminusField; readonly value: string }
-	Reset: {}
-}>
+export const TerminusMessage = UiSchema.TaggedEnum({
+	ValueChanged: { field: Schema.Literals(TERMINUS_FIELDS), value: Schema.String },
+	Reset: {},
+})
 
-export const TerminusMessage = Data.taggedEnum<TerminusMessage>()
+export type TerminusMessage = typeof TerminusMessage.Type
 
 export const updateTerminus = (model: TerminusModel, message: TerminusMessage): TerminusModel =>
-	TerminusMessage.$match(message, {
+	TerminusMessage.match(message, {
 		ValueChanged: ({ field, value }): TerminusModel => ({ ...model, [field]: value }),
 		Reset: () => initialTerminus,
 	})

@@ -1,0 +1,280 @@
+import { devices, expect, test, type Page } from "@playwright/test"
+import { Array as Arr } from "effect"
+import { expectInteractiveMapReady } from "./helpers/ui"
+
+const markers = (page: Page) => page.locator('[data-slot="map-pin"][data-kind="marker"]')
+
+const popup = (page: Page) => page.locator("#map-marker-popup")
+
+/** The map's zoom and middle, once it has stopped moving. */
+const mapView = async (page: Page) => {
+	const viewport = page.locator('[data-slot="map-viewport"]')
+
+	await expect(viewport).not.toHaveAttribute("data-moving")
+
+	return viewport.evaluate(node => {
+		const style = getComputedStyle(node)
+
+		return {
+			x: Number(style.getPropertyValue("--map-x")),
+			y: Number(style.getPropertyValue("--map-y")),
+			scale: Number(style.getPropertyValue("--map-scale")),
+		}
+	})
+}
+
+/** The scale in numbers, which the page writes once the map has settled. */
+const scale = async (page: Page) => (await mapView(page)).scale
+
+const openMap = async (page: Page, path: string) => {
+	await page.goto(path)
+	await expect(page.locator('[data-slot="map-page"][data-ready]')).toBeVisible({ timeout: 15_000 })
+	await expect.poll(() => scale(page)).toBeGreaterThan(0)
+}
+
+test.describe("map links", () => {
+	test("opens a layer by the id it had in older links", async ({ page }) => {
+		await openMap(page, "/maps/totenreich?layer=eidskallen")
+		await expect(page.locator("#current-layer")).toHaveText("Main")
+	})
+
+	test("reads filters from older links, which held each list as JSON", async ({ page }) => {
+		await openMap(page, `/maps/totenreich?exclude=${encodeURIComponent('["door-buy","arsenal"]')}`)
+		await expect(page.getByRole("switch", { name: "Door Buy", exact: true })).not.toBeChecked()
+		await expect(page.getByRole("switch", { name: "Arsenal", exact: true })).not.toBeChecked()
+		await expect(page.getByRole("switch", { name: "Exfil", exact: true })).toBeChecked()
+	})
+
+	test("shows the not-found page for a map or a layer that isn't there", async ({ page }) => {
+		for (const path of ["/maps/nope", "/maps/terminus?layer=nope"]) {
+			await page.goto(path)
+			await expect(page.getByRole("heading", { name: "Map could not be found" })).toBeVisible()
+		}
+	})
+
+	test("keeps filters and the layer through a reload, and leaves one history entry", async ({
+		page,
+	}) => {
+		await page.goto("/maps")
+		await page.locator('a[href="/maps/totenreich"]').first().click()
+		await expectInteractiveMapReady(page)
+		await page.getByRole("switch", { name: "Door Buy", exact: true }).click()
+		await expect(page).toHaveURL(/exclude=door-buy/)
+		await page.reload()
+		await expect(page.getByRole("switch", { name: "Door Buy", exact: true })).not.toBeChecked()
+		await page.goBack()
+		await expect(page).toHaveURL(/\/maps$/)
+		await page.goForward()
+		await expect(page.getByRole("switch", { name: "Door Buy", exact: true })).not.toBeChecked()
+	})
+})
+
+test.describe("map before its script runs", () => {
+	test.use({ javaScriptEnabled: false })
+
+	test("shows the whole map, fitted", async ({ page }) => {
+		await page.goto("/maps/terminus")
+		const viewport = await page.locator('[data-slot="map-viewport"]').boundingBox()
+		const map = await page.locator('[data-slot="map-base"]').boundingBox()
+
+		expect(map?.height).toBeCloseTo(viewport?.height ?? 0, 0)
+		expect((map?.x ?? 0) - (viewport?.x ?? 0)).toBeGreaterThan(0)
+	})
+})
+
+test.describe("map on a desktop", () => {
+	test("opens a marker's popup and closes it again", async ({ page }) => {
+		await openMap(page, "/maps/the-tomb")
+		const marker = page.getByRole("button", { name: /^Exfil/ })
+		await marker.click()
+		await expect(popup(page).getByRole("heading", { name: /Exfil/ })).toBeVisible()
+		await expect(popup(page)).toBeInViewport({ ratio: 1 })
+		await page.keyboard.press("Escape")
+		await expect(popup(page)).toBeHidden()
+	})
+
+	test("drags, scrolls and double-clicks", async ({ page }) => {
+		await openMap(page, "/maps/terminus")
+		const start = await mapView(page)
+
+		await page.mouse.move(800, 500)
+		await page.mouse.wheel(0, -600)
+		await expect.poll(() => scale(page)).toBeGreaterThan(start.scale * 1.5)
+		const zoomed = await mapView(page)
+
+		await page.mouse.down()
+		await page.mouse.move(700, 450, { steps: 5 })
+		await page.waitForTimeout(120)
+		await page.mouse.up()
+		await expect.poll(async () => (await mapView(page)).x).toBeGreaterThan(zoomed.x + 20)
+
+		await page.getByRole("button", { name: "Reset Zoom" }).click()
+		await expect.poll(() => scale(page)).toBeCloseTo(start.scale, 4)
+		await page.mouse.dblclick(420, 690)
+		await expect.poll(() => scale(page)).toBeGreaterThan(start.scale * 1.1)
+	})
+
+	test("loads sharper tiles as it zooms in", async ({ page }) => {
+		await openMap(page, "/maps/terminus")
+		const zoomIn = page.getByRole("button", { name: "Zoom In" })
+
+		for (let i = 0; i < 4; i++) await zoomIn.click()
+		await expect(zoomIn).toHaveAttribute("aria-disabled", "true")
+		await expect(page.locator('[data-slot="map-tiles"] img[src*="/1/"]').first()).toBeVisible()
+	})
+
+	test("finds a marker from the keyboard alone", async ({ page }) => {
+		await openMap(page, "/maps/terminus")
+		await page.keyboard.press("/")
+		const search = page.getByRole("combobox", { name: "Search areas and markers" })
+		await expect(search).toBeFocused()
+		await page.keyboard.type("exfil")
+		await expect(page.getByRole("option").first()).toBeVisible()
+		await page.keyboard.press("Enter")
+		await expect(popup(page)).toBeVisible()
+		await expect(popup(page)).toBeInViewport({ ratio: 1 })
+		await expect(popup(page).getByRole("button", { name: "Close" })).toBeFocused()
+		await page.keyboard.press("Escape")
+		await expect(popup(page)).toBeHidden()
+	})
+
+	test("pans and zooms with the keys", async ({ page }) => {
+		await openMap(page, "/maps/terminus")
+		const start = await mapView(page)
+		await page.getByRole("region", { name: /Interactive Map/ }).focus()
+		await page.keyboard.press("+")
+		await expect.poll(() => scale(page)).toBeGreaterThan(start.scale)
+		const zoomed = await mapView(page)
+		await page.keyboard.press("ArrowRight")
+		await expect.poll(async () => (await mapView(page)).x).toBeGreaterThan(zoomed.x)
+		await page.keyboard.press("0")
+		await expect.poll(() => scale(page)).toBeCloseTo(start.scale, 4)
+	})
+
+	test("remembers a closed sidebar", async ({ page }) => {
+		await openMap(page, "/maps/terminus")
+		await page.getByRole("button", { name: "Close Sidebar" }).click()
+		await expect(page.getByRole("button", { name: "Hide All Markers" })).not.toBeInViewport()
+		await page.reload()
+		await expect(page.getByRole("button", { name: "Open Sidebar" })).toBeVisible()
+		await expect(page.getByRole("button", { name: "Hide All Markers" })).not.toBeInViewport()
+		await page.keyboard.press("Control+b")
+		await expect(page.getByRole("button", { name: "Hide All Markers" })).toBeInViewport()
+	})
+
+	test("previews marker settings, and keeps only what is saved", async ({ page }) => {
+		// As an earlier visit saved it, without the settings added since.
+		await page.addInitScript(() => {
+			if (localStorage.getItem("map-settings") === null)
+				localStorage.setItem(
+					"map-settings",
+					'{"_version":1,"markers":{"iconSize":48,"opacity":1},"popups":{"disableAnimations":true},"general":{"disableZoomAnimation":false,"disableFlyToAnimation":true}}',
+				)
+		})
+		await openMap(page, "/maps/the-tomb")
+
+		const size = () =>
+			markers(page)
+				.first()
+				.locator("img")
+				.evaluate(img => img.style.getPropertyValue("--size"))
+
+		await expect.poll(size).toBe("48px")
+
+		await page.keyboard.press("?")
+		const dialog = page.getByRole("dialog", { name: "Interactive Map Settings" })
+		await expect(
+			dialog.getByRole("switch", { name: "Disable Popup Animation", exact: true }),
+		).toBeChecked()
+		await dialog.getByRole("slider", { name: "Icon Size" }).press("ArrowRight")
+		await expect.poll(size).toBe("52px")
+		await dialog.getByRole("button", { name: "Cancel" }).click()
+		await expect.poll(size).toBe("48px")
+
+		await page.keyboard.press("?")
+		await dialog.getByRole("slider", { name: "Icon Size" }).press("ArrowLeft")
+		await dialog.getByRole("button", { name: "Save" }).click()
+		await page.reload()
+		await expect.poll(size).toBe("44px")
+	})
+
+	test("groups markers that overlap when asked to", async ({ page }) => {
+		await openMap(page, "/maps/terminus")
+		const all = await markers(page).count()
+		await page.keyboard.press("?")
+		await page.getByRole("switch", { name: "Group Nearby Markers" }).click()
+		await page.getByRole("button", { name: "Save" }).click()
+		const groups = page.locator('[data-slot="map-pin"][data-kind="group"]')
+		await expect(groups.first()).toBeVisible()
+		expect(await markers(page).count()).toBeLessThan(all)
+		const before = await scale(page)
+		await groups.first().click({ force: true })
+		await expect.poll(() => scale(page)).toBeGreaterThan(before)
+	})
+})
+
+test.describe("map on a phone", () => {
+	const { defaultBrowserType: _, ...phone } = devices["Pixel 7"]
+
+	test.use(phone)
+
+	test("opens the sidebar over the map, and picks a result there", async ({ page }) => {
+		await openMap(page, "/maps/terminus")
+		await expect(page.getByRole("button", { name: "Hide All Markers" })).toHaveCount(0)
+		await page.getByRole("button", { name: "Open Sidebar" }).tap()
+		await page.getByRole("button", { name: "Hide All Markers" }).tap()
+		await expect(page).toHaveURL(/exclude=/)
+		await page.getByRole("button", { name: "Show All Markers" }).tap()
+		await page.getByRole("combobox", { name: "Search areas and markers" }).tap()
+		await page.keyboard.type("temple island")
+		await page.getByRole("option", { name: "Temple Island", exact: true }).tap()
+		await expect(page.getByRole("button", { name: "Hide All Markers" })).toHaveCount(0)
+		await expect.poll(() => scale(page)).toBeGreaterThan(0.8)
+	})
+
+	test("zooms by pinch and double tap, pans by drag, and opens a marker by tap", async ({
+		page,
+	}) => {
+		await openMap(page, "/maps/the-tomb")
+		const start = await scale(page)
+		const touch = await page.context().newCDPSession(page)
+
+		const send = (
+			type: "touchStart" | "touchMove" | "touchEnd",
+			...points: ReadonlyArray<readonly [number, number]>
+		) =>
+			touch.send("Input.dispatchTouchEvent", {
+				type,
+				touchPoints: Arr.map(points, ([x, y], id) => ({ x, y, id })),
+			})
+
+		await send("touchStart", [180, 450], [230, 450])
+
+		for (let step = 1; step <= 6; step++)
+			await send("touchMove", [180 - step * 15, 450], [230 + step * 15, 450])
+		await send("touchEnd")
+		await expect.poll(() => scale(page)).toBeGreaterThan(start * 2)
+
+		const pinched = await mapView(page)
+		await send("touchStart", [300, 500])
+
+		for (let step = 1; step <= 6; step++) await send("touchMove", [300 - step * 20, 500])
+		await page.waitForTimeout(120)
+		await send("touchEnd")
+		await expect.poll(async () => (await mapView(page)).x).toBeGreaterThan(pinched.x + 10)
+
+		await page.getByRole("button", { name: "Reset Zoom" }).tap()
+		await expect.poll(() => scale(page)).toBeCloseTo(start, 4)
+		await page.touchscreen.tap(200, 250)
+		await page.touchscreen.tap(200, 250)
+		await expect.poll(() => scale(page)).toBeGreaterThan(start * 1.1)
+
+		await page.getByRole("button", { name: "Reset Zoom" }).tap()
+		await expect.poll(() => scale(page)).toBeCloseTo(start, 4)
+		await page
+			.getByRole("button", { name: /^Arsenal/ })
+			.first()
+			.tap()
+		await expect(popup(page)).toBeInViewport({ ratio: 1 })
+	})
+})

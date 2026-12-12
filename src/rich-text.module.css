@@ -15,6 +15,12 @@
 	color: color-mix(in oklab, var(--color-foreground) 90%, transparent);
 }
 
+/* Every list in a guide is tight, so an item's paragraph adds no space or color of its own. */
+.body li > p {
+	display: contents;
+	color: inherit;
+}
+
 /* Typeset fades link underlines to 30%. */
 .body a {
 	text-decoration-color: currentColor;

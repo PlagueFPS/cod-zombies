@@ -1,18 +1,21 @@
-import { Array as Arr, HashSet } from "effect"
+import { Array as Arr, HashSet, Schema } from "effect"
 
-export type TbfbDiskSymbolId =
-	| "x"
-	| "n"
-	| "four-triangles"
-	| "corner-brackets"
-	| "chevron"
-	| "wings-diamond"
-	| "triple-slash"
-	| "plus"
-	| "eagle"
-	| "lambda"
-	| "wings-triangle"
-	| "chevron-bar"
+export const TbfbDiskSymbolId = Schema.Literals([
+	"x",
+	"n",
+	"four-triangles",
+	"corner-brackets",
+	"chevron",
+	"wings-diamond",
+	"triple-slash",
+	"plus",
+	"eagle",
+	"lambda",
+	"wings-triangle",
+	"chevron-bar",
+])
+
+export type TbfbDiskSymbolId = typeof TbfbDiskSymbolId.Type
 
 export const TBFB_DISK_PATHS = [
 	{

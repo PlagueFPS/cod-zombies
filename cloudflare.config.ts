@@ -5,7 +5,7 @@ const LINEAR_TEAM_ID = "22b4c02d-1821-46b8-894c-f16e3e66ba9e"
 const worker = {
 	name: "cod-zombies",
 	compatibilityDate: "2026-09-08",
-	entrypoint: "@tanstack/react-start/server-entry",
+	entrypoint: "./src/worker.ts",
 	previewUrls: true,
 	cache: { enabled: true },
 	observability: {
@@ -15,8 +15,8 @@ const worker = {
 		traces: { enabled: true, persist: true, headSamplingRate: 1 },
 	},
 	assets: {
-		// Prerendered pages are `foo/index.html`. Serve them at `/foo`, the URL that the sitemap,
-		// canonicals, and links use, and redirect `/foo/` to it.
+		// Serves the prerendered `foo.html` at `/foo`, the URL that the sitemap, canonicals, and links
+		// use, and redirects `/foo/` to it.
 		htmlHandling: "drop-trailing-slash",
 		// Static files ignore the query string, so list pages need the Worker to filter.
 		runWorkerFirst: [

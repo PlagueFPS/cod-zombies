@@ -1,4 +1,5 @@
-import { Data, Option } from "effect"
+import { Data, Option, Schema } from "effect"
+import { UiSchema } from "effect/ui"
 import {
 	decodeAotrtONumberInput,
 	solveAotrtONumber,
@@ -7,26 +8,28 @@ import {
 } from "@/utils/aotrt-o-number"
 
 /** Raw input text. */
-export interface AotrtNumberModel {
-	readonly m: string
-	readonly topTvNumber: string
-}
+export const AotrtNumberModel = Schema.Struct({
+	m: Schema.String,
+	topTvNumber: Schema.String,
+})
+
+export type AotrtNumberModel = typeof AotrtNumberModel.Type
 
 export const initialAotrtNumber: AotrtNumberModel = { m: "", topTvNumber: "" }
 
-export type AotrtNumberMessage = Data.TaggedEnum<{
-	MChanged: { readonly value: string }
-	TopTvNumberChanged: { readonly value: string }
-	Reset: {}
-}>
+export const AotrtNumberMessage = UiSchema.TaggedEnum({
+	MChanged: { value: Schema.String },
+	TopTvNumberChanged: { value: Schema.String },
+	Reset: {},
+})
 
-export const AotrtNumberMessage = Data.taggedEnum<AotrtNumberMessage>()
+export type AotrtNumberMessage = typeof AotrtNumberMessage.Type
 
 export const updateAotrtNumber = (
 	model: AotrtNumberModel,
 	message: AotrtNumberMessage,
 ): AotrtNumberModel =>
-	AotrtNumberMessage.$match(message, {
+	AotrtNumberMessage.match(message, {
 		MChanged: ({ value }): AotrtNumberModel => ({ ...model, m: value }),
 		TopTvNumberChanged: ({ value }) => ({ ...model, topTvNumber: value }),
 		Reset: () => initialAotrtNumber,

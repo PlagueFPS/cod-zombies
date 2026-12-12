@@ -1,12 +1,13 @@
-import type { SortOption } from "@/components/grid-sort"
 import type { GameKey } from "@/data/games"
 import type { ContentState, TimeRange } from "@/types/data"
 import type { MainQuestsPaths } from "@/types/generated/content-paths.gen"
 import type { MapsImagePath } from "@/types/generated/image-paths.gen"
 import type { MAIN_QUEST_DIFFICULTIES } from "@/utils/constants"
 import { HashMap, Array as Arr, Data, Option } from "effect"
+import { Lookup } from "@/data/lookup"
 import { type RegistryKeyInput, registryGet, uniqueMap } from "@/data/registry-helpers"
-import { resolveNewContentState } from "@/utils/content-state"
+import { AppRoute } from "@/routes"
+import { isComingSoon, resolveNewContentState } from "@/utils/content-state"
 import { capitalize, getAdjacentItems, sortDates } from "@/utils/shared-functions"
 import { nowMillis } from "@/utils/system-time"
 
@@ -84,6 +85,36 @@ export const getMapsWithMainQuest = () => Arr.filter(getMaps(), map => Option.is
 export const getMapByKey = (key: RegistryKeyInput<MapKey>) =>
 	registryGet(MAPS, key).pipe(Option.map(withResolvedMapState))
 
+/** A map whose main quest guide is out. */
+export interface MainQuestGuide {
+	readonly map: MapEntry
+	readonly content: MainQuestsPaths
+}
+
+/** Finds the main quest guide behind an address. */
+export const findMainQuest = ({
+	gameId,
+	mapId,
+}: {
+	readonly gameId: string
+	readonly mapId: string
+}): Lookup<MainQuestGuide> =>
+	getMapByKey(mapId).pipe(
+		Option.filter(map => !isComingSoon(map.state)),
+		Option.flatMap(map => Option.map(map.mainQuest, content => ({ map, content }))),
+		Option.match({
+			onNone: () => Lookup.Missing(),
+			onSome: guide =>
+				guide.map.game === gameId
+					? Lookup.Found({ value: guide })
+					: Lookup.Moved({
+							route: AppRoute.MainQuest({
+								params: { gameId: guide.map.game, mapId: guide.map.id },
+							}),
+						}),
+		}),
+	)
+
 /** @returns The title of the map with the given id, or the capitalized id when no map has it */
 export const getMapTitle = (id: string) =>
 	registryGet(MAPS, id).pipe(
@@ -93,19 +124,6 @@ export const getMapTitle = (id: string) =>
 
 /** @returns The adjacent maps of the map with the given key */
 export const getAdjacentMaps = (key: string) => getAdjacentItems(getMapsWithMainQuest(), key)
-
-/**
- * Gets the sort options for main quests.
- * @returns An array of sort options.
- */
-export const getMainQuestSortOptions = (): SortOption[] => [
-	{ value: "latest", label: "Latest" },
-	{ value: "oldest", label: "Oldest" },
-	{ value: "difficulty-asc", label: "Difficulty: Easy to Hard" },
-	{ value: "difficulty-desc", label: "Difficulty: Hard to Easy" },
-	{ value: "time-asc", label: "Completion Time: Shortest to Longest" },
-	{ value: "time-desc", label: "Completion Time: Longest to Shortest" },
-]
 
 class MapEntryRecord extends Data.TaggedClass("MapEntry")<Omit<MapEntry, "_tag">> {}
 

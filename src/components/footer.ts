@@ -1,0 +1,86 @@
+import type { Html } from "effect/ui/html"
+import { Array as Arr } from "effect"
+import { Copyright } from "@/components/copyright"
+import { ContactForm, SubscribeForm } from "@/components/lazy-forms"
+import { SiteLogo } from "@/components/site-logo"
+import { Socials } from "@/components/socials"
+import { DonateButton } from "@/components/ui/donate-button"
+import { AppRoute } from "@/routes"
+import { NAV_ROUTES } from "@/utils/nav-routes"
+
+const smallLink = "text-xs text-muted-foreground underline hover:text-foreground hover:no-underline"
+
+const Newsletter = <M>(h: Html.H<M>) =>
+	h.div
+		.class("flex w-full max-w-md flex-col items-start")
+		.children(
+			h.div.class("text-base font-medium").children("Subscribe to our newsletter"),
+			h.p
+				.class("mb-2 text-sm text-muted-foreground")
+				.children("Stay updated on new releases, important updates, and features."),
+			SubscribeForm(h, {}),
+			h.a
+				.class(`mt-2 underline-offset-4 ${smallLink}`)
+				.attr("href", AppRoute.Unsubscribe.href())
+				.children("Unsubscribe"),
+		)
+
+export const Footer = <M>(h: Html.H<M>) =>
+	h.footer.class("relative container m-auto border-t px-4 py-10 text-sm").children(
+		h.div
+			.class("grid gap-10 md:grid-cols-[minmax(0,1fr)_minmax(0,0.7fr)_minmax(0,1.3fr)]")
+			.children(
+				h.div
+					.class("flex flex-col items-start gap-4")
+					.children(
+						SiteLogo(h, h.a.class("flex items-center gap-2")),
+						h.p
+							.class("max-w-xs text-muted-foreground")
+							.children("Guides to the quests, relics, enemies and maps of Call of Duty: Zombies."),
+						Socials(h),
+					),
+				h.nav
+					.class("flex flex-col gap-3")
+					.attr("aria-labelledby", "footer-guides")
+					.children(
+						h.p
+							.id("footer-guides")
+							.class("text-[13px] font-medium text-muted-foreground")
+							.children("Guides"),
+						h.ul
+							.class("grid grid-cols-2 gap-x-6 gap-y-2 md:grid-cols-1")
+							.children(
+								...Arr.map(NAV_ROUTES, ({ href, title }) =>
+									h.li
+										.key(href)
+										.children(
+											h.a
+												.class("text-foreground/80 transition-colors hover:text-foreground")
+												.attr("href", href)
+												.children(title),
+										),
+								),
+							),
+					),
+				// Phones lead with the newsletter, the footer's one action; wider screens read it last.
+				h.div.class("order-first md:order-none").children(Newsletter(h)),
+			),
+		h.div
+			.class(
+				"mt-10 flex flex-col gap-6 border-t pt-6 md:flex-row md:items-start md:justify-between",
+			)
+			.children(
+				h.div
+					.class("flex flex-col gap-3")
+					.children(
+						Copyright(h, { class: "border-none py-0 md:pr-0" }),
+						h.a
+							.class(`w-fit underline-offset-2 ${smallLink}`)
+							.attr("href", AppRoute.PrivacyPolicy.href())
+							.children("Privacy Policy"),
+					),
+				h.div
+					.class("flex shrink-0 items-center gap-3")
+					.children(ContactForm(h, { key: "footer", props: {} }), DonateButton(h)),
+			),
+	)

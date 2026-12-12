@@ -8,6 +8,25 @@ test.describe("routing and error surfaces", () => {
 		await expect(page.getByText("Back to Home")).toBeVisible()
 	})
 
+	for (const path of [
+		"/nothing-here",
+		"/bestiary/nobody",
+		"/maps/nowhere",
+		"/maps/terminus?layer=attic",
+	])
+		test(`keeps ${path} out of search engines`, async ({ request }) => {
+			// A server that has just started draws a placeholder while it compiles the page.
+			await expect(async () => {
+				const response = await request.get(path)
+				const html = await response.text()
+
+				expect(response.status()).toBe(404)
+				expect(html).toContain('content="noindex"')
+				expect(html).toMatch(/<title[^>]*>Page not found/)
+				expect(html).toContain("<footer")
+			}).toPass()
+		})
+
 	test("shows route-specific not-found UI for missing dynamic content", async ({ page }) => {
 		await page.goto("/bestiary/not-a-zombie")
 

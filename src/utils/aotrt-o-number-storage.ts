@@ -1,12 +1,12 @@
-import { Option } from "effect"
-import { decodeAotrtONumberString, type ONumber } from "@/utils/aotrt-o-number"
+import { Effect, Option, Queue, Schema, Stream } from "effect"
+import { Command } from "effect/ui"
+import { decodeAotrtONumberString, O_NUMBERS, type ONumber } from "@/utils/aotrt-o-number"
 
-/** sessionStorage key for the O number calculated by the number tool. */
 export const AOTRT_O_NUMBER_STORAGE_KEY = "aotrt-o-number"
 
 const CHANGE_EVENT = "aotrt-o-number-change"
 
-/** Read the session O number. Invalid or missing values are treated as unset. */
+/** An invalid value counts as unset. */
 export function readAotrtONumber(): Option.Option<ONumber> {
 	if (typeof window === "undefined") return Option.none()
 
@@ -27,6 +27,12 @@ export function writeAotrtONumber(oNumber: ONumber) {
 	}
 }
 
+export const SaveAotrtONumber = Command.make(
+	"SaveAotrtONumber",
+	{ args: { oNumber: Schema.Literals(O_NUMBERS) } },
+	({ oNumber }) => Effect.sync(() => writeAotrtONumber(oNumber)),
+)
+
 export function subscribeAotrtONumber(onStoreChange: () => void) {
 	const onStorage = (event: StorageEvent) => {
 		if (event.key !== AOTRT_O_NUMBER_STORAGE_KEY) return
@@ -41,3 +47,18 @@ export function subscribeAotrtONumber(onStoreChange: () => void) {
 		window.removeEventListener("storage", onStorage)
 	}
 }
+
+/** The saved O number, first as it is now and then on every change. */
+export const aotrtONumberChanges = Stream.callback<Option.Option<ONumber>>(queue =>
+	Effect.gen(function* () {
+		const send = () => {
+			Queue.offerUnsafe(queue, readAotrtONumber())
+		}
+
+		yield* Effect.acquireRelease(
+			Effect.sync(() => subscribeAotrtONumber(send)),
+			unsubscribe => Effect.sync(unsubscribe),
+		)
+		send()
+	}),
+)

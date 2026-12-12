@@ -1,5 +1,6 @@
-import { Data, Option } from "effect"
-import { chalkboardCodes, type ChalkboardLetters, type Code } from "@/data/shattered-veil-codes"
+import { Data, Option, Schema } from "effect"
+import { UiSchema } from "effect/ui"
+import { chalkboardCodes, codeWords, type ChalkboardLetters } from "@/data/shattered-veil-codes"
 
 export const LETTER_GROUPS = [
 	"E",
@@ -8,29 +9,31 @@ export const LETTER_GROUPS = [
 	"AIOUY",
 ] as const satisfies readonly ChalkboardLetters[]
 
-export interface ChalkboardModel {
-	readonly codeWord: Option.Option<Code>
-	readonly letterGroup: Option.Option<ChalkboardLetters>
-}
+export const ChalkboardModel = Schema.Struct({
+	codeWord: Schema.Option(Schema.Literals(codeWords)),
+	letterGroup: Schema.Option(Schema.Literals(LETTER_GROUPS)),
+})
+
+export type ChalkboardModel = typeof ChalkboardModel.Type
 
 export const initialChalkboard: ChalkboardModel = {
 	codeWord: Option.none(),
 	letterGroup: Option.none(),
 }
 
-export type ChalkboardMessage = Data.TaggedEnum<{
-	CodeWordToggled: { readonly codeWord: Code; readonly pressed: boolean }
-	LetterGroupToggled: { readonly letterGroup: ChalkboardLetters; readonly pressed: boolean }
-	Reset: {}
-}>
+export const ChalkboardMessage = UiSchema.TaggedEnum({
+	CodeWordToggled: { codeWord: Schema.Literals(codeWords), pressed: Schema.Boolean },
+	LetterGroupToggled: { letterGroup: Schema.Literals(LETTER_GROUPS), pressed: Schema.Boolean },
+	Reset: {},
+})
 
-export const ChalkboardMessage = Data.taggedEnum<ChalkboardMessage>()
+export type ChalkboardMessage = typeof ChalkboardMessage.Type
 
 export const updateChalkboard = (
 	model: ChalkboardModel,
 	message: ChalkboardMessage,
 ): ChalkboardModel =>
-	ChalkboardMessage.$match(message, {
+	ChalkboardMessage.match(message, {
 		CodeWordToggled: ({ codeWord, pressed }): ChalkboardModel => ({
 			...model,
 			codeWord: pressed ? Option.some(codeWord) : Option.none(),

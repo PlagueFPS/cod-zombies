@@ -1,23 +1,26 @@
-import { Array as Arr, Data, Predicate } from "effect"
+import { Array as Arr, Data, Predicate, Schema } from "effect"
+import { UiSchema } from "effect/ui"
 import { SCROLL_COUNT, SCROLL_POSITIONS, solveScrollPuzzle } from "@/utils/scroll-puzzle"
 
 /** Whether each scroll is pushed in, in `SCROLL_POSITIONS` order. */
-export type ScrollSolverModel = readonly boolean[]
+export const ScrollSolverModel = Schema.Array(Schema.Boolean)
+
+export type ScrollSolverModel = typeof ScrollSolverModel.Type
 
 export const initialScrollSolver: ScrollSolverModel = Arr.makeBy(SCROLL_COUNT, () => false)
 
-export type ScrollSolverMessage = Data.TaggedEnum<{
-	ScrollSet: { readonly index: number; readonly isIn: boolean }
-	Reset: {}
-}>
+export const ScrollSolverMessage = UiSchema.TaggedEnum({
+	ScrollSet: { index: Schema.Finite, isIn: Schema.Boolean },
+	Reset: {},
+})
 
-export const ScrollSolverMessage = Data.taggedEnum<ScrollSolverMessage>()
+export type ScrollSolverMessage = typeof ScrollSolverMessage.Type
 
 export const updateScrollSolver = (
 	model: ScrollSolverModel,
 	message: ScrollSolverMessage,
 ): ScrollSolverModel =>
-	ScrollSolverMessage.$match(message, {
+	ScrollSolverMessage.match(message, {
 		ScrollSet: ({ index, isIn }): ScrollSolverModel =>
 			Arr.map(model, (current, scrollIndex) => (scrollIndex === index ? isIn : current)),
 		Reset: () => initialScrollSolver,

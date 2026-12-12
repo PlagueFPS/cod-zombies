@@ -37,9 +37,9 @@ describe("generateContentPaths", () => {
 		const root = mkdtempSync(join(tmpdir(), "codz-content-"))
 		mkdirSync(join(root, "src", "content", "zebra"), { recursive: true })
 		mkdirSync(join(root, "src", "content", "alpha"), { recursive: true })
-		writeFileSync(join(root, "src", "content", "zebra", "z.mdx"), "# Z")
-		writeFileSync(join(root, "src", "content", "alpha", "b.mdx"), "# B")
-		writeFileSync(join(root, "src", "content", "alpha", "a.mdx"), "# A")
+		writeFileSync(join(root, "src", "content", "zebra", "z.md"), "# Z")
+		writeFileSync(join(root, "src", "content", "alpha", "b.md"), "# B")
+		writeFileSync(join(root, "src", "content", "alpha", "a.md"), "# A")
 
 		mkdirSync(join(root, "src", "types", "generated"), { recursive: true })
 		process.chdir(root)
@@ -72,7 +72,7 @@ describe("generateContentPaths", () => {
 		rmSync(root, { recursive: true, force: true })
 	})
 
-	test("discovers uppercase and nested MDX while excluding hidden names, root files and linked directories", async () => {
+	test("discovers uppercase and nested Markdown while excluding hidden names, root files and linked directories", async () => {
 		const root = mkdtempSync(join(tmpdir(), "codz-content-"))
 		const content = join(root, "src/content")
 
@@ -83,33 +83,29 @@ describe("generateContentPaths", () => {
 				"empty",
 				".hidden",
 				"alpha/.hidden",
-				"alpha/directory.mdx",
+				"alpha/directory.md",
 			]) {
 				mkdirSync(join(content, dir), { recursive: true })
 			}
 
 			for (const file of [
-				"root.mdx",
-				"alpha/z.MDX",
-				"alpha/a.mDx",
-				"alpha/nested/deep.mdx",
-				"zebra/b.mdx",
-				".hidden/secret.mdx",
-				"alpha/.hidden/secret.mdx",
-				"alpha/.secret.mdx",
+				"root.md",
+				"alpha/z.MD",
+				"alpha/a.mD",
+				"alpha/nested/deep.md",
+				"zebra/b.md",
+				".hidden/secret.md",
+				"alpha/.hidden/secret.md",
+				"alpha/.secret.md",
 				"alpha/notes.txt",
 			]) {
 				writeFileSync(join(content, file), "fixture")
 			}
 
 			mkdirSync(join(root, "external"))
-			writeFileSync(join(root, "external/outside.mdx"), "fixture")
+			writeFileSync(join(root, "external/outside.md"), "fixture")
 			symlinkSync(join(root, "external"), join(content, "alpha/linked-directory"), "dir")
-			symlinkSync(
-				join(root, "external/outside.mdx"),
-				join(content, "alpha/linked-file.MDX"),
-				"file",
-			)
+			symlinkSync(join(root, "external/outside.md"), join(content, "alpha/linked-file.MD"), "file")
 			await Effect.runPromise(generateContentPaths(root).pipe(Effect.provide(testLayer)))
 			const out = readFileSync(join(root, "src/types/generated/content-paths.gen.ts"), "utf-8")
 			expect(out).toContain("export type AlphaPaths =")
@@ -133,7 +129,7 @@ describe("generateContentPaths", () => {
 		}
 	})
 
-	test("empty mdx subtree yields never type for that directory", async () => {
+	test("empty md subtree yields never type for that directory", async () => {
 		const root = mkdtempSync(join(tmpdir(), "codz-content-"))
 		mkdirSync(join(root, "src", "content", "emptydir"), { recursive: true })
 		mkdirSync(join(root, "src", "types", "generated"), { recursive: true })

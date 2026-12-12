@@ -12,7 +12,7 @@ test.describe("Open Graph metadata", () => {
 
 			const html = await page.content()
 			const ogImage = getMetaContent(html, { property: "og:image" })
-			const twitterTitle = getMetaContent(html, { property: "twitter:title" })
+			const twitterTitle = getMetaContent(html, { name: "twitter:title" })
 
 			expect(ogImage, `${route} should include og:image`).toBeTruthy()
 			expect(twitterTitle, `${route} should include twitter:title`).toBeTruthy()

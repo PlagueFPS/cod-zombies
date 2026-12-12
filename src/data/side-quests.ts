@@ -1,10 +1,11 @@
-import type { SortOption } from "@/components/grid-sort"
 import type { ContentState } from "@/types/data"
 import type { SideQuestsPaths } from "@/types/generated/content-paths.gen"
 import { HashMap, Data, Option, Array as Arr } from "effect"
-import { compareMapReleaseDescending, getMapByKey, type MapKey } from "@/data/maps"
+import { Lookup } from "@/data/lookup"
+import { compareMapReleaseDescending, getMapByKey, type MapEntry, type MapKey } from "@/data/maps"
 import { type RegistryKeyInput, registryGet, uniqueMap } from "@/data/registry-helpers"
-import { resolveNewContentState } from "@/utils/content-state"
+import { AppRoute } from "@/routes"
+import { isComingSoon, resolveNewContentState } from "@/utils/content-state"
 import { getAdjacentItems } from "@/utils/shared-functions"
 import { nowMillis } from "@/utils/system-time"
 
@@ -78,14 +79,39 @@ export const getSideQuests = (): SideQuest[] =>
 export const getSideQuestByKey = (key: RegistryKeyInput<SideQuestKey>) =>
 	registryGet(SIDE_QUESTS, key).pipe(Option.map(withResolvedSideQuestState))
 
+export interface SideQuestGuide {
+	readonly quest: SideQuest
+	readonly map: MapEntry
+}
+
+/** Finds the side quest guide behind an address. */
+export const findSideQuest = ({
+	gameId,
+	mapId,
+	questId,
+}: {
+	readonly gameId: string
+	readonly mapId: string
+	readonly questId: string
+}): Lookup<SideQuestGuide> =>
+	getSideQuestByKey(questId).pipe(
+		Option.filter(quest => !isComingSoon(quest.state)),
+		Option.flatMap(quest => Option.map(getMapByKey(quest.map), map => ({ quest, map }))),
+		Option.match({
+			onNone: () => Lookup.Missing(),
+			onSome: guide =>
+				guide.map.game === gameId && guide.map.id === mapId
+					? Lookup.Found({ value: guide })
+					: Lookup.Moved({
+							route: AppRoute.SideQuest({
+								params: { gameId: guide.map.game, mapId: guide.map.id, questId: guide.quest.id },
+							}),
+						}),
+		}),
+	)
+
 /** @returns The adjacent side quests for the given quest ID, sorted by {@link compareSideQuestDescending}. */
 export const getAdjacentSideQuests = (questId: string) => getAdjacentItems(getSideQuests(), questId)
-
-/** @returns The sort options for side quests. */
-export const getSideQuestSortOptions = (): SortOption[] => [
-	{ value: "latest", label: "Latest" },
-	{ value: "oldest", label: "Oldest" },
-]
 
 class SideQuestRecord extends Data.TaggedClass("SideQuest")<Omit<SideQuest, "_tag">> {}
 

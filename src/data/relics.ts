@@ -1,12 +1,13 @@
-import type { SortOption } from "@/components/grid-sort"
-import type { MapKey } from "@/data/maps"
 import type { ContentState, TimeRange } from "@/types/data"
 import type { RelicsPaths } from "@/types/generated/content-paths.gen"
 import type { RelicsImagePath } from "@/types/generated/image-paths.gen"
 import type { RELIC_TYPES } from "@/utils/constants"
 import { HashMap, Data, Option, Array as Arr } from "effect"
+import { Lookup } from "@/data/lookup"
+import { getMapByKey, type MapEntry, type MapKey } from "@/data/maps"
 import { type RegistryKeyInput, registryGet, uniqueMap } from "@/data/registry-helpers"
-import { resolveNewContentState } from "@/utils/content-state"
+import { AppRoute } from "@/routes"
+import { isComingSoon, resolveNewContentState } from "@/utils/content-state"
 import { getAdjacentItems, sortDates } from "@/utils/shared-functions"
 import { nowMillis } from "@/utils/system-time"
 
@@ -85,24 +86,40 @@ export const getRelics = () =>
 export const getRelicByKey = (key: RegistryKeyInput<RelicKey>) =>
 	registryGet(RELICS, key).pipe(Option.map(withResolvedRelicState))
 
+export interface RelicGuide {
+	readonly relic: Relic
+	readonly map: MapEntry
+}
+
+/** Finds the relic guide behind an address. */
+export const findRelic = ({
+	gameId,
+	relicId,
+}: {
+	readonly gameId: string
+	readonly relicId: string
+}): Lookup<RelicGuide> =>
+	getRelicByKey(relicId).pipe(
+		Option.filter(relic => !isComingSoon(relic.state)),
+		Option.flatMap(relic => Option.map(getMapByKey(relic.map), map => ({ relic, map }))),
+		Option.match({
+			onNone: () => Lookup.Missing(),
+			onSome: guide =>
+				guide.map.game === gameId
+					? Lookup.Found({ value: guide })
+					: Lookup.Moved({
+							route: AppRoute.Relic({
+								params: { gameId: guide.map.game, relicId: guide.relic.id },
+							}),
+						}),
+		}),
+	)
+
 /**
  * Gets the adjacent relics of a given relic.
  * @param current The current relic key.
  */
 export const getAdjacentRelics = (current: string) => getAdjacentItems(getRelics(), current)
-
-/**
- * Gets the sort options for relics.
- * @returns An array of sort options.
- */
-export const getRelicSortOptions = (): SortOption[] => [
-	{ value: "discovered-desc", label: "Newest Discovered" },
-	{ value: "discovered-asc", label: "Oldest Discovered" },
-	{ value: "type-asc", label: "Type: Grim to Wicked" },
-	{ value: "type-desc", label: "Type: Wicked to Grim" },
-	{ value: "time-asc", label: "Unlock Time: Shortest to Longest" },
-	{ value: "time-desc", label: "Unlock Time: Longest to Shortest" },
-]
 
 class RelicRecord extends Data.TaggedClass("Relic")<Omit<Relic, "_tag">> {}
 

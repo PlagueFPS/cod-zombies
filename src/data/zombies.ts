@@ -1,4 +1,3 @@
-import type { SortOption } from "@/components/grid-sort"
 import type { AmmoModKey } from "@/data/ammo-mods"
 import type { WeakPointKey } from "@/data/weak-points"
 import type { ContentState } from "@/types/data"
@@ -6,10 +5,11 @@ import type { ZombiesPaths } from "@/types/generated/content-paths.gen"
 import type { ZombiesImagePath } from "@/types/generated/image-paths.gen"
 import { HashMap, Data, Option, Array as Arr } from "effect"
 import { type GameKey, getGames } from "@/data/games"
+import { Lookup } from "@/data/lookup"
 import { getMaps, type MapKey } from "@/data/maps"
 import { type RegistryKeyInput, registryGet, uniqueMap } from "@/data/registry-helpers"
 import { type ZombieAttack, type ZombieAttackUse, resolveZombieAttack } from "@/data/zombie-attacks"
-import { resolveNewContentState } from "@/utils/content-state"
+import { isComingSoon, resolveNewContentState } from "@/utils/content-state"
 import { getAdjacentItems, sortDates } from "@/utils/shared-functions"
 import { nowMillis } from "@/utils/system-time"
 
@@ -107,6 +107,16 @@ export const getZombies = (): Zombie[] =>
 export const getZombieByKey = (key: RegistryKeyInput<ZombieKey>) =>
 	registryGet(ZOMBIES, key).pipe(Option.map(withResolvedZombieState))
 
+/** The elemental weaknesses a zombie has in one game. */
+export const getZombieWeaknesses = (
+	zombie: Pick<Zombie, "elementalWeakness" | "variants">,
+	game: GameKey,
+): AmmoModKey[] =>
+	zombie.variants.pipe(
+		Option.flatMapNullishOr(variants => variants[game]?.elementalWeakness),
+		Option.getOrElse(() => zombie.elementalWeakness),
+	)
+
 const isSameWeaknessList = Arr.makeEquivalence<AmmoModKey>((a, b) => a === b)
 
 /** Games of one zombie that share the same resolved elemental weaknesses */
@@ -127,10 +137,7 @@ export const getZombieWeaknessesByGame = (
 	const groups: ZombieWeaknessGroup[] = []
 
 	for (const game of zombie.games) {
-		const weaknesses = zombie.variants.pipe(
-			Option.flatMapNullishOr(variants => variants[game]?.elementalWeakness),
-			Option.getOrElse(() => zombie.elementalWeakness),
-		)
+		const weaknesses = getZombieWeaknesses(zombie, game)
 
 		const group = Arr.findFirst(groups, g => isSameWeaknessList(g.weaknesses, weaknesses))
 
@@ -188,24 +195,21 @@ export const zombieHasWeakness = (
 			Arr.some(group.weaknesses, w => w === weakness),
 	)
 
+/** Finds the bestiary entry behind an address. */
+export const findZombie = ({ zombieId }: { readonly zombieId: string }): Lookup<Zombie> =>
+	getZombieByKey(zombieId).pipe(
+		Option.filter(zombie => !isComingSoon(zombie.state)),
+		Option.match({
+			onNone: () => Lookup.Missing(),
+			onSome: value => Lookup.Found({ value }),
+		}),
+	)
+
 /**
  * @returns The previous and next zombies based on the current
  * @param current The key of the current zombie
  */
 export const getAdjacentZombies = (current: string) => getAdjacentItems(getZombies(), current)
-
-/**
- * Gets the sort options for zombies.
- * @returns An array of sort options.
- */
-export const getZombieSortOptions = (): SortOption[] => [
-	{ value: "latest", label: "Latest" },
-	{ value: "oldest", label: "Oldest" },
-	{ value: "type-asc", label: "Type: Normal to Boss" },
-	{ value: "type-desc", label: "Type: Boss to Normal" },
-	{ value: "speed-asc", label: "Speed: Slowest to Fastest" },
-	{ value: "speed-desc", label: "Speed: Fastest to Slowest" },
-]
 
 class ZombieRecord extends Data.TaggedClass("Zombie")<Omit<Zombie, "_tag">> {}
 

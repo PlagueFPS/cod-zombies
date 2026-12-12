@@ -3,8 +3,8 @@
  * Run 'generate:content:paths' to regenerate.
  *
  * content directory scanned: src/content
- * generated at: 2026-11-16T15:00:10.900Z
- * generated in: 49ms
+ * generated at: 2026-12-12T03:03:37.295Z
+ * generated in: 26ms
  */
 
 /** Union of content paths in `content/legal` */

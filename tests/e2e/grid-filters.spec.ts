@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test"
+import { expectHydrated } from "./helpers/ui"
 
 test("names each filter chip's remove button and removes only that filter", async ({ page }) => {
 	await page.goto(`/main-quests?game=${encodeURIComponent('["black-ops-7","black-ops-6"]')}`)
@@ -7,16 +8,7 @@ test("names each filter chip's remove button and removes only that filter", asyn
 		name: "Filter: Game, Difficulty, Completion Time",
 	})
 
-	await expect
-		.poll(
-			() =>
-				filter.evaluate(element =>
-					// oxlint-disable-next-line effecttsgo/prefer-effect-record, effecttsgo/prefer-effect-array, effecttsgo/prefer-effect-string -- Playwright serializes this callback into the browser without module imports.
-					Object.keys(element).some(key => key.startsWith("__reactProps$")),
-				),
-			{ timeout: 20_000 },
-		)
-		.toBe(true)
+	await expectHydrated(page)
 
 	const removeBlackOps7 = page.getByRole("button", { name: "Remove Black Ops 7", exact: true })
 	const removeBlackOps6 = page.getByRole("button", { name: "Remove Black Ops 6", exact: true })

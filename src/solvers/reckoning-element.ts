@@ -1,4 +1,5 @@
-import { Array as Arr, Data, Option, Predicate, String as Str } from "effect"
+import { Array as Arr, Option, Predicate, Schema, String as Str } from "effect"
+import { UiSchema } from "effect/ui"
 import { periodicTable, type Element } from "@/data/reckoning-elements"
 
 const MAX_LETTERS = 2
@@ -11,16 +12,18 @@ export const ELEMENT_LETTERS: readonly string[] = [
 ].sort()
 
 /** Selected lowercase letters in the order they were picked. */
-export type ElementSolverModel = readonly string[]
+export const ElementSolverModel = Schema.Array(Schema.String)
+
+export type ElementSolverModel = typeof ElementSolverModel.Type
 
 export const initialElementSolver: ElementSolverModel = []
 
-export type ElementSolverMessage = Data.TaggedEnum<{
-	LetterToggled: { readonly letter: string }
-	Reset: {}
-}>
+export const ElementSolverMessage = UiSchema.TaggedEnum({
+	LetterToggled: { letter: Schema.String },
+	Reset: {},
+})
 
-export const ElementSolverMessage = Data.taggedEnum<ElementSolverMessage>()
+export type ElementSolverMessage = typeof ElementSolverMessage.Type
 
 /** Letters that can be added to the selection without leaving the periodic table. */
 export function availableLetters(selected: ElementSolverModel): ReadonlySet<string> {
@@ -52,7 +55,7 @@ export const updateElementSolver = (
 	selected: ElementSolverModel,
 	message: ElementSolverMessage,
 ): ElementSolverModel =>
-	ElementSolverMessage.$match(message, {
+	ElementSolverMessage.match(message, {
 		LetterToggled: ({ letter }): ElementSolverModel => {
 			if (selected.includes(letter)) return Arr.filter(selected, current => current !== letter)
 

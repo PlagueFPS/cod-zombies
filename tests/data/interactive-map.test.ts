@@ -1,7 +1,9 @@
 import type { MapMarker } from "@/map-configs/markers"
+import { existsSync } from "node:fs"
 import { Effect, Option, Array as Arr } from "effect"
 import { describe, expect, test } from "vite-plus/test"
 import {
+	findInteractiveMapLayer,
 	getInteractiveMapByKey,
 	getInteractiveMapConfig,
 	getInteractiveMaps,
@@ -9,6 +11,8 @@ import {
 	type MapConfig,
 } from "@/data/interactive-map"
 import { getMapByKey } from "@/data/maps"
+import { iconOf, placesOf } from "@/map/places"
+import { placeholderUrl, tileSetOf, tilesIn, tileUrl } from "@/map/tiles"
 import { assertSortedDescByDate } from "@/tests/helpers"
 
 describe("getInteractiveMaps", () => {
@@ -41,6 +45,55 @@ describe("getInteractiveMapConfig", () => {
 			if (m.state.valueOrUndefined === "Coming Soon") continue
 			const config = await Effect.runPromise(getInteractiveMapConfig(m.id))
 			expect(Arr.isArray(config.layers)).toBe(true)
+		}
+	})
+})
+
+describe("findInteractiveMapLayer", () => {
+	test.each([
+		["terminus", undefined, "Found"],
+		["totenreich", "boss-fight-arena", "Found"],
+		["totenreich", "eidskallen", "Found"],
+		["terminus", "nope", "Missing"],
+		["nope", undefined, "Missing"],
+	])("%s with layer %s is %s", async (mapId, layerId, tag) => {
+		expect((await findInteractiveMapLayer({ mapId, layerId }))._tag).toBe(tag)
+	})
+})
+
+describe("map files", () => {
+	test("every icon and tile is in public, and every marker is on its map", async () => {
+		for (const { id } of getInteractiveMaps()) {
+			const { layers } = await Effect.runPromise(getInteractiveMapConfig(id))
+
+			for (const layer of layers) {
+				const set = tileSetOf(layer.tiles)
+				const levels = Arr.range(0, set.maxLevel)
+
+				const files = [
+					...Arr.map(
+						Arr.filter(layer.markers, marker => marker.type !== "label"),
+						iconOf,
+					),
+					placeholderUrl(layer.tiles, set.version),
+					...Arr.flatMap(levels, level =>
+						Arr.map(tilesIn(set, level), tile => tileUrl(layer.tiles, set.version, tile)),
+					),
+				]
+
+				const missing = Arr.filter(Arr.dedupe(files), file => !existsSync(`public${file}`))
+				const places = placesOf(layer)
+
+				expect({ layer: `${id} ${layer.id}`, missing }).toEqual({
+					layer: `${id} ${layer.id}`,
+					missing: [],
+				})
+				expect(new Set(Arr.map(places, place => place.key)).size).toBe(places.length)
+
+				for (const { key, x, y } of places) {
+					expect({ key, onMap: x >= 0 && x <= 1 && y >= 0 && y <= 1 }).toEqual({ key, onMap: true })
+				}
+			}
 		}
 	})
 })
