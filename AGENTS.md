@@ -10,7 +10,7 @@
 - The site is one Effect UI app. Read the matching guide in `node_modules/effect/ai-docs/src/90_ui/` before writing a component, a query or a form.
 - `src/App.ts` maps each route of `src/routes.ts` to its page in `src/pages`, and every page loads on demand. `src/server` answers what isn't a page.
 - A component with state is an `Html.component`. Everything else is a plain function that takes `h` first, such as `Icon(h, Moon)`.
-- Pages are prerendered. A page the Worker draws must not wait on work another request started, as the Workers runtime refuses that response. See `inTurn` in `src/server/page-answers.ts`.
+- Pages are prerendered. A page the Worker draws must not wait on work another request started, as the Workers runtime refuses that response. See `inTurn` in `src/utils/in-turn.ts`.
 
 ## Guides
 

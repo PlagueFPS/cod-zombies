@@ -3,6 +3,7 @@ import { Effect, Match, Option, Predicate } from "effect"
 import { HttpRouter, HttpServerRequest, HttpServerResponse } from "effect/http"
 import { AppRoute } from "@/routes"
 import { LIST_PAGE_CACHE_HEADERS } from "@/utils/constants"
+import { inTurn } from "@/utils/in-turn"
 
 /** Loads only the records of the page's own kind, so they stay out of the Worker's startup. */
 const findGuide = Match.type<AppRoute>().pipe(
@@ -26,27 +27,6 @@ const isListing = AppRoute.isAnyOf(["MainQuests", "SideQuests", "Relics", "Besti
 
 /** The address without its path, such as `?ref=share`. */
 const queryOf = (url: string) => new URL(url, "http://localhost").search
-
-let isDrawing = false
-
-/**
- * Draws one page at a time. A request that waits for page code another one is loading continues inside
- * that one, and the Workers runtime refuses its response. Each polls a timer of its own, as a lock
- * would wake it from the other request too.
- */
-const inTurn = <A, E, R>(draw: Effect.Effect<A, E, R>) =>
-	Effect.gen(function* () {
-		while (isDrawing) yield* Effect.sleep("1 millis")
-
-		isDrawing = true
-
-		return yield* Effect.ensuring(
-			draw,
-			Effect.sync(() => {
-				isDrawing = false
-			}),
-		)
-	})
 
 /**
  * Answers for what a page can't know while it renders: a guide that isn't there is a 404, one at an

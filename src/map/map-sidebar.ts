@@ -32,8 +32,6 @@ import { AppRoute } from "@/routes"
 import { isComingSoon } from "@/utils/content-state"
 import { capitalize } from "@/utils/shared-functions"
 
-export const SIDEBAR_ID = "map-sidebar"
-
 const SearchInput = Html.ref("MapSidebar.search", "input")
 
 /** What the sidebar asks of the page. */
@@ -226,7 +224,7 @@ export const makeMapSidebar = (mapId: string, { layers }: MapConfig) => {
 					}),
 				),
 				Button(h, { variant: "ghost", size: "icon-sm" })
-					.attrs({ "aria-label": "Close Sidebar", "aria-controls": SIDEBAR_ID })
+					.attrs({ "aria-label": "Close Sidebar" })
 					.on("click", SidebarMessage.PressedClose())
 					.children(Icon(h, PanelLeft)),
 			)

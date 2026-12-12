@@ -15,7 +15,7 @@ import { DriveMap, MapEvent, Reveal } from "@/map/drive-map"
 import { isShown } from "@/map/filters"
 import { MapControls } from "@/map/map-controls"
 import { areaBoxOf, MapPins } from "@/map/map-pins"
-import { makeMapSidebar, SIDEBAR_ID } from "@/map/map-sidebar"
+import { makeMapSidebar } from "@/map/map-sidebar"
 import { MarkerPopup } from "@/map/marker-popup"
 import { findLayer } from "@/map/markers"
 import { isLabel, placesOf } from "@/map/places"
@@ -286,7 +286,6 @@ export const makeMapPage = (mapId: string, config: MapConfig) => {
 					.attr("data-slot", "sidebar")
 					.children(
 						h.aside
-							.id(SIDEBAR_ID)
 							.class("absolute inset-y-0 right-0 w-72 border-r")
 							.attrs({ "aria-label": "Map", inert: sidebarOpen ? undefined : "" })
 							.children(sidebar()),
@@ -318,11 +317,9 @@ export const makeMapPage = (mapId: string, config: MapConfig) => {
 											.children(
 												drawer
 													.popup(
-														h.div
-															.id(SIDEBAR_ID)
-															.class(
-																"h-full w-3/4 sm:max-w-sm [transform:translateX(var(--drawer-swipe-movement-x,0px))] border-r bg-background text-sm shadow-lg transition-transform duration-300 ease-drawer data-ending-style:[transform:translateX(-100%)] data-ending-style:duration-200 data-starting-style:[transform:translateX(-100%)] data-swiping:duration-0 data-swiping:select-none motion-reduce:transition-opacity motion-reduce:data-ending-style:[transform:none] motion-reduce:data-ending-style:opacity-0 motion-reduce:data-starting-style:[transform:none] motion-reduce:data-starting-style:opacity-0",
-															),
+														h.div.class(
+															"h-full w-3/4 sm:max-w-sm [transform:translateX(var(--drawer-swipe-movement-x,0px))] border-r bg-background text-sm shadow-lg transition-transform duration-300 ease-drawer data-ending-style:[transform:translateX(-100%)] data-ending-style:duration-200 data-starting-style:[transform:translateX(-100%)] data-swiping:duration-0 data-swiping:select-none motion-reduce:transition-opacity motion-reduce:data-ending-style:[transform:none] motion-reduce:data-ending-style:opacity-0 motion-reduce:data-starting-style:[transform:none] motion-reduce:data-starting-style:opacity-0",
+														),
 													)
 													.children(drawer.title(h.h2.class("sr-only")).children("Map"), sidebar()),
 											),

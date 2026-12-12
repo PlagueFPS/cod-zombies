@@ -307,11 +307,9 @@ export const SearchDialog = Html.component({
 																							),
 																						),
 																					index < search.groups.length - 1 &&
-																						search.separator(
-																							h.div
-																								.key(`after ${key}`)
-																								.class("mx-2 my-2 h-px bg-border"),
-																						),
+																						h.div
+																							.key(`after ${key}`)
+																							.class("mx-2 my-2 h-px bg-border"),
 																				],
 																			),
 																		),

@@ -6,6 +6,13 @@ import { createSeoTitle } from "@/utils/shared-functions"
 
 const DEFAULT_IMAGE = "/opengraph-image.png"
 
+const imageType = (path: string) =>
+	Str.endsWith(".png")(path)
+		? "image/png"
+		: Str.endsWith(".webp")(path)
+			? "image/webp"
+			: "image/jpeg"
+
 interface PageHead {
 	/** The page's own name, without the site's. */
 	readonly title: string
@@ -39,9 +46,10 @@ const entries = ({
 		HtmlHead.meta({ property: "og:image", content: imageUrl }),
 		HtmlHead.meta({
 			property: "og:image:type",
-			content: Str.endsWith(".png")(image) ? "image/png" : "image/jpeg",
+			content: imageType(image),
 		}),
 		HtmlHead.meta({ property: "og:image:alt", content: imageAlt }),
+		HtmlHead.meta({ name: "twitter:url", content: url }),
 		HtmlHead.meta({ name: "twitter:title", content: title }),
 		HtmlHead.meta({ name: "twitter:description", content: description }),
 		HtmlHead.meta({ name: "twitter:image", content: imageUrl }),

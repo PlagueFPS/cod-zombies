@@ -1,6 +1,7 @@
 import { Effect, Layer } from "effect"
 import { HttpRouter, HttpServerResponse } from "effect/http"
 import { SITE_ORIGIN } from "@/utils/constants"
+import { inTurn } from "@/utils/in-turn"
 
 const robots = `User-agent: *
 Allow: /
@@ -22,7 +23,7 @@ const SitemapRoute = HttpRouter.add(
 	"/sitemap.xml",
 	Effect.gen(function* () {
 		// Every guide's record loads with it, so the Worker waits for the first request that needs it.
-		const { makeSitemap } = yield* Effect.promise(() => import("./sitemap"))
+		const { makeSitemap } = yield* inTurn(Effect.promise(() => import("./sitemap")))
 
 		return HttpServerResponse.text(makeSitemap(), {
 			contentType: "application/xml",
