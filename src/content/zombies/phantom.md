@@ -1,0 +1,1 @@
+**Phantoms** are the blue cryptids. They close the gap at a sprint, vanish, and come back on top of you. Three hits down you even with :Perk{id="tuff-nuff"}. Kill the first one in **Staging**, next to **N31L**, because that kill drops a floppy disk for **The End?** and the disk can fall through the floor. Later phantoms still drop a power-up.
