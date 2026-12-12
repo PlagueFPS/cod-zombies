@@ -66,6 +66,24 @@ function parseShot(value: string): Shot {
 	return { name: slug(path, selector), path, selector }
 }
 
+function printHelp(): never {
+	console.log(
+		[
+			"Usage: ui-shots [options] --page <path[@selector]>...",
+			"",
+			"Options:",
+			"  --base <ref>             Base git ref for 'before' (default: merge-base with origin/master)",
+			'  --page <path[@selector]> Route to capture, optionally scoped to first CSS match (repeatable)',
+			"  --full                   Capture full page height instead of first viewport",
+			"  --theme <light|dark>     Limit to one theme (default: both)",
+			"  --viewport <desktop|mobile> Limit to one viewport (default: desktop 1440x900 + mobile 390x844)",
+			"  --out <dir>              Output directory (default: /tmp/codz-shots/<timestamp>)",
+			"  -h, --help               Show this help message",
+		].join("\n"),
+	)
+	process.exit(0)
+}
+
 function parseArgs(argv: string[]): Options {
 	const shots: Shot[] = []
 	let base: string | null = null
@@ -75,6 +93,7 @@ function parseArgs(argv: string[]): Options {
 	let out: string | null = null
 	for (let i = 0; i < argv.length; i++) {
 		const flag = argv[i]
+		if (flag === "-h" || flag === "--help") printHelp()
 		const value = argv[i + 1]
 		switch (flag) {
 			case "--base":

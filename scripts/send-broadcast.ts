@@ -1,12 +1,12 @@
 /**
  * Dry-run is the default. Pass `--send` to deliver the broadcast.
  *
- *   bun run send:broadcast -- content -k relic -i lawyers-pen -b "Where to light the three red candles"
- *   bun run send:broadcast -- content -k main-quest -i reckoning -b "How to stabilize the Aether Reactors"
- *   bun run send:broadcast -- content -k side-quest -i free-500-points -b "The door to open first"
- *   bun run send:broadcast -- content -k zombie -i avogadro
- *   bun run send:broadcast -- feature
- *   bun run send:broadcast -- policy -b "How long confirmation tokens are kept"
+ *   vpr broadcast -- content -k relic -i lawyers-pen -b "Where to light the three red candles"
+ *   vpr broadcast -- content -k main-quest -i reckoning -b "How to stabilize the Aether Reactors"
+ *   vpr broadcast -- content -k side-quest -i free-500-points -b "The door to open first"
+ *   vpr broadcast -- content -k zombie -i avogadro
+ *   vpr broadcast -- feature
+ *   vpr broadcast -- policy -b "How long confirmation tokens are kept"
  *
  * Add `-s` / `--send` to any of those to deliver it. Quest, relic, and policy need at least one `-b` / `--bullet`.
  * Zombie uses the template's fixed breakdown list, so `-b` / `--bullet` is rejected.

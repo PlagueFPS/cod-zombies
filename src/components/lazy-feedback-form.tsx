@@ -4,9 +4,7 @@ import { lazy, Suspense, type ComponentProps } from "react"
 import { Shortcut } from "@/components/shortcut"
 import { Button } from "@/components/ui/button"
 
-const FeedbackForm = lazy(() =>
-	import("@/components/feedback-form").then(m => ({ default: m.FeedbackForm })),
-)
+const FeedbackForm = lazy(() => import("./feedback-form").then(m => ({ default: m.FeedbackForm })))
 
 interface LazyFeedbackFormProps extends ComponentProps<"button"> {
 	className?: string
