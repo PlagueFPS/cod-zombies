@@ -51,6 +51,12 @@ const WHEEL_REST = 1e-3
 // zoom, which has no end event, reports its view.
 const REST = "150 millis"
 
+// A zoom places the layers to this fraction of a pixel, so nothing on them jumps between frames.
+const EXACT = 0.001
+
+// How far a zoom stretches the picture before it's drawn again, so a long one stays readable.
+const MAX_STRETCH = 2
+
 const MIN_GLIDE_PX_PER_MS = 0.15
 
 const GLIDE_DECAY_PER_MS = 0.995
@@ -196,7 +202,13 @@ export const DriveMap = Mount.makeStream(
 				let animate = { zoom: initial.animateZoom, flyTo: initial.animateFlyTo }
 				// The marker to focus once an expanded cluster has split, or null.
 				let focusAfterSplit: string | null = null
-				let markersScale = Number.NaN
+				// True from the first step of a zoom until the map rests.
+				let zooming = false
+				// The scale the stage is laid out at.
+				let laidOut = Number.NaN
+				// What `map.css` places the markers for.
+				let restScale = Number.NaN
+				let restStep = Number.NaN
 				const pointers = new Map<number, { x: number; y: number }>()
 				const sharpen = yield* sharpenerFor(tiles, initial.tiles)
 				// One item per write. Debounced, it marks the map at rest.
@@ -209,32 +221,75 @@ export const DriveMap = Mount.makeStream(
 					frame = frameOf(image, viewport, maxZoom)
 					const next = whole ? fitted(frame) : clampView(view, frame)
 
-					if (sameView(next, view)) sharpen(view, viewport)
+					if (sameView(next, view)) sharpen(view, viewport, false)
 					else place(next)
 
 					if (cancelFrames === null && pointers.size === 0) settle()
 				})
 
-				const place = (next: View) => {
-					const scale = scaleOf(next.zoom)
-					const translate = layerTranslate(next)
+				// Each marker by itself, as a variable they inherit restyles all of them and their icons.
+				const placePins = (scale: number) => {
+					const pinScale = String(pinScaleAt(scale))
 
-					// On the way to a known view, the tiles in between would be dropped before they load.
-					sharpen(goal ?? next, viewport, {
-						zooming: goal === null && next.zoom !== view.zoom,
-						ahead: goal !== null,
-					})
-					stage.style.transform = `${translate} scale(${scale})`
-					markers.style.transform = translate
+					for (const pin of markers.querySelectorAll<HTMLElement>(":scope > [data-slot=map-pin]")) {
+						const { kind } = pin.dataset
+						const x = Number(pin.style.getPropertyValue("--x")) * frame.width * scale
+						const y = Number(pin.style.getPropertyValue("--y")) * frame.height * scale
+						pin.style.transform = `translate(${x}px, ${y}px) scale(${kind === "marker" ? pinScale : 1}) translate(-50%, -50%)`
 
-					if (scale !== markersScale) {
-						markers.style.width = `${frame.width * scale}px`
-						markers.style.height = `${frame.height * scale}px`
-						markers.style.setProperty("--pin-scale", String(pinScaleAt(scale)))
-						markersScale = scale
+						// A group's number keeps its size, so its circle resizes around it.
+						if (kind === "group") pin.style.setProperty("--pin-scale", pinScale)
+					}
+				}
+
+				/** Hands the markers back to `map.css`, which puts them on whole pixels. */
+				const restPins = (scale: number) => {
+					markers.style.setProperty("--map-scale", String(scale))
+					markers.style.setProperty("--pin-scale", String(pinScaleAt(scale)))
+
+					for (const pin of markers.querySelectorAll<HTMLElement>(":scope > [data-slot=map-pin]")) {
+						pin.style.removeProperty("transform")
+						pin.style.removeProperty("--pin-scale")
+					}
+				}
+
+				/** Moves the layers to the view. A pan moves them by whole screen pixels, a zoom freely. */
+				const draw = () => {
+					const scale = scaleOf(view.zoom)
+					const step = zooming ? EXACT : 1 / (node.ownerDocument.defaultView?.devicePixelRatio ?? 1)
+					const stretch = scale / laidOut
+					const translate = layerTranslate(view, step)
+
+					if (!zooming || stretch > MAX_STRETCH || stretch < 1 / MAX_STRETCH) {
+						laidOut = scale
+						stage.style.width = `${frame.width * scale}px`
+						stage.style.height = `${frame.height * scale}px`
 					}
 
+					stage.style.transform = `${translate} scale(${scale / laidOut})`
+					markers.style.transform = translate
+
+					if (zooming) placePins(scale)
+					else if (scale !== restScale || step !== restStep) {
+						restScale = scale
+						restStep = step
+						markers.style.setProperty("--step", String(step))
+						restPins(scale)
+					}
+				}
+
+				/** Ends a zoom, before the page hears its view and draws other markers for it. */
+				const land = () => {
+					if (!zooming) return
+					zooming = false
+					draw()
+				}
+
+				const place = (next: View) => {
+					const zoomed = next.zoom !== view.zoom
 					view = next
+					sharpen(view, viewport, zooming && zoomed)
+					draw()
 
 					// The open popup follows its marker by scroll events, and a moved map sends none.
 					if (openPlace !== null) node.dispatchEvent(new Event("scroll"))
@@ -249,6 +304,7 @@ export const DriveMap = Mount.makeStream(
 						next.zoom === view.zoom
 					)
 						return
+					zooming ||= next.zoom !== view.zoom
 					place(next)
 					node.dataset.moving = ""
 					Queue.offerUnsafe(moves, undefined)
@@ -259,6 +315,7 @@ export const DriveMap = Mount.makeStream(
 				// Tells the page the view, once per change. Safe to call after any gesture ends,
 				// including one cut short.
 				const settle = () => {
+					land()
 					const { minZoom } = frame
 
 					if (reported !== null && sameView(view, reported.view) && minZoom === reported.minZoom)
@@ -283,7 +340,8 @@ export const DriveMap = Mount.makeStream(
 
 				const rest = () => {
 					delete node.dataset.moving
-					sharpen(view, viewport)
+					sharpen(view, viewport, false)
+					land()
 
 					if (pointers.size === 0 && cancelFrames === null) settle()
 					const fell = node.ownerDocument.activeElement === node.ownerDocument.body
@@ -351,17 +409,20 @@ export const DriveMap = Mount.makeStream(
 						return moving && Math.hypot(vx, vy) > 0.02
 					})
 
-				const offsetOf = (clientX: number, clientY: number): OffsetFromCenter => {
-					const box = node.getBoundingClientRect()
-
-					return {
-						dx: clientX - (box.left + box.width / 2),
-						dy: clientY - (box.top + box.height / 2),
-					}
-				}
+				const offsetOf = (
+					clientX: number,
+					clientY: number,
+					box = node.getBoundingClientRect(),
+				): OffsetFromCenter => ({
+					dx: clientX - (box.left + box.width / 2),
+					dy: clientY - (box.top + box.height / 2),
+				})
 
 				let travelled = 0
 				let touched = false
+				// Where the map was at the last press. Measuring on each move would restyle the markers twice
+				// a frame in a pinch.
+				let touchedBox = node.getBoundingClientRect()
 				let dragThreshold = MOUSE_DRAG_THRESHOLD_PX
 				let samples: Array<Sample> = []
 				// The click that ends a drag, which must not reach the marker under the pointer.
@@ -391,6 +452,7 @@ export const DriveMap = Mount.makeStream(
 					stop()
 					swallowClick = false
 					touched = event.pointerType === "touch"
+					touchedBox = node.getBoundingClientRect()
 					pointers.set(event.pointerId, { x: event.clientX, y: event.clientY })
 
 					if (pointers.size === 1) {
@@ -447,7 +509,7 @@ export const DriveMap = Mount.makeStream(
 								? zoomAround(
 										view,
 										view.zoom + Math.log2(after / before),
-										offsetOf(mid.x, mid.y),
+										offsetOf(mid.x, mid.y, touchedBox),
 										frame,
 									)
 								: view

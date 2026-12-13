@@ -22,7 +22,7 @@ import { isLabel, placesOf } from "@/map/places"
 import { DEFAULT_SETTINGS, MapSettings, previewOf, SavedSettings } from "@/map/settings"
 import { SettingsPanel, SettingsTab } from "@/map/settings-panel"
 import { SidebarOpen } from "@/map/sidebar-state"
-import { placeholderUrl, tileKey, tileSetOf, tilesIn, tileUrl } from "@/map/tiles"
+import { placeholderUrl, tileKey, tileSetOf, tilesIn, tileStyle, tileUrl } from "@/map/tiles"
 import { MapRoute, ToggleFilter } from "@/map/toggle-filter"
 import { MapView, scaleOf, viewStyle } from "@/map/view"
 import { notFoundHead, pageHead } from "@/page-head"
@@ -82,7 +82,7 @@ const Stage = <M>(h: Html.H<M>, { tiles }: MapConfigLayer) => {
 					.key(tileKey(tile))
 					.attrs({
 						fetchpriority: "high",
-						style: `left:${tile.rect.left}px;top:${tile.rect.top}px;width:${tile.rect.width}px;height:${tile.rect.height}px`,
+						style: tileStyle(set, tile),
 					}),
 			),
 		),

@@ -42,25 +42,15 @@
 	top: 50%;
 	transform-origin: 0 0;
 	transform: var(--map-translate);
+	/*
+	 * Each is a layer for good, at the size it shows. A pan then moves finished pixels, where
+	 * Safari would stretch a layer laid out smaller. Only a zoom stretches the stage, until it rests.
+	 */
+	will-change: transform;
 }
 [data-slot="map-stage"] {
-	width: calc(var(--map-w) * 1px);
-	height: calc(var(--map-h) * 1px);
-	transform: var(--map-translate) scale(var(--map-scale));
-}
-[data-slot="map-markers"] {
 	width: calc(var(--map-w) * var(--map-scale) * 1px);
 	height: calc(var(--map-h) * var(--map-scale) * 1px);
-}
-/*
- * The stage and its tiles drop their layers at rest, so they redraw sharp at the new scale. Each
- * tile has its own, as Safari draws a layer at its layout size, and the stage's is the first
- * level's. The markers never scale, so they keep theirs. Dropping it would redraw them a fraction
- * of a pixel off.
- */
-[data-slot="map-viewport"][data-moving] :is([data-slot="map-stage"], [data-slot="map-tiles"] > img),
-[data-slot="map-markers"] {
-	will-change: transform;
 }
 
 [data-slot="map-placeholder"] {
@@ -76,10 +66,9 @@
 [data-slot="map-tiles"] > img {
 	position: absolute;
 }
-[data-slot="map-tiles"] > img {
-	left: 0;
-	top: 0;
-	transform-origin: 0 0;
+/* Safari draws an image at low quality for a while after its size changes, unless asked for more. */
+[data-slot="map-viewport"] img {
+	image-rendering: optimizeQuality;
 }
 
 /*
@@ -88,11 +77,24 @@
  * its area, which holds the group.
  */
 [data-slot="map-pin"] {
+	/* The share of its size it shows at. A transform, so a zoom lays nothing out again. */
+	--shrink: 1;
+	--left: calc(var(--x) * var(--map-w) * var(--map-scale) * 1px - 50% * var(--shrink));
+	--top: calc(var(--y) * var(--map-h) * var(--map-scale) * 1px - 50% * var(--shrink));
 	position: absolute;
-	left: var(--x);
-	top: var(--y);
+	left: 0;
+	top: 0;
 	z-index: 3;
-	transform: translate(-50%, -50%);
+	transform-origin: 0 0;
+	transform: translate(var(--left), var(--top)) scale(var(--shrink));
+	/*
+	 * Each is a layer, drawn once and then moved. On a shared one, a zoom redraws every icon's shadow
+	 * on every frame, which WebKit is 30 times slower at.
+	 */
+	will-change: transform;
+}
+[data-slot="map-pin"][data-kind="marker"] {
+	--shrink: var(--pin-scale, 1);
 }
 [data-slot="map-pin"][data-kind="group"] {
 	z-index: 1;
@@ -105,8 +107,6 @@
 }
 /* Lifts markers off the map so they clearly sit above the names they cross. */
 [data-slot="map-pin"] > img {
-	width: round(calc(var(--size) * var(--pin-scale, 1)), 2px);
-	height: round(calc(var(--size) * var(--pin-scale, 1)), 2px);
 	opacity: var(--marker-opacity, 1);
 	filter: drop-shadow(0 1px 2px rgb(0 0 0 / 0.7));
 }
@@ -119,7 +119,8 @@
 /*
  * An icon between two screen pixels gets resampled and looks blurry, most of all on a 1x
  * screen. Each step from the viewport to an icon lands on a whole pixel: the layer's corner,
- * its offset, which `layerTranslate` rounds, the marker's spot and its centering.
+ * its offset, which `layerTranslate` rounds, and the marker's size and corner. During a zoom
+ * `DriveMap` places markers itself, as rounding on every frame shakes them against the map.
  */
 @supports (left: round(1%, 1px)) {
 	[data-slot="map-stage"],
@@ -132,9 +133,14 @@
 		top: round(50%, 1px);
 	}
 	[data-slot="map-pin"] {
-		left: round(var(--x), 1px);
-		top: round(var(--y), 1px);
-		transform: translate(round(-50%, 1px), round(-50%, 1px));
+		transform: translate(
+				round(var(--left), var(--step, 1) * 1px),
+				round(var(--top), var(--step, 1) * 1px)
+			)
+			scale(var(--shrink));
+	}
+	[data-slot="map-pin"][data-kind="marker"] {
+		--shrink: calc(round(var(--size) * var(--pin-scale, 1), var(--step, 1)) / var(--size));
 	}
 }
 

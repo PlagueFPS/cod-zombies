@@ -94,6 +94,14 @@ export const tilesIn = (
 	)
 }
 
+/** Where a tile sits on the map, in shares of it, so it keeps its place at any size. */
+export const tileStyle = (base: Size, { level, rect }: Tile): string => {
+	const { width, height } = levelSize(base, level)
+	const percent = (part: number, whole: number) => `${(part / whole) * 100}%`
+
+	return `left:${percent(rect.left, width)};top:${percent(rect.top, height)};width:${percent(rect.width, width)};height:${percent(rect.height, height)}`
+}
+
 /** Names a tile within its layer, `1/2-3`. */
 export const tileKey = ({ level, col, row }: Pick<Tile, "level" | "col" | "row">): string =>
 	`${level}/${col}-${row}`

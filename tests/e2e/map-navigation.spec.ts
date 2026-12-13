@@ -211,9 +211,9 @@ test.describe("map on a desktop", () => {
 			markers(page)
 				.first()
 				.locator("img")
-				.evaluate(img => img.style.getPropertyValue("--size"))
+				.evaluate((img: HTMLElement) => img.offsetWidth)
 
-		await expect.poll(size).toBe("48px")
+		await expect.poll(size).toBe(48)
 
 		await page.keyboard.press("?")
 		const dialog = page.getByRole("dialog", { name: "Interactive Map Settings" })
@@ -221,15 +221,15 @@ test.describe("map on a desktop", () => {
 			dialog.getByRole("switch", { name: "Disable Popup Animation", exact: true }),
 		).toBeChecked()
 		await dialog.getByRole("slider", { name: "Icon Size" }).press("ArrowRight")
-		await expect.poll(size).toBe("52px")
+		await expect.poll(size).toBe(52)
 		await dialog.getByRole("button", { name: "Cancel" }).click()
-		await expect.poll(size).toBe("48px")
+		await expect.poll(size).toBe(48)
 
 		await page.keyboard.press("?")
 		await dialog.getByRole("slider", { name: "Icon Size" }).press("ArrowLeft")
 		await dialog.getByRole("button", { name: "Save" }).click()
 		await page.reload()
-		await expect.poll(size).toBe("44px")
+		await expect.poll(size).toBe(44)
 	})
 
 	test("groups markers that overlap when asked to", async ({ page }) => {
@@ -307,7 +307,9 @@ test.describe("map on a phone", () => {
 		await expect.poll(() => scale(page)).toBeGreaterThan(0.8)
 	})
 
-	test("keeps the map sharp while fingers pan and zoom it", async ({ page }) => {
+	test("keeps the map sharp and the markers in place while fingers pan and zoom it", async ({
+		page,
+	}) => {
 		await openMap(page, "/maps/rex-infernus")
 		const touch = await page.context().newCDPSession(page)
 
@@ -317,27 +319,38 @@ test.describe("map on a phone", () => {
 				touchPoints: Arr.map(xs, (x, id) => ({ x, y: 450, id })),
 			})
 
-		// Notes the levels that arrive before the map rests, and whether each tile keeps its pixels.
+		// Notes on every frame how far the markers shift against the map, and how far the picture
+		// is stretched, which is how much detail Safari loses on it.
 		const seen = await page.locator('[data-slot="map-viewport"]').evaluateHandle(viewport => {
-			const whileMoving = { levels: new Set<string>(), blurred: 0, tiles: 0 }
+			const whileMoving = { shaken: 0, stretched: 0, tiles: 0, frames: 0 }
+			const spots = new Map<Element, { readonly x: number; readonly y: number }>()
+			const stage = viewport.querySelector<HTMLElement>('[data-slot="map-stage"]')
+			const tiles = () => viewport.querySelectorAll('[data-slot="map-tiles"] > img').length
 
 			const look = () => {
-				if (viewport.hasAttribute("data-moving"))
-					for (const tile of viewport.querySelectorAll<HTMLImageElement>(
-						'[data-slot="map-tiles"] > img',
-					)) {
-						whileMoving.levels.add(tile.style.zIndex)
-
-						if (!tile.complete || tile.naturalWidth === 0) continue
-						// Safari draws a moving layer at its layout size, whatever it's scaled to.
-						const drawn = tile.offsetWidth * devicePixelRatio
-						const isLayer = getComputedStyle(tile).willChange === "transform"
-						whileMoving.tiles++
-
-						if (!isLayer || drawn < tile.naturalWidth * 0.99) whileMoving.blurred++
-					}
-
 				requestAnimationFrame(look)
+
+				if (stage === null || !viewport.hasAttribute("data-moving")) return
+				const map = stage.getBoundingClientRect()
+				whileMoving.frames++
+				whileMoving.tiles = Math.max(whileMoving.tiles, tiles())
+				whileMoving.stretched = Math.max(whileMoving.stretched, map.width / stage.offsetWidth)
+
+				for (const pin of viewport.querySelectorAll('[data-kind="marker"]')) {
+					const box = pin.getBoundingClientRect()
+					const x = (box.left + box.width / 2 - map.left) / map.width
+					const y = (box.top + box.height / 2 - map.top) / map.height
+					const last = spots.get(pin)
+					spots.set(pin, { x, y })
+
+					if (last === undefined) continue
+
+					whileMoving.shaken = Math.max(
+						whileMoving.shaken,
+						Math.abs(x - last.x) * map.width,
+						Math.abs(y - last.y) * map.height,
+					)
+				}
 			}
 
 			look()
@@ -345,25 +358,30 @@ test.describe("map on a phone", () => {
 			return whileMoving
 		})
 
-		// Short of the zoom limit, so the map zooms until the last step.
+		const look = () => seen.evaluate(whileMoving => ({ ...whileMoving }))
+
 		await send("touchStart", 155, 255)
 
-		for (let step = 1; step <= 60; step++)
-			await send("touchMove", 155 - step * 2.5, 255 + step * 2.5)
+		for (let step = 1; step <= 40; step++) await send("touchMove", 155 - step * 3, 255 + step * 3)
 
-		const levels = await seen.evaluate(({ levels }) => [...levels])
+		const zoom = await look()
+		expect(zoom.frames).toBeGreaterThan(5)
+		expect(zoom.shaken).toBeLessThan(0.05)
+		// The tiles it passes would be dropped again, so they wait for the zoom to rest.
+		expect(zoom.tiles).toBe(0)
 		await send("touchEnd")
-		expect(levels).toContain("2")
 
 		await expect(page.locator('[data-slot="map-viewport"]')).not.toHaveAttribute("data-moving")
 		await page.waitForLoadState("networkidle")
+		await seen.evaluate(whileMoving => Object.assign(whileMoving, { shaken: 0, stretched: 0 }))
 		await send("touchStart", 300)
 
 		for (let step = 1; step <= 15; step++) await send("touchMove", 300 - step * 8)
-		const { tiles, blurred } = await seen.evaluate(({ tiles, blurred }) => ({ tiles, blurred }))
+		const pan = await look()
 		await send("touchEnd")
-		expect(tiles).toBeGreaterThan(0)
-		expect(blurred).toBe(0)
+		expect(pan.tiles).toBeGreaterThan(0)
+		expect(pan.stretched).toBeCloseTo(1, 2)
+		expect(pan.shaken).toBeLessThan(0.05)
 	})
 
 	test("zooms by pinch and double tap, pans by drag, and opens a marker by tap", async ({

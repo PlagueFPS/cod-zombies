@@ -152,11 +152,12 @@ export const viewStyle = (view: MapView | null, image: ImageSize, maxZoom: numbe
 		? `--map-x:${image.width / 2};--map-y:${image.height / 2};--map-scale:${fitScaleCss(image, maxZoom)};--map-w:${image.width};--map-h:${image.height}`
 		: `--map-x:${view.centerX};--map-y:${view.centerY};--map-scale:${scaleOf(view.zoom)};--map-w:${image.width};--map-h:${image.height}`
 
-export const layerTranslate = (view: MapView): string => {
+/** Where the map's layers sit, rounded to a step such as the size of a screen pixel. */
+export const layerTranslate = (view: MapView, step: number): string => {
 	const scale = scaleOf(view.zoom)
+	const offset = (center: number) => Math.round((-center * scale) / step) * step
 
-	// Whole pixels, so the markers on this layer draw sharp. See `map.css`.
-	return `translate(${Math.round(-view.centerX * scale)}px, ${Math.round(-view.centerY * scale)}px)`
+	return `translate(${offset(view.centerX)}px, ${offset(view.centerY)}px)`
 }
 
 /** How much of the viewport a fitted box fills, so its edges keep some room. */

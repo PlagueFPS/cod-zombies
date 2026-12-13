@@ -16,8 +16,7 @@ const GROUP_REACH = 0.6
 /** An area with no markers in it zooms to this share of the image around its name. */
 const AREA_FALLBACK = 0.05
 
-const at = ({ x, y }: { readonly x: number; readonly y: number }) =>
-	`--x:${x * 100}%;--y:${y * 100}%`
+const at = ({ x, y }: { readonly x: number; readonly y: number }) => `--x:${x};--y:${y}`
 
 const boxAttribute = ({ minX, minY, maxX, maxY }: Box) => `${minX},${minY},${maxX},${maxY}`
 
@@ -94,9 +93,9 @@ export const MapPins = <M>(
 			element: pin("marker", place)
 				.key(place.key)
 				.id(place.key)
-				.attr("aria-label", place.name)
+				.attrs({ "aria-label": place.name, style: `${at(place)};--size:${px}` })
 				.class(
-					"cursor-pointer rounded-md outline-none focus-visible:ring-[3px] focus-visible:ring-ring",
+					"cursor-pointer rounded-md outline-none focus-visible:ring-[calc(3px/var(--shrink))] focus-visible:ring-ring",
 				),
 			props: { open: openPlace === place.key, popupId: POPUP_ID },
 		}).children(
@@ -105,7 +104,6 @@ export const MapPins = <M>(
 				alt: "",
 				width: String(px),
 				height: String(px),
-				style: `--size:${px}px`,
 				// The map image comes first. Icons share what bandwidth it leaves.
 				fetchpriority: "low",
 				draggable: "false",
