@@ -53,10 +53,12 @@
 	height: calc(var(--map-h) * var(--map-scale) * 1px);
 }
 /*
- * The stage drops its layer at rest so the tiles redraw sharp at the new scale. The markers
- * never scale, so they keep theirs. Dropping it would redraw them a fraction of a pixel off.
+ * The stage and its tiles drop their layers at rest, so they redraw sharp at the new scale. Each
+ * tile has its own, as Safari draws a layer at its layout size, and the stage's is the first
+ * level's. The markers never scale, so they keep theirs. Dropping it would redraw them a fraction
+ * of a pixel off.
  */
-[data-slot="map-viewport"][data-moving] [data-slot="map-stage"],
+[data-slot="map-viewport"][data-moving] :is([data-slot="map-stage"], [data-slot="map-tiles"] > img),
 [data-slot="map-markers"] {
 	will-change: transform;
 }
@@ -73,6 +75,11 @@
 [data-slot="map-base"] > img,
 [data-slot="map-tiles"] > img {
 	position: absolute;
+}
+[data-slot="map-tiles"] > img {
+	left: 0;
+	top: 0;
+	transform-origin: 0 0;
 }
 
 /*

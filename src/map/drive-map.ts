@@ -209,7 +209,7 @@ export const DriveMap = Mount.makeStream(
 					frame = frameOf(image, viewport, maxZoom)
 					const next = whole ? fitted(frame) : clampView(view, frame)
 
-					if (sameView(next, view)) sharpen(view, viewport, false)
+					if (sameView(next, view)) sharpen(view, viewport)
 					else place(next)
 
 					if (cancelFrames === null && pointers.size === 0) settle()
@@ -219,7 +219,11 @@ export const DriveMap = Mount.makeStream(
 					const scale = scaleOf(next.zoom)
 					const translate = layerTranslate(next)
 
-					sharpen(next, viewport, next.zoom !== view.zoom)
+					// On the way to a known view, the tiles in between would be dropped before they load.
+					sharpen(goal ?? next, viewport, {
+						zooming: goal === null && next.zoom !== view.zoom,
+						ahead: goal !== null,
+					})
 					stage.style.transform = `${translate} scale(${scale})`
 					markers.style.transform = translate
 
@@ -279,7 +283,7 @@ export const DriveMap = Mount.makeStream(
 
 				const rest = () => {
 					delete node.dataset.moving
-					sharpen(view, viewport, false)
+					sharpen(view, viewport)
 
 					if (pointers.size === 0 && cancelFrames === null) settle()
 					const fell = node.ownerDocument.activeElement === node.ownerDocument.body

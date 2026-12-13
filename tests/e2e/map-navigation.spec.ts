@@ -307,6 +307,65 @@ test.describe("map on a phone", () => {
 		await expect.poll(() => scale(page)).toBeGreaterThan(0.8)
 	})
 
+	test("keeps the map sharp while fingers pan and zoom it", async ({ page }) => {
+		await openMap(page, "/maps/rex-infernus")
+		const touch = await page.context().newCDPSession(page)
+
+		const send = (type: "touchStart" | "touchMove" | "touchEnd", ...xs: ReadonlyArray<number>) =>
+			touch.send("Input.dispatchTouchEvent", {
+				type,
+				touchPoints: Arr.map(xs, (x, id) => ({ x, y: 450, id })),
+			})
+
+		// Notes the levels that arrive before the map rests, and whether each tile keeps its pixels.
+		const seen = await page.locator('[data-slot="map-viewport"]').evaluateHandle(viewport => {
+			const whileMoving = { levels: new Set<string>(), blurred: 0, tiles: 0 }
+
+			const look = () => {
+				if (viewport.hasAttribute("data-moving"))
+					for (const tile of viewport.querySelectorAll<HTMLImageElement>(
+						'[data-slot="map-tiles"] > img',
+					)) {
+						whileMoving.levels.add(tile.style.zIndex)
+
+						if (!tile.complete || tile.naturalWidth === 0) continue
+						// Safari draws a moving layer at its layout size, whatever it's scaled to.
+						const drawn = tile.offsetWidth * devicePixelRatio
+						const isLayer = getComputedStyle(tile).willChange === "transform"
+						whileMoving.tiles++
+
+						if (!isLayer || drawn < tile.naturalWidth * 0.99) whileMoving.blurred++
+					}
+
+				requestAnimationFrame(look)
+			}
+
+			look()
+
+			return whileMoving
+		})
+
+		// Short of the zoom limit, so the map zooms until the last step.
+		await send("touchStart", 155, 255)
+
+		for (let step = 1; step <= 60; step++)
+			await send("touchMove", 155 - step * 2.5, 255 + step * 2.5)
+
+		const levels = await seen.evaluate(({ levels }) => [...levels])
+		await send("touchEnd")
+		expect(levels).toContain("2")
+
+		await expect(page.locator('[data-slot="map-viewport"]')).not.toHaveAttribute("data-moving")
+		await page.waitForLoadState("networkidle")
+		await send("touchStart", 300)
+
+		for (let step = 1; step <= 15; step++) await send("touchMove", 300 - step * 8)
+		const { tiles, blurred } = await seen.evaluate(({ tiles, blurred }) => ({ tiles, blurred }))
+		await send("touchEnd")
+		expect(tiles).toBeGreaterThan(0)
+		expect(blurred).toBe(0)
+	})
+
 	test("zooms by pinch and double tap, pans by drag, and opens a marker by tap", async ({
 		page,
 	}) => {
