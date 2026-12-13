@@ -30,17 +30,17 @@ for (const { width, deviceScaleFactor, expected } of [
 			const image = page.getByRole("dialog", { name: caption, exact: true }).locator("img")
 			await expect(image).toBeVisible()
 			await expect
-				.poll(() => image.evaluate((img: HTMLImageElement) => new URL(img.currentSrc).pathname))
+				.poll(() => image.evaluate((img: HTMLImageElement) => URL.parse(img.currentSrc)?.pathname))
 				.toBe(expected)
 
 			await page.setViewportSize({ width: 1440, height: 900 })
 			await expect
-				.poll(() => image.evaluate((img: HTMLImageElement) => new URL(img.currentSrc).pathname))
+				.poll(() => image.evaluate((img: HTMLImageElement) => URL.parse(img.currentSrc)?.pathname))
 				.toBe(source)
 
 			await page.setViewportSize({ width: 1200, height: 900 })
 			await expect
-				.poll(() => image.evaluate((img: HTMLImageElement) => new URL(img.currentSrc).pathname))
+				.poll(() => image.evaluate((img: HTMLImageElement) => URL.parse(img.currentSrc)?.pathname))
 				.toBe(variant)
 		})
 	})
