@@ -10,11 +10,10 @@ interface DrawnFrame {
 
 /** What each frame shows of an open popup, from the press that closes it until it's gone. */
 const framesOfClosing = async (popup: Locator, close: () => Promise<void>) => {
-	await popup.evaluate(node =>
-		Promise.all(
-			node.getAnimations({ subtree: true }).map(animation => animation.finished.catch(() => null)),
-		),
-	)
+	await popup.evaluate(async node => {
+		for (const animation of node.getAnimations({ subtree: true }))
+			await animation.finished.catch(() => null)
+	})
 
 	const frames = await popup.evaluateHandle(node => {
 		const drawn: Array<DrawnFrame> = []
@@ -50,7 +49,10 @@ test.describe("closing a popup never shows it again", () => {
 	test("dialog", async ({ page }) => {
 		await page.goto("/")
 		await expectHydrated(page)
-		await page.getByRole("button", { name: /feedback/i }).first().click()
+		await page
+			.getByRole("button", { name: /feedback/i })
+			.first()
+			.click()
 		const dialog = page.getByRole("dialog")
 		await expect(dialog).toBeVisible()
 		expectOnlyFades(await framesOfClosing(dialog, pressEscape(page)))

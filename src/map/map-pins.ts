@@ -79,7 +79,7 @@ export const MapPins = <M>(
 		pin("area", place)
 			.key(place.key)
 			.id(place.key)
-			.class("cursor-zoom-in px-2 py-1 text-sm font-medium whitespace-nowrap text-white")
+			.class("cursor-pointer px-2 py-1 text-sm font-medium whitespace-nowrap text-white")
 			.attrs({
 				type: "button",
 				"data-map-action": "fit",
@@ -119,7 +119,7 @@ export const MapPins = <M>(
 			.key(`cluster-${first.key}`)
 			.id(`cluster-${first.key}`)
 			.class(
-				"grid size-[calc(var(--group-size)*var(--pin-scale,1))] min-w-6 min-h-6 cursor-zoom-in place-items-center rounded-full bg-popover/90 text-sm font-semibold text-popover-foreground tabular-nums opacity-(--marker-opacity) shadow-md ring-2 ring-info outline-none focus-visible:ring-4",
+				"grid size-[calc(var(--group-size)*var(--pin-scale,1))] min-w-6 min-h-6 cursor-pointer place-items-center rounded-full bg-popover/90 text-sm font-semibold text-popover-foreground tabular-nums opacity-(--marker-opacity) shadow-md ring-2 ring-info outline-none focus-visible:ring-4",
 			)
 			.attrs({
 				type: "button",

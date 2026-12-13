@@ -32,6 +32,7 @@ export const FeedbackForm = makeFormDialog({
 			description: "Please provide as much detail as possible.",
 			placeholder: "What can we improve?",
 			type: "message",
+			messageClass: "min-h-24",
 			reserveErrorLine: true,
 			requiredError: "Feedback is required.",
 		},

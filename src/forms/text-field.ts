@@ -15,6 +15,8 @@ export interface TextFieldOptions<M> {
 	/** `message` is a text area; the rest are types of `<input>`. */
 	readonly type: "text" | "email" | "message"
 	readonly required: boolean
+	/** Styles a `message`, such as its height while empty. */
+	readonly messageClass?: string
 	readonly autocomplete?: "email" | undefined
 	/** Keeps a line free for the error, so one shown on blur can't push Submit away mid-click. */
 	readonly reserveErrorLine: boolean
@@ -47,7 +49,7 @@ export const TextField = <M>(h: Html.H<M>, options: TextFieldOptions<M>) => {
 	return Field(h, { invalid }).children(
 		FieldLabel(h, { for: id }).children(options.label),
 		type === "message"
-			? Textarea(h, { class: "min-h-24" })
+			? Textarea(h, { class: options.messageClass })
 					.attrs(attrs)
 					.value(state.value)
 					.on("input", onInput)

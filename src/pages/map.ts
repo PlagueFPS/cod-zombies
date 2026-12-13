@@ -20,7 +20,7 @@ import { MarkerPopup } from "@/map/marker-popup"
 import { findLayer } from "@/map/markers"
 import { isLabel, placesOf } from "@/map/places"
 import { DEFAULT_SETTINGS, MapSettings, previewOf, SavedSettings } from "@/map/settings"
-import { SettingsPanel } from "@/map/settings-panel"
+import { SettingsPanel, SettingsTab } from "@/map/settings-panel"
 import { SidebarOpen } from "@/map/sidebar-state"
 import { placeholderUrl, tileKey, tileSetOf, tilesIn, tileUrl } from "@/map/tiles"
 import { MapRoute, ToggleFilter } from "@/map/toggle-filter"
@@ -63,6 +63,7 @@ const MapMessage = UiSchema.TaggedEnum({
 	PressedSidebarShortcut: {},
 	PickedResult: { key: Schema.String },
 	OpenedSettings: {},
+	SelectedSettingsTab: { tab: SettingsTab },
 	ChangedDraft: { draft: MapSettings },
 	CanceledSettings: {},
 	SavedDraft: {},
@@ -109,6 +110,7 @@ export const makeMapPage = (mapId: string, config: MapConfig) => {
 			/** A shortcut opens and closes the sidebar at once, and a press slides it. */
 			instant: Schema.Boolean,
 			settingsOpen: Schema.Boolean,
+			settingsTab: SettingsTab,
 			draft: MapSettings,
 		}),
 		message: MapMessage,
@@ -122,6 +124,7 @@ export const makeMapPage = (mapId: string, config: MapConfig) => {
 				drawer: false,
 				instant: false,
 				settingsOpen: false,
+				settingsTab: "Markers" as const,
 				draft: DEFAULT_SETTINGS,
 			}),
 			update: ($, message) => {
@@ -187,6 +190,7 @@ export const makeMapPage = (mapId: string, config: MapConfig) => {
 						)
 					},
 					OpenedSettings: () => $.evolve({ settingsOpen: true, draft: reads.settings }),
+					SelectedSettingsTab: ({ tab }) => $.evolve({ settingsTab: tab }),
 					ChangedDraft: ({ draft }) => $.evolve({ draft }),
 					CanceledSettings: () => $.evolve({ settingsOpen: false }),
 					SavedDraft: () => $.evolve({ settingsOpen: false }).run(SavedSettings.set(model.draft)),
@@ -417,6 +421,8 @@ export const makeMapPage = (mapId: string, config: MapConfig) => {
 							}),
 							SettingsPanel(h, {
 								open: model.settingsOpen,
+								tab: isBeside ? null : model.settingsTab,
+								onTab: tab => MapMessage.SelectedSettingsTab({ tab }),
 								draft: model.draft,
 								onOpen: MapMessage.OpenedSettings(),
 								onChange: draft => MapMessage.ChangedDraft({ draft }),

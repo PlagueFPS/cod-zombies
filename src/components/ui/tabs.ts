@@ -1,4 +1,5 @@
 import type { Styled } from "@/types/styled"
+import type { Slot } from "@/types/view"
 import type { Html } from "effect/ui/html"
 import { cn } from "cn"
 import { Array as Arr } from "effect"
@@ -11,6 +12,9 @@ export interface TabsOptions<M> extends Styled {
 	readonly tabs: ReadonlyArray<{ readonly value: string; readonly label: string }>
 	/** Styles the box around the tabs. */
 	readonly listClass?: string
+	/** What the active tab shows, when that sits right under the tabs. `panelClass` styles its box. */
+	readonly panel?: Slot<M>
+	readonly panelClass?: string
 	readonly onSelect: (value: string) => M | undefined
 }
 
@@ -19,10 +23,19 @@ const tabClass = cn(
 	"data-active:bg-background data-active:text-foreground data-active:shadow-sm dark:data-active:border-input dark:data-active:bg-input/30 dark:data-active:text-foreground",
 )
 
-/** A row of tabs that picks one of a few views. The caller draws what the active tab shows. */
+/** A row of tabs that picks one of a few views. */
 export const Tabs = <M>(
 	h: Html.H<M>,
-	{ label, value, tabs, onSelect, listClass, class: className }: TabsOptions<M>,
+	{
+		label,
+		value,
+		tabs,
+		onSelect,
+		panel,
+		panelClass = "",
+		listClass,
+		class: className,
+	}: TabsOptions<M>,
 ) =>
 	TabsPrimitive(h, {
 		props: { value, tabs: Arr.map(tabs, ({ value }) => ({ value })) },
@@ -50,5 +63,7 @@ export const Tabs = <M>(
 									.children(label),
 							),
 						),
+					panel !== undefined &&
+						parts.panel({ element: h.div.class(panelClass), value })?.children(panel),
 				),
 	})

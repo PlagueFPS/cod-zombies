@@ -1,4 +1,3 @@
-import { cn } from "cn"
 import { Array as Arr, Predicate, Record as Rec, Schema } from "effect"
 import { Command, Component, Head, Router, UiSchema } from "effect/ui"
 import { Html } from "effect/ui/html"
@@ -219,7 +218,8 @@ export const App = Html.component({
 	],
 	view: (h, { route, attempt }) => {
 		const path = AppRoute.printPath(route)
-		// A map fills the screen: no footer, no margins, and the window doesn't scroll.
+		// A map fills the screen: no footer, no margins, and the window doesn't scroll. It's fixed
+		// under the header, as an ad pads the page or adds to it, which must not shrink the map.
 		const isCanvas = mapPageFor(route) !== null
 
 		/** Pages with the same tag share one instance, so a listing keeps its filter box open. */
@@ -279,7 +279,11 @@ export const App = Html.component({
 					h.div.class("contents").children(
 						Header(h, { path }),
 						h.main
-							.class(cn("grow", isCanvas ? "relative min-h-0" : "mt-10 mb-4"))
+							.class(
+								isCanvas
+									? "fixed inset-x-0 top-[calc(--spacing(16)+1px)] bottom-0"
+									: "mt-10 mb-4 grow",
+							)
 							.attr("data-canvas", isCanvas ? "" : undefined)
 							.children(page),
 						!isCanvas && Footer(h),

@@ -79,6 +79,14 @@ summary {
 	}
 }
 
+/*
+ * A popup leaves the page a frame after its exit animation ends, so it holds the animation's last
+ * frame. Without this it shows again for that frame.
+ */
+[data-closed] {
+	--tw-animation-fill-mode: forwards;
+}
+
 /* Reduced motion keeps the fade on popovers, menus, dialogs and sheets but drops the zoom and slide. */
 @media (prefers-reduced-motion: reduce) {
 	* {
@@ -718,7 +726,6 @@ summary {
 /*
  * The positioner of a tooltip, popover or menu. It renders beside its trigger, in the browser's top layer,
  * so this drops the browser's popover box and the text styles it would inherit from where it sits.
- * A closed one stays for 150ms, which is when the popup inside plays its exit animation.
  */
 @utility popup-layer {
 	margin: 0;
@@ -732,7 +739,4 @@ summary {
 	text-align: start;
 	text-transform: none;
 	white-space: normal;
-	transition:
-		display 150ms allow-discrete,
-		overlay 150ms allow-discrete;
 }

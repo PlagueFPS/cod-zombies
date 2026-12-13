@@ -86,16 +86,22 @@ export const Carousel = Html.component({
 		const arrow = (direction: "previous" | "next", className: string) => {
 			const isPrevious = direction === "previous"
 
-			return Button(h, {
-				size: "icon",
-				class: cn("absolute top-1/2 -translate-y-1/2 touch-manipulation rounded-full", className),
-			})
-				.disabled(current === (isPrevious ? 0 : count - 1))
-				.on("click", isPrevious ? Message.PressedPrevious() : Message.PressedNext())
-				.children(
-					Icon(h, isPrevious ? ChevronLeft : ChevronRight),
-					h.span.class("sr-only").children(isPrevious ? "Previous slide" : "Next slide"),
-				)
+			return (
+				Button(h, {
+					size: "icon",
+					class: cn(
+						"absolute top-1/2 -translate-y-1/2 touch-manipulation rounded-full aria-disabled:cursor-not-allowed aria-disabled:opacity-50 aria-disabled:active:scale-100",
+						className,
+					),
+				})
+					// Not `disabled`, which would drop the focus at either end, and the arrow keys with it.
+					.attr("aria-disabled", current === (isPrevious ? 0 : count - 1) ? "true" : undefined)
+					.on("click", isPrevious ? Message.PressedPrevious() : Message.PressedNext())
+					.children(
+						Icon(h, isPrevious ? ChevronLeft : ChevronRight),
+						h.span.class("sr-only").children(isPrevious ? "Previous slide" : "Next slide"),
+					)
+			)
 		}
 
 		const dots = (className: string) =>
@@ -183,7 +189,7 @@ export const Carousel = Html.component({
 					hideDescription: true,
 					hideClose: true,
 					class: "cursor-zoom-out border-none bg-transparent p-0 ring-0 sm:max-w-[90vw]",
-					// Focus on an arrow would be lost once the last slide disables it, and the arrow keys with it.
+					// The first button in it is the previous arrow, which does nothing on the first slide.
 					focused: h.div
 						.class("relative w-full min-w-0 outline-none")
 						.on("keydown", keyboard, { preventDefault: true })

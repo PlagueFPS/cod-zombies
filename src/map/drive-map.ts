@@ -40,6 +40,13 @@ const TOUCH_DRAG_THRESHOLD_PX = 10
 
 const ANIMATION_MS = 250
 
+// A wheel's zoom covers about two thirds of the way left in this time. A turn mid-glide moves the
+// end, so a fast spin is one movement.
+const WHEEL_GLIDE_MS = 60
+
+/** How close, in zoom levels, a wheel's zoom ends its glide. */
+const WHEEL_REST = 1e-3
+
 // How long the map stays still before it counts as at rest. Tiles load then, and a wheel
 // zoom, which has no end event, reports its view.
 const REST = "150 millis"
@@ -151,7 +158,7 @@ export const DriveMap = Mount.makeStream(
 			openPlace: Schema.NullOr(Schema.String),
 			/** The last search result picked, which the map moves to when it changes. */
 			reveal: Schema.NullOr(Reveal),
-			/** Whether the controls, keys and clusters animate to their view. */
+			/** Whether the controls, keys, clusters and wheel animate to their view. */
 			animateZoom: Schema.Boolean,
 			/** Whether the map glides to a marker that opens or takes focus. */
 			animateFlyTo: Schema.Boolean,
@@ -181,6 +188,8 @@ export const DriveMap = Mount.makeStream(
 				let goal: View | null = null
 				// Stops the running animation or glide, null when nothing animates.
 				let cancelFrames: (() => void) | null = null
+				// Where the wheel is zooming to, and the point that stays put. Null when it isn't.
+				let wheel: { readonly zoom: number; readonly anchor: OffsetFromCenter } | null = null
 				// True while `focusPressedButton` focuses a pressed marker, which is already in view.
 				let pointerFocus = false
 				let openPlace = initial.openPlace
@@ -284,6 +293,7 @@ export const DriveMap = Mount.makeStream(
 					cancelFrames?.()
 					cancelFrames = null
 					goal = null
+					wheel = null
 				}
 
 				/** Runs `step` once a frame with the time since the last one, until it returns false. */
@@ -505,18 +515,37 @@ export const DriveMap = Mount.makeStream(
 
 				const onWheel = (event: WheelEvent) => {
 					event.preventDefault()
-					stop()
+					const from = wheel
+					const anchor = offsetOf(event.clientX, event.clientY)
 					// Trackpad pinches arrive as wheel events with `ctrlKey` set.
 					const rate = event.ctrlKey ? 0.01 : 0.002
-					const pixels = event.deltaY * (WHEEL_UNIT_PX[event.deltaMode] ?? 1)
-					write(
-						zoomAround(
-							view,
-							view.zoom - pixels * rate,
-							offsetOf(event.clientX, event.clientY),
-							frame,
-						),
-					)
+					const change = -event.deltaY * (WHEEL_UNIT_PX[event.deltaMode] ?? 1) * rate
+
+					// A pinch already moves in small steps, and must keep up with the fingers.
+					if (event.ctrlKey || reducedMotion() || !animate.zoom) {
+						stop()
+						write(zoomAround(view, view.zoom + change, anchor, frame))
+
+						return
+					}
+
+					const end = zoomAround(view, (from?.zoom ?? view.zoom) + change, anchor, frame)
+
+					if (from === null) stop()
+					goal = end
+					wheel = { zoom: end.zoom, anchor }
+
+					if (from === null)
+						everyFrame(dt => {
+							if (wheel === null) return false
+							const left = wheel.zoom - view.zoom
+							const isOver = Math.abs(left) < WHEEL_REST
+							const step = isOver ? left : left * (1 - Math.exp(-dt / WHEEL_GLIDE_MS))
+
+							write(zoomAround(view, view.zoom + step, wheel.anchor, frame))
+
+							return !isOver
+						})
 				}
 
 				const onDoubleClick = (event: MouseEvent) => {

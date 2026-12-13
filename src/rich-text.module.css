@@ -3,15 +3,19 @@
 	--typeset-size: calc(1rem / 1.125);
 }
 
-.body * {
+/*
+ * A dialog or a tooltip opened from the text sits inside it in the page, though it's drawn over it.
+ * The rules that would reach into one leave it out. `:where` keeps their weight as it was.
+ */
+.body :where(:not(:global(.dialog-layer) *, :global(.popup-layer) *)) {
 	max-width: 90vw;
 }
 
-.body :is(h2, h3, h4, h5, h6) {
+.body :is(h2, h3, h4, h5, h6):where(:not(:global(.dialog-layer) *, :global(.popup-layer) *)) {
 	position: relative;
 }
 
-.body p {
+.body p:where(:not(:global(.dialog-layer) *, :global(.popup-layer) *)) {
 	color: color-mix(in oklab, var(--color-foreground) 90%, transparent);
 }
 
@@ -95,7 +99,7 @@
 	}
 }
 
-.guide figcaption {
+.guide figcaption:where(:not(:global(.dialog-layer) *, :global(.popup-layer) *)) {
 	font-size: 0.875em;
 	line-height: 1.5;
 }

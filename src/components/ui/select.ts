@@ -56,6 +56,8 @@ export interface SelectOptions<M> extends Styled {
 	readonly placeholder: string
 	/** Options reach the list's edges. */
 	readonly flush?: boolean
+	/** Opens the list under the button. It opens over it otherwise, with the picked option in place. */
+	readonly below?: boolean
 	readonly onPick: (value: string) => M
 }
 
@@ -70,6 +72,7 @@ export const Select = <M>(
 		heading,
 		placeholder,
 		flush = false,
+		below = false,
 		onPick,
 		class: className,
 	}: SelectOptions<M>,
@@ -88,6 +91,7 @@ export const Select = <M>(
 			side: "bottom",
 			sideOffset: 4,
 			align: "center",
+			alignItemWithTrigger: !below,
 		},
 		onEmit: { Picked: ({ value }) => onPick(value) },
 		view: select =>

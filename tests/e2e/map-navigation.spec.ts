@@ -275,7 +275,11 @@ test.describe("map on a phone", () => {
 		await page.getByRole("button", { name: /^Map Settings/ }).tap()
 		const dialog = page.getByRole("dialog", { name: "Interactive Map Settings" })
 		await expect(dialog.getByRole("slider", { name: "Icon Size" })).toBeVisible()
-		const height = async () => (await dialog.boundingBox())?.height ?? 0
+
+		// Its layout height, as the box grows while the dialog opens.
+		const height = () =>
+			dialog.evaluate(node => (node instanceof HTMLElement ? node.offsetHeight : 0))
+
 		const atFirst = await height()
 		expect(atFirst).toBeLessThan((page.viewportSize()?.height ?? 0) * 0.65)
 
@@ -283,7 +287,9 @@ test.describe("map on a phone", () => {
 		await dialog.getByRole("switch", { name: "Disable Zoom Animation", exact: true }).tap()
 		expect(await height()).toBe(atFirst)
 		await dialog.getByRole("tab", { name: "Controls" }).tap()
-		await expect(dialog.getByRole("switch", { name: "Show Pan Buttons", exact: true })).toBeVisible()
+		await expect(
+			dialog.getByRole("switch", { name: "Show Pan Buttons", exact: true }),
+		).toBeVisible()
 		expect(await height()).toBe(atFirst)
 	})
 
