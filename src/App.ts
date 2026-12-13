@@ -218,8 +218,9 @@ export const App = Html.component({
 	],
 	view: (h, { route, attempt }) => {
 		const path = AppRoute.printPath(route)
-		// A map fills the screen: no footer, no margins, and the window doesn't scroll. It's fixed
-		// under the header, as an ad pads the page or adds to it, which must not shrink the map.
+		// A map fills the screen: no footer, no margins, and the window doesn't scroll. Its height
+		// is set, as an ad pads the page or adds to it, which must not shrink the map. A fixed map
+		// would do too, but Google shows no banner over one.
 		const isCanvas = mapPageFor(route) !== null
 
 		/** Pages with the same tag share one instance, so a listing keeps its filter box open. */
@@ -281,7 +282,7 @@ export const App = Html.component({
 						h.main
 							.class(
 								isCanvas
-									? "fixed inset-x-0 top-[calc(--spacing(16)+1px)] bottom-0"
+									? "relative h-[calc(100dvh-(--spacing(16)+1px))] shrink-0"
 									: "mt-10 mb-4 grow",
 							)
 							.attr("data-canvas", isCanvas ? "" : undefined)
