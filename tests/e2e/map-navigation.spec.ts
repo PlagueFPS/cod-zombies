@@ -114,6 +114,40 @@ test.describe("map on a desktop", () => {
 		await expect.poll(() => scale(page)).toBeGreaterThan(start.scale * 1.1)
 	})
 
+	test("glides to a wheel's zoom, or jumps there with the animation off", async ({ page }) => {
+		await openMap(page, "/maps/terminus")
+
+		/** The scales the map shows, frame by frame, after one turn of the wheel. */
+		const turnWheel = async () => {
+			const scales = await page.locator('[data-slot="map-stage"]').evaluateHandle(stage => {
+				const seen = new Set<number>()
+
+				const record = () => {
+					seen.add(new DOMMatrix(getComputedStyle(stage).transform).a)
+					requestAnimationFrame(record)
+				}
+
+				record()
+
+				return { count: () => seen.size }
+			})
+
+			await page.mouse.move(800, 500)
+			await page.mouse.wheel(0, -200)
+			await page.waitForTimeout(600)
+
+			return scales.evaluate(({ count }) => count())
+		}
+
+		expect(await turnWheel()).toBeGreaterThan(5)
+
+		await page.keyboard.press("?")
+		await page.getByRole("switch", { name: "Disable Zoom Animation", exact: true }).click()
+		await page.getByRole("button", { name: "Save" }).click()
+		await expect(page.getByRole("dialog")).toBeHidden()
+		expect(await turnWheel()).toBe(2)
+	})
+
 	test("loads sharper tiles as it zooms in", async ({ page }) => {
 		await openMap(page, "/maps/terminus")
 		const zoomIn = page.getByRole("button", { name: "Zoom In" })
@@ -217,6 +251,41 @@ test.describe("map on a phone", () => {
 	const { defaultBrowserType: _, ...phone } = devices["Pixel 7"]
 
 	test.use(phone)
+
+	test("fills the screen whatever an ad adds to the page", async ({ page }) => {
+		await openMap(page, "/maps/rex-infernus")
+
+		// As Google's ads do: the bottom banner pads the page, and others are placed inside it.
+		await page.evaluate(() => {
+			document.body.style.padding = "0 0 300px"
+			const ad = document.createElement("div")
+			ad.style.cssText = "flex:none;height:400px"
+			document.body.append(ad)
+		})
+
+		const map = await page.locator('[data-slot="map-viewport"]').boundingBox()
+		const header = await page.locator("header").boundingBox()
+
+		expect(map?.y).toBe(header?.height)
+		expect((map?.y ?? 0) + (map?.height ?? 0)).toBe(page.viewportSize()?.height)
+	})
+
+	test("shows the settings a tab at a time, at one height", async ({ page }) => {
+		await openMap(page, "/maps/terminus")
+		await page.getByRole("button", { name: /^Map Settings/ }).tap()
+		const dialog = page.getByRole("dialog", { name: "Interactive Map Settings" })
+		await expect(dialog.getByRole("slider", { name: "Icon Size" })).toBeVisible()
+		const height = async () => (await dialog.boundingBox())?.height ?? 0
+		const atFirst = await height()
+		expect(atFirst).toBeLessThan((page.viewportSize()?.height ?? 0) * 0.65)
+
+		await dialog.getByRole("tab", { name: "Animations" }).tap()
+		await dialog.getByRole("switch", { name: "Disable Zoom Animation", exact: true }).tap()
+		expect(await height()).toBe(atFirst)
+		await dialog.getByRole("tab", { name: "Controls" }).tap()
+		await expect(dialog.getByRole("switch", { name: "Show Pan Buttons", exact: true })).toBeVisible()
+		expect(await height()).toBe(atFirst)
+	})
 
 	test("opens the sidebar over the map, and picks a result there", async ({ page }) => {
 		await openMap(page, "/maps/terminus")

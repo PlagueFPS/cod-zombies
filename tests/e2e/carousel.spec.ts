@@ -47,6 +47,26 @@ test("uses arrow keys immediately after expansion", async ({ page }) => {
 	)
 })
 
+test("keeps the arrow keys after they reach either end", async ({ page }) => {
+	const carousel = page.locator('[data-slot="carousel"]').first()
+
+	/** Presses at a person's pace: the browser moves focus off a disabled button a frame later. */
+	const pressTo = async (key: "ArrowLeft" | "ArrowRight", slides: ReadonlyArray<number>) => {
+		for (const slide of slides) {
+			await page.keyboard.press(key)
+			await expect(
+				carousel.getByRole("button", { name: `Slide ${slide} of ${captions.length}` }),
+			).toHaveAttribute("aria-current", "true")
+			await page.waitForTimeout(100)
+		}
+	}
+
+	await carousel.getByRole("button", { name: "Next slide" }).click()
+	await pressTo("ArrowRight", [3, 4, 4])
+	await pressTo("ArrowLeft", [3, 2, 1, 1])
+	await pressTo("ArrowRight", [2])
+})
+
 test("browses expanded slides and returns to the selected slide", async ({ page }, testInfo) => {
 	const carousel = page.locator('[data-slot="carousel"]').first()
 	await carousel.getByRole("button", { name: "Next slide" }).click()
