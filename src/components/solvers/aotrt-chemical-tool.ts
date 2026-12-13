@@ -1,6 +1,6 @@
 import type { Html as HtmlTypes } from "effect/ui/html"
 import { cn } from "cn"
-import { Array as Arr, Option, Schema, Stream } from "effect"
+import { Array as Arr, Data, Option, Schema, Stream } from "effect"
 import { Command, Subscription, UiSchema } from "effect/ui"
 import { Html } from "effect/ui/html"
 import {
@@ -15,17 +15,12 @@ import {
 } from "@/components/solvers/solver-primitives"
 import { CardContent } from "@/components/ui/card"
 import {
-	AotrtChemicalMessage,
-	AotrtChemicalModel,
-	aotrtChemicalStatus,
-	AotrtChemicalStatus,
-	hasAnyAotrtChemicalValue,
-	initialAotrtChemical,
-	typedONumber,
-	updateAotrtChemical,
-} from "@/solvers/aotrt-chemical"
-import { AotrtChemical } from "@/utils/aotrt-chemical"
-import { O_NUMBERS } from "@/utils/aotrt-o-number"
+	AotrtChemical,
+	AotrtChemicalSolution,
+	decodeAotrtDiamondInput,
+	solveAotrtChemical,
+} from "@/utils/aotrt-chemical"
+import { decodeAotrtONumberString, O_NUMBERS } from "@/utils/aotrt-o-number"
 import {
 	aotrtONumberChanges,
 	readAotrtONumber,
@@ -35,10 +30,61 @@ import { slugify } from "@/utils/shared-functions"
 
 const SavedONumber = Schema.Option(Schema.Literals(O_NUMBERS))
 
-const ChemicalToolMessage = UiSchema.TaggedEnum({
-	EditedValues: { edit: AotrtChemicalMessage },
+/** What each input holds, as typed, and the O number saved for the session. */
+const ChemicalModel = Schema.Struct({
+	top: Schema.String,
+	left: Schema.String,
+	oNumber: Schema.String,
+	savedONumber: SavedONumber,
+})
+
+type ChemicalModel = typeof ChemicalModel.Type
+
+const ChemicalMessage = UiSchema.TaggedEnum({
+	ChangedValue: { field: Schema.Literals(["top", "left", "oNumber"]), value: Schema.String },
+	PressedReset: {},
 	ReadSavedONumber: { savedONumber: SavedONumber },
 })
+
+type ChemicalStatus = Data.TaggedEnum<{
+	NeedsDiamond: { readonly hasONumber: boolean }
+	InvalidDiamond: {}
+	WrongTvColor: {}
+	MissingONumber: {}
+	InvalidONumber: {}
+	Solved: { readonly steps: ReadonlyArray<number> }
+}>
+
+const ChemicalStatus = Data.taggedEnum<ChemicalStatus>()
+
+const EMPTY = { top: "", left: "", oNumber: "" }
+
+/** The saved O number wins over one typed here. */
+const statusOf = (
+	chemical: AotrtChemical,
+	{ top, left, oNumber: typed, savedONumber }: ChemicalModel,
+): ChemicalStatus => {
+	const oNumber = Option.orElse(savedONumber, () => decodeAotrtONumberString(typed))
+
+	if (top === "" || left === "")
+		return ChemicalStatus.NeedsDiamond({ hasONumber: Option.isSome(oNumber) })
+
+	return decodeAotrtDiamondInput({ top, left }).pipe(
+		Option.match({
+			onNone: (): ChemicalStatus => ChemicalStatus.InvalidDiamond(),
+			onSome: diamond =>
+				AotrtChemicalSolution.$match(
+					solveAotrtChemical(chemical, diamond.top, diamond.left, oNumber),
+					{
+						WrongTvColor: (): ChemicalStatus => ChemicalStatus.WrongTvColor(),
+						MissingONumber: () =>
+							typed === "" ? ChemicalStatus.MissingONumber() : ChemicalStatus.InvalidONumber(),
+						Solved: ({ steps }) => ChemicalStatus.Solved({ steps }),
+					},
+				),
+		}),
+	)
+}
 
 const statusTones = {
 	NeedsDiamond: "idle",
@@ -47,7 +93,7 @@ const statusTones = {
 	MissingONumber: "idle",
 	InvalidONumber: "idle",
 	Solved: "solved",
-} satisfies Record<AotrtChemicalStatus["_tag"], SolverResultTone>
+} satisfies Record<ChemicalStatus["_tag"], SolverResultTone>
 
 /**
  * The steps at one chemical station of Attack of the Radioactive Thing. It asks for the O number
@@ -56,37 +102,36 @@ const statusTones = {
 export const AotrtChemicalTool = Html.component({
 	name: "AotrtChemicalTool",
 	props: Schema.Struct({ chemical: AotrtChemical }),
-	model: Schema.Struct({ values: AotrtChemicalModel, savedONumber: SavedONumber }),
-	message: ChemicalToolMessage,
+	model: ChemicalModel,
+	message: ChemicalMessage,
 	restore: false,
 }).make({
-	init: () => ({ values: initialAotrtChemical, savedONumber: readAotrtONumber() }),
+	init: () => ({ ...EMPTY, savedONumber: readAotrtONumber() }),
 	update: {
-		EditedValues: ($, { edit }) => {
-			const values = updateAotrtChemical($.model.values, edit)
-			const typed = typedONumber(values)
-			const next = $.evolve({ values })
+		ChangedValue: ($, { field, value }) => {
+			const next = $.set({ ...$.model, [field]: value })
+			const typed = field === "oNumber" ? decodeAotrtONumberString(value) : Option.none()
 
 			return Option.isSome(typed) && Option.isNone($.model.savedONumber)
 				? next.run(SaveAotrtONumber.make({ oNumber: typed.value }).pipe(Command.asNoop))
 				: next
 		},
+		PressedReset: $ => $.evolve(EMPTY),
 		ReadSavedONumber: ($, { savedONumber }) => $.evolve({ savedONumber }),
 	},
 	subscriptions: () => [
 		Subscription.make(
 			"savedONumber",
 			aotrtONumberChanges.pipe(
-				Stream.map(savedONumber => ChemicalToolMessage.ReadSavedONumber({ savedONumber })),
+				Stream.map(savedONumber => ChemicalMessage.ReadSavedONumber({ savedONumber })),
 			),
 		),
 	],
-	view: (h, { values, savedONumber }) => {
+	view: (h, model) => {
 		const { chemical } = h.props
-		const status = aotrtChemicalStatus(chemical, values, savedONumber)
+		const status = statusOf(chemical, model)
 		const idPrefix = `aotrt-${slugify(chemical)}`
-		const asksONumber = Option.isNone(savedONumber)
-		const edited = (edit: AotrtChemicalMessage) => ChemicalToolMessage.EditedValues({ edit })
+		const asksONumber = Option.isNone(model.savedONumber)
 
 		return SolverCard(h, { class: "max-w-md" }).children(
 			SolverHeader(h, { title: "Chemical station numbers", badge: chemical }),
@@ -98,8 +143,8 @@ export const AotrtChemicalTool = Html.component({
 							name: "oNumber",
 							title: "O number",
 							label: "O number",
-							value: values.oNumber,
-							onUpdate: value => edited(AotrtChemicalMessage.ONumberChanged({ value })),
+							value: model.oNumber,
+							onUpdate: value => ChemicalMessage.ChangedValue({ field: "oNumber", value }),
 							placeholder: "4",
 							min: 1,
 						}).key("oNumber"),
@@ -108,8 +153,8 @@ export const AotrtChemicalTool = Html.component({
 						name: "top",
 						title: "Top",
 						label: "Top",
-						value: values.top,
-						onUpdate: value => edited(AotrtChemicalMessage.TopChanged({ value })),
+						value: model.top,
+						onUpdate: value => ChemicalMessage.ChangedValue({ field: "top", value }),
 						placeholder: "8",
 						min: 1,
 					}).key("top"),
@@ -118,8 +163,8 @@ export const AotrtChemicalTool = Html.component({
 						name: "left",
 						title: "Left",
 						label: "Left",
-						value: values.left,
-						onUpdate: value => edited(AotrtChemicalMessage.LeftChanged({ value })),
+						value: model.left,
+						onUpdate: value => ChemicalMessage.ChangedValue({ field: "left", value }),
 						placeholder: "1",
 						min: 1,
 					}).key("left"),
@@ -127,18 +172,19 @@ export const AotrtChemicalTool = Html.component({
 				SolverResult(h, {
 					tone: statusTones[status._tag],
 					label: "Steps",
-					actions: hasAnyAotrtChemicalValue(values)
-						? [
-								AotrtChemicalStatus.$is("Solved")(status) &&
-									CopyCodeButton(h, {
-										props: {
-											value: Arr.join(Arr.map(status.steps, String), ", "),
-											label: "Copy chemical steps",
-										},
-									}),
-								SolverResultReset(h).on("click", edited(AotrtChemicalMessage.Reset())),
-							]
-						: [],
+					actions:
+						model.top !== "" || model.left !== "" || model.oNumber !== ""
+							? [
+									ChemicalStatus.$is("Solved")(status) &&
+										CopyCodeButton(h, {
+											props: {
+												value: Arr.join(Arr.map(status.steps, String), ", "),
+												label: "Copy chemical steps",
+											},
+										}),
+									SolverResultReset(h).on("click", ChemicalMessage.PressedReset()),
+								]
+							: [],
 					content: statusContent(h, status),
 				}),
 			),
@@ -146,8 +192,8 @@ export const AotrtChemicalTool = Html.component({
 	},
 })
 
-const statusContent = <M>(h: HtmlTypes.H<M>, status: AotrtChemicalStatus) =>
-	AotrtChemicalStatus.$match(status, {
+const statusContent = <M>(h: HtmlTypes.H<M>, status: ChemicalStatus) =>
+	ChemicalStatus.$match(status, {
 		NeedsDiamond: ({ hasONumber }) =>
 			SolverPrompt(h).children(
 				hasONumber

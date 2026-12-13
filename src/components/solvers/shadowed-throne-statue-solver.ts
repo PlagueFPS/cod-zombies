@@ -1,4 +1,5 @@
-import { Array as Arr, Option } from "effect"
+import { Array as Arr, Data, Match, Option, Schema } from "effect"
+import { UiSchema } from "effect/ui"
 import { Html } from "effect/ui/html"
 import { CircleCheck } from "lucide"
 import { Icon } from "@/components/icon"
@@ -15,23 +16,76 @@ import {
 import { CardContent } from "@/components/ui/card"
 import { Tabs } from "@/components/ui/tabs"
 import {
-	canResetStatues,
-	formatStatueTurns,
-	initialStatueSolver,
-	StatueSolverMessage,
-	StatueSolverModel,
-	statueSolverStatus,
-	StatueSolverStatus,
-	updateStatueSolver,
-	visibleStatues,
-} from "@/solvers/shadowed-throne-statues"
-import {
+	cycleFacing,
 	DIRECTION_NAMES,
 	DIRECTION_SYMBOLS,
+	solveStatueWall,
+	STATUE_DIRECTIONS,
 	STATUE_LABELS,
+	type StatueLabel,
+	type StatueTurn,
 	TARGET_DIRECTION,
 	WALL_IDS,
+	WALL_OFFSETS,
 } from "@/utils/shadowed-throne-statue"
+
+const WallId = Schema.Literals(WALL_IDS)
+
+const StatueModel = Schema.Struct({
+	wallId: WallId,
+	/** All four facings are kept, even on the three-statue wall. */
+	directions: Schema.Array(Schema.Literals(STATUE_DIRECTIONS)),
+	/** The solver stays idle until the player picks a wall or turns a statue. */
+	hasInput: Schema.Boolean,
+})
+
+type StatueModel = typeof StatueModel.Type
+
+const StatueMessage = UiSchema.TaggedEnum({
+	SelectedWall: { wallId: WallId },
+	TurnedStatue: { index: Schema.Finite },
+	PressedReset: {},
+})
+
+type StatueStatus = Data.TaggedEnum<{
+	Idle: {}
+	Solved: {}
+	Solvable: { readonly turns: ReadonlyArray<StatueTurn> }
+	Invalid: { readonly statue: StatueLabel }
+	Unsolved: {}
+}>
+
+const StatueStatus = Data.taggedEnum<StatueStatus>()
+
+/** Every statue facing front, with nothing entered yet. */
+const untouched = (wallId: StatueModel["wallId"]): StatueModel => ({
+	wallId,
+	directions: Arr.map(STATUE_LABELS, () => TARGET_DIRECTION),
+	hasInput: false,
+})
+
+/** The facings of the statues that stand on the selected wall. */
+const visibleStatues = ({ wallId, directions }: StatueModel) =>
+	Arr.take(directions, WALL_OFFSETS[wallId].length)
+
+const statusOf = (model: StatueModel): StatueStatus => {
+	if (!model.hasInput) return StatueStatus.Idle()
+
+	return Match.value(solveStatueWall(visibleStatues(model), model.wallId)).pipe(
+		Match.when({ status: "invalid" }, ({ statue }) => StatueStatus.Invalid({ statue })),
+		Match.when({ status: "unsolved" }, () => StatueStatus.Unsolved()),
+		Match.when({ status: "solved" }, ({ turns }) =>
+			turns.length === 0 ? StatueStatus.Solved() : StatueStatus.Solvable({ turns }),
+		),
+		Match.exhaustive,
+	)
+}
+
+const formatTurns = (turns: ReadonlyArray<StatueTurn>) =>
+	Arr.join(
+		Arr.map(turns, ({ statue, times }) => `${statue} ${times}x`),
+		", ",
+	)
 
 const statusTones = {
 	Idle: "idle",
@@ -39,19 +93,27 @@ const statusTones = {
 	Solvable: "solved",
 	Invalid: "warning",
 	Unsolved: "warning",
-} satisfies Record<StatueSolverStatus["_tag"], SolverResultTone>
+} satisfies Record<StatueStatus["_tag"], SolverResultTone>
 
 /** Lists the turns that point every statue on a Shadowed Throne wall at Barbarossa. */
 export const ShadowedThroneStatueSolver = Html.component({
 	name: "ShadowedThroneStatueSolver",
-	model: StatueSolverModel,
-	message: StatueSolverMessage,
+	model: StatueModel,
+	message: StatueMessage,
 	restore: false,
 }).make({
-	init: () => initialStatueSolver,
-	update: ($, message) => updateStatueSolver($.model, message),
+	init: () => untouched(1),
+	update: {
+		SelectedWall: ($, { wallId }) => $.evolve({ wallId, hasInput: true }),
+		TurnedStatue: ($, { index }) =>
+			$.evolve({
+				directions: Arr.map((facing, statue) => (statue === index ? cycleFacing(facing) : facing)),
+				hasInput: true,
+			}),
+		PressedReset: $ => untouched($.model.wallId),
+	},
 	view: (h, model) => {
-		const status = statueSolverStatus(model)
+		const status = statusOf(model)
 
 		return SolverCard(h, { class: "max-w-md" }).children(
 			SolverHeader(h, {
@@ -66,7 +128,7 @@ export const ShadowedThroneStatueSolver = Html.component({
 					tabs: Arr.map(WALL_IDS, id => ({ value: String(id), label: `Wall ${id}` })),
 					onSelect: value =>
 						Arr.findFirst(WALL_IDS, id => String(id) === value).pipe(
-							Option.map(wallId => StatueSolverMessage.WallSelected({ wallId })),
+							Option.map(wallId => StatueMessage.SelectedWall({ wallId })),
 							Option.getOrUndefined,
 						),
 					class: "w-full",
@@ -85,22 +147,22 @@ export const ShadowedThroneStatueSolver = Html.component({
 								front: direction === TARGET_DIRECTION,
 							})
 								.key(label)
-								.on("click", StatueSolverMessage.StatueTurned({ index })),
+								.on("click", StatueMessage.TurnedStatue({ index })),
 						),
 					),
 				SolverResult(h, {
 					tone: statusTones[status._tag],
 					label: "Solution",
-					actions: canResetStatues(model)
+					actions: model.hasInput
 						? [
-								StatueSolverStatus.$is("Solvable")(status) &&
+								StatueStatus.$is("Solvable")(status) &&
 									CopyCodeButton(h, {
-										props: { value: formatStatueTurns(status.turns), label: "Copy turn order" },
+										props: { value: formatTurns(status.turns), label: "Copy turn order" },
 									}),
-								SolverResultReset(h).on("click", StatueSolverMessage.Reset()),
+								SolverResultReset(h).on("click", StatueMessage.PressedReset()),
 							]
 						: [],
-					content: StatueSolverStatus.$match(status, {
+					content: StatueStatus.$match(status, {
 						Idle: () => SolverPrompt(h).children("Set the statues to their in-game facings."),
 						Solved: () =>
 							h.div

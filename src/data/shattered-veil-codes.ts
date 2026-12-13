@@ -30,3 +30,11 @@ export const chalkboardCodes = {
 } as const
 
 export type ChalkboardLetters = keyof typeof chalkboardCodes
+
+/** The letter groups in the order the solver lists them. */
+export const letterGroups = [
+	"E",
+	"BCDEF",
+	"OSTUHJLD",
+	"AIOUY",
+] as const satisfies ReadonlyArray<ChalkboardLetters>

@@ -118,6 +118,15 @@ layer(TestHost.layer(), { buildPerTest: true })("SolverNumberInput", it => {
 		}),
 	)
 
+	it.effect("clamps a value below the minimum up to it", () =>
+		Effect.gen(function* () {
+			const play = yield* HtmlPlay.make(NumberInput, { initial: "-50", min: 0, max: 2 })
+			yield* play.expect(decrease).toBeDisabled()
+			yield* play.click(increase)
+			yield* play.expect(number).toHaveValue("0")
+		}),
+	)
+
 	it.effect("has no ceiling without a maximum", () =>
 		Effect.gen(function* () {
 			const play = yield* HtmlPlay.make(NumberInput, { initial: "50", min: 1 })

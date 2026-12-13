@@ -1,4 +1,5 @@
-import { Array as Arr } from "effect"
+import { Array as Arr, Data, Option, Schema } from "effect"
+import { UiSchema } from "effect/ui"
 import { Html } from "effect/ui/html"
 import { CircleCheck } from "lucide"
 import { Icon } from "@/components/icon"
@@ -14,41 +15,100 @@ import {
 } from "@/components/solvers/solver-primitives"
 import { CardContent } from "@/components/ui/card"
 import {
-	formatPillarShots,
-	initialPillarSolver,
-	pillarShotList,
-	PillarSolverMessage,
-	PillarSolverModel,
-	pillarSolverStatus,
-	PillarSolverStatus,
-	updatePillarSolver,
-} from "@/solvers/frozen-dawn-pillars"
-import {
 	DIRECTION_NAMES,
 	DIRECTION_SYMBOLS,
+	INITIAL_PILLARS,
 	PILLAR_IDS,
 	PILLAR_LABELS,
+	type PillarState,
+	rotatePillar,
+	solvePillars,
 } from "@/utils/frozen-dawn-pillar"
+
+const BlockId = Schema.Literals(PILLAR_IDS)
+
+const Facing = Schema.Literals([0, 1, 2, 3])
+
+const PillarModel = Schema.Struct({
+	directions: Schema.Tuple([Facing, Facing, Facing, Facing]),
+	/** The solver stays idle until the player changes a block. */
+	hasInput: Schema.Boolean,
+})
+
+type PillarModel = typeof PillarModel.Type
+
+const PillarMessage = UiSchema.TaggedEnum({
+	TurnedBlock: { id: BlockId },
+	PressedReset: {},
+})
+
+type PillarStatus = Data.TaggedEnum<{
+	Idle: {}
+	Unsolvable: {}
+	Solved: {}
+	Solvable: { readonly shots: PillarState }
+}>
+
+const PillarStatus = Data.taggedEnum<PillarStatus>()
+
+const UNTOUCHED: PillarModel = { directions: INITIAL_PILLARS, hasInput: false }
+
+const statusOf = ({ directions, hasInput }: PillarModel): PillarStatus => {
+	if (!hasInput) return PillarStatus.Idle()
+
+	return Option.match(solvePillars(directions), {
+		onNone: (): PillarStatus => PillarStatus.Unsolvable(),
+		onSome: shots =>
+			Arr.every(shots, count => count === 0)
+				? PillarStatus.Solved()
+				: PillarStatus.Solvable({ shots }),
+	})
+}
+
+/** The blocks that need shooting, from left to right. */
+const blocksToShoot = (shots: PillarState) =>
+	Arr.flatMap(PILLAR_IDS, id =>
+		shots[id] > 0 ? [{ label: PILLAR_LABELS[id], count: shots[id] }] : [],
+	)
+
+const formatShots = (shots: PillarState) =>
+	Arr.join(
+		Arr.map(blocksToShoot(shots), ({ label, count }) => `${label} ${count}x`),
+		", ",
+	)
 
 const statusTones = {
 	Idle: "idle",
 	Unsolvable: "warning",
 	Solved: "solved",
 	Solvable: "solved",
-} satisfies Record<PillarSolverStatus["_tag"], SolverResultTone>
+} satisfies Record<PillarStatus["_tag"], SolverResultTone>
 
 /** Counts the shots that turn every block of the Frozen Dawn pillar to the front. */
 export const FrozenDawnPillarSolver = Html.component({
 	name: "FrozenDawnPillarSolver",
-	model: PillarSolverModel,
-	message: PillarSolverMessage,
+	model: PillarModel,
+	message: PillarMessage,
 	restore: false,
 }).make({
-	init: () => initialPillarSolver,
-	update: ($, message) => updatePillarSolver($.model, message),
+	init: () => UNTOUCHED,
+	update: {
+		TurnedBlock: ($, { id }) => {
+			const [a, b, c, d] = $.model.directions
+
+			const turned = (block: typeof BlockId.Type, facing: typeof Facing.Type) =>
+				block === id ? rotatePillar(facing + 1) : facing
+
+			return {
+				directions: [turned(0, a), turned(1, b), turned(2, c), turned(3, d)],
+				hasInput: true,
+			}
+		},
+		PressedReset: () => UNTOUCHED,
+	},
 	view: (h, model) => {
 		const { directions, hasInput } = model
-		const status = pillarSolverStatus(model)
+		const status = statusOf(model)
 
 		return SolverCard(h, { class: "max-w-md" }).children(
 			SolverHeader(h, {
@@ -75,7 +135,7 @@ export const FrozenDawnPillarSolver = Html.component({
 								facing: DIRECTION_NAMES[directions[id]],
 								symbol: DIRECTION_SYMBOLS[directions[id]],
 								front: directions[id] === 0,
-							}).on("click", PillarSolverMessage.BlockTurned({ id })),
+							}).on("click", PillarMessage.TurnedBlock({ id })),
 						),
 					),
 				SolverResult(h, {
@@ -83,14 +143,14 @@ export const FrozenDawnPillarSolver = Html.component({
 					label: "Solution",
 					actions: hasInput
 						? [
-								PillarSolverStatus.$is("Solvable")(status) &&
+								PillarStatus.$is("Solvable")(status) &&
 									CopyCodeButton(h, {
-										props: { value: formatPillarShots(status.shots), label: "Copy shot counts" },
+										props: { value: formatShots(status.shots), label: "Copy shot counts" },
 									}),
-								SolverResultReset(h).on("click", PillarSolverMessage.Reset()),
+								SolverResultReset(h).on("click", PillarMessage.PressedReset()),
 							]
 						: [],
-					content: PillarSolverStatus.$match(status, {
+					content: PillarStatus.$match(status, {
 						Idle: () => SolverPrompt(h).children("Set the blocks to their in-game facings."),
 						Unsolvable: () =>
 							SolverPrompt(h, { class: "text-warning-foreground" }).children(
@@ -107,7 +167,7 @@ export const FrozenDawnPillarSolver = Html.component({
 							h.ul
 								.class("list-none space-y-1.5 pl-0")
 								.children(
-									...Arr.map(pillarShotList(shots), ({ label, count }) =>
+									...Arr.map(blocksToShoot(shots), ({ label, count }) =>
 										h.li
 											.class(
 												"flex items-center justify-between gap-2 rounded-lg border border-border/60 bg-background/70 px-3 py-1.5 text-sm dark:bg-background/40",

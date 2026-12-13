@@ -1,3 +1,5 @@
+import { Array as Arr, Option, Predicate, String as Str } from "effect"
+
 export interface Element {
 	/** element name lowercased */
 	id: string
@@ -127,3 +129,54 @@ export const periodicTable: Element[] = [
 	{ id: "tennessine", initials: "Ts", number: 117 },
 	{ id: "oganesson", initials: "Og", number: 118 },
 ]
+
+const MAX_LETTERS = 2
+
+/** Every letter used by an element symbol, sorted. */
+export const ELEMENT_LETTERS: ReadonlyArray<string> = [
+	...new Set(
+		Arr.flatMap(periodicTable, element => Str.split(Str.toLowerCase(element.initials), "")),
+	),
+].sort()
+
+/** The letters that can follow `letters` and still spell a symbol, in either order. */
+export function availableLetters(letters: ReadonlyArray<string>): ReadonlySet<string> {
+	const [first] = letters
+
+	if (Predicate.isUndefined(first)) return new Set(ELEMENT_LETTERS)
+
+	if (letters.length >= MAX_LETTERS) return new Set<string>()
+
+	const available = new Set<string>()
+
+	for (const element of periodicTable) {
+		const initials = Str.toLowerCase(element.initials)
+
+		if (!Str.includes(first)(initials)) continue
+
+		const other = initials[0] === first ? initials[1] : initials[0]
+
+		if (Predicate.isNotUndefined(other)) available.add(other)
+	}
+
+	return available
+}
+
+const findElement = (initials: string) =>
+	Arr.findFirst(periodicTable, element => Str.toLowerCase(element.initials) === initials)
+
+/** The given order wins when both orders are symbols, as with `In` and `Ni`. */
+export function matchElement(letters: ReadonlyArray<string>): Option.Option<Element> {
+	const [first, second] = letters
+
+	if (Predicate.isUndefined(first) || letters.length > MAX_LETTERS) return Option.none()
+
+	if (Predicate.isUndefined(second)) return findElement(first)
+
+	return findElement(`${first}${second}`).pipe(
+		Option.orElse(() => findElement(`${second}${first}`)),
+	)
+}
+
+/** Keypad code for an element: its atomic number as three digits. */
+export const elementCode = (element: Element) => Str.padStart(3, "0")(String(element.number))

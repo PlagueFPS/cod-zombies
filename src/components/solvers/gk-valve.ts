@@ -1,5 +1,6 @@
 import { cn } from "cn"
-import { Array as Arr, Option } from "effect"
+import { Array as Arr, Option, Schema } from "effect"
+import { UiSchema } from "effect/ui"
 import { Html } from "effect/ui/html"
 import {
 	CopyCodeButton,
@@ -12,28 +13,45 @@ import {
 import { CardContent } from "@/components/ui/card"
 import { Label } from "@/components/ui/label"
 import { Select } from "@/components/ui/select"
-import {
-	formatValveSettings,
-	hasValveSelection,
-	initialValves,
-	selectableLocations,
-	updateValves,
-	ValveMessage,
-	ValveModel,
-	valveSettings,
-} from "@/solvers/gk-valves"
+import { locations, type ValveSetting, valveSettings } from "@/data/gk-values"
+
+const ValveMessage = UiSchema.TaggedEnum({
+	PickedGreen: { location: Schema.String },
+	PickedPink: { location: Schema.String },
+	PressedReset: {},
+})
+
+const NOTHING_PICKED = { green: "", pink: "" }
+
+/** The locations one end can still take once the other end is picked. */
+const openLocations = (otherEnd: string) => Arr.filter(locations, location => location !== otherEnd)
+
+const formatSettings = (settings: ReadonlyArray<ValveSetting>) =>
+	Arr.join(
+		Arr.map(
+			settings,
+			({ name, pressure }) =>
+				`${name}: ${Option.match(pressure, { onNone: () => "Pink Cylinder", onSome: String })}`,
+		),
+		", ",
+	)
 
 /** Lists the pressure of each Gorod Krovi valve between the green light and the pink cylinder. */
 export const GkValve = Html.component({
 	name: "GkValve",
-	model: ValveModel,
+	/** The location at each end. An empty string means nothing is picked. */
+	model: Schema.Struct({ green: Schema.String, pink: Schema.String }),
 	message: ValveMessage,
 	restore: false,
 }).make({
-	init: () => initialValves,
-	update: ($, message) => updateValves($.model, message),
-	view: (h, values) => {
-		const settings = valveSettings(values)
+	init: () => NOTHING_PICKED,
+	update: {
+		PickedGreen: ($, { location }) => $.evolve({ green: location }),
+		PickedPink: ($, { location }) => $.evolve({ pink: location }),
+		PressedReset: () => NOTHING_PICKED,
+	},
+	view: (h, { green, pink }) => {
+		const settings = valveSettings(green, pink)
 		const solved = settings.length > 0
 
 		return SolverCard(h, { class: "max-w-xl" }).children(
@@ -54,10 +72,10 @@ export const GkValve = Html.component({
 							),
 						Select(h, {
 							id: "gk-green-valve",
-							value: values.green,
-							options: selectableLocations(values.pink),
+							value: green,
+							options: openLocations(pink),
 							placeholder: "Select Green Light Location",
-							onPick: location => ValveMessage.GreenSelected({ location }),
+							onPick: location => ValveMessage.PickedGreen({ location }),
 							class: "mb-1.5 w-full",
 						}),
 					),
@@ -72,10 +90,10 @@ export const GkValve = Html.component({
 							),
 						Select(h, {
 							id: "gk-pink-valve",
-							value: values.pink,
-							options: selectableLocations(values.green),
+							value: pink,
+							options: openLocations(green),
 							placeholder: "Select Pink Cylinder Location",
-							onPick: location => ValveMessage.PinkSelected({ location }),
+							onPick: location => ValveMessage.PickedPink({ location }),
 							class: "mb-1.5 w-full",
 						}),
 					),
@@ -83,19 +101,20 @@ export const GkValve = Html.component({
 				SolverResult(h, {
 					tone: solved ? "solved" : "idle",
 					label: "Valve Settings",
-					actions: hasValveSelection(values)
-						? [
-								solved &&
-									CopyCodeButton(h, {
-										props: { value: formatValveSettings(settings), label: "Copy valve settings" },
-									}),
-								SolverResultReset(h).on("click", ValveMessage.Reset()),
-							]
-						: [],
+					actions:
+						green !== "" || pink !== ""
+							? [
+									solved &&
+										CopyCodeButton(h, {
+											props: { value: formatSettings(settings), label: "Copy valve settings" },
+										}),
+									SolverResultReset(h).on("click", ValveMessage.PressedReset()),
+								]
+							: [],
 					content: solved
 						? h.ul.class("grid list-none grid-cols-1 gap-2 pl-0 sm:grid-cols-2").children(
 								...Arr.map(settings, ({ name, pressure }) => {
-									const isGreen = name === values.green
+									const isGreen = name === green
 									const isPink = Option.isNone(pressure)
 
 									return h.li

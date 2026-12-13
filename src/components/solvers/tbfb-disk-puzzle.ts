@@ -1,8 +1,8 @@
-import type { TbfbDiskSymbolId } from "@/data/tbfb-disk-paths"
 import type { Styled } from "@/types/styled"
 import type { Html as HtmlTypes } from "effect/ui/html"
 import { cn } from "cn"
-import { Array as Arr } from "effect"
+import { Array as Arr, Schema } from "effect"
+import { UiSchema } from "effect/ui"
 import { Html } from "effect/ui/html"
 import { Check, ChevronRight } from "lucide"
 import { Icon } from "@/components/icon"
@@ -14,27 +14,38 @@ import {
 	SolverResult,
 } from "@/components/solvers/solver-primitives"
 import { CardContent } from "@/components/ui/card"
-import { DISK_SELECTION_SIZE } from "@/data/tbfb-disk-paths"
+import { DISK_SELECTION_SIZE, diskInsertionOrders, TbfbDiskSymbolId } from "@/data/tbfb-disk-paths"
 import { getTbfbDiskSymbol, TBFB_DISK_SYMBOLS, type TbfbDiskSymbol } from "@/data/tbfb-disk-puzzle"
-import {
-	diskInsertionOrders,
-	DiskSolverMessage,
-	DiskSolverModel,
-	initialDiskSolver,
-	isDiskLocked,
-	isDiskSelectionFull,
-	updateDiskSolver,
-} from "@/solvers/tbfb-disks"
+
+const DiskMessage = UiSchema.TaggedEnum({
+	ToggledSymbol: { symbolId: TbfbDiskSymbolId },
+	PressedReset: {},
+})
+
+const isFull = (selected: ReadonlyArray<TbfbDiskSymbolId>) =>
+	selected.length === DISK_SELECTION_SIZE
+
+/** Whether a symbol has to wait for another to be unpicked. */
+const isLocked = (selected: ReadonlyArray<TbfbDiskSymbolId>, symbolId: TbfbDiskSymbolId) =>
+	isFull(selected) && !selected.includes(symbolId)
 
 /** Finds the order to insert four floppy disks in The Beast from Beyond. */
 export const TbfbDiskPuzzle = Html.component({
 	name: "TbfbDiskPuzzle",
-	model: DiskSolverModel,
-	message: DiskSolverMessage,
+	/** The picked symbols, in the order they were picked. */
+	model: Schema.Array(TbfbDiskSymbolId),
+	message: DiskMessage,
 	restore: false,
 }).make({
-	init: () => initialDiskSolver,
-	update: ($, message) => updateDiskSolver($.model, message),
+	init: () => [],
+	update: {
+		ToggledSymbol: ({ model: selected }, { symbolId }) => {
+			if (selected.includes(symbolId)) return Arr.filter(selected, id => id !== symbolId)
+
+			return isLocked(selected, symbolId) ? selected : [...selected, symbolId]
+		},
+		PressedReset: () => [],
+	},
 	view: (h, selected) =>
 		SolverCard(h, { class: "max-w-xl" }).children(
 			SolverHeader(h, {
@@ -55,7 +66,7 @@ export const TbfbDiskPuzzle = Html.component({
 							.children(
 								...Arr.map(TBFB_DISK_SYMBOLS, symbol => {
 									const picked = selected.includes(symbol.id)
-									const locked = isDiskLocked(selected, symbol.id)
+									const locked = isLocked(selected, symbol.id)
 
 									return h.button
 										.class(
@@ -72,7 +83,7 @@ export const TbfbDiskPuzzle = Html.component({
 											"aria-disabled": locked ? "true" : "false",
 											"aria-label": symbol.label,
 										})
-										.on("click", DiskSolverMessage.SymbolToggled({ symbolId: symbol.id }))
+										.on("click", DiskMessage.ToggledSymbol({ symbolId: symbol.id }))
 										.children(
 											FloppySymbol(h, symbol, { class: "size-11 sm:size-13" }),
 											picked &&
@@ -88,10 +99,10 @@ export const TbfbDiskPuzzle = Html.component({
 					),
 				h.div.class("flex justify-center").children(
 					SolverResetButton(h)
-						.on("click", DiskSolverMessage.Reset())
+						.on("click", DiskMessage.PressedReset())
 						.disabled(selected.length === 0),
 				),
-				isDiskSelectionFull(selected) && InsertionOrders(h, diskInsertionOrders(selected)),
+				isFull(selected) && InsertionOrders(h, diskInsertionOrders(selected)),
 			),
 		),
 })

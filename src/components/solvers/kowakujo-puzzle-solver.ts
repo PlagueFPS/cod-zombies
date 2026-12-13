@@ -1,5 +1,6 @@
 import { cn } from "cn"
-import { Array as Arr } from "effect"
+import { Array as Arr, Data, Predicate, Schema } from "effect"
+import { UiSchema } from "effect/ui"
 import { Html } from "effect/ui/html"
 import { CircleCheck } from "lucide"
 import { Icon } from "@/components/icon"
@@ -14,36 +15,69 @@ import {
 } from "@/components/solvers/solver-primitives"
 import { CardContent } from "@/components/ui/card"
 import { Toggle } from "@/components/ui/toggle"
-import {
-	formatScrollPresses,
-	hasAnyScrollIn,
-	initialScrollSolver,
-	ScrollSolverMessage,
-	ScrollSolverModel,
-	scrollSolverStatus,
-	ScrollSolverStatus,
-	updateScrollSolver,
-} from "@/solvers/kowakujo-scrolls"
-import { SCROLL_POSITIONS } from "@/utils/scroll-puzzle"
+import { SCROLL_COUNT, SCROLL_POSITIONS, solveScrollPuzzle } from "@/utils/scroll-puzzle"
+
+const ScrollMessage = UiSchema.TaggedEnum({
+	ToggledScroll: { index: Schema.Finite, isIn: Schema.Boolean },
+	PressedReset: {},
+})
+
+type ScrollStatus = Data.TaggedEnum<{
+	Idle: {}
+	Solved: {}
+	Unsolvable: {}
+	Solvable: { readonly presses: ReadonlyArray<number> }
+}>
+
+const ScrollStatus = Data.taggedEnum<ScrollStatus>()
+
+const ALL_OUT = Arr.makeBy(SCROLL_COUNT, () => false)
+
+const hasScrollIn = (scrolls: ReadonlyArray<boolean>) => Arr.some(scrolls, Boolean)
+
+const statusOf = (scrolls: ReadonlyArray<boolean>): ScrollStatus => {
+	if (!hasScrollIn(scrolls)) return ScrollStatus.Idle()
+
+	if (Arr.every(scrolls, Boolean)) return ScrollStatus.Solved()
+
+	const presses = solveScrollPuzzle(scrolls)
+
+	return Predicate.isNull(presses) ? ScrollStatus.Unsolvable() : ScrollStatus.Solvable({ presses })
+}
+
+const formatPresses = (presses: ReadonlyArray<number>) =>
+	Arr.join(
+		Arr.flatMap(presses, index => {
+			const position = SCROLL_POSITIONS[index]
+
+			return Predicate.isNotUndefined(position) ? [position] : []
+		}),
+		", ",
+	)
 
 const statusTones = {
 	Idle: "idle",
 	Solved: "solved",
 	Unsolvable: "warning",
 	Solvable: "solved",
-} satisfies Record<ScrollSolverStatus["_tag"], SolverResultTone>
+} satisfies Record<ScrollStatus["_tag"], SolverResultTone>
 
 /** Finds the fewest presses that push in every scroll of the Kowakujō storage rooms. */
 export const KowakujoPuzzleSolver = Html.component({
 	name: "KowakujoPuzzleSolver",
-	model: ScrollSolverModel,
-	message: ScrollSolverMessage,
+	/** Whether each scroll is pushed in, in `SCROLL_POSITIONS` order. */
+	model: Schema.Array(Schema.Boolean),
+	message: ScrollMessage,
 	restore: false,
 }).make({
-	init: () => initialScrollSolver,
-	update: ($, message) => updateScrollSolver($.model, message),
+	init: () => ALL_OUT,
+	update: {
+		ToggledScroll: ({ model }, { index, isIn }) =>
+			Arr.map(model, (current, scroll) => (scroll === index ? isIn : current)),
+		PressedReset: () => ALL_OUT,
+	},
 	view: (h, scrolls) => {
-		const status = scrollSolverStatus(scrolls)
+		const status = statusOf(scrolls)
 
 		return SolverCard(h, { class: "max-w-2xl" }).children(
 			SolverHeader(h, {
@@ -58,7 +92,7 @@ export const KowakujoPuzzleSolver = Html.component({
 								Toggle(h, {
 									variant: "outline",
 									pressed: isIn,
-									onToggle: isIn => ScrollSolverMessage.ScrollSet({ index, isIn }),
+									onToggle: isIn => ScrollMessage.ToggledScroll({ index, isIn }),
 									class: choiceClass(
 										isIn,
 										cn(
@@ -92,24 +126,24 @@ export const KowakujoPuzzleSolver = Html.component({
 							),
 						),
 						SolverResetButton(h)
-							.on("click", ScrollSolverMessage.Reset())
-							.disabled(!hasAnyScrollIn(scrolls)),
+							.on("click", ScrollMessage.PressedReset())
+							.disabled(!hasScrollIn(scrolls)),
 					),
 					SolverResult(h, {
 						tone: statusTones[status._tag],
 						label: "Solution",
-						actions: ScrollSolverStatus.$is("Solvable")(status)
+						actions: ScrollStatus.$is("Solvable")(status)
 							? [
 									CopyCodeButton(h, {
 										props: {
-											value: formatScrollPresses(status.presses),
+											value: formatPresses(status.presses),
 											label: "Copy scroll order",
 										},
 									}),
 								]
 							: [],
 						class: "flex flex-1 flex-col justify-between sm:min-w-[13rem]",
-						content: ScrollSolverStatus.$match(status, {
+						content: ScrollStatus.$match(status, {
 							Idle: () =>
 								h.div
 									.class("my-auto py-3 text-center text-sm text-muted-foreground")

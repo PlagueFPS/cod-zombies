@@ -1,4 +1,5 @@
-import { Array as Arr, String as Str } from "effect"
+import { Array as Arr, Data, Exit, Record as Rec, Schema, String as Str } from "effect"
+import { UiSchema } from "effect/ui"
 import { Html } from "effect/ui/html"
 import {
 	CopyCodeButton,
@@ -11,17 +12,52 @@ import {
 	type SolverResultTone,
 } from "@/components/solvers/solver-primitives"
 import { CardContent } from "@/components/ui/card"
-import {
-	formatTerminusCode,
-	hasAnyTerminusValue,
-	initialTerminus,
-	TERMINUS_FIELDS,
-	TerminusMessage,
-	TerminusModel,
-	terminusStatus,
-	TerminusStatus,
-	updateTerminus,
-} from "@/solvers/terminus-code"
+import { decodeTerminusCode } from "@/utils/validation-schemas"
+
+const FIELDS = ["x", "y", "z"] as const
+
+/** What each input holds, as typed. */
+const TerminusModel = Schema.Struct({ x: Schema.String, y: Schema.String, z: Schema.String })
+
+type TerminusModel = typeof TerminusModel.Type
+
+const TerminusMessage = UiSchema.TaggedEnum({
+	ChangedValue: { field: Schema.Literals(FIELDS), value: Schema.String },
+	PressedReset: {},
+})
+
+interface TerminusAnswer {
+	readonly formula: string
+	readonly value: number
+}
+
+type TerminusStatus = Data.TaggedEnum<{
+	Incomplete: {}
+	Invalid: {}
+	Solved: { readonly answers: ReadonlyArray<TerminusAnswer> }
+}>
+
+const TerminusStatus = Data.taggedEnum<TerminusStatus>()
+
+const EMPTY: TerminusModel = { x: "", y: "", z: "" }
+
+const isEmpty = (value: string) => value === ""
+
+const statusOf = (model: TerminusModel): TerminusStatus => {
+	if (Arr.some(Rec.values(model), isEmpty)) return TerminusStatus.Incomplete()
+
+	return Exit.match(decodeTerminusCode(model), {
+		onFailure: (): TerminusStatus => TerminusStatus.Invalid(),
+		onSuccess: ({ x, y, z }) =>
+			TerminusStatus.Solved({
+				answers: [
+					{ formula: "2X + 11", value: 2 * x + 11 },
+					{ formula: "2Z + Y - 5", value: 2 * z + y - 5 },
+					{ formula: "|Y + Z - X|", value: Math.abs(y + z - x) },
+				],
+			}),
+	})
+}
 
 const statusTones = {
 	Incomplete: "idle",
@@ -36,10 +72,13 @@ export const TerminusCode = Html.component({
 	message: TerminusMessage,
 	restore: false,
 }).make({
-	init: () => initialTerminus,
-	update: ($, message) => updateTerminus($.model, message),
+	init: () => EMPTY,
+	update: {
+		ChangedValue: ($, { field, value }) => ({ ...$.model, [field]: value }),
+		PressedReset: () => EMPTY,
+	},
 	view: (h, values) => {
-		const status = terminusStatus(values)
+		const status = statusOf(values)
 
 		return SolverCard(h, { class: "max-w-md" }).children(
 			SolverHeader(h, {
@@ -48,14 +87,14 @@ export const TerminusCode = Html.component({
 			}),
 			CardContent(h, { class: "space-y-4 px-5" }).children(
 				h.div.class("grid grid-cols-3 gap-3").children(
-					...Arr.map(TERMINUS_FIELDS, field =>
+					...Arr.map(FIELDS, field =>
 						SolverNumberField(h, {
 							id: field,
 							name: field,
 							title: field,
 							label: Str.toUpperCase(field),
 							value: values[field],
-							onUpdate: value => TerminusMessage.ValueChanged({ field, value }),
+							onUpdate: value => TerminusMessage.ChangedValue({ field, value }),
 							placeholder: "00",
 							max: 99,
 						}),
@@ -64,11 +103,18 @@ export const TerminusCode = Html.component({
 				SolverResult(h, {
 					tone: statusTones[status._tag],
 					label: "Your Code",
-					actions: hasAnyTerminusValue(values)
+					actions: !Arr.every(Rec.values(values), isEmpty)
 						? [
 								TerminusStatus.$is("Solved")(status) &&
-									CopyCodeButton(h, { props: { value: formatTerminusCode(status.answers) } }),
-								SolverResultReset(h).on("click", TerminusMessage.Reset()),
+									CopyCodeButton(h, {
+										props: {
+											value: Arr.join(
+												Arr.map(status.answers, ({ value }) => String(value)),
+												", ",
+											),
+										},
+									}),
+								SolverResultReset(h).on("click", TerminusMessage.PressedReset()),
 							]
 						: [],
 					content: TerminusStatus.$match(status, {

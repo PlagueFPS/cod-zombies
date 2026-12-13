@@ -1,6 +1,5 @@
-import type { AotrtTvColorRow } from "@/utils/aotrt-o-number"
-import { Option } from "effect"
-import { Command } from "effect/ui"
+import { Data, Option, Schema } from "effect"
+import { Command, UiSchema } from "effect/ui"
 import { Html } from "effect/ui/html"
 import {
 	SolverCard,
@@ -13,16 +12,44 @@ import {
 } from "@/components/solvers/solver-primitives"
 import { CardContent } from "@/components/ui/card"
 import {
-	AotrtNumberMessage,
-	AotrtNumberModel,
-	aotrtNumberStatus,
-	AotrtNumberStatus,
-	hasAnyAotrtNumber,
-	initialAotrtNumber,
-	solvedONumber,
-	updateAotrtNumber,
-} from "@/solvers/aotrt-number"
+	type AotrtONumberResult,
+	type AotrtTvColorRow,
+	decodeAotrtONumberInput,
+	solveAotrtONumber,
+} from "@/utils/aotrt-o-number"
 import { SaveAotrtONumber } from "@/utils/aotrt-o-number-storage"
+
+/** What each input holds, as typed. */
+const NumberModel = Schema.Struct({ m: Schema.String, topTvNumber: Schema.String })
+
+type NumberModel = typeof NumberModel.Type
+
+const NumberMessage = UiSchema.TaggedEnum({
+	ChangedValue: { field: Schema.Literals(["m", "topTvNumber"]), value: Schema.String },
+	PressedReset: {},
+})
+
+type NumberStatus = Data.TaggedEnum<{
+	Incomplete: {}
+	Invalid: {}
+	Solved: { readonly result: AotrtONumberResult }
+}>
+
+const NumberStatus = Data.taggedEnum<NumberStatus>()
+
+const EMPTY: NumberModel = { m: "", topTvNumber: "" }
+
+const statusOf = (model: NumberModel): NumberStatus =>
+	decodeAotrtONumberInput(model).pipe(
+		Option.match({
+			onNone: () =>
+				model.m !== "" && model.topTvNumber !== ""
+					? NumberStatus.Invalid()
+					: NumberStatus.Incomplete(),
+			onSome: ({ m, topTvNumber }) =>
+				NumberStatus.Solved({ result: solveAotrtONumber(m, topTvNumber) }),
+		}),
+	)
 
 const tvColorLabels: Record<AotrtTvColorRow, string> = {
 	top: "Top",
@@ -34,26 +61,31 @@ const statusTones = {
 	Incomplete: "idle",
 	Invalid: "error",
 	Solved: "solved",
-} satisfies Record<AotrtNumberStatus["_tag"], SolverResultTone>
+} satisfies Record<NumberStatus["_tag"], SolverResultTone>
 
 /** Finds the O number and TV color of Attack of the Radioactive Thing, and saves the O number for the chemical tools. */
 export const AotrtNumberTool = Html.component({
 	name: "AotrtNumberTool",
-	model: AotrtNumberModel,
-	message: AotrtNumberMessage,
+	model: NumberModel,
+	message: NumberMessage,
 	restore: false,
 }).make({
-	init: () => initialAotrtNumber,
-	update: ($, message) => {
-		const values = updateAotrtNumber($.model, message)
+	init: () => EMPTY,
+	update: {
+		ChangedValue: ($, { field, value }) => {
+			const values = { ...$.model, [field]: value }
+			const status = statusOf(values)
 
-		return Option.match(solvedONumber(aotrtNumberStatus(values)), {
-			onNone: () => values,
-			onSome: oNumber => $.set(values).run(SaveAotrtONumber.make({ oNumber }).pipe(Command.asNoop)),
-		})
+			return NumberStatus.$is("Solved")(status)
+				? $.set(values).run(
+						SaveAotrtONumber.make({ oNumber: status.result.oNumber }).pipe(Command.asNoop),
+					)
+				: values
+		},
+		PressedReset: () => EMPTY,
 	},
 	view: (h, values) => {
-		const status = aotrtNumberStatus(values)
+		const status = statusOf(values)
 
 		return SolverCard(h, { class: "max-w-md" }).children(
 			SolverHeader(h, {
@@ -68,7 +100,7 @@ export const AotrtNumberTool = Html.component({
 						title: "M number",
 						label: "M number",
 						value: values.m,
-						onUpdate: value => AotrtNumberMessage.MChanged({ value }),
+						onUpdate: value => NumberMessage.ChangedValue({ field: "m", value }),
 						placeholder: "7",
 						min: 1,
 					}),
@@ -78,7 +110,7 @@ export const AotrtNumberTool = Html.component({
 						title: "Top TV number",
 						label: "Top TV number",
 						value: values.topTvNumber,
-						onUpdate: value => AotrtNumberMessage.TopTvNumberChanged({ value }),
+						onUpdate: value => NumberMessage.ChangedValue({ field: "topTvNumber", value }),
 						placeholder: "61",
 						min: 1,
 					}),
@@ -86,10 +118,11 @@ export const AotrtNumberTool = Html.component({
 				SolverResult(h, {
 					tone: statusTones[status._tag],
 					label: "Result",
-					actions: hasAnyAotrtNumber(values)
-						? [SolverResultReset(h).on("click", AotrtNumberMessage.Reset())]
-						: [],
-					content: AotrtNumberStatus.$match(status, {
+					actions:
+						values.m !== "" || values.topTvNumber !== ""
+							? [SolverResultReset(h).on("click", NumberMessage.PressedReset())]
+							: [],
+					content: NumberStatus.$match(status, {
 						Incomplete: () => SolverPrompt(h).children("Enter your M and top TV numbers"),
 						Invalid: () => SolverPrompt(h).children("Enter positive whole numbers"),
 						Solved: ({ result }) =>

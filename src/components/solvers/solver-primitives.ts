@@ -1,7 +1,7 @@
 import type { Styled } from "@/types/styled"
 import type { Slot } from "@/types/view"
 import { cn } from "cn"
-import { Schema } from "effect"
+import { Schema, String as Str } from "effect"
 import { Command, UiSchema } from "effect/ui"
 import { Html } from "effect/ui/html"
 import { type IconNode, Copy, Minus, Plus, RotateCcw } from "lucide"
@@ -11,7 +11,6 @@ import { Button } from "@/components/ui/button"
 import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Label } from "@/components/ui/label"
 import { classTable } from "@/lib/class-table"
-import { numberStepper } from "@/solvers/number-stepper"
 
 /** Resets the `p` and `li` margins that guide prose gives everything inside it. */
 export const SolverCard = <M>(h: Html.H<M>, { class: className }: Styled = {}) =>
@@ -180,6 +179,31 @@ interface SolverNumberInputOptions<M> extends Styled {
 	readonly min?: number
 	readonly max?: number | undefined
 	readonly step?: number
+}
+
+interface StepperBounds {
+	readonly min: number
+	readonly max: number | undefined
+	readonly step: number
+}
+
+/** What the `-` and `+` buttons do to the input text `value`. */
+const numberStepper = (
+	value: string,
+	{ min, max = Number.POSITIVE_INFINITY, step }: StepperBounds,
+) => {
+	const parsed = Str.isEmpty(Str.trim(value)) ? Number.NaN : Number(value)
+	const hasNumber = Number.isFinite(parsed)
+	// Stepping up from an empty input lands on the minimum.
+	const base = hasNumber ? parsed : min - step
+	const clamp = (next: number) => String(Math.min(max, Math.max(min, next)))
+
+	return {
+		canDecrement: hasNumber && parsed > min,
+		canIncrement: !hasNumber || parsed < max,
+		decremented: clamp(base - step),
+		incremented: clamp(base + step),
+	}
 }
 
 export const SolverNumberInput = <M>(

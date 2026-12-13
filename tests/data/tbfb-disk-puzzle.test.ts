@@ -1,5 +1,6 @@
 import { describe, expect, test } from "vite-plus/test"
-import { solveTbfbDiskPuzzle } from "@/data/tbfb-disk-paths"
+import { diskInsertionOrders, solveTbfbDiskPuzzle, TBFB_DISK_PATHS } from "@/data/tbfb-disk-paths"
+import { getTbfbDiskSymbol } from "@/data/tbfb-disk-puzzle"
 
 describe("solveTbfbDiskPuzzle", () => {
 	test("orders X, N, chevron, and V-shield as they appear on path 1", () => {
@@ -38,4 +39,30 @@ describe("solveTbfbDiskPuzzle", () => {
 	test("returns nothing when the four symbols are not on one path", () => {
 		expect(solveTbfbDiskPuzzle(["x", "n", "plus", "eagle"])).toEqual([])
 	})
+})
+
+describe("diskInsertionOrders", () => {
+	test("lists an order once when two paths agree", () => {
+		expect(diskInsertionOrders(["wings-diamond", "x", "four-triangles", "n"])).toEqual([
+			["n", "four-triangles", "x", "wings-diamond"],
+		])
+	})
+
+	test("keeps distinct orders in path order", () => {
+		expect(diskInsertionOrders(["n", "eagle", "lambda", "plus"])).toEqual([
+			["eagle", "lambda", "plus", "n"],
+			["lambda", "plus", "eagle", "n"],
+		])
+	})
+
+	test("is empty until four symbols on one path are picked", () => {
+		expect(diskInsertionOrders(["x", "n", "plus"])).toEqual([])
+		expect(diskInsertionOrders(["x", "n", "plus", "eagle"])).toEqual([])
+	})
+})
+
+test("every symbol on a path has an icon", () => {
+	for (const { symbols } of TBFB_DISK_PATHS) {
+		for (const id of symbols) expect(getTbfbDiskSymbol(id).paths.length).toBeGreaterThan(0)
+	}
 })

@@ -1,5 +1,6 @@
 import { cn } from "cn"
-import { Array as Arr, Option, String as Str } from "effect"
+import { Array as Arr, Option, Schema, String as Str } from "effect"
+import { UiSchema } from "effect/ui"
 import { Html } from "effect/ui/html"
 import {
 	choiceClass,
@@ -13,27 +14,37 @@ import {
 import { CardContent } from "@/components/ui/card"
 import { Toggle } from "@/components/ui/toggle"
 import {
+	availableLetters,
 	ELEMENT_LETTERS,
 	elementCode,
-	ElementSolverMessage,
-	ElementSolverModel,
-	initialElementSolver,
-	isLetterDisabled,
 	matchElement,
-	updateElementSolver,
-} from "@/solvers/reckoning-element"
+} from "@/data/reckoning-elements"
+
+const ElementMessage = UiSchema.TaggedEnum({
+	ToggledLetter: { letter: Schema.String },
+	PressedReset: {},
+})
 
 /** Turns the element initials found in Reckoning into the keypad code. */
 export const ReckoningCode = Html.component({
 	name: "ReckoningCode",
-	model: ElementSolverModel,
-	message: ElementSolverMessage,
+	/** The picked letters, in the order they were picked. */
+	model: Schema.Array(Schema.String),
+	message: ElementMessage,
 	restore: false,
 }).make({
-	init: () => initialElementSolver,
-	update: ($, message) => updateElementSolver($.model, message),
+	init: () => [],
+	update: {
+		ToggledLetter: ({ model: letters }, { letter }) => {
+			if (letters.includes(letter)) return Arr.filter(letters, picked => picked !== letter)
+
+			return availableLetters(letters).has(letter) ? [...letters, letter] : letters
+		},
+		PressedReset: () => [],
+	},
 	view: (h, letters) => {
 		const element = matchElement(letters)
+		const available = availableLetters(letters)
 
 		return SolverCard(h, { class: "max-w-xl" }).children(
 			SolverHeader(h, {
@@ -48,13 +59,13 @@ export const ReckoningCode = Html.component({
 					.children(
 						...Arr.map(ELEMENT_LETTERS, letter => {
 							const picked = letters.includes(letter)
-							const disabled = isLetterDisabled(letters, letter)
+							const disabled = !picked && !available.has(letter)
 
 							return Toggle(h, {
 								variant: "outline",
 								pressed: picked,
 								disabled,
-								onToggle: () => ElementSolverMessage.LetterToggled({ letter }),
+								onToggle: () => ElementMessage.ToggledLetter({ letter }),
 								class: choiceClass(
 									picked,
 									cn(
@@ -76,7 +87,7 @@ export const ReckoningCode = Html.component({
 							? [
 									Option.isSome(element) &&
 										CopyCodeButton(h, { props: { value: elementCode(element.value) } }),
-									SolverResultReset(h).on("click", ElementSolverMessage.Reset()),
+									SolverResultReset(h).on("click", ElementMessage.PressedReset()),
 								]
 							: [],
 					content: Option.match(element, {

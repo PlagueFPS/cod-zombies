@@ -10,7 +10,7 @@ import { afterEach, describe, expect, vi } from "vite-plus/test"
 import { AotrtChemicalTool } from "@/components/solvers/aotrt-chemical-tool"
 import { AotrtNumberTool } from "@/components/solvers/aotrt-number-tool"
 import { AOTRT_O_NUMBER_STORAGE_KEY } from "@/utils/aotrt-o-number-storage"
-import { field, textOf } from "./reading"
+import { button, expectCopied, field, textOf } from "./reading"
 
 const saveONumber = (oNumber: string) => sessionStorage.setItem(AOTRT_O_NUMBER_STORAGE_KEY, oNumber)
 
@@ -55,6 +55,9 @@ layer(TestHost.layer(), { buildPerTest: true })("AotrtNumberTool", it => {
 
 	it.effect("asks for positive whole numbers when an entry cannot be used", () =>
 		Effect.gen(function* () {
+			const unfinished = yield* enter("0", "")
+			expect(unfinished).toContain("Enter your M and top TV numbers")
+
 			const text = yield* enter("0", "61")
 			expect(text).toContain("Enter positive whole numbers")
 			expect(text).not.toContain("O number")
@@ -113,6 +116,12 @@ layer(TestHost.layer(), { buildPerTest: true })("AotrtChemicalTool", it => {
 			expect(text).toContain("Step 3 = 25")
 			expect(text).toContain("Step 4 = 15")
 			expect(text).not.toContain("Step 5")
+			yield* expectCopied(play, "Copy chemical steps", "20, 21, 25, 15")
+
+			yield* play.click(button("Reset"))
+			yield* play.expect(field("top")).toHaveValue("")
+			yield* play.expect(field("left")).toHaveValue("")
+			expect(savedONumber()).toBe("4")
 		}),
 	)
 

@@ -11,7 +11,7 @@ import { ReckoningCode } from "@/components/solvers/reckoning-code"
 import { ShadowedThroneStatueSolver } from "@/components/solvers/shadowed-throne-statue-solver"
 import { ShatteredVeilCode } from "@/components/solvers/shattered-veil-chalkboard-code"
 import { TerminusCode } from "@/components/solvers/terminus-code"
-import { button, countOf, field, textOf, textsOf } from "./reading"
+import { button, expectCopied, countOf, field, textOf, textsOf } from "./reading"
 
 const itemsIn = (list: "ul" | "ol") => Locator.tag("li").pipe(Locator.inside(Locator.tag(list)))
 
@@ -28,7 +28,7 @@ layer(TestHost.layer(), host)("FrozenDawnPillarSolver", it => {
 			yield* play.expect(button("Block A, facing right")).toExist()
 			expect(textOf(play)).toContain("Solution")
 			expect(textOf(play)).toMatch(/Shoot [A-D]\d×/)
-			yield* play.expect(button("Copy shot counts")).toExist()
+			yield* expectCopied(play, "Copy shot counts", "B 3x, C 2x, D 1x")
 		}),
 	)
 
@@ -72,7 +72,7 @@ layer(TestHost.layer(), host)("KowakujoPuzzleSolver", it => {
 			const play = yield* HtmlPlay.make(KowakujoPuzzleSolver, {})
 			yield* play.click(button("Top Middle scroll out"))
 			expect(countOf(play, itemsIn("ol"))).toBeGreaterThan(0)
-			yield* play.expect(button("Copy scroll order")).toExist()
+			yield* expectCopied(play, "Copy scroll order", "Top Left, Top Right, Bottom Middle")
 
 			for (const position of [
 				"Top Left",
@@ -106,6 +106,7 @@ layer(TestHost.layer(), host)("ReckoningCode", it => {
 			yield* play.click(button("Select h"))
 			expect(textOf(play)).toContain("He · helium")
 			expect(textOf(play)).toContain("002")
+			yield* expectCopied(play, "Copy code", "002")
 			yield* play.expect(button("Select n")).toBeDisabled()
 
 			yield* play.click(button("Select e"))
@@ -140,7 +141,7 @@ layer(TestHost.layer(), host)("ShadowedThroneStatueSolver", it => {
 
 			yield* play.click(button("Statue A, facing front"))
 			expect(textOf(play)).toMatch(/Turn statue [ABC]\d×/)
-			yield* play.expect(button("Copy turn order")).toExist()
+			yield* expectCopied(play, "Copy turn order", "C 1x, B 3x")
 
 			yield* play.click(wall(3))
 			yield* play.expect(button("Statue D, facing front")).toExist()
@@ -153,6 +154,20 @@ layer(TestHost.layer(), host)("ShadowedThroneStatueSolver", it => {
 			yield* play.expect(button("Statue D, facing front")).toExist()
 			yield* play.expect(wall(3)).toHaveAttribute("aria-selected", "true")
 			expect(textOf(play)).toContain("Set the statues to their in-game facings.")
+		}),
+	)
+
+	it.effect("keeps the fourth statue's facing while the three-statue wall hides it", () =>
+		Effect.gen(function* () {
+			const play = yield* HtmlPlay.make(ShadowedThroneStatueSolver, {})
+			yield* play.click(wall(2))
+			yield* play.click(button("Statue D, facing front"))
+			yield* play.click(wall(1))
+			yield* play.expect(button("Statue D, facing left")).toBeAbsent()
+			yield* play.expect(button("Statue C, facing front")).toExist()
+
+			yield* play.click(wall(3))
+			yield* play.expect(button("Statue D, facing left")).toExist()
 		}),
 	)
 
@@ -178,6 +193,7 @@ layer(TestHost.layer(), host)("ShatteredVeilCode", it => {
 			expect(textOf(play)).toContain("Now select your chalkboard letter group.")
 			yield* play.click(button("BCDEF"))
 			expect(textOf(play)).toContain("5775")
+			yield* expectCopied(play, "Copy code", "5775")
 			yield* play.click(button("YETI"))
 			expect(textOf(play)).toContain("3576")
 			yield* play.click(button("YETI"))
@@ -204,7 +220,7 @@ layer(TestHost.layer(), host)("TerminusCode", it => {
 			expect(textOf(play)).toContain("2X + 1131")
 			expect(textOf(play)).toContain("2Z + Y - 56")
 			expect(textOf(play)).toContain("|Y + Z - X|3")
-			yield* play.expect(button("Copy code")).toExist()
+			yield* expectCopied(play, "Copy code", "31, 6, 3")
 
 			yield* play.click(button("Reset"))
 			yield* play.expect(field("x")).toHaveValue("")
@@ -212,15 +228,17 @@ layer(TestHost.layer(), host)("TerminusCode", it => {
 		}),
 	)
 
-	it.effect("rejects values above two digits", () =>
-		Effect.gen(function* () {
-			const play = yield* HtmlPlay.make(TerminusCode, {})
-			yield* play.type(field("x"), "100")
-			yield* play.type(field("y"), "3")
-			yield* play.type(field("z"), "4")
-			expect(textOf(play)).toContain("Enter positive 1 or 2 digit whole numbers (0–99).")
-		}),
-	)
+	for (const value of ["100", "-1", "1.5", "abc"]) {
+		it.effect(`rejects ${value}`, () =>
+			Effect.gen(function* () {
+				const play = yield* HtmlPlay.make(TerminusCode, {})
+				yield* play.type(field("x"), value)
+				yield* play.type(field("y"), "3")
+				yield* play.type(field("z"), "4")
+				expect(textOf(play)).toContain("Enter positive 1 or 2 digit whole numbers (0–99).")
+			}),
+		)
+	}
 })
 
 layer(TestHost.layer(), host)("GkValve", it => {
@@ -268,7 +286,11 @@ layer(TestHost.layer(), host)("GkValve", it => {
 				"Dragon Command2",
 				"Tank Factory2",
 			])
-			yield* play.expect(button("Copy valve settings")).toExist()
+			yield* expectCopied(
+				play,
+				"Copy valve settings",
+				"Armory: 2, Infirmary: Pink Cylinder, Department Store: 2, Supply Depot: 1, Dragon Command: 2, Tank Factory: 2",
+			)
 
 			yield* play.click(button("Reset"))
 			yield* play.expect(green).toHaveText("Select Green Light Location")

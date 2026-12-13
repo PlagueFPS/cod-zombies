@@ -1,3 +1,5 @@
+import { Array as Arr, Option, Predicate } from "effect"
+
 export const locations = [
 	"Armory",
 	"Infirmary",
@@ -257,3 +259,22 @@ export const valveRoutes: ValveRoutes = {
 		Armory: null,
 	},
 } as const
+
+export interface ValveSetting {
+	readonly name: Location
+	/** The pressure to set. The pink cylinder's own location has none. */
+	readonly pressure: Option.Option<number>
+}
+
+/** Every valve's setting between two locations, or an empty list when no route joins them. */
+export const valveSettings = (green: string, pink: string): ReadonlyArray<ValveSetting> =>
+	Option.fromNullishOr(valveRoutes[`${green} to ${pink}`]).pipe(
+		Option.match({
+			onNone: () => [],
+			onSome: route =>
+				Arr.map(locations, name => ({
+					name,
+					pressure: Option.fromNullOr(route[name]).pipe(Option.filter(Predicate.isTruthy)),
+				})),
+		}),
+	)

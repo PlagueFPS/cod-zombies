@@ -1,6 +1,7 @@
 import type { Html as HtmlTypes } from "effect/ui/html"
 import { cn } from "cn"
-import { Array as Arr, Option } from "effect"
+import { Array as Arr, Data, Option, Schema } from "effect"
+import { UiSchema } from "effect/ui"
 import { Html } from "effect/ui/html"
 import {
 	choiceClass,
@@ -13,16 +14,46 @@ import {
 } from "@/components/solvers/solver-primitives"
 import { CardContent } from "@/components/ui/card"
 import { Toggle } from "@/components/ui/toggle"
-import { codeWords } from "@/data/shattered-veil-codes"
-import {
-	ChalkboardMessage,
-	ChalkboardModel,
-	chalkboardStatus,
-	ChalkboardStatus,
-	initialChalkboard,
-	LETTER_GROUPS,
-	updateChalkboard,
-} from "@/solvers/shattered-veil-code"
+import { chalkboardCodes, codeWords, letterGroups } from "@/data/shattered-veil-codes"
+
+const CodeWord = Schema.Literals(codeWords)
+
+const LetterGroup = Schema.Literals(letterGroups)
+
+const ChalkboardModel = Schema.Struct({
+	codeWord: Schema.Option(CodeWord),
+	letterGroup: Schema.Option(LetterGroup),
+})
+
+type ChalkboardModel = typeof ChalkboardModel.Type
+
+const ChalkboardMessage = UiSchema.TaggedEnum({
+	ToggledCodeWord: { codeWord: CodeWord, pressed: Schema.Boolean },
+	ToggledLetterGroup: { letterGroup: LetterGroup, pressed: Schema.Boolean },
+	PressedReset: {},
+})
+
+type ChalkboardStatus = Data.TaggedEnum<{
+	Empty: {}
+	NeedsLetterGroup: {}
+	NeedsCodeWord: {}
+	Solved: { readonly code: string }
+}>
+
+const ChalkboardStatus = Data.taggedEnum<ChalkboardStatus>()
+
+const statusOf = ({ codeWord, letterGroup }: ChalkboardModel): ChalkboardStatus =>
+	Option.match(codeWord, {
+		onNone: () =>
+			Option.isSome(letterGroup) ? ChalkboardStatus.NeedsCodeWord() : ChalkboardStatus.Empty(),
+		onSome: word =>
+			Option.match(letterGroup, {
+				onNone: () => ChalkboardStatus.NeedsLetterGroup(),
+				onSome: group => ChalkboardStatus.Solved({ code: String(chalkboardCodes[group][word]) }),
+			}),
+	})
+
+const NOTHING_PICKED: ChalkboardModel = { codeWord: Option.none(), letterGroup: Option.none() }
 
 /** Turns the code word and chalkboard letters of Shattered Veil into the keypad code. */
 export const ShatteredVeilCode = Html.component({
@@ -31,10 +62,16 @@ export const ShatteredVeilCode = Html.component({
 	message: ChalkboardMessage,
 	restore: false,
 }).make({
-	init: () => initialChalkboard,
-	update: ($, message) => updateChalkboard($.model, message),
+	init: () => NOTHING_PICKED,
+	update: {
+		ToggledCodeWord: ($, { codeWord, pressed }) =>
+			$.evolve({ codeWord: pressed ? Option.some(codeWord) : Option.none() }),
+		ToggledLetterGroup: ($, { letterGroup, pressed }) =>
+			$.evolve({ letterGroup: pressed ? Option.some(letterGroup) : Option.none() }),
+		PressedReset: () => NOTHING_PICKED,
+	},
 	view: (h, model) => {
-		const status = chalkboardStatus(model)
+		const status = statusOf(model)
 
 		return SolverCard(h, { class: "max-w-lg" }).children(
 			SolverHeader(h, {
@@ -46,14 +83,14 @@ export const ShatteredVeilCode = Html.component({
 					title: "Code Words",
 					choices: codeWords,
 					picked: model.codeWord,
-					onToggle: (codeWord, pressed) => ChalkboardMessage.CodeWordToggled({ codeWord, pressed }),
+					onToggle: (codeWord, pressed) => ChalkboardMessage.ToggledCodeWord({ codeWord, pressed }),
 				}),
 				ChoiceGroup(h, {
 					title: "Letter Groups",
-					choices: LETTER_GROUPS,
+					choices: letterGroups,
 					picked: model.letterGroup,
 					onToggle: (letterGroup, pressed) =>
-						ChalkboardMessage.LetterGroupToggled({ letterGroup, pressed }),
+						ChalkboardMessage.ToggledLetterGroup({ letterGroup, pressed }),
 				}),
 				SolverResult(h, {
 					tone: ChalkboardStatus.$is("Solved")(status) ? "solved" : "idle",
@@ -63,7 +100,7 @@ export const ShatteredVeilCode = Html.component({
 						: [
 								ChalkboardStatus.$is("Solved")(status) &&
 									CopyCodeButton(h, { props: { value: status.code } }),
-								SolverResultReset(h).on("click", ChalkboardMessage.Reset()),
+								SolverResultReset(h).on("click", ChalkboardMessage.PressedReset()),
 							],
 					content: ChalkboardStatus.$match(status, {
 						Empty: () => SolverPrompt(h).children("Select one option from each group."),

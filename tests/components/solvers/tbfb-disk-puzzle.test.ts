@@ -63,6 +63,13 @@ layer(TestHost.layer(), { buildPerTest: true })("TbfbDiskPuzzle", it => {
 				"Lambda",
 			])
 			expect(orderLabels()).toEqual([["Three slashes", "Wings and diamond", "Eagle", "Lambda"]])
+
+			yield* play.click(button("Eagle"))
+			expect(labelsOf(play, pressed)).toEqual(["Wings and diamond", "Three slashes", "Lambda"])
+			yield* play.expect(button("Chevron")).toHaveAttribute("aria-disabled", "false")
+
+			yield* play.click(button("Reset"))
+			expect(labelsOf(play, pressed)).toEqual([])
 		}),
 	)
 

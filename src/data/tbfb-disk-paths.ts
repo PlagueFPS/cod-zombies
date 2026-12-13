@@ -72,3 +72,10 @@ export function solveTbfbDiskPuzzle(
 		return [{ path: path.id, order: [...order] }]
 	})
 }
+
+/** The insertion orders of the picked symbols, listed once when several paths agree. */
+export const diskInsertionOrders = (selected: ReadonlyArray<TbfbDiskSymbolId>) =>
+	Arr.dedupeWith(
+		Arr.map(solveTbfbDiskPuzzle(selected), match => match.order),
+		Arr.makeEquivalence((left: TbfbDiskSymbolId, right) => left === right),
+	)
