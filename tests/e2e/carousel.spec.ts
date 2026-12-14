@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test"
+import { expect, type Locator, test } from "@playwright/test"
 import { Predicate } from "effect"
 import { expectHydrated } from "./helpers/ui"
 
@@ -221,4 +221,30 @@ test.describe("touch navigation", () => {
 			"true",
 		)
 	})
+})
+
+test("keeps the arrows in the middle of the picture", async ({ page }) => {
+	const carousel = page.locator('[data-slot="carousel"]').first()
+	const dialog = page.getByRole("dialog", { name: "Image carousel" })
+
+	const expectCentered = async (place: Locator) => {
+		const middleOf = async (item: Locator) => {
+			const box = await item.boundingBox()
+
+			return (box?.y ?? 0) + (box?.height ?? 0) / 2
+		}
+
+		const arrow = place.getByRole("button", { name: "Next slide" })
+
+		await expect
+			.poll(async () =>
+				Math.abs((await middleOf(arrow)) - (await middleOf(place.getByRole("img").first()))),
+			)
+			.toBeLessThan(1)
+	}
+
+	await expectCentered(carousel)
+	await carousel.getByRole("button", { name: captions[0] }).click()
+	await expect(dialog).toBeVisible()
+	await expectCentered(dialog)
 })

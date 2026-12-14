@@ -10,6 +10,7 @@ export const SiteLogo = <M>(h: Html.H<M>, link: Html.Element<M, never, any, any,
 			alt: "Call of Duty: Zombies Guides Logo",
 			class: "size-5 rounded",
 			loading: "eager",
+			fade: false,
 		}),
 		h.span
 			.class("text-center text-xl font-extrabold")

@@ -22,6 +22,7 @@
 		/>
 		<!-- Before the first paint, so a chosen theme never flashes. `src/theme.ts` keeps it in step. `data-mac` picks the labels of keyboard shortcuts, and `data-sidebar-closed` keeps a map's closed sidebar from showing. -->
 		<script>
+			document.documentElement.setAttribute("data-js", "")
 			try {
 				const theme = localStorage.getItem("theme") || "system"
 				const isDark =
@@ -43,6 +44,21 @@
 					document.head.prepend(meta)
 				}
 			} catch {}
+
+			// Says which images have loaded, for `globals.css` to fade them in. The page is drawn before
+			// its code runs, and so are its images. `src/components/load-state.ts` knows the other half.
+			for (const [event, state] of [
+				["load", "loaded"],
+				["error", "failed"],
+			])
+				document.addEventListener(
+					event,
+					({ target }) => {
+						if (target instanceof HTMLImageElement && target.hasAttribute("data-fade"))
+							target.dataset.load = state
+					},
+					true,
+				)
 		</script>
 		<link rel="stylesheet" href="/src/globals.css" />
 		<script type="module" src="/src/entry.client.ts"></script>

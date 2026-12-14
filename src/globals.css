@@ -114,6 +114,23 @@ summary {
 
 @custom-variant dark (&:is(.dark *));
 
+/*
+ * An image is clear until it has loaded, then fades in. Without scripts nothing would show it, so
+ * nothing hides it. One seen before is in the browser's cache and appears at once. It starts just
+ * above zero, as Chrome counts an image at zero as missing and reports a later largest paint.
+ */
+@layer base {
+	img[data-fade] {
+		transition: opacity 300ms ease;
+	}
+	[data-js] img[data-fade]:not([data-load]) {
+		opacity: 0.01;
+	}
+	img[data-load="cached"] {
+		transition-duration: 0s;
+	}
+}
+
 @layer base {
 	:root {
 		--background: oklch(1 0 0);

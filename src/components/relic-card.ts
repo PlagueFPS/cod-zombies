@@ -43,7 +43,7 @@ export const RelicCard = <M>(
 					fetchPriority,
 					sizes: "272px",
 					class:
-						"size-36 object-contain transition-transform duration-200 ease-out motion-safe:pointer-fine:group-hover:scale-105",
+						"size-36 object-contain transition-[scale,opacity] duration-200 ease-out motion-safe:pointer-fine:group-hover:scale-105",
 				}),
 			),
 		title: CardTitle(h, { class: "text-xl leading-snug" }).children(relic.title),

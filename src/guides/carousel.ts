@@ -27,6 +27,12 @@ const keyboard = HtmlKeyboard.shortcuts([
 	{ key: "ArrowRight", message: Message.PressedNext(), repeat: true },
 ])
 
+/**
+ * The viewer's first two rows, which every slide shares: its picture in the first and its caption in
+ * the second. So pictures of any shape sit on one line, and the arrows on it stay put.
+ */
+const pictureAndCaption = "row-span-2 grid grid-rows-subgrid"
+
 /** Images in a row, one shown at a time. Pressing one opens the row in a viewer that fills the screen. */
 export const Carousel = Html.component({
 	name: "Carousel",
@@ -55,32 +61,45 @@ export const Carousel = Html.component({
 		const triggerId = (index: number) => `${id}-${index}`
 
 		const row = ({
-			gap,
+			inViewer,
 			instant,
 			content,
 		}: {
-			readonly gap: boolean
+			readonly inViewer: boolean
 			readonly instant: boolean
 			readonly content: (slide: GuideImage, index: number) => Slot<typeof Message.Type>
 		}) =>
 			h.div
-				.class("overflow-hidden")
+				.class(cn("overflow-hidden", inViewer && cn(pictureAndCaption, "col-start-1 row-start-1")))
 				.onMount(
 					Slides({ index: current, instant }).pipe(Mount.map(index => Message.MovedTo({ index }))),
 				)
 				.children(
-					h.div.class(cn("flex touch-pan-y touch-pinch-zoom", gap && "-ml-4 min-w-0")).children(
-						...Arr.map(slides, (slide, index) =>
-							h.div
-								.class(cn("min-w-0 shrink-0 grow-0 basis-full", gap && "pl-4"))
-								.attrs({
-									role: "group",
-									"aria-roledescription": "slide",
-									"aria-label": `${index + 1} of ${count}`,
-								})
-								.children(content(slide, index)),
+					h.div
+						.class(
+							cn(
+								"touch-pan-y touch-pinch-zoom",
+								inViewer
+									? cn(pictureAndCaption, "auto-cols-[100%] grid-flow-col")
+									: "-ml-4 flex min-w-0",
+							),
+						)
+						.children(
+							...Arr.map(slides, (slide, index) =>
+								h.div
+									.class(
+										inViewer
+											? cn(pictureAndCaption, "min-w-0")
+											: "min-w-0 shrink-0 grow-0 basis-full pl-4",
+									)
+									.attrs({
+										role: "group",
+										"aria-roledescription": "slide",
+										"aria-label": `${index + 1} of ${count}`,
+									})
+									.children(content(slide, index)),
+							),
 						),
-					),
 				)
 
 		const arrow = (direction: "previous" | "next", className: string) => {
@@ -90,7 +109,7 @@ export const Carousel = Html.component({
 				Button(h, {
 					size: "icon",
 					class: cn(
-						"absolute top-1/2 -translate-y-1/2 touch-manipulation rounded-full aria-disabled:cursor-not-allowed aria-disabled:opacity-50 aria-disabled:active:scale-100",
+						"pointer-events-auto z-30 touch-manipulation self-center rounded-full aria-disabled:cursor-not-allowed aria-disabled:opacity-50 aria-disabled:active:scale-100",
 						className,
 					),
 				})
@@ -142,7 +161,7 @@ export const Carousel = Html.component({
 			.on("keydown", keyboard, { preventDefault: true })
 			.children(
 				row({
-					gap: true,
+					inViewer: false,
 					// The viewer moved it, behind the backdrop.
 					instant: isExpanded,
 					content: ({ src, caption, alt, width }, index) =>
@@ -166,14 +185,19 @@ export const Carousel = Html.component({
 						),
 				}),
 				count > 1 && [
-					arrow("previous", "left-2 md:left-4"),
-					arrow("next", "right-5 md:right-4"),
-					// In the middle of the carousel, over the bottom edge of the picture whatever the height of the
-					// caption under it. An empty box as wide as the picture gives the overlay its height.
+					// Over the picture, whatever the height of the caption under it: the arrows in its middle and
+					// the dots at its bottom edge. An empty box as wide as the picture gives the overlay its
+					// height.
 					h.div
 						.class("pointer-events-none absolute inset-x-0 top-8 grid *:col-start-1 *:row-start-1")
 						.children(
 							h.div.class("aspect-video w-[calc(min(100%+1rem,90vw)-1rem)]"),
+							arrow("previous", "ml-2 justify-self-start md:ml-4"),
+							arrow(
+								"next",
+								// The picture can be narrower than the carousel. This counts from its own edge.
+								"mr-[calc(100%-min(100%+1rem,90vw)+1.5rem)] justify-self-end md:mr-[calc(100%-min(100%+1rem,90vw)+2rem)]",
+							),
 							dots("mb-3 self-end justify-self-center"),
 						),
 				],
@@ -191,7 +215,7 @@ export const Carousel = Html.component({
 					class: "cursor-zoom-out border-none bg-transparent p-0 ring-0 sm:max-w-[90vw]",
 					// The first button in it is the previous arrow, which does nothing on the first slide.
 					focused: h.div
-						.class("relative w-full min-w-0 outline-none")
+						.class("relative grid w-full min-w-0 grid-cols-[minmax(0,1fr)] outline-none")
 						.on("keydown", keyboard, { preventDefault: true })
 						.children(
 							h.div
@@ -199,7 +223,7 @@ export const Carousel = Html.component({
 								.on("click", Message.Toggled({ isExpanded: false }))
 								.children(
 									row({
-										gap: false,
+										inViewer: true,
 										instant: false,
 										content: ({ src, caption, alt, width }) =>
 											FeaturedImage(h, {
@@ -210,17 +234,19 @@ export const Carousel = Html.component({
 												caption,
 												alt: alt ?? caption ?? "",
 												sizes: "(max-width: 1920px) 100vw, 1920px",
-												figureClass:
-													"rounded-lg bg-background text-foreground shadow-lg [&>figcaption]:m-0 [&>figcaption]:w-full [&>figcaption]:px-4 [&>figcaption]:py-3 [&>figcaption]:text-center [&>figcaption]:text-base [&>figcaption]:leading-relaxed",
+												figureClass: cn(
+													pictureAndCaption,
+													"justify-items-center rounded-lg bg-background text-foreground shadow-lg [&>figcaption]:m-0 [&>figcaption]:w-full [&>figcaption]:px-4 [&>figcaption]:py-3 [&>figcaption]:text-center [&>figcaption]:text-base [&>figcaption]:leading-relaxed",
+												),
 												class:
 													"aspect-auto h-auto max-h-[calc(100dvh-12rem)] rounded-lg object-contain",
 											}),
 									}),
 								),
 							count > 1 && [
-								arrow("previous", "left-2 md:left-4"),
-								arrow("next", "right-2 md:right-4"),
-								dots("mx-auto mt-3 flex"),
+								arrow("previous", "col-start-1 row-start-1 ml-2 justify-self-start md:ml-4"),
+								arrow("next", "col-start-1 row-start-1 mr-2 justify-self-end md:mr-4"),
+								dots("row-start-3 mx-auto mt-3 flex"),
 							],
 						),
 				}),

@@ -2,7 +2,6 @@ import type { Html } from "effect/ui/html"
 import { cn } from "cn"
 import { Array as Arr } from "effect"
 import { Image, type ImageOptions } from "@/components/image"
-import { LoadState } from "@/components/load-state"
 
 export interface FeaturedImageOptions extends Omit<ImageOptions, "src"> {
 	readonly image: `/${string}`
@@ -12,7 +11,9 @@ export interface FeaturedImageOptions extends Omit<ImageOptions, "src"> {
 	readonly sources?: ReadonlyArray<{ readonly media?: string; readonly srcSet: string }> | undefined
 }
 
-/** An image that fades in over a spinner, with a placeholder in its place when it can't load. */
+/**
+ * An image with a spinner in its place while it is slow to load, and a placeholder when it can't.
+ */
 export const FeaturedImage = <M>(
 	h: Html.H<M>,
 	{ image, caption, figureClass, sources, class: className, ...options }: FeaturedImageOptions,
@@ -21,10 +22,10 @@ export const FeaturedImage = <M>(
 		...options,
 		src: image,
 		class: cn(
-			"relative flex aspect-video h-full w-full items-center justify-center data-[load=failed]:hidden data-[load=loaded]:animate-fade-in data-[load=pending]:opacity-0",
+			"relative flex aspect-video h-full w-full items-center justify-center data-[load=failed]:hidden",
 			className,
 		),
-	}).onMount(LoadState({ fade: options.loading !== "eager" }))
+	})
 
 	return h.figure
 		.class(
@@ -46,12 +47,16 @@ export const FeaturedImage = <M>(
 						),
 			h.div
 				.class(
-					"absolute inset-0 hidden items-center justify-center rounded-lg border group-has-data-[load=loaded]/figure:flex group-has-data-[load=loaded]/figure:animate-fade-out group-has-data-[load=pending]/figure:flex",
+					cn(
+						"absolute inset-0 flex items-center justify-center rounded-lg border",
+						// Most images load before the delay is over, and then it never shows.
+						"invisible opacity-0 transition-[opacity,visibility] duration-200 in-data-js:group-not-has-data-load/figure:visible in-data-js:group-not-has-data-load/figure:opacity-100 in-data-js:group-not-has-data-load/figure:delay-400 in-data-js:group-not-has-data-load/figure:starting:opacity-0",
+					),
 				)
 				.attr("aria-hidden", "true")
 				.children(
 					h.div.class(
-						"size-16 animate-spin rounded-full border-[6px] border-border border-r-transparent",
+						"size-16 rounded-full in-data-js:group-not-has-data-load/figure:animate-spin border-[6px] border-border border-r-transparent",
 					),
 				),
 			h.div

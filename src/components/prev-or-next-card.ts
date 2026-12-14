@@ -147,7 +147,7 @@ export const PrevOrNextCard = <M>(
 								height: 272,
 								sizes: "80px",
 								class:
-									"size-16 object-contain transition-transform duration-200 ease-out motion-safe:pointer-fine:group-hover:scale-105",
+									"size-16 object-contain transition-[scale,opacity] duration-200 ease-out motion-safe:pointer-fine:group-hover:scale-105",
 							}),
 						),
 					h.div.class("flex min-w-0 flex-1 flex-col gap-1.5").children(text),

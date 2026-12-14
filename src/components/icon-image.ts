@@ -2,7 +2,6 @@ import type { ImagePaths } from "@/types/generated/image-paths.gen"
 import type { Html } from "effect/ui/html"
 import { cn } from "cn"
 import { Image, type ImageOptions } from "@/components/image"
-import { LoadState } from "@/components/load-state"
 
 export interface IconImageOptions extends Omit<ImageOptions, "src"> {
 	readonly image: ImagePaths
@@ -20,4 +19,4 @@ export const IconImage = <M>(
 			"flex h-auto w-full items-center justify-center data-[load=failed]:hidden",
 			className,
 		),
-	}).onMount(LoadState({ fade: false }))
+	})

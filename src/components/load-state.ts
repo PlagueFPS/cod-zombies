@@ -1,55 +1,24 @@
-import { Effect, Schema } from "effect"
+import { Effect } from "effect"
 import { Mount } from "effect/ui"
 
-/** Images that finished loading this session. They are in the browser cache, so they appear without a fade. */
-const loaded = new Set<string>()
+/** Images shown this session. They are in the browser's cache, so they appear without a fade. */
+const shown = new Set<string>()
 
-const watch = (image: HTMLImageElement, fade: boolean) => {
-	const src = image.getAttribute("src") ?? ""
-
-	const onLoad = () => {
-		loaded.add(src)
-
-		if (image.dataset["load"] === "pending") image.dataset["load"] = "loaded"
-	}
-
-	const onError = () => {
-		image.dataset["load"] = "failed"
-	}
-
-	// The browser can finish a server-rendered image before the page hydrates. Only an image that is
-	// still pending is hidden and faded in, so one already painted never blinks.
-	if (image.complete) {
-		if (image.naturalWidth === 0) onError()
-		else onLoad()
-	} else if (fade && !loaded.has(src)) image.dataset["load"] = "pending"
-
-	// The fade is over, and with it the spinner behind it.
-	const onFaded = () => {
-		delete image.dataset["load"]
-	}
-
-	image.addEventListener("load", onLoad)
-	image.addEventListener("error", onError)
-	image.addEventListener("animationend", onFaded)
-
-	return () => {
-		image.removeEventListener("load", onLoad)
-		image.removeEventListener("error", onError)
-		image.removeEventListener("animationend", onFaded)
-	}
-}
+const isShown = ({ complete, naturalWidth }: HTMLImageElement) => complete && naturalWidth > 0
 
 /**
- * Marks an image with `data-load`, which the classes around it read: `pending`
- * and then `loaded` when it fades in, and `failed` when there is nothing to show.
+ * Marks an image shown before, or one that had loaded before it was added to the page, whose `load`
+ * event never reached the page. The script in `index.html` marks every other one as it loads.
  */
-export const LoadState = Mount.make(
-	"LoadState",
-	{ args: { fade: Schema.Boolean } },
-	(image: HTMLImageElement, { fade }) =>
-		Effect.acquireRelease(
-			Effect.sync(() => watch(image, fade)),
-			stop => Effect.sync(stop),
-		).pipe(Effect.andThen(Effect.never)),
+export const LoadState = Mount.make("LoadState", {}, (image: HTMLImageElement) =>
+	Effect.acquireRelease(
+		Effect.sync(() => {
+			if (shown.has(image.src)) image.dataset["load"] ??= "cached"
+			else if (image.complete) image.dataset["load"] ??= isShown(image) ? "loaded" : "failed"
+		}),
+		() =>
+			Effect.sync(() => {
+				if (isShown(image)) shown.add(image.src)
+			}),
+	).pipe(Effect.andThen(Effect.never)),
 )
