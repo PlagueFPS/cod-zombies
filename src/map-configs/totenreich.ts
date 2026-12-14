@@ -270,7 +270,7 @@ export const config: MapConfig = {
 				{
 					...sharedMarkers["audio-log"],
 					locations: [
-						{ title: "Buidling Blocks", x: 0.594, y: 0.786, area: "eidskallen-landing" },
+						{ title: "Building Blocks", x: 0.594, y: 0.786, area: "eidskallen-landing" },
 						{
 							title: "The Serpent's Head",
 							x: 0.485,
