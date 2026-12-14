@@ -1,10 +1,6 @@
 ## Helmets & Wings
 
-This side quest has players complete certain actions to obtain :Zombie{id="dragon"} Wings,
-
-:Zombie{id="mangler"} Helmet, and :Zombie{id="valkyrie-drone"}
-Helmet. Each accessory grants you a powerful and useful upgrade that you will want to choose between
-for what you find most appealing in your game.
+This side quest has players complete certain actions to obtain :Zombie{id="dragon"} Wings, :Zombie{id="mangler"} Helmet, and :Zombie{id="valkyrie-drone"} Helmet. Each accessory grants you a powerful and useful upgrade that you will want to choose between for what you find most appealing in your game.
 
 > You can obtain any of these three accessories at any point, but, can only have one actively equipped at a given time.
 

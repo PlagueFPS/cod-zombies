@@ -148,13 +148,7 @@ and other Kraken upgrades much easier.
 
 ### Poison Lockdown
 
-You will be teleported to the **Poop Deck** where you must survive against an onslaught of zombies, :Zombie{id="poison-catalyst"}, and
-
-:Zombie{id="blightfather"} zombies. If you have the [Kraken](#obtaining-the-kraken),
-during this lockdown you can work toward the [Decayed Kraken](#obtaining-the-decayed-kraken) by
-killing the :Zombie{id="poison-catalyst"} zombies with the **Kraken** until they
-drop a **Poison Catalyst Heart**. Once you see a white flash, the lockdown is complete, and you can
-grab the **Max Ammo** in the back of the **Poop Deck** and pick up the **Sentinel Artifact**.
+You will be teleported to the **Poop Deck** where you must survive against an onslaught of zombies, :Zombie{id="poison-catalyst"}, and :Zombie{id="blightfather"} zombies. If you have the [Kraken](#obtaining-the-kraken), during this lockdown you can work toward the [Decayed Kraken](#obtaining-the-decayed-kraken) by killing the :Zombie{id="poison-catalyst"} zombies with the **Kraken** until they drop a **Poison Catalyst Heart**. Once you see a white flash, the lockdown is complete, and you can grab the **Max Ammo** in the back of the **Poop Deck** and pick up the **Sentinel Artifact**.
 
 > During these lockdowns, prioritize the boss zombies (:Zombie{id="blightfather"} and :Zombie{id="stoker"}) as often the lockdown will
 > be completed once the final :Zombie{id="blightfather"}/:Zombie{id="stoker"} has been defeated, making this step a bit smoother.
@@ -169,23 +163,11 @@ Once you see a white flash, the lockdown is complete, and you can pick up the **
 
 ### Electric Lockdown
 
-You will be teleported to the **Boat Deck** where you must survive against an onslaught of zombies, :Zombie{id="lightning-catalyst"}, and
-
-:Zombie{id="blightfather"} zombies. If you have the [Kraken](#obtaining-the-kraken),
-during this lockdown you can work toward the [Electric Kraken](#electric-lockdown) by killing the
-:Zombie{id="lightning-catalyst"} zombies with the **Kraken** until they drop an
-**Electric Catalyst Heart**. Once you see a white flash, the lockdown is complete, and you can grab
-the **Max Ammo** in the center of the **Boat Deck** and pick up the **Sentinel Artifact**.
+You will be teleported to the **Boat Deck** where you must survive against an onslaught of zombies, :Zombie{id="lightning-catalyst"}, and :Zombie{id="blightfather"} zombies. If you have the [Kraken](#obtaining-the-kraken), during this lockdown you can work toward the [Electric Kraken](#electric-lockdown) by killing the :Zombie{id="lightning-catalyst"} zombies with the **Kraken** until they drop an **Electric Catalyst Heart**. Once you see a white flash, the lockdown is complete, and you can grab the **Max Ammo** in the center of the **Boat Deck** and pick up the **Sentinel Artifact**.
 
 ### Fire Lockdown
 
-You will be teleported to the **Boiler Room** where you must survive against an onslaught of zombies, :Zombie{id="fire-catalyst"}, and
-
-:Zombie{id="blightfather"} zombies. If you have the [Kraken](#obtaining-the-kraken),
-during this lockdown you can work toward the [Fire Kraken](#fire-lockdown) by killing the
-:Zombie{id="fire-catalyst"} zombies with the **Kraken** until they drop a **Fire
-Catalyst Heart**. Once you see a white flash, the lockdown is complete, and you can pick up the
-**Sentinel Artifact**.
+You will be teleported to the **Boiler Room** where you must survive against an onslaught of zombies, :Zombie{id="fire-catalyst"}, and :Zombie{id="blightfather"} zombies. If you have the [Kraken](#obtaining-the-kraken), during this lockdown you can work toward the [Fire Kraken](#fire-lockdown) by killing the :Zombie{id="fire-catalyst"} zombies with the **Kraken** until they drop a **Fire Catalyst Heart**. Once you see a white flash, the lockdown is complete, and you can pick up the **Sentinel Artifact**.
 
 > For this lockdown, it is recommended to camp on the catwalk of the **Boiler Room** for an easier defense against the onslaught.
 
@@ -408,10 +390,7 @@ loud audio cue and beginning his wipe mechanic. Be sure to throw another **Homun
 > During this wipe mechanic you have about **6-7 Seconds** to inflict enough damage on the eye to cancel his wipe out mechanic, so have everyone in your game rain fire on the boss.
 > If you are unsure if you heard the audio cue or not, the eye will also be shaking at the front of the ship during this wipe out mechanic and is the only time the eye can be seen visually shaking.
 
-After inflicting enough damage on the eye to cancel the wipe mechanic the eye will teleport and stop shaking. You will have to repeat this series of events twice until the
-
-:Zombie{id="eye-of-malice"} has been defeated, completing this step, the boss fight,
-and more importantly, the main quest.
+After inflicting enough damage on the eye to cancel the wipe mechanic the eye will teleport and stop shaking. You will have to repeat this series of events twice until the :Zombie{id="eye-of-malice"} has been defeated, completing this step, the boss fight, and more importantly, the main quest.
 
 ::Image{src="/content/voyage-of-despair/voyage-of-despair-ending.webp" caption="Ending Cutscene"}
 

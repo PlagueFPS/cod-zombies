@@ -12,10 +12,7 @@ You will need to purchase :Perk{id="widows-wine"} for this side quest.
 
 ## Step 1: Obtain the Plain GobbleGum
 
-After purchasing :Perk{id="widows-wine"}, head to the **Ladies' Secret** building in the Canals District, and one of the rooms will have four lion statues inside it. Throw a
-
-:Perk{id="widows-wine"} grenade in each of the four lions' mouths to spawn a plain
-white **GobbleGum** in one of the four lions' mouths that you can interact with to collect.
+After purchasing :Perk{id="widows-wine"}, head to the **Ladies' Secret** building in the Canals District, and one of the rooms will have four lion statues inside it. Throw a :Perk{id="widows-wine"} grenade in each of the four lions' mouths to spawn a plain white **GobbleGum** in one of the four lions' mouths that you can interact with to collect.
 
 ::Image{src="/content/shadows-of-evil/soe-free-mega-gobblegum-ladies-secret-building.webp" caption="Ladies' Secret building lion room"}
 ::Image{src="/content/shadows-of-evil/soe-free-mega-gobblegum-white-gobblegum.webp" caption="Plain white GobbleGum spawned in the Lion's mouth"}

@@ -53,10 +53,7 @@ During this lockdown, you must kill zombies until all four tanks have been fille
 
 ### Monitoring Device
 
-Head to the **Observation Tower** and apply the :AmmoMod{id="dead-wire" game="black-ops-cold-war"} Ammo Mod on your weapon, then head to the **Arcade** and you must trigger the
-
-:AmmoMod{id="dead-wire" game="black-ops-cold-war"} effect on a zombie near the
-**Grand Prix** arcade machine to activate it.
+Head to the **Observation Tower** and apply the :AmmoMod{id="dead-wire" game="black-ops-cold-war"} Ammo Mod on your weapon, then head to the **Arcade** and you must trigger the :AmmoMod{id="dead-wire" game="black-ops-cold-war"} effect on a zombie near the **Grand Prix** arcade machine to activate it.
 
 ::Image{src="/content/forsaken/forsaken-grand-prix.webp" caption="Grand Prix Arcade Machine"}
 
@@ -79,11 +76,7 @@ primary variant (the axe) to break the giant crystal.
 
 > The three glowing orbs can be destoryed via any damage, the alternate variant of the [Chrysalax](#obtaining-the-chrysalax) is just our recommendation for destorying these orbs.
 
-Once broken, a smaller **Crystal Shard** can be picked up from the center of the broken crystal. You must throw this **Crystal Shard** into the mouth of an
-
-:Zombie{id="abomination"} causing it to eat and swallow the shard, which, once
-killed, will drop a **Catalyzed Crystal Shard**. You must repeat this for all three **Aetherium
-Crystals** to obtain the three shards.
+Once broken, a smaller **Crystal Shard** can be picked up from the center of the broken crystal. You must throw this **Crystal Shard** into the mouth of an :Zombie{id="abomination"} causing it to eat and swallow the shard, which, once killed, will drop a **Catalyzed Crystal Shard**. You must repeat this for all three **Aetherium Crystals** to obtain the three shards.
 
 ::Image{src="/content/forsaken/forsaken-catalyzed-crystal-shard.webp" caption="Catalyzed Crystal Shard"}
 
@@ -146,11 +139,7 @@ before entering the boss fight.
 
 ### Boss Fight Mechanics
 
-When ready, interact with the door to enter the boss arena. **Samantha Maxis** will float around the arena and create a ring of fire underneath her that you must kill zombies within to
-charge her essence. Once charged, she will deposit that essence into one of the two **Aetherium Guns** in the arena, afterward you must mount that charged gun and shoot it at
-
-:Zombie{id="the-forsaken"} weak point after exposing it by shooting the crystals off
-with your weapon.
+When ready, interact with the door to enter the boss arena. **Samantha Maxis** will float around the arena and create a ring of fire underneath her that you must kill zombies within to charge her essence. Once charged, she will deposit that essence into one of the two **Aetherium Guns** in the arena, afterward you must mount that charged gun and shoot it at :Zombie{id="the-forsaken"} weak point after exposing it by shooting the crystals off with your weapon.
 
 > The gun variant [Chrysalax](#obtaining-the-chrysalax) is strong against the crystals but only at short range, if you started with the **M16** and have it **Pack-a-Punched**
 > it should be much more effective at longer distances.
@@ -168,11 +157,7 @@ This phase ends once both of his shoulders have been destroyed.
 
 ### Phase 2
 
-During **Phase 2**, you will be teleported to a "Vision of the Future" If you are to succeed, :Zombie{id="krasny-soldat"} zombies will begin to spawn, and
-
-:Zombie{id="the-forsaken"} will gain a new ranged attack where he shoots lasers from
-his eyes dealing continuous damage to anyone in the affected area. The crystal on
-:Zombie{id="the-forsaken"} stomach is now his weak point.
+During **Phase 2**, you will be teleported to a "Vision of the Future" If you are to succeed, :Zombie{id="krasny-soldat"} zombies will begin to spawn, and :Zombie{id="the-forsaken"} will gain a new ranged attack where he shoots lasers from his eyes dealing continuous damage to anyone in the affected area. The crystal on :Zombie{id="the-forsaken"} stomach is now his weak point.
 
 ::Image{src="/content/forsaken/forsaken-phase-2.webp" caption="Phase 2"}
 

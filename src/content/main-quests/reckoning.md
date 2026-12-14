@@ -142,10 +142,7 @@ input the code is from the oldest date to the newest date. Once you have the cod
 
 ### Obtaining the Gorgofex
 
-Head to the **T1 Mutant Research Lab** and look at one or two static screens: one to the right and behind **Richtofen's** family, and the other left of
-
-:Perk{id="deadshot-daiquiri" game="black-ops-6"}. There will be a word on each or just
-one screen, and take the first letter of each word to form an element on the periodic table.
+Head to the **T1 Mutant Research Lab** and look at one or two static screens: one to the right and behind **Richtofen's** family, and the other left of :Perk{id="deadshot-daiquiri" game="black-ops-6"}. There will be a word on each or just one screen, and take the first letter of each word to form an element on the periodic table.
 
 ::Image{src="/content/reckoning/reckoning-first-static-screen.webp" caption="Static Screen Behind Richtofen's Family"}
 ::Image{src="/content/reckoning/reckoning-second-static-screen.webp" caption="Static Screen Left of Deadshot Daiquiri"}
@@ -179,10 +176,7 @@ other computers with the same text that you must activate within a short span of
 ::Image{src="/content/reckoning/reckoning-initate-power-surge-computer.webp" caption="Initiate Power Surge Computer"}
 ::Image{src="/content/reckoning/reckoning-charged-panel.webp" caption="Charged Panel"}
 
-If done correctly, an :Zombie{id="uber-klaus"} will spawn, you must destroy the **Shield Generators** on its shoulders to weaken it, and then lure it over
-the charged panel in front of :Zombie{id="the-forsaken" game="black-ops-6"}, where :Zombie{id="the-forsaken" game="black-ops-6"} will then be transferred into the
-
-:Zombie{id="uber-klaus"}.
+If done correctly, an :Zombie{id="uber-klaus"} will spawn, you must destroy the **Shield Generators** on its shoulders to weaken it, and then lure it over the charged panel in front of :Zombie{id="the-forsaken" game="black-ops-6"}, where :Zombie{id="the-forsaken" game="black-ops-6"} will then be transferred into the :Zombie{id="uber-klaus"}.
 
 ::Image{src="/content/reckoning/reckoning-the-forsaken.webp" caption="The Forsaken"}
 
@@ -403,10 +397,7 @@ an extended leap, where he will jump towards you, dealing impact damage.
 
 ::Image{src="/content/reckoning/reckoning-uber-richtofen-leap-attack.webp" caption="Uber Richtofen Leap Attack"}
 
-During this boss fight, :Zombie{id="kommando-klaus"}, :Zombie{id="uber-klaus"}, and **Uber Klaus's Core** robots will spawn, making this fight much
-more chaotic than :Zombie{id="sam"}. However, :Zombie{id="uber-richtofen"} (First Phase) does have significantly less health than
-
-:Zombie{id="sam"}.
+During this boss fight, :Zombie{id="kommando-klaus"}, :Zombie{id="uber-klaus"}, and **Uber Klaus's Core** robots will spawn, making this fight much more chaotic than :Zombie{id="sam"}. However, :Zombie{id="uber-richtofen"} (First Phase) does have significantly less health than :Zombie{id="sam"}.
 
 > Keep in mind these enemies are weak to the :AmmoMod{id="cryo-freeze" game="black-ops-6"} ammo mod.
 

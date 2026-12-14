@@ -381,9 +381,7 @@ at the same time firing a beam from the telescope revealing a full moon.
 
 ::Image{src="/content/dead-of-the-night/dotn-telescope-beam.webp" caption="Telescope Beam"}
 
-Head back downstairs and beneath the telescope will be a big stone slab that you must interact with for around five seconds. Doing so will begin a lockdown where you must survive against zombies,
-
-:Zombie{id="nosferatu"} zombies, and :Zombie{id="werewolf"} zombies.
+Head back downstairs and beneath the telescope will be a big stone slab that you must interact with for around five seconds. Doing so will begin a lockdown where you must survive against zombies, :Zombie{id="nosferatu"} zombies, and :Zombie{id="werewolf"} zombies.
 
 ::Image{src="/content/dead-of-the-night/dotn-telescope-stone-slab.webp" caption="Telescope Stone Slab"}
 
@@ -666,11 +664,7 @@ if done correctly the statue's beam will change from white to green.
 > During this phase, the :Zombie{id="shadow-werewolf"} is invisible and will attack you by charging at you. This charge attack should be avoided as it can do upwards of
 > 175 dmg if it hits you head on. You can spot the :Zombie{id="shadow-werewolf"} while it is doing this charge attack via a trail of smoke in the air.
 
-Once all statues are pointing at the green square, throw a **Homunculus** and bait the :Zombie{id="shadow-werewolf"} into the green square by standing in the circle and getting the
-
-:Zombie{id="shadow-werewolf"} to charge at you. Stay in the circle while it charges
-you and once the :Zombie{id="shadow-werewolf"} enters the green square it will be
-stunned for you to attack it.
+Once all statues are pointing at the green square, throw a **Homunculus** and bait the :Zombie{id="shadow-werewolf"} into the green square by standing in the circle and getting the :Zombie{id="shadow-werewolf"} to charge at you. Stay in the circle while it charges you and once the :Zombie{id="shadow-werewolf"} enters the green square it will be stunned for you to attack it.
 
 ::Image{src="/content/dead-of-the-night/dotn-stunned-boss.webp" caption="Stunned Boss"}
 
@@ -688,10 +682,7 @@ spawning, and another **Max Ammo** and **Carpenter** spawn which you should agai
 
 ### Phase 3
 
-For this phase, you must do the same thing as **Phase 1**, except the green square will also be invisible. To find the green square, you must rotate a statue until the white beam turns green,
-this will reveal the green square for all to see. Once the green square is revealed, this phase is identical to **Phase 1** from this point on, except the
-
-:Zombie{id="shadow-werewolf"} has more health than before.
+For this phase, you must do the same thing as **Phase 1**, except the green square will also be invisible. To find the green square, you must rotate a statue until the white beam turns green, this will reveal the green square for all to see. Once the green square is revealed, this phase is identical to **Phase 1** from this point on, except the :Zombie{id="shadow-werewolf"} has more health than before.
 
 > When the :Zombie{id="shadow-werewolf"} is stunned inside the green square, activate your :Elixir{id="stock-option"} or :Elixir{id="free-fire"} elixir and unload on the :Zombie{id="shadow-werewolf"} with your **Silver Bullet** weapon until it is defeated.
 

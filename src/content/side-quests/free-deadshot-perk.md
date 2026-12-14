@@ -1,10 +1,6 @@
 ## Free Deadshot Daiquiri
 
-This side easter egg puts your aim and quickness to the test in wild west fashion, granting you a free
-
-:Perk{id="deadshot-daiquiri" game="black-ops-6"} perk as your reward, which cannot be
-obtained on this map otherwise until **Round 25** from the **Wunderfizz!** or as a random chance
-from completing **S.A.M. Trials**.
+This side easter egg puts your aim and quickness to the test in wild west fashion, granting you a free :Perk{id="deadshot-daiquiri" game="black-ops-6"} perk as your reward, which cannot be obtained on this map otherwise until **Round 25** from the **Wunderfizz!** or as a random chance from completing **S.A.M. Trials**.
 
 ## Recommendations
 

@@ -73,9 +73,7 @@ to the edge, allowing you to wall-jump off the rock and float into the vastness 
 ::Image{src="/content/astra-malorum/astra-malorum-pareidolia-remix-rock.webp" caption="Rock left of the Wisp Tea perk machine"}
 ::Image{src="/content/astra-malorum/astra-malorum-pareidolia-remix.webp" caption="DG-2 Turret floating in space"}
 
-> The :Gobblegum{id="kill-joy"} gobblegum, combined with the :Gobblegum{id="temporal-gift"} gobblegum will make killing
->
-> :Zombie{id="oscar"} significantly easier and faster.
+> The :Gobblegum{id="kill-joy"} gobblegum, combined with the :Gobblegum{id="temporal-gift"} gobblegum will make killing :Zombie{id="oscar"} significantly easier and faster.
 
 Once :Zombie{id="oscar"} has been killed with the **DG-2 Turret** near the **Toy Box**, the box should now be open. If the turret ever glitches out, getting off
 and back on it should fix it.
@@ -179,10 +177,7 @@ Once picked up, head back to the **Toy Box** in the **Normal** version of Nuketo
 
 ### Step 1: Obtain the Toy Box (Totenreich)
 
-Head behind the **Loven's Antiquities** shop, and place down a **Fishing Rod** on the fishing spot. Once placed, ignite the rod with the
-
-:FieldUpgrade{id="wild-fire"} field upgrade and the **Toy Box** should be
-pulled onto the deck.
+Head behind the **Loven's Antiquities** shop, and place down a **Fishing Rod** on the fishing spot. Once placed, ignite the rod with the :FieldUpgrade{id="wild-fire"} field upgrade and the **Toy Box** should be pulled onto the deck.
 
 ::Image{src="/content/totenreich/mister-peeks-mayhem-totenreich-toy-box.webp" caption="Toy Box"}
 
@@ -295,10 +290,7 @@ will be given 10K points and a bunch of resources at the start of every single e
 
 ### Start the Encounter
 
-Once you have collected all **Six** toys and placed them on the shelf in **Rex Infernus**, either in a new game or in the same game, interact with the shelf to begin the
-**Final Encounter**. You will be teleported to **Veytharion's Boss Room** and stay here for the majority of the boss rush until the final encounter where you'll fight the
-
-:Zombie{id="warden"} in **Rex Infernus**.
+Once you have collected all **Six** toys and placed them on the shelf in **Rex Infernus**, either in a new game or in the same game, interact with the shelf to begin the **Final Encounter**. You will be teleported to **Veytharion's Boss Room** and stay here for the majority of the boss rush until the final encounter where you'll fight the :Zombie{id="warden"} in **Rex Infernus**.
 
 > After every encounter, you will be given a **Max Ammo**, **Max Armor**, **Full Power**, and a **Random Perk** power-up. The **Pack-a-Punch**, **Arsenal**, and **Crafting Table**
 > are also all available in this version of **Veytharion's Boss Room**.
@@ -348,11 +340,7 @@ a later phase mechanic.
 
 ::Image{src="/content/rex-infernus/mister-peeks-mayhem-rex-infernus-warden.webp" caption="The Warden Encounter"}
 
-The rest of the fight is exactly like the original, shoot the skulls, damage the stinger, use the grapple on the :Zombie{id="shadow-soul"} and melee them with
-
-:Perk{id="melee-macchiato" game="black-ops-7"} to instantly destroy them and repeat.
-Once you've defeated him (twice), you will be rewarded with the **Mister Peeks Mayhem** relic
-granting the following effects when active:
+The rest of the fight is exactly like the original, shoot the skulls, damage the stinger, use the grapple on the :Zombie{id="shadow-soul"} and melee them with :Perk{id="melee-macchiato" game="black-ops-7"} to instantly destroy them and repeat. Once you've defeated him (twice), you will be rewarded with the **Mister Peeks Mayhem** relic granting the following effects when active:
 
 ## Rewards
 

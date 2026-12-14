@@ -153,10 +153,7 @@ Once the satellites are aligned correctly, head to the **OPC** room where you ca
 
 ::Image{src="/content/firebase-z/firebase-z-samantha-freed-cinematic.webp" caption="Samantha Maxis Freed Cinematic"}
 
-Once the cutscene is over, you will be immediately thrown into the boss fight where you must defeat the **Elder God** known as :Zombie{id="orda"}. This boss fight is simple,
-you just train the zombies around, wait for the :Zombie{id="orda"} weak spot to start glowing, rain fire on the weak spot, and repeat until
-
-:Zombie{id="orda"} has been defeated.
+Once the cutscene is over, you will be immediately thrown into the boss fight where you must defeat the **Elder God** known as :Zombie{id="orda"}. This boss fight is simple, you just train the zombies around, wait for the :Zombie{id="orda"} weak spot to start glowing, rain fire on the weak spot, and repeat until :Zombie{id="orda"} has been defeated.
 
 > If you are using :FieldUpgrade{id="ring-of-fire"}, throw a **Monkey Bomb** or a **Decoy Grenade** while doing damage and activate the :FieldUpgrade{id="ring-of-fire"} to unleash maximum damage on the boss. There is no time limit and you have the **Pack-a-Punch**, **Armor Station** and **Wunderfizz** machines in the area for you to use.
 

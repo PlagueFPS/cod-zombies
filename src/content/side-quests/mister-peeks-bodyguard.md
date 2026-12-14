@@ -1,10 +1,6 @@
 ## Mister Peeks Bodyguard
 
-This side quest has players collect parts of **Mister Peeks** around the map to repair him, and he will reward you with a
-friendly :Zombie{id="vermin"} named **Donut** that will eventually evolve into a
-
-:Zombie{id="doppelghast"} after getting enough kills, helping you in your fight
-against the undead.
+This side quest has players collect parts of **Mister Peeks** around the map to repair him, and he will reward you with a friendly :Zombie{id="vermin"} named **Donut** that will eventually evolve into a :Zombie{id="doppelghast"} after getting enough kills, helping you in your fight against the undead.
 
 ## Step 1: Collect the Mister Peeks Parts
 
@@ -41,10 +37,7 @@ parts scattered on it, with a dog house behind to start repairing **Mister Peeks
 
 ::Image{src="/content/shattered-veil/shattered-veil-mister-peeks-barrier.webp" caption="Motor Court Barrier"}
 
-Once repaired, a friendly :Zombie{id="vermin"} named **Donut** will crawl out of the dog house and will start
-killing zombies to evolve into a :Zombie{id="parasite" game="black-ops-6"}, who will then kill zombies and evolve into a
-
-:Zombie{id="doppelghast"}.
+Once repaired, a friendly :Zombie{id="vermin"} named **Donut** will crawl out of the dog house and will start killing zombies to evolve into a :Zombie{id="parasite" game="black-ops-6"}, who will then kill zombies and evolve into a :Zombie{id="doppelghast"}.
 
 ## Video Guides
 

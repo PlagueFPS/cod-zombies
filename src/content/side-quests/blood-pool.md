@@ -15,11 +15,7 @@ the pool of blood.
 
 ::Image{src="/content/liberty-falls/liberty-falls-blood-pool.webp" caption="Blood Pool"}
 
-Throw three **Semtex** Grenades quickly into the blood pool to summon a red orb that will come out of the blood pool and
-drop loot for players, including **Salvage** and **Equipment**. This can be repeated after every
-
-:Zombie{id="vermin"} round, and once done three times, it will grant players a
-**Fire Sale** Power-Up.
+Throw three **Semtex** Grenades quickly into the blood pool to summon a red orb that will come out of the blood pool and drop loot for players, including **Salvage** and **Equipment**. This can be repeated after every :Zombie{id="vermin"} round, and once done three times, it will grant players a **Fire Sale** Power-Up.
 
 ## Video Guides
 

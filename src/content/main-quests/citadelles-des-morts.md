@@ -88,18 +88,11 @@ obtained in different ways.
 
 ::Image{src="/content/citadelle-des-morts/citadelle-stag-knight.webp" caption="Stag Knight"}
 
-The first **Lightning Rod** can be obtained from the beginning of the game and is found lying next to the
-
-:Perk{id="deadshot-daiquiri" game="black-ops-6"} Perk Machine in the **Nature Path**
-just outside the stable.
+The first **Lightning Rod** can be obtained from the beginning of the game and is found lying next to the :Perk{id="deadshot-daiquiri" game="black-ops-6"} Perk Machine in the **Nature Path** just outside the stable.
 
 ::Image{src="/content/citadelle-des-morts/citadelle-first-lightning-rod.webp" caption="Hilltop Lightning Rod"}
 
-The second **Lightning Rod** can also be obtained from the beginning of the game and requires you to have a weapon with the
-
-:AmmoMod{id="dead-wire" game="black-ops-6"} ammo mod equipped which you can use to
-shoot a fuse box on the side of a building in the** Upper Village** near
-:Perk{id="speed-cola" game="black-ops-6"} dropping the **Lightning Rod**.
+The second **Lightning Rod** can also be obtained from the beginning of the game and requires you to have a weapon with the :AmmoMod{id="dead-wire" game="black-ops-6"} ammo mod equipped which you can use to shoot a fuse box on the side of a building in the** Upper Village** near :Perk{id="speed-cola" game="black-ops-6"} dropping the **Lightning Rod**.
 
 ::Image{src="/content/citadelle-des-morts/citadelle-second-lightning-rod.webp" caption="Upper Village Lightning Rod Fuse Box"}
 
@@ -217,9 +210,7 @@ item and after about 20 zombie kills, the **Fire Incantation** chest will appear
 
 ### Electric Incantation
 
-Head to the **Hilltop** and enter the stable, shoot **Otto's Horseshoe** on the wall just above the doorway furthest from
-
-:Perk{id="deadshot-daiquiri" game="black-ops-6"} to be able to pick it up.
+Head to the **Hilltop** and enter the stable, shoot **Otto's Horseshoe** on the wall just above the doorway furthest from :Perk{id="deadshot-daiquiri" game="black-ops-6"} to be able to pick it up.
 
 ::Image{src="/content/citadelle-des-morts/citadelle-ottos-horseshoe.webp" caption="Otto's Horseshoe"}
 

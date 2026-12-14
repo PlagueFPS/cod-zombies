@@ -1,13 +1,6 @@
 ## Mixologist
 
-This side quest has players find three items for one of four perks that want to obtain for free during that game. The four perks are:
-
-:Perk{id="juggernog" game="black-ops-7"},
-:Perk{id="speed-cola" game="black-ops-7"},
-:Perk{id="stamin-up" game="black-ops-7"}, and
-:Perk{id="quick-revive" game="black-ops-7"} and placing them in the soda fountain in
-**Exit 115**. You can only do this once per game, per player, so every person in your team can get
-one free perk.
+This side quest has players find three items for one of four perks that want to obtain for free during that game. The four perks are: :Perk{id="juggernog" game="black-ops-7"}, :Perk{id="speed-cola" game="black-ops-7"}, :Perk{id="stamin-up" game="black-ops-7"}, and :Perk{id="quick-revive" game="black-ops-7"} and placing them in the soda fountain in **Exit 115**. You can only do this once per game, per player, so every person in your team can get one free perk.
 
 ## Juggernog Ingredients
 

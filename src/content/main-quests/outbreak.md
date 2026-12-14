@@ -96,11 +96,7 @@ lockdown on the facility by making your way to the bottom of **Silo A**.
 
 ### Step 4: Start the Launch Sequence
 
-Once the lockdown has been lifted you need to obtain three launch keys. The first key can be obtained by going up into the interaction of the three silos and it will be filled with
-
-:Zombie{id="mimic"} zombies, and one of the hallways will have a dead body you can
-interact with spawning an **HVT** :Zombie{id="mimic"}, which once killed will drop
-the key.
+Once the lockdown has been lifted you need to obtain three launch keys. The first key can be obtained by going up into the interaction of the three silos and it will be filled with :Zombie{id="mimic"} zombies, and one of the hallways will have a dead body you can interact with spawning an **HVT** :Zombie{id="mimic"}, which once killed will drop the key.
 
 ::Image{src="/content/outbreak/outbreak-ravenov-implications-first-launch-key.webp" caption="First Launch Key"}
 
@@ -131,10 +127,7 @@ image below.
 
 ### Step 5: Defeat Legion
 
-Once you activated the launch sequence, you'll be prompted to head to the surface where a **10 minute** timer will begin for you to successfully beat the
-
-:Zombie{id="legion"}. This boss fight is broken down into two simple repeating
-phases, **Survive** and **Damage**.
+Once you activated the launch sequence, you'll be prompted to head to the surface where a **10 minute** timer will begin for you to successfully beat the :Zombie{id="legion"}. This boss fight is broken down into two simple repeating phases, **Survive** and **Damage**.
 
 #### Survive Phase
 
@@ -145,10 +138,7 @@ armor, and other resources since the boss cannot be stunned while over one of th
 
 #### Damage Phase
 
-Whenever the :Zombie{id="legion"} is on the street, you want to focus fire on his chest to eventually stun him, and once stunned you want to activate your
-
-:FieldUpgrade{id="aether-shroud"} and focus fire on one of the three orbs
-floating around him.
+Whenever the :Zombie{id="legion"} is on the street, you want to focus fire on his chest to eventually stun him, and once stunned you want to activate your :FieldUpgrade{id="aether-shroud"} and focus fire on one of the three orbs floating around him.
 
 ::Image{src="/content/outbreak/outbreak-ravenov-implications-damage-phase.webp" caption="Damage Phase"}
 

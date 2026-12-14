@@ -52,10 +52,7 @@ to pick up the **Chilly Chunks**.
 
 ### The Lantern
 
-Head to the **Skallen Market** and in the middle of the market you'll find an empty table you can place the **Chilly Chunks** down on. This will cause an **HVT**
-
-:Zombie{id="zursa"} to spawn during the next **Special** round, which once killed
-will drop **The Lantern** part for you to pick up.
+Head to the **Skallen Market** and in the middle of the market you'll find an empty table you can place the **Chilly Chunks** down on. This will cause an **HVT** :Zombie{id="zursa"} to spawn during the next **Special** round, which once killed will drop **The Lantern** part for you to pick up.
 
 ::Image{src="/content/totenreich/totenreich-market-table.webp" caption="Skallen Market Table"}
 ::Image{src="/content/totenreich/totenreich-the-lantern.webp" caption="The Lantern"}
@@ -80,9 +77,7 @@ that matches the one on the side of the table in the following order:
 
 > This order assumes you are facing the table from the bottom of the staircase.
 
-If done correctly, **Astrid** will spawn and begin moving around the map. You must follow her to the lighthouse making two stops along the way to refill her energy level by killing
-
-:Zombie{id="frost-zombie"} enemies.
+If done correctly, **Astrid** will spawn and begin moving around the map. You must follow her to the lighthouse making two stops along the way to refill her energy level by killing :Zombie{id="frost-zombie"} enemies.
 
 ::Image{src="/content/totenreich/totenreich-astrid.webp" caption="Refilling Astrid's energy level"}
 

@@ -449,9 +449,7 @@ amounts of damage to the boss.
 
 ### Building the Ragnarok DG-4s
 
-There are three parts required to build the Ragnarok DG-4s. The first part is dropped by the :Zombie{id="panzersoldat"} on round 12, upon killing the
-
-:Zombie{id="panzersoldat"} you can walk over the part to pick it up.
+There are three parts required to build the Ragnarok DG-4s. The first part is dropped by the :Zombie{id="panzersoldat"} on round 12, upon killing the :Zombie{id="panzersoldat"} you can walk over the part to pick it up.
 
 ::Image{src="/content/der-eisendrache/de-panzer-ragnarok-part.webp" caption="Panzer Ragnarok Part"}
 
@@ -507,11 +505,7 @@ Use the **XM-53** or **Ray Gun** ideally to do massive amounts of damage to the 
 
 > If you are using the bows to do damage to the boss, do not use charged shots and just spawn regular shots as you will output more damage.
 
-After a damage phase, waves of :Zombie{id="panzersoldat"} will spawn that you must kill, each wave granting you a Max Ammo in the middle of the room. Once all
-
-:Zombie{id="panzersoldat"} have been killed, the boss fight will repeat like the
-beginning, with some :Zombie{id="hellhound" game="black-ops-3"} sometimes spawning
-until you do enough damage to kill the boss.
+After a damage phase, waves of :Zombie{id="panzersoldat"} will spawn that you must kill, each wave granting you a Max Ammo in the middle of the room. Once all :Zombie{id="panzersoldat"} have been killed, the boss fight will repeat like the beginning, with some :Zombie{id="hellhound" game="black-ops-3"} sometimes spawning until you do enough damage to kill the boss.
 
 > Make sure to ALWAYS pick up your **Ragnarok DG-4s** after the damage phase so that you can charge them by killing zombies for the next one-shot attack by the boss.
 

@@ -10,9 +10,7 @@ around the map.
 
 ::Image{src="/content/kowakujo/kowakujo-maneki-bomb-white-powder.webp" caption="White Powder"}
 
-Head to the **Kitchens** and interact with the left hole underneath the white tables to pick up a **Bowl**, then head to the opposite end of the **Kitchens** by the
-
-:Perk{id="double-tap" game="black-ops-7"} machine and on a shelf will some matches.
+Head to the **Kitchens** and interact with the left hole underneath the white tables to pick up a **Bowl**, then head to the opposite end of the **Kitchens** by the :Perk{id="double-tap" game="black-ops-7"} machine and on a shelf will some matches.
 
 ::Image{src="/content/kowakujo/kowakujo-maneki-bomb-bowl.webp" caption="Bowl"}
 ::Image{src="/content/kowakujo/kowakujo-maneki-bomb-matches.webp" caption="Matches"}

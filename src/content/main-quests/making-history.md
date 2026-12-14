@@ -36,10 +36,7 @@ sprint and melee, to start a heavy attack. Hold interact during the animation to
 
 ::Image{src="/content/the-darkest-shore/the-darkest-shore-charged-spine.webp" caption="Charged Spine HUD indicator"}
 
-> Any zombie can give you a charged spine, but it's less common from normal zombies and extremely common from zombies like the :Zombie{id="pest"},
->
-> :Zombie{id="wustling"}, and :Zombie{id="meuchler"}. This charge
-> does not last forever, so use it quickly after obtaining it.
+> Any zombie can give you a charged spine, but it's less common from normal zombies and extremely common from zombies like the :Zombie{id="pest"}, :Zombie{id="wustling"}, and :Zombie{id="meuchler"}. This charge does not last forever, so use it quickly after obtaining it.
 
 Place a charged spine in the **Ripsaw** on the workbench, then get 25 kills near the workbench. Once completed, you'll be able to buy the upgrade for 500 Jolts.
 
@@ -119,11 +116,7 @@ hit the ships depending on where they are.
 
 ### Open the Ancient Room
 
-Ride the minecart between **Bunker 1** (**Graben**) and the **Beach** (**Strand**). Halfway along, a cracked wall sits by a large artillery shell. Get a
-
-:Zombie{id="bomber"} or its bomb to explode there.
-:Zombie{id="bomber"}s stand on the tracks on the first trip each round, and they
-come back every round.
+Ride the minecart between **Bunker 1** (**Graben**) and the **Beach** (**Strand**). Halfway along, a cracked wall sits by a large artillery shell. Get a :Zombie{id="bomber"} or its bomb to explode there. :Zombie{id="bomber"}s stand on the tracks on the first trip each round, and they come back every round.
 
 ::Image{src="/content/the-darkest-shore/the-darkest-shore-cracked-wall.webp" caption="Cracked Wall"}
 
@@ -212,11 +205,7 @@ a perk machine if one is closer. Shoot it so it follows you. It will not charge,
 > The route to **Faustblitz** passes very close to **Laufenblitz**, so keep it locked on you with a shot. If it already has all four buffs and reaches another machine,
 > it dies. A wrong set never completes. Get a new spine and start again.
 
-Done in that order, it climbs through the crack beside **Lebenblitz**. Then start the **Ancient Room** lockdown by having all players enter the room. It spawns an anointed
-
-:Zombie{id="wustling"} plus extra :Zombie{id="wustling"}
-s: 2 solo, 3 with 2-3 players, and 4 with 4 players. Collect the anointed
-:Zombie{id="wustling"} head.
+Done in that order, it climbs through the crack beside **Lebenblitz**. Then start the **Ancient Room** lockdown by having all players enter the room. It spawns an anointed :Zombie{id="wustling"} plus extra :Zombie{id="wustling"}s: 2 solo, 3 with 2-3 players, and 4 with 4 players. Collect the anointed :Zombie{id="wustling"} head.
 
 ### Pest spine ritual
 
@@ -232,9 +221,7 @@ Blow open the following seven fuse-box covers before you start with grenades to 
 ::Image{src="/content/the-darkest-shore/the-darkest-shore-fuse-box-7.webp" caption="Overlook - above the Mystery Box location"}
 :::
 
-> Some coils have no cover. A cover opens from a lethal's explosion, AA-gun or **Fliegerfaust** fire, a nearby friendly :Zombie{id="wustling"} swing, or a
->
-> :Zombie{id="bomber"} detonation.
+> Some coils have no cover. A cover opens from a lethal's explosion, AA-gun or **Fliegerfaust** fire, a nearby friendly :Zombie{id="wustling"} swing, or a :Zombie{id="bomber"} detonation.
 
 Feed a charged :Zombie{id="pest"} spine to the **Monk Head**. The friendly :Zombie{id="pest"} walks a set route and stops five times. At each stop,
 ricochet a **Ripsaw** blade off the right colored coil so it hits the :Zombie{id="pest"}, gets electrocuted and moves on. Each success heals it by 25%. After the

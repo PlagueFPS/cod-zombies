@@ -20,10 +20,7 @@ around the map that are mounds of dirt, bones, and skulls on the ground that wil
 
 ::Image{src="/content/the-tomb/the-tomb-free-ray-gun-dig-spot.webp" caption="Dig Spot"}
 
-Dig up as many spots as needed until you have obtained three **Ancient Gems**. Once all three gems have been dug up, head to the
-**Tombs** and offer the **Ancient Gems** to the statue near the bull art on the wall to the right of the
-
-:Perk{id="death-perception" game="black-ops-6"} perk.
+Dig up as many spots as needed until you have obtained three **Ancient Gems**. Once all three gems have been dug up, head to the **Tombs** and offer the **Ancient Gems** to the statue near the bull art on the wall to the right of the :Perk{id="death-perception" game="black-ops-6"} perk.
 
 ::Image{src="/content/the-tomb/the-tomb-free-ray-gun-ancient-gem.webp" caption="Ancient Gem"}
 ::Image{src="/content/the-tomb/the-tomb-free-ray-gun-ancient-statue.webp" caption="Ancient Statue"}

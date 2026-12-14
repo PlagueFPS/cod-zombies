@@ -1,9 +1,6 @@
 ## Fire & Trap Immunity
 
-This side quest has players kill each type of **Catalyst Zombie** (:Zombie{id="water-catalyst"}, :Zombie{id="fire-catalyst"},
-
-:Zombie{id="lightning-catalyst"}, :Zombie{id="poison-catalyst"}) and
-a :Zombie{id="tiger"} with the **Acid Trap**.
+This side quest has players kill each type of **Catalyst Zombie** (:Zombie{id="water-catalyst"}, :Zombie{id="fire-catalyst"}, :Zombie{id="lightning-catalyst"}, :Zombie{id="poison-catalyst"}) and a :Zombie{id="tiger"} with the **Acid Trap**.
 
 ## Requirements
 

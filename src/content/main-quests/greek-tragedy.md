@@ -46,10 +46,7 @@ This quest can be completed with any number of players. You will need to obtain 
 
 ### Activating the Sentinel Artifact
 
-Head to the **Amphitheater** and interact with the **Sentinel Artifact** to activate it. This will cause :Zombie{id="perseus"} the boss of this map to appear and summon three
-
-:Zombie{id="skeleton"} zombies known as **Spartoi**, who, when killed via a body
-shot, will resurrect after some time, so you must kill them via a headshot.
+Head to the **Amphitheater** and interact with the **Sentinel Artifact** to activate it. This will cause :Zombie{id="perseus"} the boss of this map to appear and summon three :Zombie{id="skeleton"} zombies known as **Spartoi**, who, when killed via a body shot, will resurrect after some time, so you must kill them via a headshot.
 
 ::Image{src="/content/ancient-evil/ancient-evil-sentinel-artifact.webp" caption="Sentinel Artifact"}
 
@@ -358,9 +355,7 @@ must place the **Redeemed Hand of Hemera** in that hand.
 
 ::Image{src="/content/ancient-evil/ancient-evil-ra-raising-left-hand.webp" caption="Ra Raising Left Hand"}
 
-Once you have placed the **Redeemed Hand of Hemera** in Ra's hand, he will start firing a beam into the wall and you must defend him for a full minute while normal, **Spartoi**, and
-
-:Zombie{id="blightfather"} zombies, spawn to try and block the beam.
+Once you have placed the **Redeemed Hand of Hemera** in Ra's hand, he will start firing a beam into the wall and you must defend him for a full minute while normal, **Spartoi**, and :Zombie{id="blightfather"} zombies, spawn to try and block the beam.
 
 ::Image{src="/content/ancient-evil/ancient-evil-ra-beam.webp" caption="Ra Beam"}
 
@@ -507,10 +502,7 @@ with unlimited ammo while you survive against an onslaught to prove yourself. On
 Before entering the boss fight, be sure to swap out your **Pegasus Strike** with **Homunculus** from the Mystery Box as the **Pegasus Strike** will not work during the boss fight. Additionally,
 it is recommended to bring the **Hellion Salvo** as this will make the first part of this boss fight insanely easy.
 
-When ready, head to the **Center of the World** and interact with the portal to be transported into the boss arena. This boss fight has two phases, in **Phase 1** you will be fighting against
-
-:Zombie{id="pegasus"}, and in **Phase 2** you will be fighting against
-:Zombie{id="perseus"}.
+When ready, head to the **Center of the World** and interact with the portal to be transported into the boss arena. This boss fight has two phases, in **Phase 1** you will be fighting against :Zombie{id="pegasus"}, and in **Phase 2** you will be fighting against :Zombie{id="perseus"}.
 
 ::Image{src="/content/ancient-evil/ancient-evil-boss-arena-entrance.webp" caption="Boss Arena Entrance"}
 

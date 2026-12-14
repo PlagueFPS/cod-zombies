@@ -22,11 +22,7 @@ window you have to blow open. A high-capacity packed gun matters again in the fi
 | :FateAndFortuneCard{id="nade-party"}         | :FateAndFortuneCard{id="explosive-touch"} |
 | :FateAndFortuneCard{id="scoped-dollars"}     | :FateAndFortuneCard{id="all-the-ammos"}   |
 
-> These **Fate and Fortune Cards** are just a recommendation and not required to complete this main quest, only to make things quicker and/or easier throughout the quest.
->
-> :FateAndFortuneCard{id="perk-insured"} keeps your perks if you are revived before
-> you bleed out. :FateAndFortuneCard{id="explosive-touch"} clears the acid phase of
-> the boss fight quickly.
+> These **Fate and Fortune Cards** are just a recommendation and not required to complete this main quest, only to make things quicker and/or easier throughout the quest. :FateAndFortuneCard{id="perk-insured"} keeps your perks if you are revived before you bleed out. :FateAndFortuneCard{id="explosive-touch"} clears the acid phase of the boss fight quickly.
 
 ## Step 1: Power and Pack-a-Punch
 

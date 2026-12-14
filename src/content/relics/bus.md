@@ -11,9 +11,7 @@
 
 ## How to Unlock
 
-You must survive an entire round without taking any damage and without using any equipment or weapons to kill zombies. The two possible ways to do this are waiting for a
-
-:Zombie{id="ravager"} round and:
+You must survive an entire round without taking any damage and without using any equipment or weapons to kill zombies. The two possible ways to do this are waiting for a :Zombie{id="ravager"} round and:
 
 - Sitting by the **Saw Blade** traps.
 - Sitting inside of **Ol' Tessie** and running over all the :Zombie{id="ravager"} zombies to end the round.

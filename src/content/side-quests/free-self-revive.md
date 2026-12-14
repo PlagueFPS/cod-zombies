@@ -1,9 +1,6 @@
 ## Free Self-Revive
 
-This side quest has players shoot 10 vases located around the map and once all 10 are shot you will be rewarded with a
-**Self-Revive Kit** and a :AmmoMod{id="light-mend"} ammo mod, increasing your damage dealt to
-
-:Zombie{id="doppelghast"} as they are weak to **Light Damage**.
+This side quest has players shoot 10 vases located around the map and once all 10 are shot you will be rewarded with a **Self-Revive Kit** and a :AmmoMod{id="light-mend"} ammo mod, increasing your damage dealt to :Zombie{id="doppelghast"} as they are weak to **Light Damage**.
 
 ## Vase Locations
 
@@ -40,8 +37,6 @@ This side quest has players shoot 10 vases located around the map and once all 1
 
 ::Image{src="/content/the-tomb/the-tomb-free-self-res-final-vase.webp" caption="Above the left-side doorway when entering from the Neolithic Catacombs"}
 
-Once all 10 vases have been destroyed, you will be rewarded with a **Self-Revive Kit** and
-
-:AmmoMod{id="light-mend"} ammo mod that anyone in your game can pick up.
+Once all 10 vases have been destroyed, you will be rewarded with a **Self-Revive Kit** and :AmmoMod{id="light-mend"} ammo mod that anyone in your game can pick up.
 
 ::Image{src="/content/the-tomb/the-tomb-free-self-res.webp" caption="Free Self-Revive"}

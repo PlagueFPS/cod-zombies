@@ -23,12 +23,7 @@ setup.
 | :FateAndFortuneCard{id="nade-party"}         | :FateAndFortuneCard{id="explosive-touch"} |
 | :FateAndFortuneCard{id="scoped-dollars"}     | :FateAndFortuneCard{id="all-the-ammos"}   |
 
-> These **Fate and Fortune Cards** are just a recommendation and not required to complete this main quest, only to make things quicker and/or easier throughout the quest.
->
-> :FateAndFortuneCard{id="perk-insured"} keeps your perks if you are revived before
-> you bleed out. :FateAndFortuneCard{id="raining-bullets"} and
-> :FateAndFortuneCard{id="all-the-ammos"} matter in the
-> :Zombie{id="mammoth"} phase, which spends a lot of bullets.
+> These **Fate and Fortune Cards** are just a recommendation and not required to complete this main quest, only to make things quicker and/or easier throughout the quest. :FateAndFortuneCard{id="perk-insured"} keeps your perks if you are revived before you bleed out. :FateAndFortuneCard{id="raining-bullets"} and :FateAndFortuneCard{id="all-the-ammos"} matter in the :Zombie{id="mammoth"} phase, which spends a lot of bullets.
 
 ## Step 1: Install N31L
 
@@ -47,10 +42,7 @@ the theater can be opened.
 
 ## Step 2: Repair the Pack-a-Punch Bridge
 
-The projector room is across a broken bridge in the **Exterior**. You need all three scrap pieces, and power has to be on. Picking up a piece spawns three
-
-:Zombie{id="scout"}
-s. Below are the locations for all three pieces:
+The projector room is across a broken bridge in the **Exterior**. You need all three scrap pieces, and power has to be on. Picking up a piece spawns three :Zombie{id="scout"}s. Below are the locations for all three pieces:
 
 :::Carousel
 ::Image{src="/content/the-beast-from-beyond/tbfb-scrap-piece-1.webp" caption="Medical Bay - right of the Blue Bolts perk"}
@@ -64,11 +56,7 @@ works after **N31L** is installed. Cross the portal, go out to the street, and t
 ::Image{src="/content/the-beast-from-beyond/tbfb-turret-button.webp" caption="Turret button"}
 ::Image{src="/content/the-beast-from-beyond/tbfb-turret-laser.webp" caption="Turret Laser"}
 
-Place all three pieces on the broken bridge, then use the portal. You get about **30 seconds** in the projector room before you are sent back, and the portal then stays down for
-about a minute. The first time you are sent back, a :Zombie{id="phantom"} spawns, or three :Zombie{id="scout"}s. If it is the
-
-:Zombie{id="phantom"}, kill it in **Staging**, next to **N31L**. It drops a floppy
-disk where it dies, and that disk is easy to lose if it falls through the floor.
+Place all three pieces on the broken bridge, then use the portal. You get about **30 seconds** in the projector room before you are sent back, and the portal then stays down for about a minute. The first time you are sent back, a :Zombie{id="phantom"} spawns, or three :Zombie{id="scout"}s. If it is the :Zombie{id="phantom"}, kill it in **Staging**, next to **N31L**. It drops a floppy disk where it dies, and that disk is easy to lose if it falls through the floor.
 
 ::Image{src="/content/the-beast-from-beyond/tbfb-pack-a-punch.webp" caption="Pack-a-Punch portal"}
 
@@ -144,11 +132,7 @@ The disk is on the table in the room you just gained access to by taking down th
 
 ### Phantom Disk
 
-This is the disk from the first :Zombie{id="phantom"} you kill. One spawns the first time you leave the projector room. If you never take that trip, the first
-
-:Zombie{id="phantom"} of the match is the one that spawns on round **10**. Kill it
-in **Staging** so the disk drops next to **N31L**. The disk stays where the body died, and it can
-clip under the floor.
+This is the disk from the first :Zombie{id="phantom"} you kill. One spawns the first time you leave the projector room. If you never take that trip, the first :Zombie{id="phantom"} of the match is the one that spawns on round **10**. Kill it in **Staging** so the disk drops next to **N31L**. The disk stays where the body died, and it can clip under the floor.
 
 ::Image{src="/content/the-beast-from-beyond/tbfb-phantom-disk.webp" caption="Phantom Disk"}
 
@@ -209,10 +193,7 @@ Interacting with **N31L** in the computer sends you to a closed cargo bay to beg
 
 ### Phase 1
 
-The laser opens four containers, each one releases a :Zombie{id="rhino"}. They have a lot of health, and the charge downs you without
-
-:Perk{id="tuff-nuff"}. Kill them as they come out, and after the fourth, you'll get a
-short rest.
+The laser opens four containers, each one releases a :Zombie{id="rhino"}. They have a lot of health, and the charge downs you without :Perk{id="tuff-nuff"}. Kill them as they come out, and after the fourth, you'll get a short rest.
 
 ::Image{src="/content/the-beast-from-beyond/tbfb-phase-1.webp" caption="Phase 1"}
 
@@ -231,11 +212,7 @@ Three monitors around the arena light up. Interact with all three quickly to shu
 
 ### Phase 4
 
-The laser keeps firing until it opens a crate with another terminal. That terminal counts down from **99**, and you'll need to survive the :Zombie{id="scout"}s,
-
-:Zombie{id="phantom"}
-s, and :Zombie{id="rhino"}s until the count finishes. Interact with it to wipe the
-cryptids in the room once the count hits zero.
+The laser keeps firing until it opens a crate with another terminal. That terminal counts down from **99**, and you'll need to survive the :Zombie{id="scout"}s, :Zombie{id="phantom"}s, and :Zombie{id="rhino"}s until the count finishes. Interact with it to wipe the cryptids in the room once the count hits zero.
 
 ::Image{src="/content/the-beast-from-beyond/tbfb-phase-4.webp" caption="Phase 4"}
 

@@ -1,8 +1,6 @@
 ## Free Widow's Wine
 
-This side quest has players fight and defeat the :Zombie{id="giant-spider"} to gain access to a pool of
-
-:Perk{id="widows-wine"} that they can drink from to obtain the perk for free.
+This side quest has players fight and defeat the :Zombie{id="giant-spider"} to gain access to a pool of :Perk{id="widows-wine"} that they can drink from to obtain the perk for free.
 
 ## Requirements
 
@@ -17,10 +15,7 @@ to the :Zombie{id="giant-spider"}.
 ::Image{src="/content/zetsubou-no-shima/zns-spider-cave.webp" caption="Giant Spider Cave"}
 ::Image{src="/zombies/giant-spider.webp" caption="Giant Spider"}
 
-Once you have defeated the :Zombie{id="giant-spider"}, you'll find the pool of
-
-:Perk{id="widows-wine"} before the exit, which your entire team can drink out of to
-gain the perk for free.
+Once you have defeated the :Zombie{id="giant-spider"}, you'll find the pool of :Perk{id="widows-wine"} before the exit, which your entire team can drink out of to gain the perk for free.
 
 ::Image{src="/content/zetsubou-no-shima/zns-free-widows-wine.webp" caption="Widow's Wine Pool"}
 

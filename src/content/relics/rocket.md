@@ -12,10 +12,7 @@
 
 ## How to Unlock
 
-In the **Normal** version of the map, save a :Zombie{id="rad-hound"} as the final zombie or wait for a **Special Round**, and turn the final dog using
-
-:AmmoMod{id="brain-rot" game="black-ops-7"} or a **Psych Grenade**, once turned,
-interact with the :Zombie{id="rad-hound"} to pet it.
+In the **Normal** version of the map, save a :Zombie{id="rad-hound"} as the final zombie or wait for a **Special Round**, and turn the final dog using :AmmoMod{id="brain-rot" game="black-ops-7"} or a **Psych Grenade**, once turned, interact with the :Zombie{id="rad-hound"} to pet it.
 
 ::Image{src="/content/paradox-junction/paradox-junction-rocket-rad-hound.webp" caption="Petting the Rad Hound"}
 

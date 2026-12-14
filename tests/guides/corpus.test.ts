@@ -7,9 +7,12 @@ import { findMainQuest } from "@/data/maps"
 import { findRelic } from "@/data/relics"
 import { findSideQuest } from "@/data/side-quests"
 import { findZombie } from "@/data/zombies"
+import { TipIslands } from "@/guides/vocabulary"
 import { AppRoute } from "@/routes"
 import { corpus, linksOf } from "@/tests/guides/corpus"
 import { isInternalHref } from "@/utils/shared-functions"
+
+type Block = (typeof corpus)[number]["guide"]["document"]["blocks"][number]
 
 describe("the guides", () => {
 	test("name only images that exist", () => {
@@ -31,6 +34,27 @@ describe("the guides", () => {
 		})
 
 		expect(repeated).toEqual([])
+	})
+
+	test("never split a sentence before an item it names", () => {
+		const startsWithItem = (block: Block) => {
+			const [first] = Predicate.isTagged(block, "Paragraph") ? block.content : []
+
+			return first?._tag === "InlineIsland" && first.name in TipIslands
+		}
+
+		const splitIn = (blocks: ReadonlyArray<Block>): ReadonlyArray<Block> =>
+			Arr.flatMap(blocks, (block, index) => {
+				if (Predicate.isTagged(block, "Blockquote")) return splitIn(block.blocks)
+
+				return blocks[index - 1]?._tag === "Paragraph" && startsWithItem(block) ? [block] : []
+			})
+
+		const split = Arr.flatMap(corpus, ({ name, guide }) =>
+			Arr.map(splitIn(guide.document.blocks), block => `${name}: ${JSON.stringify(block)}`),
+		)
+
+		expect(split).toEqual([])
 	})
 
 	test("link only to pages and headings that exist", () => {

@@ -31,11 +31,7 @@ Power Station, then you can turn the power back off.
 Head to the back of the cornfields between the Farm and the Power Station area to find a Pylon. While near the Pylon, wait for lightning to appear directly above a player,
 then end the round to have a chance for the :Zombie{id="avogadro"} to spawn.
 
-If he spawns, two players with turbines must place them underneath the Pylon. You'll hear a quote from **Dr. Ludvig Maxis**. Wait for this quote to finish, then, when the
-
-:Zombie{id="avogadro"} is directly underneath the Pylon, you must throw an **EMP**
-grenade near him (be careful not to hit the turbines with the **EMP**, as this will turn them off)
-killing the :Zombie{id="avogadro"} and fully charging the Pylon.
+If he spawns, two players with turbines must place them underneath the Pylon. You'll hear a quote from **Dr. Ludvig Maxis**. Wait for this quote to finish, then, when the :Zombie{id="avogadro"} is directly underneath the Pylon, you must throw an **EMP** grenade near him (be careful not to hit the turbines with the **EMP**, as this will turn them off) killing the :Zombie{id="avogadro"} and fully charging the Pylon.
 
 ::Image{src="/content/tranzit/tranzit-avogadro-being-killed.webp" caption="Turbines and Avogardo underneath the Pylon"}
 
@@ -79,12 +75,7 @@ have a player at each lamp post throw an **EMP** grenade, disabling them. If don
 
 ::Image{src="/content/tranzit/tranzit-green-light-post.webp" caption="Green Lamp Post"}
 
-If you have two or three players, for one player to be able to throw an **EMP** at two lamp posts before the duration of the **EMP** wears off, you need to have a
-
-:Zombie{id="denizen"} make a teleporter under the lamp post by walking up to the
-lamp with a :Zombie{id="denizen"} on them, then throwing one **EMP** at their
-current lamp and jumping into the teleporter then throwing the second **EMP**. If done successfully,
-**Richtofen** will congratulate **Samuel Stuhlinger**.
+If you have two or three players, for one player to be able to throw an **EMP** at two lamp posts before the duration of the **EMP** wears off, you need to have a :Zombie{id="denizen"} make a teleporter under the lamp post by walking up to the lamp with a :Zombie{id="denizen"} on them, then throwing one **EMP** at their current lamp and jumping into the teleporter then throwing the second **EMP**. If done successfully, **Richtofen** will congratulate **Samuel Stuhlinger**.
 
 > To complete this step completely solo is extremely complicated and not recommended at all as it requires both skill and luck to achieve. However, if you want to
 > attempt to complete this step solo please refer to the **Video Guides** section as it is easier to explain with a visual representation.

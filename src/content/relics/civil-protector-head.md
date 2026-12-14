@@ -16,10 +16,7 @@ of the order. After flashing three times, Tessie's headlights/brakelights will l
 
 > The lights will infinitely repeat, Tessie flashing its lights three times means the start of the order again.
 
-This order corresponds to four chandeliers in the **Museum Infinitum** in which you'll need to extinguish the flames of the candles on them by triggering
-
-:Perk{id="phd-flopper" game="black-ops-7"} near the chandelier. Below is a diagram
-explaining which lights correspond to which chandeliers:
+This order corresponds to four chandeliers in the **Museum Infinitum** in which you'll need to extinguish the flames of the candles on them by triggering :Perk{id="phd-flopper" game="black-ops-7"} near the chandelier. Below is a diagram explaining which lights correspond to which chandeliers:
 
 ::Image{src="/content/astra-malorum/astra-malorum-civil-protector-head-diagram.webp" caption="Light to Chandelier Diagram"}
 

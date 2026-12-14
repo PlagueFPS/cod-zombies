@@ -1,9 +1,6 @@
 ## Free Aether Tool
 
-This side quest has players shoot two waterfalls, either using the **Staff of Ice** wonder weapon or any weapon with the
-
-:AmmoMod{id="cryo-freeze"} ammo mod equipped, to earn an **Epic** or **Legendary
-Aether Tool**, depending on the round you complete this quest on.
+This side quest has players shoot two waterfalls, either using the **Staff of Ice** wonder weapon or any weapon with the :AmmoMod{id="cryo-freeze"} ammo mod equipped, to earn an **Epic** or **Legendary Aether Tool**, depending on the round you complete this quest on.
 
 > Completing this quest on **Round 11** or higher will earn a **Epic Aether Tool**. Completing it on **Round 21** or higher will
 > earn a **Legendary Aether Tool**. Any round below **Round 11** will only earn a **Rare Aether Tool** so it is strongly encourage

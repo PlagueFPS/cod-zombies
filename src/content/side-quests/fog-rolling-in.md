@@ -1,10 +1,6 @@
 ## Fog Rolling In
 
-This side quest has players complete a series of tasks involving experimenting on and cooking
-
-:Zombie{id="vermin"} and spreading the blood of that
-:Zombie{id="vermin"} into the mansion's air vents, changing the color of the smoke
-in all of the chimneys.
+This side quest has players complete a series of tasks involving experimenting on and cooking :Zombie{id="vermin"} and spreading the blood of that :Zombie{id="vermin"} into the mansion's air vents, changing the color of the smoke in all of the chimneys.
 
 ## Requirements
 
@@ -14,9 +10,7 @@ from another [side quest](/side-quests/black-ops-6/shattered-veil/free-wunderwaf
 
 ## Step 1: Acquire the Vermin
 
-Head to the **Supply Depot** and look into the broken vent to the left of the workbench to find some
-
-:Zombie{id="vermin"} remains that you can interact with to pick up.
+Head to the **Supply Depot** and look into the broken vent to the left of the workbench to find some :Zombie{id="vermin"} remains that you can interact with to pick up.
 
 ::Image{src="/content/shattered-veil/shattered-veil-vermin-body.webp" caption="Vermin Body in Supply Depot"}
 
@@ -42,10 +36,7 @@ destroyed, as previously mentioned, and you will need to start a new game to att
 
 ## Step 3: Cook the Vermin
 
-Interact with the :Zombie{id="vermin"} on the tray to pick it back up. You must now place the
-
-:Zombie{id="vermin"} in any of the three microwaves found inside the mansion to cook
-for about 10-15 seconds, the microwave locations are listed below:
+Interact with the :Zombie{id="vermin"} on the tray to pick it back up. You must now place the :Zombie{id="vermin"} in any of the three microwaves found inside the mansion to cook for about 10-15 seconds, the microwave locations are listed below:
 
 :::Carousel
 ::Image{src="/content/shattered-veil/shattered-veil-first-microwave.webp" caption="West Hallways - outside of the Director's Quarters"}

@@ -59,11 +59,7 @@ directly in front of the launcher, which you can easily take out with your main 
 
 ### Uber Klaus Rounds
 
-During rounds where an :Zombie{id="uber-klaus"} spawns, you'll want to make sure you have a **Death Machine**, then
-
-:FieldUpgrade{id="aether-shroud" game="black-ops-6"} into him to stun him, and
-quickly kill him with the **Death Machine**. If more than one spawns and you do not have a second
-charge, throw a **Shock Charge** down to stun him, and then kill him with the **Death Machine**.
+During rounds where an :Zombie{id="uber-klaus"} spawns, you'll want to make sure you have a **Death Machine**, then :FieldUpgrade{id="aether-shroud" game="black-ops-6"} into him to stun him, and quickly kill him with the **Death Machine**. If more than one spawns and you do not have a second charge, throw a **Shock Charge** down to stun him, and then kill him with the **Death Machine**.
 
 ::Image{src="/content/reckoning/reckoning-round-100-bossfight-uber-klaus-rounds.webp" caption="Uber Klaus Round Strategy"}
 
@@ -108,39 +104,25 @@ second stage of the lift, so always have the **Death Machine** out when on the l
 
 ### Phase 1
 
-During this phase, you'll want to constantly run around the outer edge of the arena, shooting at
-
-:Zombie{id="uber-richtofen"} weak points, ignoring the **Uber Klaus Core** robots
-that spawn in, and constantly sliding to avoid their ranged electrical attack.
+During this phase, you'll want to constantly run around the outer edge of the arena, shooting at :Zombie{id="uber-richtofen"} weak points, ignoring the **Uber Klaus Core** robots that spawn in, and constantly sliding to avoid their ranged electrical attack.
 
 ::Image{src="/content/reckoning/reckoning-round-100-bossfight-richtofen-phase-1.webp" caption="Richtofen Phase 1"}
 
 > The reason you want to ignore the **Uber Klaus Cores** is due to the fact they will constantly respawn throughout the fight,
 > and are extremely tanky, so it is best to just ignore them for the majority of the fight.
 
-You'll want to do this the entire fight until his health gets below 20% and then take out your **Death Machine** and now kill
-all the :Zombie{id="uber-klaus"} and **Uber Klaus Cores** as they won't respawn, and then finish off
-
-:Zombie{id="uber-richtofen"}.
+You'll want to do this the entire fight until his health gets below 20% and then take out your **Death Machine** and now kill all the :Zombie{id="uber-klaus"} and **Uber Klaus Cores** as they won't respawn, and then finish off :Zombie{id="uber-richtofen"}.
 
 > Try your absolute best to not use your :FieldUpgrade{id="aether-shroud" game="black-ops-6"} during this phase, as if you do
 > it is likely you will not be able to get another charge for the second phase, decreasing your chances of survival significantly.
 
 ### Phase 2
 
-Immediately entering this phase, **Richtofen** when start doing his drive-by nuke attack and then fly back up into the air
-before dropping down again with his **Wunderwaffe DG-2**. Immediately after he touches down for the second time, activate your
-
-:FieldUpgrade{id="aether-shroud" game="black-ops-6"} and spray into his
-Jetpack for maximum damage.
+Immediately entering this phase, **Richtofen** when start doing his drive-by nuke attack and then fly back up into the air before dropping down again with his **Wunderwaffe DG-2**. Immediately after he touches down for the second time, activate your :FieldUpgrade{id="aether-shroud" game="black-ops-6"} and spray into his Jetpack for maximum damage.
 
 ::Image{src="/content/reckoning/reckoning-round-100-bossfight-richtofen-phase-2.webp" caption="Richtofen Phase 2"}
 
-If you land every shot, you'll be able to phase him with one mag and can begin farming a new
-
-:FieldUpgrade{id="aether-shroud" game="black-ops-6"} by killing zombies. If
-you weren't able to phase him, you'll need to constantly be on the move to avoid his **Wunderwaffe
-DG-2** shots and only shoot at him while behind cover, being sure you are never standing still.
+If you land every shot, you'll be able to phase him with one mag and can begin farming a new :FieldUpgrade{id="aether-shroud" game="black-ops-6"} by killing zombies. If you weren't able to phase him, you'll need to constantly be on the move to avoid his **Wunderwaffe DG-2** shots and only shoot at him while behind cover, being sure you are never standing still.
 
 Rinse and repeat when he drops, activate your now charged :FieldUpgrade{id="aether-shroud" game="black-ops-6"} lay into
 his **Jetpack**, where you should again be able to phase him in one mag, and then begin farming a new charge until you

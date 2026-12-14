@@ -24,11 +24,7 @@ claw to launch it towards the :Zombie{id="panzersoldat"}, killing it.
 ::Image{src="/content/der-eisendrache/de-panzer-claw-helmet-hallway-claw.webp" caption="Hanging above the box in front of the window barrier, opposite the Power Room"}
 ::Image{src="/content/der-eisendrache/de-panzer-claw-helmet-hallway-claw-ready.webp" caption="Power Hallway claw on the wooden box, ready to fire"}
 
-Once all **Panzer Claws** have been shot down, wait for a :Zombie{id="panzersoldat"} to spawn and lure it into the line of sight
-of one of the claws, then shoot the claw again to launch it towards the :Zombie{id="panzersoldat"}, instantly killing it. If done
-correctly for all three claws, you will now have the Panzer Claw Helmet equipped and can enjoy full immunity from the
-
-:Zombie{id="panzersoldat"} melee attacks.
+Once all **Panzer Claws** have been shot down, wait for a :Zombie{id="panzersoldat"} to spawn and lure it into the line of sight of one of the claws, then shoot the claw again to launch it towards the :Zombie{id="panzersoldat"}, instantly killing it. If done correctly for all three claws, you will now have the Panzer Claw Helmet equipped and can enjoy full immunity from the :Zombie{id="panzersoldat"} melee attacks.
 
 > These claws can only be shot by normal bullet weapons, anything else won't work.
 

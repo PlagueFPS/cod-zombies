@@ -178,9 +178,7 @@ Once all three parts have been collected, head to the workbench in the Operation
 
 ### Obtaining the Dragon Strike
 
-Head to the **Hatchery**, on the top floor, is a crystal that all players in the game must interact with to begin a lockdown event. This lockdown event contains four waves where zombies,
-
-:Zombie{id="valkyrie-drone"}, and :Zombie{id="mangler"} will appear.
+Head to the **Hatchery**, on the top floor, is a crystal that all players in the game must interact with to begin a lockdown event. This lockdown event contains four waves where zombies, :Zombie{id="valkyrie-drone"}, and :Zombie{id="mangler"} will appear.
 
 ::Image{src="/content/gorod-krovi/gk-dragon-strike-crystal.webp" caption="Dragon Strike Crystal"}
 
@@ -254,11 +252,7 @@ The order in which the areas flashed the second time around is the order in whic
 > In Co-op, depending on the amount of players you have in your game you should try to evenly spread players out to defuse the bombs in sections of the map.
 > Organize with your team and find what works for you.
 
-Failure to defuse the bombs in order will take down anyone not at the back of the **Spawn**, in the **Hatchery**, or riding a **Dragon**. This means on Co-op, if all players
-are near bombs during failure, this will immediately end the game. In solo, however, as long as you have :Perk{id="quick-revive"} uses left or are using the
-
-:Gobblegum{id="near-death-experience"}/
-:Gobblegum{id="self-medication"} Gobblegum, you will survive the failure.
+Failure to defuse the bombs in order will take down anyone not at the back of the **Spawn**, in the **Hatchery**, or riding a **Dragon**. This means on Co-op, if all players are near bombs during failure, this will immediately end the game. In solo, however, as long as you have :Perk{id="quick-revive"} uses left or are using the :Gobblegum{id="near-death-experience"}/ :Gobblegum{id="self-medication"} Gobblegum, you will survive the failure.
 
 > In Co-op, you have around 60-seconds to defuse all bombs in order before they detonate. In solo, you have 3-minutes before they detonate, for this reason :Perk{id="stamin-up"} is almost required to complete this challenge on solo.
 
@@ -377,10 +371,7 @@ breathe fire over areas of the arena that you must avoid, or you can use the **G
 
 > Be careful not to break your shield while using it to negate fire damage, you will not be able to get a new one during the fight.
 
-Afterward, **Ultimis Nikolai** will shoot a harpoon at the :Zombie{id="dragon"}, revealing a weak point that you must shoot to damage the
-
-:Zombie{id="dragon"}. You must repeat this three more times until the
-:Zombie{id="dragon"} is defeated.
+Afterward, **Ultimis Nikolai** will shoot a harpoon at the :Zombie{id="dragon"}, revealing a weak point that you must shoot to damage the :Zombie{id="dragon"}. You must repeat this three more times until the :Zombie{id="dragon"} is defeated.
 
 ::Image{src="/content/gorod-krovi/gk-dragon-weak-point.webp" caption="Dragon Weak Point"}
 
@@ -396,9 +387,7 @@ two power cores are on the top of the mech. The power cores are only visible whe
 
 ::Image{src="/content/gorod-krovi/gk-nikolai-weak-points.webp" caption="Ultimis Nikolai Weak Points"}
 
-After destroying all four weak points, you must shoot a final weak point visible in the center of the mech, which will destroy the mech, defeating
-
-:Zombie{id="nikolai-mech"} and triggering the final ending cutscene.
+After destroying all four weak points, you must shoot a final weak point visible in the center of the mech, which will destroy the mech, defeating :Zombie{id="nikolai-mech"} and triggering the final ending cutscene.
 
 ::Image{src="/content/gorod-krovi/gk-nikolai-final-weak-point.webp" caption="Ultimis Nikolai Final Weak Point"}
 ::Image{src="/content/gorod-krovi/gk-ending.webp" caption="Ending Cutscene"}

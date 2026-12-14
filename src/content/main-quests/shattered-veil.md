@@ -232,13 +232,7 @@ statue. Once completed, melee the blue crystal again to send a charge across the
 
 ::Image{src="/content/shattered-veil/shattered-veil-passage-reflector-stand.webp" caption="Upper Passage Reflector Stand"}
 
-For the final :Zombie{id="doppelghast"} statue, adjust the first mirror's direction again until it is hitting the statue, then melee the crystal, this time turning
-the statue into an HVT :Zombie{id="doppelghast"}, which is going to be slightly harder to kill than a normal one. Once all three
-
-:Zombie{id="doppelghast"} have been defeated, head back to the yellow machine to
-pick up the **Light Canister**, which you can now place at the workbench in the **Director's
-Quarters** by interacting with it, then holding interact on the workbench to craft the **Ray Gun
-MKII-Preservation** variant.
+For the final :Zombie{id="doppelghast"} statue, adjust the first mirror's direction again until it is hitting the statue, then melee the crystal, this time turning the statue into an HVT :Zombie{id="doppelghast"}, which is going to be slightly harder to kill than a normal one. Once all three :Zombie{id="doppelghast"} have been defeated, head back to the yellow machine to pick up the **Light Canister**, which you can now place at the workbench in the **Director's Quarters** by interacting with it, then holding interact on the workbench to craft the **Ray Gun MKII-Preservation** variant.
 
 ::Image{src="/content/shattered-veil/shattered-veil-light-canister.webp" caption="Light Canister"}
 ::Image{src="/content/shattered-veil/shattered-veil-ray-gun-mk-2-preservation.webp" caption="Ray Gun MKII-Preservation"}
@@ -259,10 +253,7 @@ Once charged, head inside the portal and look around the tables for a bright red
 
 ::Image{src="/content/shattered-veil/shattered-veil-ritual-elixir.webp" caption="Ritual Elixir"}
 
-Once you have obtained the **Ritual Elixir**, you'll need to pour this elixir into three chalices located around the map. Each chalice summons an
-
-:Zombie{id="elder-disciple"} that you must defeat, which, once defeated, will spawn
-a symbol above the chalice indicating the completion of that chalice.
+Once you have obtained the **Ritual Elixir**, you'll need to pour this elixir into three chalices located around the map. Each chalice summons an :Zombie{id="elder-disciple"} that you must defeat, which, once defeated, will spawn a symbol above the chalice indicating the completion of that chalice.
 
 #### Bottlery Chalice
 
@@ -303,10 +294,7 @@ Using the **Ray Gun MKII-Wraith Fire** variant, head to the **Banquet Hall** and
 
 ::Image{src="/content/shattered-veil/shattered-veil-sconce.webp" caption="Sconce"}
 
-Once you have the **Sconce**, head to the **Grand Foyer** and place it in the hole in the wall right of the other **Sconce**, right next to the
-
-:Perk{id="juggernog" game="black-ops-6"} machine, starting a short **Simon Says**
-mini-game.
+Once you have the **Sconce**, head to the **Grand Foyer** and place it in the hole in the wall right of the other **Sconce**, right next to the :Perk{id="juggernog" game="black-ops-6"} machine, starting a short **Simon Says** mini-game.
 
 ::Image{src="/content/shattered-veil/shattered-veil-simon-says.webp" caption="Simon Says Wall"}
 
@@ -328,10 +316,7 @@ Head to the **Study**. You must pick up a Bell that can spawn in one of three lo
 ::Image{src="/content/shattered-veil/shattered-veil-bell-final-location.webp" caption="On the floor next to a display case opposite the first spawn"}
 :::
 
-Once you have the **Bell**, head to the bar in the **Overlook** and place it down next to the "Please ring the bell for service" sign. You'll then need to obtain
-
-:AmmoMod{id="brain-rot" game="black-ops-6"} on your weapon and charm a zombie next
-to this bell and interact with the bell to ring it.
+Once you have the **Bell**, head to the bar in the **Overlook** and place it down next to the "Please ring the bell for service" sign. You'll then need to obtain :AmmoMod{id="brain-rot" game="black-ops-6"} on your weapon and charm a zombie next to this bell and interact with the bell to ring it.
 
 ::Image{src="/content/shattered-veil/shattered-veil-bar-bell-location.webp" caption="Bar Bell Location"}
 
@@ -451,22 +436,13 @@ routes around where the toxic pools are, and always keep a wall between you and 
 
 ### Phase 3
 
-The :Zombie{id="z-rex"} is going to be very fast at this point it can easily outrun you in straight lines so keeping a wall between you and the
-
-:Zombie{id="z-rex"} is even more important, only stop to do damage when the
-:Zombie{id="z-rex"} is on the other side of the arena from you and immediately begin
-running away again once it starts charging towards you.
+The :Zombie{id="z-rex"} is going to be very fast at this point it can easily outrun you in straight lines so keeping a wall between you and the :Zombie{id="z-rex"} is even more important, only stop to do damage when the :Zombie{id="z-rex"} is on the other side of the arena from you and immediately begin running away again once it starts charging towards you.
 
 ::Image{src="/content/shattered-veil/shattered-veil-phase-3.webp" caption="Phase 3"}
 
 ### Phase 4
 
-At this point, the :Zombie{id="z-rex"} is constantly running, only stopping periodically to eat some :Zombie{id="toxic-zombies"} or vomit.
-
-:FieldUpgrade{id="aether-shroud" game="black-ops-6"} is going to be massively
-helpful for this phase to allow you to do damage to the boss, otherwise you need to be constantly
-moving only damaging the boss when it either stops for a bite or is on the other side of the arena
-from you.
+At this point, the :Zombie{id="z-rex"} is constantly running, only stopping periodically to eat some :Zombie{id="toxic-zombies"} or vomit. :FieldUpgrade{id="aether-shroud" game="black-ops-6"} is going to be massively helpful for this phase to allow you to do damage to the boss, otherwise you need to be constantly moving only damaging the boss when it either stops for a bite or is on the other side of the arena from you.
 
 ::Image{src="/content/shattered-veil/shattered-veil-phase-4.webp" caption="Phase 4"}
 

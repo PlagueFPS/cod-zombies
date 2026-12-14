@@ -17,10 +17,7 @@
 
 ## How to Unlock
 
-On any round, and on any version of the map, spin the **Mystery Box** until you get a **Mister Peeks**, then activate your
-
-:FieldUpgrade{id="mister-peeks" game="black-ops-7"} field upgrade in front of
-the box, and he will grab himself out of the box for you to interact with and pick up.
+On any round, and on any version of the map, spin the **Mystery Box** until you get a **Mister Peeks**, then activate your :FieldUpgrade{id="mister-peeks" game="black-ops-7"} field upgrade in front of the box, and he will grab himself out of the box for you to interact with and pick up.
 
 ::Image{src="/content/paradox-junction/paradox-junction-mangler-helmet-mister-peeks.webp" caption="Mister Peeks out of the box"}
 

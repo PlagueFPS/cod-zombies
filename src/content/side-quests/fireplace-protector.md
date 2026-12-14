@@ -1,11 +1,6 @@
 ## Fireplace Protector
 
-This side quest has players race against time to ignite four fireplaces, granting them some fiery protection for a
-limited amount of time against the endless horde. :Perk{id="stamin-up" game="black-ops-6"} and
-
-:Perk{id="phd-flopper" game="black-ops-6"} with the
-:Augment{id="tribologist"} augment are recommended to make sure you can beat the
-clock.
+This side quest has players race against time to ignite four fireplaces, granting them some fiery protection for a limited amount of time against the endless horde. :Perk{id="stamin-up" game="black-ops-6"} and :Perk{id="phd-flopper" game="black-ops-6"} with the :Augment{id="tribologist"} augment are recommended to make sure you can beat the clock.
 
 ## Igniting the Fireplaces
 

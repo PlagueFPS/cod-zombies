@@ -4,7 +4,4 @@ is their speed and grab attack, displacing you and possibly putting you within a
 
 ---
 
-In **Paradox Junction**, during the [Purple Cyst](/side-quests/black-ops-7/paradox-junction/purple-cyst) side quest, **HVT Mimics** will spawn which are weak to the
-
-:AmmoMod{id="brain-rot" game="black-ops-7"} ammo mod, similar to
-:Zombie{id="shock-mimic" game="black-ops-7"} zombies.
+In **Paradox Junction**, during the [Purple Cyst](/side-quests/black-ops-7/paradox-junction/purple-cyst) side quest, **HVT Mimics** will spawn which are weak to the :AmmoMod{id="brain-rot" game="black-ops-7"} ammo mod, similar to :Zombie{id="shock-mimic" game="black-ops-7"} zombies.

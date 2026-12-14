@@ -1,9 +1,6 @@
 ## Soul-Less
 
-The main quest for **Attack of the Radioactive Thing** is called **Soul-Less**. During this quest, the Actors crew must recover the fourth piece of the
-**Soul Key** from **Willard Wyler's** 1950s **Sonova Beach** by building a nuclear bomb, loading it with the right compound, and destroying
-
-:Zombie{id="crog-zilla"}.
+The main quest for **Attack of the Radioactive Thing** is called **Soul-Less**. During this quest, the Actors crew must recover the fourth piece of the **Soul Key** from **Willard Wyler's** 1950s **Sonova Beach** by building a nuclear bomb, loading it with the right compound, and destroying :Zombie{id="crog-zilla"}.
 
 ## Requirements
 
@@ -23,15 +20,7 @@ This main quest can be completed solo or in co-op.
 | :FateAndFortuneCard{id="scoped-dollars"} | :FateAndFortuneCard{id="hide-n-seek"}    |
 | :FateAndFortuneCard{id="shop-class"}     | :FateAndFortuneCard{id="evade"}          |
 
-> These **Fate and Fortune Cards** are just a recommendation and not required to complete this main quest, only to make things quicker and/or easier throughout the quest.
->
-> :FateAndFortuneCard{id="coupon-clipper"} makes the next purchase free.
-> :FateAndFortuneCard{id="hide-n-seek"} hides you from zombies, and
-> :FateAndFortuneCard{id="evade"} adds a dodge for the beach fight.
-> :FateAndFortuneCard{id="nade-party"} keeps grenades coming through the boss, because
-> the round does not advance during that fight.
-> :FateAndFortuneCard{id="scoped-dollars"} pays extra for sniper kills, and
-> :FateAndFortuneCard{id="shop-class"} drops a Carpenter for the garage-key code.
+> These **Fate and Fortune Cards** are just a recommendation and not required to complete this main quest, only to make things quicker and/or easier throughout the quest. :FateAndFortuneCard{id="coupon-clipper"} makes the next purchase free. :FateAndFortuneCard{id="hide-n-seek"} hides you from zombies, and :FateAndFortuneCard{id="evade"} adds a dodge for the beach fight. :FateAndFortuneCard{id="nade-party"} keeps grenades coming through the boss, because the round does not advance during that fight. :FateAndFortuneCard{id="scoped-dollars"} pays extra for sniper kills, and :FateAndFortuneCard{id="shop-class"} drops a Carpenter for the garage-key code.
 
 ## Step 1: Turn On Power
 
@@ -427,9 +416,7 @@ nder the bridge and survive until the beach is covered and the last pod wave has
 
 ### Phase 4: Lasers and the Bomb Code
 
-This phase is timed. A laser field fills the beach and you must get through it and interact with the bomb cart. In co-op, every player has to interact and you'll be teleported inside
-
-:Zombie{id="crog-zilla"}.
+This phase is timed. A laser field fills the beach and you must get through it and interact with the bomb cart. In co-op, every player has to interact and you'll be teleported inside :Zombie{id="crog-zilla"}.
 
 ::Image{src="/content/attack-of-the-radioactive-thing/aotrt-phase-4-lasers.webp" caption="Laser Field"}
 

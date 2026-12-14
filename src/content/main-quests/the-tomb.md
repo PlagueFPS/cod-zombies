@@ -255,11 +255,7 @@ During this phase, the :Zombie{id="sentinel-artifact"} will be slowly rotating w
 
 ::Image{src="/content/the-tomb/the-tomb-boss-attack.webp" caption="Phase 1 Attack"}
 
-Once the :Zombie{id="sentinel-artifact"} stops glowing orange, it is damageable. Shoot a charged shot of **Ull's Arrow** at your feet to protect you from zombies or activate
-
-:FieldUpgrade{id="aether-shroud" game="black-ops-6"} while non-stop shooting
-the :Zombie{id="sentinel-artifact"} with your bullet weapon until its shield breaks
-and it has multiplied into two :Zombie{id="sentinel-artifact"}.
+Once the :Zombie{id="sentinel-artifact"} stops glowing orange, it is damageable. Shoot a charged shot of **Ull's Arrow** at your feet to protect you from zombies or activate :FieldUpgrade{id="aether-shroud" game="black-ops-6"} while non-stop shooting the :Zombie{id="sentinel-artifact"} with your bullet weapon until its shield breaks and it has multiplied into two :Zombie{id="sentinel-artifact"}.
 
 ::Image{src="/content/the-tomb/the-tomb-phase-1.webp" caption="Phase 1"}
 
@@ -293,10 +289,7 @@ which you should focus fire on to kill them quickly.
 
 ::Image{src="/content/the-tomb/the-tomb-phase-3.webp" caption="Phase 3"}
 
-Once the **Special** and **Elite** zombies are killed, focus fire on the :Zombie{id="heavy-zombie"}, which will have an orange
-
-:Zombie{id="sentinel-artifact"} on it, which, once killed, will drop it, and you
-must focus your fire on that :Zombie{id="sentinel-artifact"} until it breaks.
+Once the **Special** and **Elite** zombies are killed, focus fire on the :Zombie{id="heavy-zombie"}, which will have an orange :Zombie{id="sentinel-artifact"} on it, which, once killed, will drop it, and you must focus your fire on that :Zombie{id="sentinel-artifact"} until it breaks.
 
 ::Image{src="/content/the-tomb/the-tomb-phase-3-artifact.webp" caption="Phase 3 Artifact Zombie"}
 
@@ -312,10 +305,7 @@ the :Zombie{id="sentinel-artifact"} being inside one of the :Zombie{id="doppelgh
 > Stay away from the :Zombie{id="sentinel-artifact"} zombie, as getting too close to them will damage you as if you were getting hit by the lasers which will down you
 > if you are not careful.
 
-Once the **Special** and **Elite** zombies are killed, focus fire on the :Zombie{id="doppelghast"}, who will have an orange
-
-:Zombie{id="sentinel-artifact"} on it, which, once killed, will drop it, and you
-must focus your fire on that :Zombie{id="sentinel-artifact"} until it breaks.
+Once the **Special** and **Elite** zombies are killed, focus fire on the :Zombie{id="doppelghast"}, who will have an orange :Zombie{id="sentinel-artifact"} on it, which, once killed, will drop it, and you must focus your fire on that :Zombie{id="sentinel-artifact"} until it breaks.
 
 > You must do all of this before the lasers finish a cycle, which takes around 60 seconds. If you fail, you will need to repeat this entire phase. Really take advantage of your
 > **Ull's Arrow** charged shots to help you survive same as **Phase 3**.
@@ -337,10 +327,7 @@ HVT :Zombie{id="amalgam"} with an orange :Zombie{id="sentinel-artifact"}, which 
 > It is highly recommended to use a **Mutant Injection** to take out all of the zombies except for the final HVT :Zombie{id="amalgam"} with the orange artifact,
 > however you should hit it enough to weaken it and then finish it off once out of the **Mutant Injection** so you can focus fire on the artifact.
 
-Once you have taken out all the zombies, finish off the HVT :Zombie{id="amalgam"} and focus fire on the :Zombie{id="sentinel-artifact"} until it breaks.
-It will go back into the middle where all the :Zombie{id="sentinel-artifact"} projections will look up toward a structure containing a single
-
-:Zombie{id="sentinel-artifact"}.
+Once you have taken out all the zombies, finish off the HVT :Zombie{id="amalgam"} and focus fire on the :Zombie{id="sentinel-artifact"} until it breaks. It will go back into the middle where all the :Zombie{id="sentinel-artifact"} projections will look up toward a structure containing a single :Zombie{id="sentinel-artifact"}.
 
 ::Image{src="/content/the-tomb/the-tomb-phase-6.webp" caption="Phase 6"}
 

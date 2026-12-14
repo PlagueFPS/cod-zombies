@@ -78,10 +78,7 @@ and then knife the door once again to complete the step and receive more dialogu
 
 ## Radios Step
 
-Four Morse Code radios must be activated in a specific order, if done successfully Morse code can be heard, and a glowing yellow ellipse can be seen near the
-
-:Perk{id="mule-kick"} machine. The locations of the four radios that you must activate
-in order are as follows:
+Four Morse Code radios must be activated in a specific order, if done successfully Morse code can be heard, and a glowing yellow ellipse can be seen near the :Perk{id="mule-kick"} machine. The locations of the four radios that you must activate in order are as follows:
 
 :::Carousel
 ::Image{src="/content/call-of-the-dead/cotd-first-radio.webp" caption="Radio 1 - Below the power room on a cabinent" alt="Radio 1"}

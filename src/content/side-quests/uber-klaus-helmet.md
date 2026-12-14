@@ -12,10 +12,7 @@ find all the parts and their locations below, and you'll need to use the **Void 
 ::Image{src="/content/rex-infernus/rex-infernus-uber-klaus-helmet-final-part.webp" caption="Spira Insula - above Juggernog on a rock pillar"}
 :::
 
-After collecting all of the parts, head to the **Caltheris Main Chamber** and on the next round, on the second floor will be a fully assembled **Mister Peeks** that you can interact
-with to begin the race. You'll need to use your **Void Claw/Talon** to grapple through the checkpoints and complete this race in under 50 seconds to obtain the
-
-:Zombie{id="uber-klaus" game="black-ops-7"} helmet.
+After collecting all of the parts, head to the **Caltheris Main Chamber** and on the next round, on the second floor will be a fully assembled **Mister Peeks** that you can interact with to begin the race. You'll need to use your **Void Claw/Talon** to grapple through the checkpoints and complete this race in under 50 seconds to obtain the :Zombie{id="uber-klaus" game="black-ops-7"} helmet.
 
 ::Image{src="/content/rex-infernus/rex-infernus-uber-klaus-helmet-mister-peeks.webp" caption="Mister Peeks"}
 ::Image{src="/content/rex-infernus/rex-infernus-uber-klaus-helmet.webp" caption="Uber Klaus Helmet"}

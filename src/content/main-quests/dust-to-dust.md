@@ -35,10 +35,7 @@ the **Shadowsmiths**, while also restoring the souls of our characters.
 > There are four different items you can start collecting before **Step 1**, to progress towards [Step 4](#step-4-craft-the-serum) if you choose. The only two you cannot
 > collect yet are the [Powder of the Forgotten](#step-4-craft-the-serum) and the [Mysterious Limb](#mysterious-limb).
 
-Wait until **Round 8** and head to the right side wall near the gate leading to **Blackwater Lake** in the **Janus Towers Plaza**, where a
-
-:Zombie{id="uber-klaus" game="black-ops-7"} will spawn out of the car, which you
-must kill to obtain the **Stabilizer Chip**.
+Wait until **Round 8** and head to the right side wall near the gate leading to **Blackwater Lake** in the **Janus Towers Plaza**, where a :Zombie{id="uber-klaus" game="black-ops-7"} will spawn out of the car, which you must kill to obtain the **Stabilizer Chip**.
 
 ::Image{src="/content/ashes-of-the-damned/aotd-uber-klaus-spawn.webp" caption="Uber Klaus spawn location"}
 ::Image{src="/content/ashes-of-the-damned/aotd-stabilizer-chip.webp" caption="Stabilizer Chip"}

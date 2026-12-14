@@ -1,9 +1,6 @@
 ## Tombstone Perkaholic
 
-This side quest has players collect a **VHS Tape** to activate a TV Memory game in the **TV Store**, which once completed you can down yourself with
-
-:Perk{id="tombstone" game="black-ops-cold-war"} and continuously shoot a creepy figure
-and revive yourself before time runs out.
+This side quest has players collect a **VHS Tape** to activate a TV Memory game in the **TV Store**, which once completed you can down yourself with :Perk{id="tombstone" game="black-ops-cold-war"} and continuously shoot a creepy figure and revive yourself before time runs out.
 
 ## Requirements
 

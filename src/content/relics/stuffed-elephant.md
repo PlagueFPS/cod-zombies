@@ -5,10 +5,7 @@
 - Playing on **Totenreich**
 - Must get to **Round 40** without getting any perks
 
-> While not required, I strongly recommend spawning in with :FieldUpgrade{id="toxic-growth" game="black-ops-7"} with the
->
-> :Augment{id="cordyception" game="black-ops-7"} major augment to make getting to
-> **Round 40** by camping in the lighthouse much easier.
+> While not required, I strongly recommend spawning in with :FieldUpgrade{id="toxic-growth" game="black-ops-7"} with the :Augment{id="cordyception" game="black-ops-7"} major augment to make getting to **Round 40** by camping in the lighthouse much easier.
 
 ## How to Unlock
 
@@ -18,12 +15,7 @@ This truly means no perks, you cannot buy them, you cannot activate a :Gobblegum
 
 ::Image{src="/content/totenreich/totenreich-stuffed-elephant-relic-trial-portal.webp" caption="Relic Trial Portal"}
 
-> As mentioned earlier, obtaining the **Jotunn Star** and camping at the bottom of the staircase leading to the very top of the lighthouse with
->
-> :FieldUpgrade{id="toxic-growth" game="black-ops-7"} is extremely effective
-> for getting to **Round 40** without any perks. **Stim Shots** are also helpful for overhealing,
-> and negating any splash or poke damage from a :Zombie{id="frost-zombie"} or
-> :Zombie{id="necropincer"}.
+> As mentioned earlier, obtaining the **Jotunn Star** and camping at the bottom of the staircase leading to the very top of the lighthouse with :FieldUpgrade{id="toxic-growth" game="black-ops-7"} is extremely effective for getting to **Round 40** without any perks. **Stim Shots** are also helpful for overhealing, and negating any splash or poke damage from a :Zombie{id="frost-zombie"} or :Zombie{id="necropincer"}.
 
 ## Relic Trial
 

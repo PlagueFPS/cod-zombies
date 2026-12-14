@@ -1,8 +1,6 @@
 ## Bongo
 
-There is a friendly :Zombie{id="ravager"} named **Bongo** that can appear in one of the window barriers on the map, whom you have to feed a **Shiny Trinket** three times, which is obtained by killing
-
-:Zombie{id="oscar"}. Some of the locations **Bongo** can appear in are:
+There is a friendly :Zombie{id="ravager"} named **Bongo** that can appear in one of the window barriers on the map, whom you have to feed a **Shiny Trinket** three times, which is obtained by killing :Zombie{id="oscar"}. Some of the locations **Bongo** can appear in are:
 
 :::Carousel
 ::Image{src="/content/astra-malorum/astra-malorum-bongo-first-spawn.webp" caption="The Luminarium - in the window barrier immediately to the right when entering from the Crash Site"}

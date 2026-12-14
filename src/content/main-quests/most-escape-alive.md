@@ -359,12 +359,7 @@ and interact with it to reveal the **Summoning Key**.
 
 ::Image{src="/content/blood-of-the-dead/botd-summoning-key.webp" caption="Summoning Key"}
 
-A cutscene will play, and eventually, the bird will free you from the cell. Pick up your equipment from the bag, and kill the :Zombie{id="brutus"}. Another
-
-:Zombie{id="brutus"} will spawn, kill him as well, then run to **Richtofen's
-Laboratory** while using your **Shield Key** on any
-:Zombie{id="hellhound" game="black-ops-4"}
-for some shield charges.
+A cutscene will play, and eventually, the bird will free you from the cell. Pick up your equipment from the bag, and kill the :Zombie{id="brutus"}. Another :Zombie{id="brutus"} will spawn, kill him as well, then run to **Richtofen's Laboratory** while using your **Shield Key** on any :Zombie{id="hellhound" game="black-ops-4"} for some shield charges.
 
 When you get just outside of **Model Industries**, spirits will come and grab :Zombie{id="brutus"} and take him away, pick up the red orb dropped by the warden as
 he is taken away, and place it on the map in **Richtofen's Laboratory**.

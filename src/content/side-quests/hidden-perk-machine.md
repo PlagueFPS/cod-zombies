@@ -21,9 +21,6 @@ Repeat this for the other two teleporters until all three lights on the control 
 
 ## Step 2: Reveal the Perk
 
-Once they are all green, interact with the control panel to fire the laser, which you should see reflect off the "Der Riese" sign
-and onto a pile of snow, revealing the sixth perk machine, which will either be :Perk{id="stamin-up"} or
-
-:Perk{id="deadshot-daiquiri"}.
+Once they are all green, interact with the control panel to fire the laser, which you should see reflect off the "Der Riese" sign and onto a pile of snow, revealing the sixth perk machine, which will either be :Perk{id="stamin-up"} or :Perk{id="deadshot-daiquiri"}.
 
 ::Image{src="/content/the-giant/the-giant-hidden-perk-machine.webp" caption="Hidden Perk Machine location"}

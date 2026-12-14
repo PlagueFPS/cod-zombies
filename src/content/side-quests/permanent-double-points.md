@@ -7,10 +7,7 @@ With :Perk{id="death-perception" game="black-ops-7"} equipped, head into the fog
 
 ::Image{src="/content/ashes-of-the-damned/aotd-permanent-double-points-bear-footprint.webp" caption="Golden Bear Footprint in the snow"}
 
-After interacting with the final footprint, you will be shown the bear death cutscene and thrown into a forest with an **High-Value Target**
-
-:Zombie{id="zursa"} that you need to kill with your melee weapon, and none of your
-gear, which you can pick up from the middle of the forest area.
+After interacting with the final footprint, you will be shown the bear death cutscene and thrown into a forest with an **High-Value Target** :Zombie{id="zursa"} that you need to kill with your melee weapon, and none of your gear, which you can pick up from the middle of the forest area.
 
 ::Image{src="/content/ashes-of-the-damned/aotd-permanent-double-points.webp" caption="Forest with High-Value Target"}
 

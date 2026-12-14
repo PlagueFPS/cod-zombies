@@ -45,18 +45,11 @@ bunch of **Aether Crystals** that you must destroy, dropping the **Safe Key** th
 > Ensure you are slightly geared for this next step as there is a lockdown you will have to complete that will spawn special
 > and elite enemies.
 
-With the **Safe Key**, head to the **T1 Director's Office** and activate the
-
-:FieldUpgrade{id="mister-peeks"} in front of the painting behind the main
-desk, knocking down the painting and revealing the safe, which you can interact with to open,
-starting a lockdown.
+With the **Safe Key**, head to the **T1 Director's Office** and activate the :FieldUpgrade{id="mister-peeks"} in front of the painting behind the main desk, knocking down the painting and revealing the safe, which you can interact with to open, starting a lockdown.
 
 ::Image{src="/content/reckoning/reckoning-aether-blade-safe.webp" caption="Safe Lockdown"}
 
-This lockdown will spawn a bunch of zombies, some :Zombie{id="doppelghast"} zombies, and an HVT
-
-:Zombie{id="elder-disciple"} zombie that, once defeated, will complete the lockdown,
-opening the safe, and allowing you to collect the **Aether Blade** along with some intel.
+This lockdown will spawn a bunch of zombies, some :Zombie{id="doppelghast"} zombies, and an HVT :Zombie{id="elder-disciple"} zombie that, once defeated, will complete the lockdown, opening the safe, and allowing you to collect the **Aether Blade** along with some intel.
 
 ::Image{src="/content/reckoning/reckoning-aether-blade.webp" caption="Aether Blade"}
 

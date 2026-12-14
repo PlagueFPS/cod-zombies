@@ -153,10 +153,7 @@ Completing this is simple if you have the **Telepads** setup, as once you pick u
 > If you are still unable to get to the panel in time, you can pull out your **Path of Sorrows** to move much faster, and additionally dash if it is lvl 2 or higher. You can also wait to do this step
 > until you have :Perk{id="stamin-up" game="black-ops-4"}.
 
-Once you have the server installed, you must now get three authorization codes that are hidden behind three paintings around the map. These codes will always be behind the same paintings every game, but
-to reveal the code you need a zombie affected by the :AmmoMod{id="brain-rot"} ammo mod or the
-
-:Elixir{id="ctrl-z"} elixir to knock the painting down.
+Once you have the server installed, you must now get three authorization codes that are hidden behind three paintings around the map. These codes will always be behind the same paintings every game, but to reveal the code you need a zombie affected by the :AmmoMod{id="brain-rot"} ammo mod or the :Elixir{id="ctrl-z"} elixir to knock the painting down.
 
 > If you aren't running :Elixir{id="ctrl-z"}, You can enter the code **7225** into **Rushmore** to spawn a **Bonfire Sale** and use your :Elixir{id="temporal-gift"} to extend it's duration and can Pack-a-Punch your weapon until you get :AmmoMod{id="brain-rot"} on it.
 
@@ -257,9 +254,7 @@ You must now find and escort an **Elemental Orb** back to the **APD Interrogatio
 ::Image{src="/content/alpha-omega/alpha-omega-beds-elemental-orb.webp" caption="Beds"}
 :::
 
-Make sure you stay relatively close to this orb when escorting it as getting too far from the orb will cause it to despawn forcing you to go another round to escort it again, without the
-
-:Elixir{id="undead-man-walking"} bonus unless you are running that mega elixir.
+Make sure you stay relatively close to this orb when escorting it as getting too far from the orb will cause it to despawn forcing you to go another round to escort it again, without the :Elixir{id="undead-man-walking"} bonus unless you are running that mega elixir.
 
 Once you have escorted that **Elemental Orb** back to the **APD Interrogation** room, it will go inside the :Zombie{id="adam-unit"}, completing this step.
 
@@ -273,10 +268,7 @@ When ready, interact with **Rushmore** and head to the **APD Control** room in t
 
 ### Phase 1
 
-You must kill :Zombie{id="adam-unit"} anywhere inside the room except the hallway to **Storage** to begin filling up a soul canister. Once that soul canister is filled, the
-
-:Zombie{id="avogadro"} will appear out of the **A.P.D.** and a nuclear explosion
-will happen above ground, and you can enter the **Storage** room to begin **Phase 2**.
+You must kill :Zombie{id="adam-unit"} anywhere inside the room except the hallway to **Storage** to begin filling up a soul canister. Once that soul canister is filled, the :Zombie{id="avogadro"} will appear out of the **A.P.D.** and a nuclear explosion will happen above ground, and you can enter the **Storage** room to begin **Phase 2**.
 
 ::Image{src="/content/alpha-omega/alpha-omega-boss-phase-1.webp" caption="Avogadro exiting A.P.D."}
 

@@ -1,9 +1,6 @@
 ## Zombie Soldiers
 
-This side quest has players shoot four different "X" marked skulls in a specific order within a short time, and using the
-
-:AmmoMod{id="brain-rot" game="black-ops-6"} ammo mod to summon a small army of
-zombies to fight alongside you for a short time.
+This side quest has players shoot four different "X" marked skulls in a specific order within a short time, and using the :AmmoMod{id="brain-rot" game="black-ops-6"} ammo mod to summon a small army of zombies to fight alongside you for a short time.
 
 ## Requirements
 

@@ -1,9 +1,6 @@
 ## Stake Knife
 
-This side quest has players remember the order of four symbols in the **Forest**, then shoot four rocks containing those symbols in the same order
-with a **Silver Bullets** weapon, melee and shield bash a tree with those symbols to collect a branch, then finally kill 15
-
-:Zombie{id="nosferatu"} zombies to charge the branch and craft the **Stake Knife**.
+This side quest has players remember the order of four symbols in the **Forest**, then shoot four rocks containing those symbols in the same order with a **Silver Bullets** weapon, melee and shield bash a tree with those symbols to collect a branch, then finally kill 15 :Zombie{id="nosferatu"} zombies to charge the branch and craft the **Stake Knife**.
 
 ## Requirements
 

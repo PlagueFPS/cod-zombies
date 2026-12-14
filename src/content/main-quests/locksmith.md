@@ -20,10 +20,7 @@ A packed automatic weapon is strongly recommended for the photo rituals and the 
 | :FateAndFortuneCard{id="nade-party"}         | :FateAndFortuneCard{id="explosive-touch"} |
 | :FateAndFortuneCard{id="scoped-dollars"}     | :FateAndFortuneCard{id="all-the-ammos"}   |
 
-> These **Fate and Fortune Cards** are just a recommendation and not required to complete this main quest, only to make things quicker and/or easier throughout the quest.
->
-> :FateAndFortuneCard{id="perk-insured"} is especially useful here because a failed
-> ritual removes a random perk.
+> These **Fate and Fortune Cards** are just a recommendation and not required to complete this main quest, only to make things quicker and/or easier throughout the quest. :FateAndFortuneCard{id="perk-insured"} is especially useful here because a failed ritual removes a random perk.
 
 ## Step 1: Build the Boat
 
@@ -140,9 +137,7 @@ into its **Head** quickly before the timer expires. It drops a **Max Ammo**, a *
 
 ::Image{src="/content/rave-in-the-redwoods/rave-in-the-redwoods-arms-ritual.webp" caption="Arms Ritual Complete"}
 
-> If the timer runs out, a **Nuke** goes off, you lose a random perk, and you can retry the ritual immediately. Do not inspect the glowing photo until you are ready to kill the
->
-> :Zombie{id="slasher"}.
+> If the timer runs out, a **Nuke** goes off, you lose a random perk, and you can retry the ritual immediately. Do not inspect the glowing photo until you are ready to kill the :Zombie{id="slasher"}.
 
 ### Photo Ritual - Feet
 

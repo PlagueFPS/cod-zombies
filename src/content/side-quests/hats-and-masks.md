@@ -44,10 +44,7 @@ Once all four urns have been filled with souls from the headshot kills, you can 
 
 ## Keeper Mask
 
-This mask grants you the purple :Perk{id="juggernog"}, which increases your health by one hit from all enemies,
-**+50% damage reduction** from corrupted :Zombie{id="keepers"}, **+33% increased damage** to corrupted
-
-:Zombie{id="keepers"}, and the **Keeper Protector** lasts 30 seconds longer.
+This mask grants you the purple :Perk{id="juggernog"}, which increases your health by one hit from all enemies, **+50% damage reduction** from corrupted :Zombie{id="keepers"}, **+33% increased damage** to corrupted :Zombie{id="keepers"}, and the **Keeper Protector** lasts 30 seconds longer.
 
 To obtain this mask, you'll have to build the **Keeper Protector** and activate it for 5000 points, and let it get around 30 kills.
 You'll hear a completion sound when the **Keeper Protector** has killed enough zombies. If you've unlocked the **Wolf Hat** in your
@@ -59,13 +56,7 @@ game, you won't have to do the next step and can claim the **Keeper Mask** from 
 
 ## Margwa Mask
 
-This mask grants you **+50% damage reduction** from :Zombie{id="margwa"} zombies, **+33% increased damage** to
-
-:Zombie{id="margwa"} zombies, and purple :Perk{id="stamin-up"}. To
-obtain his mask, you must kill all three types of :Zombie{id="margwa"} zombies
-(Void, Fire, Normal) with three shots total per
-:Zombie{id="margwa"} (one shot per head). Once completed, you can claim the **Margwa
-Mask** from a mannequin in the **Kino Der Toten** area of the map.
+This mask grants you **+50% damage reduction** from :Zombie{id="margwa"} zombies, **+33% increased damage** to :Zombie{id="margwa"} zombies, and purple :Perk{id="stamin-up"}. To obtain his mask, you must kill all three types of :Zombie{id="margwa"} zombies (Void, Fire, Normal) with three shots total per :Zombie{id="margwa"} (one shot per head). Once completed, you can claim the **Margwa Mask** from a mannequin in the **Kino Der Toten** area of the map.
 
 ::Image{src="/content/revelations/revelations-hats-and-masks-margwa-mask.webp" caption="Margwa Mask"}
 
@@ -74,24 +65,13 @@ Mask** from a mannequin in the **Kino Der Toten** area of the map.
 
 ## Fury Mask
 
-This mask grants you purple :Perk{id="juggernog"}, **+33% damage reduction** from :Zombie{id="fury"}
-zombies, and **+50% damage** to :Zombie{id="fury"} zombies. To obtain this mask, you must headshot kill around 15
-
-:Zombie{id="fury"} zombies. Afterwards, you can claim the mask from a mannequin in
-the **Kino Der Toten** area of the map.
+This mask grants you purple :Perk{id="juggernog"}, **+33% damage reduction** from :Zombie{id="fury"} zombies, and **+50% damage** to :Zombie{id="fury"} zombies. To obtain this mask, you must headshot kill around 15 :Zombie{id="fury"} zombies. Afterwards, you can claim the mask from a mannequin in the **Kino Der Toten** area of the map.
 
 ::Image{src="/content/revelations/revelations-hats-and-masks-fury-mask.webp" caption="Fury Mask"}
 
 ## Helmet of the King
 
-This mask grants you **+50% damage reduction** from **Elite Enemies** (:Zombie{id="panzersoldat"} and
-
-:Zombie{id="margwa"}
-), **+33% damage** to elites, no damage or stun from death effects or the
-:Zombie{id="panzersoldat"} emp grenades, and purple
-:Perk{id="stamin-up"}. To obtain this helmet, you must kill two
-:Zombie{id="panzersoldat"} zombies, one by only shooting its power core located on
-its chest, and the other by only shooting its head until the face mask pops off.
+This mask grants you **+50% damage reduction** from **Elite Enemies** (:Zombie{id="panzersoldat"} and :Zombie{id="margwa"}), **+33% damage** to elites, no damage or stun from death effects or the :Zombie{id="panzersoldat"} emp grenades, and purple :Perk{id="stamin-up"}. To obtain this helmet, you must kill two :Zombie{id="panzersoldat"} zombies, one by only shooting its power core located on its chest, and the other by only shooting its head until the face mask pops off.
 
 > **Reminder:** Purple :Perk{id="stamin-up"} grants you increased sprint duration.
 

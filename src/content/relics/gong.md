@@ -13,12 +13,7 @@
 
 ## How to Unlock
 
-On **Round 20** and above, a zombie with a **Lightning Rod** lodged in its body will spawn which you'll need to trigger
-
-:AmmoMod{id="dead-wire" game="black-ops-7"} on and then activate
-:FieldUpgrade{id="tesla-storm" game="black-ops-7"} and touch the zombie while
-it's affected by :AmmoMod{id="dead-wire" game="black-ops-7"} next to one of three
-lights around the map to turn them on.
+On **Round 20** and above, a zombie with a **Lightning Rod** lodged in its body will spawn which you'll need to trigger :AmmoMod{id="dead-wire" game="black-ops-7"} on and then activate :FieldUpgrade{id="tesla-storm" game="black-ops-7"} and touch the zombie while it's affected by :AmmoMod{id="dead-wire" game="black-ops-7"} next to one of three lights around the map to turn them on.
 
 ::Image{src="/content/astra-malorum/astra-malorum-gong-lightning-rod-zombie-v1.webp" caption="Zombie with a Lightning Rod lodged in its body"}
 

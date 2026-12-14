@@ -10,10 +10,7 @@ showering you with legendary weapons as an initial reward, only for a greater on
 
 ## Begin the Quest
 
-Head to the **Sea Caves** to find an unusual wall that can be broken down by punching it with
-
-:Perk{id="melee-macchiato"} revealing a map and an old captain skeleton, which you can
-interact with to trigger some dialogue.
+Head to the **Sea Caves** to find an unusual wall that can be broken down by punching it with :Perk{id="melee-macchiato"} revealing a map and an old captain skeleton, which you can interact with to trigger some dialogue.
 
 ::Image{src="/content/terminus/terminus-cursed-talisman-wall.webp" caption="Sea Caves Breakable Wall"}
 

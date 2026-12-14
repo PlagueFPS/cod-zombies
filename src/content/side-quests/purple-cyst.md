@@ -36,11 +36,7 @@ their locations.
 
 ## Starting the Ritual
 
-Once you have all seven items, place all seven down at the **Purple Cyst** by interacting seven times, then hold interact once all seven are placed to have the cyst eat all
-the items. Once eaten, the cyst will now be a soul box which you must fill, and once filled, it will spawn four HVTs: :Zombie{id="heavy-zombie"},
-
-:Zombie{id="rad-hound"}, :Zombie{id="mimic" game="black-ops-7"}, and
-:Zombie{id="doppelghast" game="black-ops-7"}.
+Once you have all seven items, place all seven down at the **Purple Cyst** by interacting seven times, then hold interact once all seven are placed to have the cyst eat all the items. Once eaten, the cyst will now be a soul box which you must fill, and once filled, it will spawn four HVTs: :Zombie{id="heavy-zombie"}, :Zombie{id="rad-hound"}, :Zombie{id="mimic" game="black-ops-7"}, and :Zombie{id="doppelghast" game="black-ops-7"}.
 
 ::Image{src="/content/paradox-junction/paradox-junction-purple-cyst.webp" caption="Purple Cyst"}
 

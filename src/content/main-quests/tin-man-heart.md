@@ -135,10 +135,7 @@ Once you have the items, you must find the location of three **Essence Harvester
 ::Image{src="/content/mauer-der-toten/mauer-der-toten-alley-harvester.webp" caption="Alley - next to the dumpster underneath the korber building"}
 :::
 
-Once you have found a harvester, interact with it to place one of the empty canisters inside, then throw your **Endstation Lure** near the harvester to spawn three
-
-:Zombie{id="tempest"} you must kill near the harvester to collect their essence,
-charging the canister.
+Once you have found a harvester, interact with it to place one of the empty canisters inside, then throw your **Endstation Lure** near the harvester to spawn three :Zombie{id="tempest"} you must kill near the harvester to collect their essence, charging the canister.
 
 ::Image{src="/content/mauer-der-toten/mauer-der-toten-charged-canister.webp" caption="Charged Canister"}
 
@@ -267,12 +264,7 @@ that she cannot see you by hiding behind something.
 
 ### Phase 1
 
-Once :Zombie{id="valentina"} spawns and is damageable, use your **CRBR-S** to deplete her shield, then activate your
-
-:FieldUpgrade{id="ring-of-fire"} and your **Death Machine** (if you purchased
-one) and rain fire on her until she loses 20% of her health, being sure not to get downed by the
-zombies. If your :FieldUpgrade{id="ring-of-fire"} is at least **Tier II** you
-will be fully protected from her barrage attack.
+Once :Zombie{id="valentina"} spawns and is damageable, use your **CRBR-S** to deplete her shield, then activate your :FieldUpgrade{id="ring-of-fire"} and your **Death Machine** (if you purchased one) and rain fire on her until she loses 20% of her health, being sure not to get downed by the zombies. If your :FieldUpgrade{id="ring-of-fire"} is at least **Tier II** you will be fully protected from her barrage attack.
 
 ::Image{src="/content/mauer-der-toten/mauer-der-toten-boss-phase-1.webp" caption="Phase Strategy"}
 
