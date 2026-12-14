@@ -5,6 +5,12 @@ import { scaleOf, type ImageSize, type MapView } from "@/map/view"
 /** `zooming` is true while the zoom changes from frame to frame, during a zoom animation or a pinch. */
 export type Sharpener = (view: MapView, viewport: ImageSize, zooming: boolean) => void
 
+/** Short, so a sharper tile never reads as lag. Long enough that it doesn't snap in. */
+const FADE_MS = 200
+
+/** The tiles drawn this session. They are in the browser's cache, so they appear without a fade. */
+const shown = new Set<string>()
+
 interface DrawnTile {
 	readonly img: HTMLImageElement
 	readonly level: number
@@ -51,11 +57,21 @@ export const sharpenerFor = Effect.fnUntraced(function* (
 		}
 	}
 
-	// Ready once decoded, so pruning the old level never shows a blank frame. A tile that
+	/** Draws a decoded tile over the blurrier picture, which shows through until the fade is over. */
+	const reveal = async ({ img }: DrawnTile) => {
+		container.append(img)
+
+		if (shown.has(img.src)) return
+		shown.add(img.src)
+		await img.animate({ opacity: [0, 1] }, { duration: FADE_MS, easing: "ease-out" }).finished
+	}
+
+	// Ready once it has faded in, so pruning the old level never shows a blank frame. A tile that
 	// fails counts as ready too, without its image, so it can't hold the old level forever.
 	// The base image shows through where it was.
 	const load = (tile: DrawnTile) =>
 		Effect.tryPromise(() => tile.img.decode()).pipe(
+			Effect.andThen(Effect.tryPromise(() => reveal(tile))),
 			Effect.catch(() => Effect.sync(() => tile.img.remove())),
 			Effect.andThen(
 				Effect.sync(() => {
@@ -109,7 +125,6 @@ export const sharpenerFor = Effect.fnUntraced(function* (
 			img.style.cssText = `${tileStyle(set, next)};z-index:${level}`
 			img.src = tileUrl(layer, set.version, next)
 			run(FiberMap.run(loading, key, load(tile)))
-			container.append(img)
 			tiles.set(key, tile)
 		}
 

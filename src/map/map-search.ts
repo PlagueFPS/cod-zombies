@@ -6,8 +6,9 @@ import { Html, HtmlSubscription } from "effect/ui/html"
 import { Autocomplete, Popover } from "effect/ui/kit"
 import { Search } from "lucide"
 import { Icon } from "@/components/icon"
-import { Shortcut } from "@/components/shortcut"
+import { TooltipShortcut } from "@/components/tooltip-shortcut"
 import { Button } from "@/components/ui/button"
+import { Tooltip } from "@/components/ui/tooltip"
 import { isShown } from "@/map/filters"
 import { findLayer } from "@/map/markers"
 import { placesOf } from "@/map/places"
@@ -202,19 +203,20 @@ export const makeMapSearch = ({ layers }: MapConfig) => {
 					}
 
 					return h.div.class("contents").children(
-						popover
-							.trigger({
-								element: Button(h, { variant: "outline", class: h.props.class }).attrs({
-									"aria-label": "Search the map",
-									"aria-keyshortcuts": "/",
-								}),
-							})
-							.children(
-								Icon(h, Search, "size-5"),
-								h.span
-									.class("max-md:hidden")
-									.children(Shortcut(h, { keys: "/", variant: "ghost" })),
-							),
+						Tooltip(h, {
+							key: "search",
+							side: "right",
+							trigger: popover
+								.trigger({
+									element: Button(h, {
+										variant: "outline",
+										size: "icon-lg",
+										class: h.props.class,
+									}).attrs({ "aria-label": "Search the map", "aria-keyshortcuts": "/" }),
+								})
+								.children(Icon(h, Search, "size-4")),
+							content: TooltipShortcut(h, { label: "Search the map", keys: "/" }),
+						}),
 						popover
 							.portal(h.div.class("popup-layer"))
 							?.children(
@@ -225,7 +227,7 @@ export const makeMapSearch = ({ layers }: MapConfig) => {
 											.popup(
 												h.div.class(
 													cn(
-														"w-[min(20rem,calc(100vw-2rem))] origin-(--transform-origin) overflow-clip rounded-lg bg-popover text-popover-foreground shadow-lg ring-1 ring-foreground/10 outline-none",
+														"w-[calc(100vw-2rem)] origin-(--transform-origin) overflow-clip rounded-lg bg-popover text-popover-foreground shadow-lg ring-1 ring-foreground/10 outline-none sm:w-80",
 														!instant &&
 															"duration-150 ease-out data-closed:animate-out data-closed:duration-100 data-closed:fade-out-0 data-closed:zoom-out-95 data-instant:animate-none data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95",
 													),

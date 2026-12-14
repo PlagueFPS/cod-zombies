@@ -232,6 +232,57 @@ test.describe("map on a desktop", () => {
 	})
 })
 
+test("fades a sharper tile in the first time only", async ({ page }) => {
+	await openMap(page, "/maps/totenreich")
+	const tiles = page.locator('[data-slot="map-tiles"] > img')
+
+	// The least opacity any tile was drawn at since it was last asked.
+	const seen = await page.locator('[data-slot="map-tiles"]').evaluateHandle(node => {
+		const seen = { least: 1 }
+
+		const look = () => {
+			for (const tile of node.querySelectorAll("img"))
+				seen.least = Math.min(seen.least, Number(getComputedStyle(tile).opacity))
+			requestAnimationFrame(look)
+		}
+
+		look()
+
+		return seen
+	})
+
+	const zoomIn = async () => {
+		await seen.evaluate(seen => (seen.least = 1))
+		await page.getByRole("button", { name: "Zoom In" }).click()
+		await page.getByRole("button", { name: "Zoom In" }).click()
+		await expect(tiles.first()).toBeVisible()
+		await expect(tiles.first()).toHaveCSS("opacity", "1")
+
+		return seen.evaluate(({ least }) => least)
+	}
+
+	expect(await zoomIn()).toBeLessThan(0.9)
+	await page.getByRole("button", { name: "Reset Zoom" }).click()
+	await expect(tiles).toHaveCount(0)
+	expect(await zoomIn()).toBe(1)
+})
+
+test("lines its buttons up with the map controls", async ({ page }) => {
+	await openMap(page, "/maps/terminus")
+	await page.getByRole("button", { name: "Close Sidebar" }).click()
+
+	const topOf = async (name: string) =>
+		(await page.getByRole("button", { name }).boundingBox())?.y ?? Number.NaN
+
+	for (const [left, right] of [
+		["Open Sidebar", "Zoom In"],
+		["Search the map", "Zoom Out"],
+	] as const)
+		await expect
+			.poll(async () => Math.abs((await topOf(left)) - (await topOf(right))))
+			.toBeLessThanOrEqual(1)
+})
+
 test("keeps the map it's on in view, in a list three maps tall", async ({ page }) => {
 	await openMap(page, "/maps/the-tomb")
 	const list = page.getByRole("navigation", { name: "Maps" })

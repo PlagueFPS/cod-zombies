@@ -7,9 +7,11 @@ import { Drawer } from "effect/ui/kit"
 import { PanelLeftOpen } from "lucide"
 import { Footer } from "@/components/footer"
 import { Icon } from "@/components/icon"
+import { LoadState } from "@/components/load-state"
 import { NotFound } from "@/components/not-found"
-import { Shortcut } from "@/components/shortcut"
+import { TooltipShortcut } from "@/components/tooltip-shortcut"
 import { Button } from "@/components/ui/button"
+import { Tooltip } from "@/components/ui/tooltip"
 import { getInteractiveMapByKey } from "@/data/interactive-map"
 import { DriveMap, MapEvent, Reveal } from "@/map/drive-map"
 import { isShown } from "@/map/filters"
@@ -34,6 +36,9 @@ const HELP_ID = "map-keyboard-help"
 
 /** The sidebar sits beside the map from this width, and slides over it below. */
 export const WIDE = "(min-width: 48rem)"
+
+/** A button in the stack at the map's top left, which draws the border around them. */
+const STACKED_BUTTON = "h-8.75 w-full rounded-none border-0 focus-visible:ring-inset"
 
 /** How close to a zoom limit counts as at it. A pinch lands near a limit but rarely on it. */
 const ZOOM_SLACK = 1e-3
@@ -82,9 +87,11 @@ const Stage = <M>(h: Html.H<M>, { tiles }: MapConfigLayer) => {
 				picture(tileUrl(tiles, set.version, tile))
 					.key(tileKey(tile))
 					.attrs({
+						"data-fade": "",
 						fetchpriority: "high",
 						style: tileStyle(set, tile),
-					}),
+					})
+					.onMount(LoadState()),
 			),
 		),
 		h.div.attr("data-slot", "map-tiles"),
@@ -327,45 +334,50 @@ export const makeMapPage = (mapId: string, config: MapConfig) => {
 
 				const isSidebarShown = isBeside ? sidebarOpen : model.drawer
 
-				const buttonClass =
-					"bg-popover px-4 focus-visible:ring-inset dark:bg-popover hover:dark:bg-background"
-
-				const buttons = h.div.class("absolute top-4 left-4 z-20 flex").children(
-					// It grows out of the edge as the sidebar leaves, so the search beside it never jumps.
-					h.div
-						.attr("data-slot", "sidebar-opener")
-						.class(
-							cn(
-								"grid transition-[grid-template-columns,visibility] duration-200 ease-out motion-reduce:transition-none",
-								isSidebarShown ? "md:invisible md:grid-cols-[0fr]" : "grid-cols-[1fr]",
-								model.instant && "transition-none",
+				// As wide and tall as the map controls' buttons, which start at the same height.
+				const buttons = h.div
+					.class(
+						"absolute top-4 left-4 z-20 w-10 overflow-clip rounded-lg border bg-background md:w-9 dark:border-input",
+					)
+					.attrs({ role: "group", "aria-label": "Sidebar and search" })
+					.children(
+						// It opens above the search as the sidebar leaves, so the search never jumps.
+						h.div
+							.attr("data-slot", "sidebar-opener")
+							.class(
+								cn(
+									"grid transition-[grid-template-rows,visibility] duration-200 ease-out motion-reduce:transition-none",
+									isSidebarShown ? "md:invisible md:grid-rows-[0fr]" : "grid-rows-[1fr]",
+									model.instant && "transition-none",
+								),
+							)
+							.children(
+								h.div.class("min-h-0 overflow-clip").children(
+									Tooltip(h, {
+										key: "sidebar-opener",
+										side: "right",
+										trigger: Button(h, {
+											variant: "outline",
+											size: "icon-lg",
+											class: `${STACKED_BUTTON} border-b dark:border-input`,
+										})
+											.attrs({
+												"aria-label": "Open Sidebar",
+												"aria-expanded": "false",
+												"aria-keyshortcuts": "Control+B Meta+B",
+											})
+											.on("click", MapMessage.ToggledSidebar({ open: true, instant: false }))
+											.children(Icon(h, PanelLeftOpen, "size-4")),
+										content: TooltipShortcut(h, { label: "Open Sidebar", keys: "Mod+B" }),
+									}),
+								),
 							),
-						)
-						.children(
-							h.div.class("min-w-0 overflow-clip").children(
-								Button(h, {
-									variant: "outline",
-									class: cn(buttonClass, "rounded-r-none border-r-0"),
-								})
-									.attrs({ "aria-label": "Open Sidebar", "aria-expanded": "false" })
-									.on("click", MapMessage.ToggledSidebar({ open: true, instant: false }))
-									.children(
-										Icon(h, PanelLeftOpen, "size-5"),
-										h.span
-											.class("max-md:hidden")
-											.children(Shortcut(h, { keys: "Mod+B", variant: "ghost" })),
-									),
-							),
-						),
-					MapSearch(h, {
-						key: "search",
-						props: {
-							route,
-							class: cn(buttonClass, isSidebarShown ? "max-md:rounded-l-none" : "rounded-l-none"),
-						},
-						onEmit: { Picked: ({ key }) => MapMessage.PickedResult({ key }) },
-					}),
-				)
+						MapSearch(h, {
+							key: "search",
+							props: { route, class: STACKED_BUTTON },
+							onEmit: { Picked: ({ key }) => MapMessage.PickedResult({ key }) },
+						}),
+					)
 
 				// Every map is dark, so the space around one is too, and reads as more of it.
 				const viewport = h.div

@@ -66,6 +66,10 @@
 [data-slot="map-tiles"] > img {
 	position: absolute;
 }
+/* The same short fade as the sharper tiles, which `sharpen.ts` runs. */
+[data-slot="map-base"] > img[data-fade]:not([data-load="cached"]) {
+	transition: opacity 200ms ease-out;
+}
 /* Safari draws an image at low quality for a while after its size changes, unless asked for more. */
 [data-slot="map-viewport"] img {
 	image-rendering: optimizeQuality;
@@ -150,7 +154,7 @@
 		display: none;
 	}
 	[data-slot="sidebar-opener"] {
-		grid-template-columns: 1fr;
+		grid-template-rows: 1fr;
 		visibility: visible;
 	}
 }

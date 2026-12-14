@@ -85,7 +85,7 @@ export const MapControls = <M>(
 
 	return h.div.class("contents").children(
 		h.div
-			.class("absolute top-8 right-4 z-10 w-10 rounded-lg bg-background md:w-9 lg:right-8")
+			.class("absolute top-4 right-4 z-10 w-10 rounded-lg bg-background md:w-9")
 			.attrs({ role: "group", "aria-label": "Map controls" })
 			.children(
 				action("zoom-in", "Zoom In", ZoomIn, atMax),
@@ -95,7 +95,7 @@ export const MapControls = <M>(
 			),
 		panButtons &&
 			h.div
-				.class("absolute right-4 bottom-8 z-10 grid grid-cols-3 lg:right-8")
+				.class("absolute right-4 bottom-8 z-10 grid grid-cols-3")
 				.attrs({ role: "group", "aria-label": "Pan the map" })
 				.children(
 					...Arr.map(PAN_BUTTONS, ({ action, label, icon, place }) =>
