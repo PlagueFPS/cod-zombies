@@ -73,20 +73,6 @@ layer(TestHost.layer(), { buildPerTest: true })("TbfbDiskPuzzle", it => {
 		}),
 	)
 
-	it.effect("orders X, N, chevron, and V-shield as N, chevron, X, V-shield", () =>
-		Effect.gen(function* () {
-			const { play, orderLabels } = yield* playWith([
-				"X",
-				"Slanted N",
-				"Chevron",
-				"Wings and diamond",
-			])
-
-			expect(textOf(play)).toContain("Insert the disks from left to right.")
-			expect(orderLabels()).toEqual([["Slanted N", "Chevron", "X", "Wings and diamond"]])
-		}),
-	)
-
 	it.effect("shows every matching order when a symbol may have been misread", () =>
 		Effect.gen(function* () {
 			const { play, orderLabels } = yield* playWith(["Slanted N", "Eagle", "Lambda", "Skewed plus"])

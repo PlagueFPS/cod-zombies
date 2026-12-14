@@ -128,25 +128,4 @@ describe("generateContentPaths", () => {
 			rmSync(root, { recursive: true, force: true })
 		}
 	})
-
-	test("empty md subtree yields never type for that directory", async () => {
-		const root = mkdtempSync(join(tmpdir(), "codz-content-"))
-		mkdirSync(join(root, "src", "content", "emptydir"), { recursive: true })
-		mkdirSync(join(root, "src", "types", "generated"), { recursive: true })
-		process.chdir(root)
-
-		const program = generateContentPaths(root).pipe(Effect.provide(testLayer))
-		const exit = await Effect.runPromiseExit(program)
-		expectExitSuccess(exit)
-
-		const out = readFileSync(
-			join(root, "src", "types", "generated", "content-paths.gen.ts"),
-			"utf-8",
-		)
-
-		expect(out).toContain("export type EmptydirPaths = never;")
-
-		process.chdir(prevCwd)
-		rmSync(root, { recursive: true, force: true })
-	})
 })

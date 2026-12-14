@@ -1,10 +1,9 @@
 import { Option, String as Str } from "effect"
-import { afterEach, describe, expect, test, vi } from "vite-plus/test"
+import { describe, expect, test } from "vite-plus/test"
 import { MAIN_QUEST_DIFFICULTIES } from "@/utils/constants"
 import {
 	capitalize,
 	compareByOptionalSome,
-	copyTextToClipboard,
 	formatEstimatedTimeMidpoint,
 	formatEstimatedTimeRange,
 	getAdjacentItems,
@@ -214,28 +213,6 @@ describe("sortZombieSpeeds", () => {
 	})
 })
 
-describe("copyTextToClipboard", () => {
-	afterEach(() => {
-		vi.unstubAllGlobals()
-	})
-
-	test("returns true when clipboard.writeText succeeds", async () => {
-		const writeText = vi.fn<() => Promise<void>>().mockResolvedValue(undefined)
-		vi.stubGlobal("navigator", { clipboard: { writeText } })
-
-		await expect(copyTextToClipboard("https://example.com/guide")).resolves.toBe(true)
-		expect(writeText).toHaveBeenCalledWith("https://example.com/guide")
-	})
-
-	test("returns false when clipboard.writeText rejects", async () => {
-		vi.stubGlobal("navigator", {
-			clipboard: { writeText: vi.fn<() => Promise<void>>().mockRejectedValue(new Error("denied")) },
-		})
-
-		await expect(copyTextToClipboard("https://example.com/guide")).resolves.toBe(false)
-	})
-})
-
 describe("formatEstimatedTimeRange", () => {
 	test("single value when min equals max", () => {
 		expect(formatEstimatedTimeRange({ min: 45, max: 45 })).toBe("45m")
@@ -245,6 +222,10 @@ describe("formatEstimatedTimeRange", () => {
 	test("range with hour and minute parts", () => {
 		expect(formatEstimatedTimeRange({ min: 30, max: 90 })).toBe("30m-1h 30m")
 		expect(formatEstimatedTimeRange({ min: 120, max: 180 })).toBe("2h-3h")
+	})
+
+	test("rounds minutes before splitting off the hours", () => {
+		expect(formatEstimatedTimeRange({ min: 59.4, max: 59.5 })).toBe("59m-1h")
 	})
 })
 

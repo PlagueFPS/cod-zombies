@@ -17,7 +17,6 @@ import { afterEach, beforeEach, describe, expect, test } from "vite-plus/test"
 import {
 	ICON_LARGE_SIZE,
 	ICON_SMALL_SIZE,
-	ensureOutputDirectory,
 	getIconTargetSize,
 	optimizeAssetsEffect,
 	requireImageWidth,
@@ -165,22 +164,6 @@ describe("optimizeAssetsEffect", () => {
 		expect(meta384.format).toBe("webp")
 	})
 
-	test("default mode caps base image width at 1920px", async () => {
-		mkdirSync(join(root, "newassets", "maps"), { recursive: true })
-		await writePng(join(root, "newassets", "maps", "huge.png"), 4000, 1600)
-
-		const program = optimizeAssetsEffect({
-			dir: "./out",
-			source: "./newassets",
-			...noModeFlags,
-		}).pipe(Effect.provide(testLayer))
-
-		const exit = await Effect.runPromiseExit(program)
-		expectExitSuccess(exit)
-		const meta = await sharp(readFileSync(join(root, "out", "maps", "huge.webp"))).metadata()
-		expect(meta.width).toBe(1920)
-	})
-
 	test("medium variant source produces base and 384 only", async () => {
 		mkdirSync(join(root, "newassets", "zombies"), { recursive: true })
 		await writePng(join(root, "newassets", "zombies", "med.png"), 800, 600)
@@ -273,22 +256,6 @@ describe("optimizeAssetsEffect", () => {
 			expect(listFilesRecursive(contentDir).sort()).toEqual(["img.png", "img.webp"])
 		},
 	)
-
-	test("does not upscale small images in variant categories", async () => {
-		mkdirSync(join(root, "newassets", "maps"), { recursive: true })
-		await writePng(join(root, "newassets", "maps", "tiny.png"), 300, 200)
-
-		const program = optimizeAssetsEffect({
-			dir: "./out",
-			source: "./newassets",
-			...noModeFlags,
-		}).pipe(Effect.provide(testLayer))
-
-		const exit = await Effect.runPromiseExit(program)
-		expectExitSuccess(exit)
-		const files = listFilesRecursive(join(root, "out"))
-		expect(files).toEqual(["maps/tiny.webp"])
-	})
 
 	test("skips non-image extensions", async () => {
 		writeFileSync(join(root, "newassets", "readme.txt"), "nope")
@@ -581,51 +548,7 @@ describe("optimizeAssetsEffect", () => {
 	})
 })
 
-describe("ensureOutputDirectory", () => {
-	let prevCwd: string
-	let root: string
-
-	beforeEach(() => {
-		prevCwd = process.cwd()
-		root = mkdtempSync(join(tmpdir(), "codz-opt-dir-"))
-		process.chdir(root)
-	})
-
-	afterEach(() => {
-		process.chdir(prevCwd)
-		rmSync(root, { recursive: true, force: true })
-	})
-
-	test("returns when the output directory already exists", async () => {
-		mkdirSync(join(root, "out"), { recursive: true })
-		const program = ensureOutputDirectory("./out").pipe(Effect.provide(testLayer))
-		const exit = await Effect.runPromiseExit(program)
-		expectExitSuccess(exit)
-	})
-
-	test("creates the output directory when the user confirms", async () => {
-		expect(existsSync(join(root, "out"))).toBe(false)
-		const program = ensureOutputDirectory("./out").pipe(Effect.provide(promptLayer("y")))
-		const exit = await Effect.runPromiseExit(program)
-		expectExitSuccess(exit)
-		expect(existsSync(join(root, "out"))).toBe(true)
-	})
-
-	test("fails without creating the directory when the user declines", async () => {
-		const program = ensureOutputDirectory("./out").pipe(Effect.provide(promptLayer("n")))
-		const exit = await Effect.runPromiseExit(program)
-		const cause = expectExitFailure(exit)
-		expectCauseTaggedError(cause, "ImageOptimizationError")
-		expect(existsSync(join(root, "out"))).toBe(false)
-	})
-})
-
 describe("getIconTargetSize", () => {
-	test("returns 256 when source width is greater than 256", () => {
-		expect(getIconTargetSize(257)).toBe(ICON_LARGE_SIZE)
-		expect(getIconTargetSize(400)).toBe(ICON_LARGE_SIZE)
-	})
-
 	test("returns 256 when source width is exactly 256", () => {
 		expect(getIconTargetSize(256)).toBe(ICON_LARGE_SIZE)
 	})

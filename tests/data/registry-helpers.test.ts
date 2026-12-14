@@ -1,6 +1,11 @@
 import { Option } from "effect"
 import { describe, expect, test } from "vite-plus/test"
-import { mapWithGameVariant, resolveGameVariantOption, uniqueMap } from "@/data/registry-helpers"
+import {
+	mapWithGameVariant,
+	registryGet,
+	resolveGameVariantOption,
+	uniqueMap,
+} from "@/data/registry-helpers"
 
 type Sample = {
 	readonly id: string
@@ -74,4 +79,11 @@ describe("uniqueMap", () => {
 
 		expect(map.get("a")).toBe(3)
 	})
+})
+
+test("registryGet finds an entry by its id, and nothing by an unknown one", () => {
+	const perks = uniqueMap([["juggernog", { title: "Juggernog" }]])
+
+	expect(registryGet(perks, "juggernog")).toEqual(Option.some({ title: "Juggernog" }))
+	expect(registryGet(perks, "invalid-perk")).toEqual(Option.none())
 })

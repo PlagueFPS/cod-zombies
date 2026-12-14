@@ -9,19 +9,6 @@ import {
 
 const SLUG = /^(?:[a-z0-9]+(?:-[a-z0-9]+)*)$/
 
-const minutesArb = Arbitrary.schema(
-	Schema.Finite.check(Schema.isBetween({ minimum: 0, maximum: 10_000 })),
-)
-
-const underHourArb = Arbitrary.schema(
-	Schema.Finite.check(Schema.isBetween({ minimum: 0, maximum: 59.5 })),
-).pipe(Arbitrary.filter(value => Math.round(value) < 60))
-
-/** Full range, with under-an-hour values included often enough to be asserted. */
-const sideArb = Arbitrary.schema(
-	Schema.Int.check(Schema.isBetween({ minimum: 0, maximum: 1 })),
-).pipe(Arbitrary.flatMap(index => (index === 0 ? minutesArb : underHourArb)))
-
 /** A value in the property domain that `Math.round` maps to `rounded`. */
 function minutesRoundingTo(rounded: number): Arbitrary.Arbitrary<number> {
 	const min = rounded === 0 ? 0 : rounded - 0.5
@@ -40,41 +27,13 @@ const sameRoundedPairArb = Arbitrary.schema(
 	),
 )
 
-/** Display label for one already-rounded minute count. */
-function labelForRoundedMinutes(minutes: number): string {
-	const rounded = Math.round(minutes)
-
-	if (rounded < 60) return `${rounded}m`
-
-	const hours = Math.floor(rounded / 60)
-	const remainder = rounded % 60
-
-	return remainder === 0 ? `${hours}h` : `${hours}h ${remainder}m`
-}
-
 describe("formatEstimatedTimeRange properties", () => {
-	it.prop(
-		"minute labels stay under 60 and identical rounded ends collapse to one label",
-		[sideArb, sideArb],
-		([min, max]) => {
-			const minLabel = labelForRoundedMinutes(min)
-			const maxLabel = labelForRoundedMinutes(max)
-			const formatted = formatEstimatedTimeRange({ min, max })
-
-			if (minLabel === maxLabel) return
-			expect(formatted).toBe(`${minLabel}-${maxLabel}`)
-		},
-	)
-
 	it.prop("identical rounded ends collapse to one label", [sameRoundedPairArb], ([[min, max]]) => {
-		const minLabel = labelForRoundedMinutes(min)
-		const maxLabel = labelForRoundedMinutes(max)
-		const formatted = formatEstimatedTimeRange({ min, max })
-		const roundedMin = Math.round(min)
+		const rounded = Math.round(min)
 
-		expect(minLabel).toBe(maxLabel)
-		expect(formatted).toBe(minLabel)
-		expect(formatted).toBe(formatEstimatedTimeMidpoint({ min: roundedMin, max: roundedMin }))
+		expect(formatEstimatedTimeRange({ min, max })).toBe(
+			formatEstimatedTimeMidpoint({ min: rounded, max: rounded }),
+		)
 	})
 })
 

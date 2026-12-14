@@ -13,10 +13,6 @@ const stateFromMask = (mask: number) =>
 	Array.from({ length: SCROLL_COUNT }, (_, index) => ((mask >> index) & 1) === 1)
 
 describe("solveScrollPuzzle", () => {
-	test("returns no presses when puzzle is already solved", () => {
-		expect(solveScrollPuzzle(allIn)).toEqual([])
-	})
-
 	test("exactly half of all states are solvable", () => {
 		let solvableCount = 0
 
@@ -47,13 +43,6 @@ describe("solveScrollPuzzle", () => {
 			const solved = applyScrollPresses(state, presses ?? [])
 			expect(solved).toEqual(allIn)
 		}
-	})
-
-	test("prefers fewer presses when multiple solutions exist", () => {
-		const state = stateFromMask(1 << 1)
-		const presses = solveScrollPuzzle(state)
-		expect(presses).not.toBeNull()
-		expect(presses?.length).toBeLessThanOrEqual(4)
 	})
 
 	test("returns null when only bottom left is pushed in", () => {

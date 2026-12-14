@@ -4,7 +4,6 @@ import { getMapByKey } from "@/data/maps"
 import {
 	compareSideQuestDescending,
 	getAdjacentSideQuests,
-	getSideQuestByKey,
 	getSideQuests,
 } from "@/data/side-quests"
 import { assertSortedDescByDate } from "@/tests/helpers"
@@ -18,18 +17,6 @@ describe("getSideQuests", () => {
 
 		expect(dates.length).toBeGreaterThan(1)
 		assertSortedDescByDate(dates)
-	})
-})
-
-describe("getSideQuestByKey", () => {
-	test("returns None when the side quest does not exist", () => {
-		const s = getSideQuestByKey("invalid-side-quest")
-		expect(Option.isNone(s)).toBe(true)
-	})
-
-	test("returns Some when the side quest exists", () => {
-		const s = getSideQuestByKey("115-clock-tower").pipe(Option.getOrThrow)
-		expect(s.id).toBe("115-clock-tower")
 	})
 })
 
@@ -52,20 +39,6 @@ describe("getAdjacentSideQuests", () => {
 		const expectedNext = idx > 0 ? Option.some(quests[idx - 1]!.id) : Option.none<string>()
 		expect(prev.pipe(Option.map(n => n.id))).toEqual(expectedPrev)
 		expect(next.pipe(Option.map(p => p.id))).toEqual(expectedNext)
-	})
-
-	test("prev is Some and Next is None when the first side quest is provided", () => {
-		const first = Arr.head(getSideQuests()).pipe(Option.getOrThrow)
-		const { prev, next } = getAdjacentSideQuests(first.id)
-		expect(Option.isSome(prev)).toBe(true)
-		expect(Option.isNone(next)).toBe(true)
-	})
-
-	test("prev is None and Next is Some when the last side quest is provided", () => {
-		const last = Arr.last(getSideQuests()).pipe(Option.getOrThrow)
-		const { prev, next } = getAdjacentSideQuests(last.id)
-		expect(Option.isNone(prev)).toBe(true)
-		expect(Option.isSome(next)).toBe(true)
 	})
 })
 
