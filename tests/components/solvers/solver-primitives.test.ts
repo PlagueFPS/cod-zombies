@@ -1,13 +1,13 @@
 /** @vitest-environment happy-dom */
 
-import { layer } from "@effect/vitest"
+import { it, layer } from "@effect/vitest"
 import { Effect, Schema } from "effect"
 import { TestClock } from "effect/testing"
 import { UiSchema } from "effect/ui"
 import { Html } from "effect/ui/html"
-import { HtmlLocator, HtmlPlay } from "effect/ui/html/testing"
+import { HtmlLocator, HtmlPlay, HtmlScene } from "effect/ui/html/testing"
 import { TestHost } from "effect/ui/testing"
-import { afterEach, expect, vi } from "vite-plus/test"
+import { afterEach, describe, expect, vi } from "vite-plus/test"
 import { CopyCodeButton, SolverNumberInput } from "@/components/solvers/solver-primitives"
 import { button, field } from "./reading"
 
@@ -90,48 +90,48 @@ const NumberInput = Html.component({
 		}),
 })
 
-layer(TestHost.layer(), { buildPerTest: true })("SolverNumberInput", it => {
+describe("SolverNumberInput", () => {
 	const number = field("number")
 	const increase = button("Increase Number")
 	const decrease = button("Decrease Number")
 
 	it.effect("starts at the minimum, steps within bounds, and disables at each end", () =>
 		Effect.gen(function* () {
-			const play = yield* HtmlPlay.make(NumberInput, { initial: "", min: 0, max: 2 })
-			yield* play.expect(decrease).toBeDisabled()
-			yield* play.click(increase)
-			yield* play.expect(number).toHaveValue("0")
-			yield* play.click(increase)
-			yield* play.click(increase)
-			yield* play.expect(number).toHaveValue("2")
-			yield* play.expect(increase).toBeDisabled()
-			yield* play.click(decrease)
-			yield* play.expect(number).toHaveValue("1")
+			const scene = yield* HtmlScene.make(NumberInput, { initial: "", min: 0, max: 2 })
+			scene.expect(decrease).toBeDisabled()
+			scene.click(increase)
+			scene.expect(number).toHaveValue("0")
+			scene.click(increase)
+			scene.click(increase)
+			scene.expect(number).toHaveValue("2")
+			scene.expect(increase).toBeDisabled()
+			scene.click(decrease)
+			scene.expect(number).toHaveValue("1")
 		}),
 	)
 
 	it.effect("clamps an out-of-range value to the maximum", () =>
 		Effect.gen(function* () {
-			const play = yield* HtmlPlay.make(NumberInput, { initial: "50", min: 0, max: 2 })
-			yield* play.click(decrease)
-			yield* play.expect(number).toHaveValue("2")
+			const scene = yield* HtmlScene.make(NumberInput, { initial: "50", min: 0, max: 2 })
+			scene.click(decrease)
+			scene.expect(number).toHaveValue("2")
 		}),
 	)
 
 	it.effect("clamps a value below the minimum up to it", () =>
 		Effect.gen(function* () {
-			const play = yield* HtmlPlay.make(NumberInput, { initial: "-50", min: 0, max: 2 })
-			yield* play.expect(decrease).toBeDisabled()
-			yield* play.click(increase)
-			yield* play.expect(number).toHaveValue("0")
+			const scene = yield* HtmlScene.make(NumberInput, { initial: "-50", min: 0, max: 2 })
+			scene.expect(decrease).toBeDisabled()
+			scene.click(increase)
+			scene.expect(number).toHaveValue("0")
 		}),
 	)
 
 	it.effect("has no ceiling without a maximum", () =>
 		Effect.gen(function* () {
-			const play = yield* HtmlPlay.make(NumberInput, { initial: "50", min: 1 })
-			yield* play.click(increase)
-			yield* play.expect(number).toHaveValue("51")
+			const scene = yield* HtmlScene.make(NumberInput, { initial: "50", min: 1 })
+			scene.click(increase)
+			scene.expect(number).toHaveValue("51")
 		}),
 	)
 })

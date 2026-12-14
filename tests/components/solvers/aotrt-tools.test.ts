@@ -4,12 +4,12 @@ import type { AotrtChemical } from "@/data/aotrt-chemical"
 import { it, layer } from "@effect/vitest"
 import { Effect, Layer, Schema } from "effect"
 import { Html, HtmlHydrate, HtmlServer } from "effect/ui/html"
-import { HtmlPlay } from "effect/ui/html/testing"
+import { HtmlPlay, HtmlScene } from "effect/ui/html/testing"
 import { TestHost } from "effect/ui/testing"
 import { afterEach, describe, expect, vi } from "vite-plus/test"
 import { AotrtChemicalTool } from "@/components/solvers/aotrt-chemical-tool"
 import { AotrtNumberTool } from "@/components/solvers/aotrt-number-tool"
-import { AOTRT_O_NUMBER_STORAGE_KEY } from "@/utils/aotrt-o-number-storage"
+import { AOTRT_O_NUMBER_STORAGE_KEY, SaveAotrtONumber } from "@/utils/aotrt-o-number-storage"
 import { button, expectCopied, field, textOf } from "./reading"
 
 const saveONumber = (oNumber: string) => sessionStorage.setItem(AOTRT_O_NUMBER_STORAGE_KEY, oNumber)
@@ -20,43 +20,42 @@ afterEach(() => sessionStorage.removeItem(AOTRT_O_NUMBER_STORAGE_KEY))
 
 const phenol = { chemical: "1,3,5-Tera-Nitra-Phenol" } as const
 
-layer(TestHost.layer(), { buildPerTest: true })("AotrtNumberTool", it => {
+describe("AotrtNumberTool", () => {
 	const enter = Effect.fnUntraced(function* (m: string, topTvNumber: string) {
-		const play = yield* HtmlPlay.make(AotrtNumberTool, {})
-		yield* play.type(field("m"), m)
-		yield* play.type(field("topTvNumber"), topTvNumber)
+		const scene = yield* HtmlScene.make(AotrtNumberTool, {})
 
-		return textOf(play)
+		return scene.type(field("m"), m).type(field("topTvNumber"), topTvNumber)
 	})
 
 	it.effect("asks for both numbers first", () =>
 		Effect.gen(function* () {
-			const play = yield* HtmlPlay.make(AotrtNumberTool, {})
-			expect(textOf(play)).toContain("Enter your M and top TV numbers")
+			const scene = yield* HtmlScene.make(AotrtNumberTool, {})
+			expect(textOf(scene)).toContain("Enter your M and top TV numbers")
 		}),
 	)
 
 	it.effect("shows and saves the O number for the entered M and top TV number", () =>
 		Effect.gen(function* () {
-			const text = yield* enter("7", "61")
-			expect(text).toContain("O number = 9")
-			expect(text).toContain("TV Color = Middle")
-			expect(savedONumber()).toBe("9")
+			const scene = yield* enter("7", "61")
+			expect(textOf(scene)).toContain("O number = 9")
+			expect(textOf(scene)).toContain("TV Color = Middle")
+			scene.expectExact(SaveAotrtONumber.make({ oNumber: 9 })).resolve(SaveAotrtONumber, undefined)
 		}),
 	)
 
 	it.effect("shows the top TV color when O times M is below the top number", () =>
 		Effect.gen(function* () {
-			const text = yield* enter("15", "61")
-			expect(text).toContain("O number = 4")
-			expect(text).toContain("TV Color = Top")
+			const scene = yield* enter("15", "61")
+			expect(textOf(scene)).toContain("O number = 4")
+			expect(textOf(scene)).toContain("TV Color = Top")
+			scene.expectExact(SaveAotrtONumber.make({ oNumber: 4 })).resolve(SaveAotrtONumber, undefined)
 		}),
 	)
 
 	it.effect("asks for positive whole numbers when an entry cannot be used", () =>
 		Effect.gen(function* () {
 			const unfinished = yield* enter("0", "")
-			expect(unfinished).toContain("Enter your M and top TV numbers")
+			expect(textOf(unfinished)).toContain("Enter your M and top TV numbers")
 
 			for (const [m, topTvNumber] of [
 				["0", "61"],
@@ -64,12 +63,11 @@ layer(TestHost.layer(), { buildPerTest: true })("AotrtNumberTool", it => {
 				["-7", "61"],
 				["7", "0"],
 			] as const) {
-				const text = yield* enter(m, topTvNumber)
-				expect(text).toContain("Enter positive whole numbers")
-				expect(text).not.toContain("O number")
+				const scene = yield* enter(m, topTvNumber)
+				expect(textOf(scene)).toContain("Enter positive whole numbers")
+				expect(textOf(scene)).not.toContain("O number")
+				scene.expectExact()
 			}
-
-			expect(savedONumber()).toBeNull()
 		}),
 	)
 })

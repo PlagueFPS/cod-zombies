@@ -3,27 +3,30 @@ import { HtmlLocator } from "effect/ui/html/testing"
 import { Locator } from "effect/ui/testing"
 import { expect, vi } from "vite-plus/test"
 
-interface Played {
-	readonly root: { readonly container: Locator.Node }
+/** What a test reads: a Play's mounted tree, or a Scene's view. */
+interface Shown {
+	readonly root: { readonly container: Locator.Node } | Locator.Node
 }
+
+const nodeOf = ({ root }: Shown) => ("container" in root ? root.container : root)
 
 export const button = (name: string) => HtmlLocator.role("button", { name })
 
 export const field = (name: string) => Locator.attr("name", name)
 
 /** The text a solver shows, read across its child components too. */
-export const textOf = ({ root }: Played) => Locator.textOf(root.container)
+export const textOf = (shown: Shown) => Locator.textOf(nodeOf(shown))
 
-export const countOf = ({ root }: Played, locator: Locator.Locator) =>
-	Locator.all(root.container, locator).length
+export const countOf = (shown: Shown, locator: Locator.Locator) =>
+	Locator.all(nodeOf(shown), locator).length
 
 /** The text of each element `locator` matches, in page order. */
-export const textsOf = ({ root }: Played, locator: Locator.Locator) =>
-	Arr.map(Locator.all(root.container, locator), Locator.textOf)
+export const textsOf = (shown: Shown, locator: Locator.Locator) =>
+	Arr.map(Locator.all(nodeOf(shown), locator), Locator.textOf)
 
 /** The accessible names the elements `locator` matches were given, in page order. */
-export const labelsOf = ({ root }: Played, locator: Locator.Locator) =>
-	Arr.map(Locator.all(root.container, locator), node => node.attrs?.["aria-label"])
+export const labelsOf = (shown: Shown, locator: Locator.Locator) =>
+	Arr.map(Locator.all(nodeOf(shown), locator), node => node.attrs?.["aria-label"])
 
 interface Clickable<E> {
 	readonly click: (locator: Locator.Locator) => Effect.Effect<unknown, E>

@@ -1,8 +1,8 @@
-import { layer } from "@effect/vitest"
+import { it, layer } from "@effect/vitest"
 import { Effect } from "effect"
-import { HtmlLocator, HtmlPlay } from "effect/ui/html/testing"
+import { HtmlLocator, HtmlPlay, HtmlScene } from "effect/ui/html/testing"
 import { Locator, TestHost } from "effect/ui/testing"
-import { expect } from "vite-plus/test"
+import { describe, expect } from "vite-plus/test"
 import { DravakarPuzzle } from "@/components/solvers/dravakar-puzzle"
 import { FrozenDawnPillarSolver } from "@/components/solvers/frozen-dawn-pillar-solver"
 import { GkValve } from "@/components/solvers/gk-valve"
@@ -299,22 +299,22 @@ layer(TestHost.layer(), host)("GkValve", it => {
 	)
 })
 
-layer(TestHost.layer(), host)("DravakarPuzzle", it => {
+describe("DravakarPuzzle", () => {
 	it.effect("reveals switch interactions for the selected phrase", () =>
 		Effect.gen(function* () {
-			const play = yield* HtmlPlay.make(DravakarPuzzle, {})
-			expect(textOf(play)).not.toContain("Solution")
+			const scene = yield* HtmlScene.make(DravakarPuzzle, {})
+			expect(textOf(scene)).not.toContain("Solution")
 
 			const phrase = HtmlLocator.role("button", {
 				name: /I remember the runner that travels to stars/,
 			})
 
-			yield* play.click(phrase)
-			expect(textOf(play)).toContain("Solution: Middle 2x, Right 3x")
-			expect(textOf(play)).not.toContain("Left")
+			scene.click(phrase)
+			expect(textOf(scene)).toContain("Solution: Middle 2x, Right 3x")
+			expect(textOf(scene)).not.toContain("Left")
 
-			yield* play.click(phrase)
-			expect(textOf(play)).not.toContain("Solution")
+			scene.click(phrase)
+			expect(textOf(scene)).not.toContain("Solution")
 		}),
 	)
 })

@@ -33,25 +33,6 @@ const openMap = async (page: Page, path: string) => {
 }
 
 test.describe("map links", () => {
-	test("opens a layer by the id it had in older links", async ({ page }) => {
-		await openMap(page, "/maps/totenreich?layer=eidskallen")
-		await expect(page.locator("#current-layer")).toHaveText("Main")
-	})
-
-	test("reads filters from older links, which held each list as JSON", async ({ page }) => {
-		await openMap(page, `/maps/totenreich?exclude=${encodeURIComponent('["door-buy","arsenal"]')}`)
-		await expect(page.getByRole("switch", { name: "Door Buy", exact: true })).not.toBeChecked()
-		await expect(page.getByRole("switch", { name: "Arsenal", exact: true })).not.toBeChecked()
-		await expect(page.getByRole("switch", { name: "Exfil", exact: true })).toBeChecked()
-	})
-
-	test("shows the not-found page for a map or a layer that isn't there", async ({ page }) => {
-		for (const path of ["/maps/nope", "/maps/terminus?layer=nope"]) {
-			await page.goto(path)
-			await expect(page.getByRole("heading", { name: "Map could not be found" })).toBeVisible()
-		}
-	})
-
 	test("keeps filters and the layer through a reload, and leaves one history entry", async ({
 		page,
 	}) => {

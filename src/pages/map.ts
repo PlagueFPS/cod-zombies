@@ -32,7 +32,7 @@ import { capitalize } from "@/utils/shared-functions"
 const HELP_ID = "map-keyboard-help"
 
 /** The sidebar sits beside the map from this width, and slides over it below. */
-const WIDE = "(min-width: 48rem)"
+export const WIDE = "(min-width: 48rem)"
 
 /** How close to a zoom limit counts as at it. A pinch lands near a limit but rarely on it. */
 const ZOOM_SLACK = 1e-3

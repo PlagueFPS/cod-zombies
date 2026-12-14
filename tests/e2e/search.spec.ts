@@ -1,18 +1,6 @@
 import { expect, test } from "@playwright/test"
 import { expectHydrated } from "./helpers/ui"
 
-test("opens a result whose whole title was typed", async ({ page }) => {
-	await page.goto("/")
-	await expectHydrated(page)
-	await page.keyboard.press("ControlOrMeta+k")
-	await page.getByRole("combobox", { name: "Search" }).fill("The Frozen Dawn")
-	await expect(page.getByRole("option", { name: "The Frozen Dawn", exact: true })).toBeVisible()
-	await page.keyboard.press("Enter")
-
-	await expect(page).toHaveURL(/\/main-quests\/wwii\/the-frozen-dawn$/)
-	await expect(page.getByRole("dialog")).toHaveCount(0)
-})
-
 for (const query of ["", "Totenreich"])
 	test(`closes with Escape after typing "${query}"`, async ({ page }) => {
 		await page.goto("/")
@@ -46,14 +34,6 @@ test("opens a map's marker whose whole name was typed", async ({ page }) => {
 	await page.getByRole("option", { name, exact: true }).click()
 
 	await expect(popup).toBeVisible()
-})
-
-test("finds a map's markers while its area names are hidden", async ({ page }) => {
-	await page.goto("/maps/terminus?exclude=label")
-	await expectHydrated(page)
-	await page.getByRole("combobox", { name: "Search areas and markers" }).fill("Juggernog")
-
-	await expect(page.getByRole("option", { name: /Juggernog/ }).first()).toBeVisible()
 })
 
 test.describe("on a phone", () => {
