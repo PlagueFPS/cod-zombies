@@ -20,6 +20,7 @@ import { LastUpdated } from "@/components/last-updated"
 import { SpeedMeter, ZombieTypeMeter } from "@/components/meter"
 import { PrevOrNextCard } from "@/components/prev-or-next-card"
 import { ShareButton } from "@/components/share-button"
+import { collapsiblePanelClass } from "@/components/ui/collapsible"
 import { getWeakPointByKey } from "@/data/weak-points"
 import {
 	getAdjacentZombies,
@@ -255,14 +256,14 @@ const AppearancesSection = (
 									Tip,
 									first: index === 0,
 									// While folded, the rail stops at the last dot shown.
-									end: index === shown.length - 1 && (!folds || !isUnfolded),
+									end: index === shown.length - 1 && (!folds || !collapsible.mounted),
 									last: !folds && index === shown.length - 1,
 								}),
 							),
 						),
 						// No padding of its own, so it takes no space while folded.
 						folds &&
-							collapsible.panel(h.div)?.children(
+							collapsible.panel(h.div.class(collapsiblePanelClass))?.children(
 								h.ol.children(
 									...Arr.map(rest, (appearance, index) =>
 										AppearanceItem(h, {
@@ -291,7 +292,10 @@ const AppearancesSection = (
 											Icon(
 												h,
 												ChevronDown,
-												cn("size-4 transition-transform", isUnfolded && "rotate-180"),
+												cn(
+													"size-4 transition-transform duration-200 ease-out motion-reduce:transition-none",
+													isUnfolded && "rotate-180",
+												),
 											),
 										),
 								),

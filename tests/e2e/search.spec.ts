@@ -18,22 +18,15 @@ for (const query of ["", "Totenreich"])
 test("opens a map's marker whose whole name was typed", async ({ page }) => {
 	await page.goto("/maps/terminus")
 	await expectHydrated(page)
-	const search = page.getByRole("combobox", { name: "Search areas and markers" })
-	await search.fill("Juggernog")
-	await page
-		.getByRole("option", { name: /Juggernog/ })
-		.first()
-		.click()
-	const popup = page.locator("#map-marker-popup")
-	await expect(popup).toBeVisible()
-	const name = await search.inputValue()
-	await page.keyboard.press("Escape")
-	await expect(popup).toHaveCount(0)
-	await page.getByRole("button", { name: "Clear search" }).click()
-	await search.fill(name)
+	const name = "Juggernog in Living Quarters"
+	await page.getByRole("button", { name: "Search the map" }).click()
+	await page.getByRole("combobox", { name: "Search areas and markers" }).fill(name)
 	await page.getByRole("option", { name, exact: true }).click()
 
+	const popup = page.locator("#map-marker-popup")
 	await expect(popup).toBeVisible()
+	await expect(popup.getByText("Living Quarters", { exact: true })).toBeVisible()
+	await expect(popup.getByText("0.499, 0.571")).toBeVisible()
 })
 
 test.describe("on a phone", () => {

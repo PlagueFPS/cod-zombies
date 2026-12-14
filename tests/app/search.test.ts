@@ -4,7 +4,7 @@ import { it } from "@effect/vitest"
 import { Effect } from "effect"
 import { HtmlLocator } from "effect/ui/html/testing"
 import { describe, expect } from "vite-plus/test"
-import { openApp, option } from "./open-app"
+import { button, openApp, option } from "./open-app"
 
 const dialog = HtmlLocator.role("dialog")
 
@@ -31,6 +31,7 @@ describe("map search", () => {
 	it.effect("finds a map's markers while its area names are hidden", () =>
 		Effect.gen(function* () {
 			const { play } = yield* openApp("/maps/terminus?exclude=label")
+			yield* play.click(button("Search the map"))
 			yield* play.type(box, "Juggernog")
 			expect(play.root.all(option(/Juggernog/)).length).toBeGreaterThan(0)
 		}),

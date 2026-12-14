@@ -26,9 +26,12 @@ const mapView = async (page: Page) => {
 /** The scale in numbers, which the page writes once the map has settled. */
 const scale = async (page: Page) => (await mapView(page)).scale
 
+const expectReady = (page: Page) =>
+	expect(page.locator('[data-slot="map-page"][data-ready]')).toBeVisible({ timeout: 15_000 })
+
 const openMap = async (page: Page, path: string) => {
 	await page.goto(path)
-	await expect(page.locator('[data-slot="map-page"][data-ready]')).toBeVisible({ timeout: 15_000 })
+	await expectReady(page)
 	await expect.poll(() => scale(page)).toBeGreaterThan(0)
 }
 
@@ -173,6 +176,7 @@ test.describe("map on a desktop", () => {
 		await page.reload()
 		await expect(page.getByRole("button", { name: "Open Sidebar" })).toBeVisible()
 		await expect(page.getByRole("button", { name: "Hide All Markers" })).not.toBeInViewport()
+		await expectReady(page)
 		await page.keyboard.press("Control+b")
 		await expect(page.getByRole("button", { name: "Hide All Markers" })).toBeInViewport()
 	})
@@ -228,6 +232,20 @@ test.describe("map on a desktop", () => {
 	})
 })
 
+test("keeps the map it's on in view, in a list three maps tall", async ({ page }) => {
+	await openMap(page, "/maps/the-tomb")
+	const list = page.getByRole("navigation", { name: "Maps" })
+	const box = await list.boundingBox()
+	const row = await list.locator("[aria-current=page]").boundingBox()
+
+	expect(await list.getByRole("link").count()).toBeGreaterThan(3)
+	expect(box?.height).toBe((row?.height ?? 0) * 3)
+	expect(row?.y).toBeGreaterThanOrEqual(box?.y ?? Infinity)
+	expect((row?.y ?? Infinity) + (row?.height ?? 0)).toBeLessThanOrEqual(
+		(box?.y ?? 0) + (box?.height ?? 0),
+	)
+})
+
 test.describe("map on a phone", () => {
 	const { defaultBrowserType: _, ...phone } = devices["Pixel 7"]
 
@@ -274,17 +292,19 @@ test.describe("map on a phone", () => {
 		expect(await height()).toBe(atFirst)
 	})
 
-	test("opens the sidebar over the map, and picks a result there", async ({ page }) => {
+	test("opens the sidebar over the map, and searches with it closed", async ({ page }) => {
 		await openMap(page, "/maps/terminus")
 		await expect(page.getByRole("button", { name: "Hide All Markers" })).toHaveCount(0)
 		await page.getByRole("button", { name: "Open Sidebar" }).tap()
 		await page.getByRole("button", { name: "Hide All Markers" }).tap()
 		await expect(page).toHaveURL(/exclude=/)
 		await page.getByRole("button", { name: "Show All Markers" }).tap()
-		await page.getByRole("combobox", { name: "Search areas and markers" }).tap()
+		await page.getByRole("button", { name: "Close Sidebar" }).tap()
+		await expect(page.getByRole("button", { name: "Hide All Markers" })).toHaveCount(0)
+		await page.getByRole("button", { name: "Search the map" }).tap()
+		await expect(page.getByRole("combobox", { name: "Search areas and markers" })).toBeFocused()
 		await page.keyboard.type("temple island")
 		await page.getByRole("option", { name: "Temple Island", exact: true }).tap()
-		await expect(page.getByRole("button", { name: "Hide All Markers" })).toHaveCount(0)
 		await expect.poll(() => scale(page)).toBeGreaterThan(0.8)
 	})
 

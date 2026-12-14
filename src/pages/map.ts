@@ -15,6 +15,7 @@ import { DriveMap, MapEvent, Reveal } from "@/map/drive-map"
 import { isShown } from "@/map/filters"
 import { MapControls } from "@/map/map-controls"
 import { areaBoxOf, MapPins } from "@/map/map-pins"
+import { makeMapSearch } from "@/map/map-search"
 import { makeMapSidebar } from "@/map/map-sidebar"
 import { MarkerPopup } from "@/map/marker-popup"
 import { findLayer } from "@/map/markers"
@@ -94,6 +95,7 @@ const Stage = <M>(h: Html.H<M>, { tiles }: MapConfigLayer) => {
 export const makeMapPage = (mapId: string, config: MapConfig) => {
 	const { layers } = config
 	const MapSidebar = makeMapSidebar(mapId, config)
+	const MapSearch = makeMapSearch(config)
 	const map = Option.filter(getInteractiveMapByKey(mapId), map => !isComingSoon(map.state))
 	const layerOf = (route: MapRoute) => findLayer(layers, route.search.layer)
 	const pageName = `${Option.match(map, { onNone: () => mapId, onSome: map => map.title })} Interactive Map`
@@ -150,7 +152,6 @@ export const makeMapPage = (mapId: string, config: MapConfig) => {
 					PressedSidebarShortcut: () =>
 						showSidebar(model.wide === false ? !model.drawer : !reads.sidebarOpen, true),
 					// An area zooms to its box. A marker opens, centered at no less than its area's zoom.
-					// On a phone the sidebar covers the map, so it closes.
 					PickedResult: ({ key }) => {
 						const places = placesOf(layer)
 
@@ -172,7 +173,6 @@ export const makeMapPage = (mapId: string, config: MapConfig) => {
 											)
 
 									return $.evolve({
-										drawer: false,
 										canvas: {
 											...canvas,
 											reveal: {
@@ -213,10 +213,6 @@ export const makeMapPage = (mapId: string, config: MapConfig) => {
 							? MapMessage.CanceledSettings()
 							: MapMessage.OpenedSettings(),
 					},
-					// With the drawer closed there is no sidebar to take the search key.
-					...(model.wide === false && !model.drawer
-						? [{ key: "/", message: MapMessage.ToggledSidebar({ open: true, instant: false }) }]
-						: []),
 				]),
 			],
 			head: ({ props }) =>
@@ -272,8 +268,6 @@ export const makeMapPage = (mapId: string, config: MapConfig) => {
 						key: "sidebar",
 						props: { route },
 						onEmit: {
-							Picked: ({ key }) => MapMessage.PickedResult({ key }),
-							RequestedSearch: () => MapMessage.ToggledSidebar({ open: true, instant: true }),
 							RequestedClose: () => MapMessage.ToggledSidebar({ open: false, instant: false }),
 						},
 					})
@@ -333,23 +327,45 @@ export const makeMapPage = (mapId: string, config: MapConfig) => {
 
 				const isSidebarShown = isBeside ? sidebarOpen : model.drawer
 
-				const opener = Button(h, {
-					variant: "outline",
-					class: cn(
-						"absolute top-4 left-4 z-20 animate-fade-in bg-popover p-4 md:top-2 dark:bg-popover hover:dark:bg-background",
-						layers.length === 1 && "top-2",
-						isSidebarShown && "md:hidden",
-						isSidebarShown && !isBeside && "invisible",
-					),
-				})
-					.attrs({ "aria-label": "Open Sidebar", "aria-expanded": "false" })
-					.on("click", MapMessage.ToggledSidebar({ open: true, instant: false }))
-					.children(
-						Icon(h, PanelLeftOpen, "size-5"),
-						h.span
-							.class("max-md:hidden")
-							.children(Shortcut(h, { keys: "Mod+B", variant: "ghost" })),
-					)
+				const buttonClass =
+					"bg-popover px-4 focus-visible:ring-inset dark:bg-popover hover:dark:bg-background"
+
+				const buttons = h.div.class("absolute top-4 left-4 z-20 flex").children(
+					// It grows out of the edge as the sidebar leaves, so the search beside it never jumps.
+					h.div
+						.attr("data-slot", "sidebar-opener")
+						.class(
+							cn(
+								"grid transition-[grid-template-columns,visibility] duration-200 ease-out motion-reduce:transition-none",
+								isSidebarShown ? "md:invisible md:grid-cols-[0fr]" : "grid-cols-[1fr]",
+								model.instant && "transition-none",
+							),
+						)
+						.children(
+							h.div.class("min-w-0 overflow-clip").children(
+								Button(h, {
+									variant: "outline",
+									class: cn(buttonClass, "rounded-r-none border-r-0"),
+								})
+									.attrs({ "aria-label": "Open Sidebar", "aria-expanded": "false" })
+									.on("click", MapMessage.ToggledSidebar({ open: true, instant: false }))
+									.children(
+										Icon(h, PanelLeftOpen, "size-5"),
+										h.span
+											.class("max-md:hidden")
+											.children(Shortcut(h, { keys: "Mod+B", variant: "ghost" })),
+									),
+							),
+						),
+					MapSearch(h, {
+						key: "search",
+						props: {
+							route,
+							class: cn(buttonClass, isSidebarShown ? "max-md:rounded-l-none" : "rounded-l-none"),
+						},
+						onEmit: { Picked: ({ key }) => MapMessage.PickedResult({ key }) },
+					}),
+				)
 
 				// Every map is dark, so the space around one is too, and reads as more of it.
 				const viewport = h.div
@@ -401,7 +417,7 @@ export const makeMapPage = (mapId: string, config: MapConfig) => {
 								.children(
 									"Drag to pan, scroll or pinch to zoom. With the map focused, the arrow keys pan, plus and minus zoom, and 0 resets. To reach a marker or an area from the keyboard, press slash to search.",
 								),
-							opener,
+							buttons,
 							viewport,
 							MapControls(h, {
 								atMin,

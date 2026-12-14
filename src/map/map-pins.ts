@@ -62,7 +62,7 @@ interface MapPinsOptions {
 
 /**
  * The names and markers on the map. The map is one Tab stop: a press reaches these, and the search
- * in the sidebar reaches them from the keyboard.
+ * beside it reaches them from the keyboard.
  */
 export const MapPins = <M>(
 	h: Html.H<M>,

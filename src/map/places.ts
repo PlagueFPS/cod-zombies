@@ -25,6 +25,8 @@ export interface Place {
 	readonly area: string | undefined
 	/** The ids of the areas it sits in, the nearest first: its building, then its town. */
 	readonly areas: ReadonlyArray<string>
+	/** The name of `area`. */
+	readonly areaTitle: string | undefined
 }
 
 export const isLabel = (place: Place): boolean => place.marker.type === "label"
@@ -79,6 +81,8 @@ const placesIn = (layer: MapConfigLayer): ReadonlyArray<Place> => {
 		),
 	)
 
+	const areaTitles = new Map(Arr.map(areas, ({ id, title }) => [id, title]))
+
 	const areasOf = (area: string | undefined) => {
 		const chain: Array<string> = []
 
@@ -92,6 +96,7 @@ const placesIn = (layer: MapConfigLayer): ReadonlyArray<Place> => {
 		...place,
 		name: names.get(place.key) ?? place.title,
 		areas: areasOf(place.area),
+		areaTitle: place.area === undefined ? undefined : areaTitles.get(place.area),
 	}))
 }
 

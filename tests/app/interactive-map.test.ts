@@ -5,11 +5,11 @@ import { Effect } from "effect"
 import { HtmlLocator } from "effect/ui/html/testing"
 import { Locator } from "effect/ui/testing"
 import { describe, expect } from "vite-plus/test"
-import { button, heading, openApp, option, toggle } from "./open-app"
+import { button, heading, openApp, toggle } from "./open-app"
 
-const currentMap = Locator.attr("id", "current-map")
-
-const currentLayer = Locator.attr("id", "current-layer")
+/** The row a list in the sidebar is on. */
+const currentIn = (list: "Maps" | "Layers") =>
+	Locator.attr("aria-current").pipe(Locator.inside(HtmlLocator.role("navigation", { name: list })))
 
 describe("map controls", () => {
 	it.effect("hides and shows markers, all at once or by kind", () =>
@@ -52,19 +52,19 @@ describe("map controls", () => {
 	it.effect("switches layers", () =>
 		Effect.gen(function* () {
 			const { play, address } = yield* openApp("/maps/totenreich")
-			yield* play.click(currentLayer)
-			yield* play.click(option("Boss Fight Arena"))
-			yield* play.expect(currentLayer).toHaveText("Boss Fight Arena")
+			yield* play.click(button("Boss Fight Arena"))
+			yield* play.expect(currentIn("Layers")).toHaveText("Boss Fight Arena")
 			expect(address()).toContain("layer=boss-fight-arena")
 		}),
 	)
 
-	it.effect("shows the current map's title in the map menu and selects it", () =>
+	it.effect("links to every map from the list, which marks the one it's on", () =>
 		Effect.gen(function* () {
 			const { play } = yield* openApp("/maps/kowakujo")
-			yield* play.expect(currentMap).toHaveText("Kowakujō")
-			yield* play.click(currentMap)
-			yield* play.expect(option("Kowakujō")).toHaveAttribute("aria-selected", "true")
+			yield* play.expect(currentIn("Maps")).toHaveText("Kowakujō")
+			yield* play
+				.expect(HtmlLocator.role("link", { name: "Terminus" }))
+				.toHaveAttribute("href", "/maps/terminus")
 		}),
 	)
 })
@@ -123,7 +123,7 @@ describe("map links", () => {
 	it.effect("opens a layer by the id it had in older links", () =>
 		Effect.gen(function* () {
 			const { play } = yield* openApp("/maps/totenreich?layer=eidskallen")
-			yield* play.expect(currentLayer).toHaveText("Main")
+			yield* play.expect(currentIn("Layers")).toHaveText("Main")
 		}),
 	)
 

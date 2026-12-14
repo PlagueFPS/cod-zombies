@@ -145,6 +145,12 @@
 }
 
 /* Until the page is interactive, `data-sidebar-closed` on `<html>` says how the reader left it. */
-[data-sidebar-closed] [data-slot="map-page"]:not([data-ready]) [data-slot="sidebar"] {
-	display: none;
+[data-sidebar-closed] [data-slot="map-page"]:not([data-ready]) {
+	[data-slot="sidebar"] {
+		display: none;
+	}
+	[data-slot="sidebar-opener"] {
+		grid-template-columns: 1fr;
+		visibility: visible;
+	}
 }

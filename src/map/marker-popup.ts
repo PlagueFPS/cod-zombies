@@ -3,8 +3,9 @@ import type { Place } from "@/map/places"
 import type { Html } from "effect/ui/html"
 import { cn } from "cn"
 import { Popover } from "effect/ui/kit"
-import { X } from "lucide"
+import { MapPin, X } from "lucide"
 import { ArtBanner } from "@/components/art-banner"
+import { tagBaseClassName } from "@/components/custom-badges"
 import { Icon } from "@/components/icon"
 import { MarkerCategoryTag } from "@/components/marker-category"
 import { Button } from "@/components/ui/button"
@@ -30,7 +31,13 @@ interface MarkerPopupOptions<M> {
 	readonly onClose: M
 }
 
-/** A marker's popup, built like a guide's tip: its icon, its category, its name and what it's for. */
+/** As the map's own data writes it, so a reader can name the exact marker in their feedback. */
+const coordinate = (share: number) => share.toFixed(3)
+
+/**
+ * A marker's popup, built like a guide's tip: its icon, its category and area, its name, what it's
+ * for and where it is on the map's image.
+ */
 export const MarkerPopup = <M>(
 	h: Html.H<M>,
 	{ place, isAnimated, onOpen, onClose }: MarkerPopupOptions<M>,
@@ -78,27 +85,53 @@ export const MarkerPopup = <M>(
 								),
 								place !== null &&
 									h.div
-										.class("relative flex flex-col overflow-hidden rounded-xl bg-popover pb-4")
+										.class("relative flex flex-col overflow-hidden rounded-xl bg-popover")
 										.children(
 											ArtBanner(h, {
 												image: iconOf(place.marker),
 												alt: "",
 												glow: markerGlow[place.marker.category],
 											}),
-											h.div.class("flex flex-col gap-1 px-4 pt-3").children(
-												MarkerCategoryTag(h, {
-													category: place.marker.category,
-													class: "self-start",
-												}),
-												popover
-													.title(h.h2.class("text-lg leading-tight font-semibold text-balance"))
-													.children(place.title),
-											),
+											h.div
+												.class("flex flex-col gap-1.5 px-4 pt-3")
+												.children(
+													h.div
+														.class("flex flex-wrap gap-1.5")
+														.children(
+															MarkerCategoryTag(h, { category: place.marker.category }),
+															place.areaTitle !== undefined &&
+																h.span
+																	.class(
+																		cn(
+																			tagBaseClassName,
+																			"max-w-full gap-1 bg-foreground/10 text-foreground/80",
+																		),
+																	)
+																	.children(
+																		Icon(h, MapPin, "size-3 shrink-0"),
+																		h.span.class("truncate").children(place.areaTitle),
+																	),
+														),
+													popover
+														.title(h.h2.class("text-lg leading-tight font-semibold text-balance"))
+														.children(place.title),
+												),
 											popover
 												.description(
-													h.p.class("px-4 pt-3 text-[13px] leading-5 text-foreground/80"),
+													h.p.class("px-4 pt-3 pb-4 text-[13px] leading-5 text-foreground/80"),
 												)
 												.children(place.description),
+											h.div
+												.class(
+													"flex items-center justify-between gap-4 border-t border-foreground/10 px-4 py-2 text-xs text-muted-foreground",
+												)
+												.children(
+													h.span.children("Coordinates"),
+													// One press selects both, to paste into a message.
+													h.span
+														.class("cursor-text tabular-nums select-all")
+														.children(`${coordinate(place.x)}, ${coordinate(place.y)}`),
+												),
 										),
 								popover
 									.close(
