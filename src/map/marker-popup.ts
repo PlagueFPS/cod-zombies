@@ -5,7 +5,6 @@ import { cn } from "cn"
 import { Popover } from "effect/ui/kit"
 import { X } from "lucide"
 import { ArtBanner } from "@/components/art-banner"
-import { tagBaseClassName } from "@/components/custom-badges"
 import { Icon } from "@/components/icon"
 import { MarkerCategoryTag } from "@/components/marker-category"
 import { Button } from "@/components/ui/button"
@@ -69,7 +68,7 @@ export const MarkerPopup = <M>(
 								h.div.class(
 									cn(
 										// Narrower on phones, to stay clear of the controls at the right edge.
-										"relative w-[min(20rem,calc(100vw-7.75rem))] origin-(--transform-origin) rounded-xl bg-popover text-popover-foreground shadow-lg ring-1 ring-foreground/10 outline-none",
+										"relative w-[min(20rem,calc(100vw-8rem))] origin-(--transform-origin) rounded-xl bg-popover text-popover-foreground shadow-lg ring-1 ring-foreground/10 outline-none",
 										{
 											"duration-150 ease-out data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 motion-reduce:data-closed:zoom-out-100 motion-reduce:data-open:zoom-in-100":
 												isAnimated,
@@ -108,24 +107,15 @@ export const MarkerPopup = <M>(
 												.children(place.description),
 											h.div
 												.class(
-													"flex flex-wrap items-center gap-x-2 gap-y-1 border-t border-foreground/10 px-4 py-2",
+													"flex items-baseline gap-3 border-t border-foreground/10 px-4 py-2 text-xs text-muted-foreground",
 												)
 												.children(
-													// Area names are general markers. The longest ones push the coordinates to a
-													// line of their own, and on the narrowest phones wrap.
 													place.areaTitle !== undefined &&
-														h.span
-															.class(
-																cn(
-																	tagBaseClassName,
-																	"h-auto min-h-5 max-w-full shrink tag-marker-general whitespace-normal",
-																),
-															)
-															.children(place.areaTitle),
+														h.span.class("min-w-0 flex-1").children(place.areaTitle),
 													// One press selects both, to paste into a message.
 													h.span
 														.class(
-															"ml-auto cursor-text text-xs text-muted-foreground tabular-nums select-all",
+															"ml-auto shrink-0 cursor-text whitespace-nowrap tabular-nums select-all",
 														)
 														.attr("title", "Coordinates")
 														.children(`${coordinate(place.x)}, ${coordinate(place.y)}`),
