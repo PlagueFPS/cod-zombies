@@ -11,7 +11,10 @@ import { currentSection, NAV_ROUTES } from "@/utils/nav-routes"
 export const Header = <M>(h: Html.H<M>, { path }: { readonly path: string }) =>
 	h.header.class("sticky top-0 z-50 w-full border-b bg-background/90 backdrop-blur-xs").children(
 		h.div.class("container flex h-16 w-full items-center bg-transparent px-4").children(
-			SiteLogo(h, h.a.class("mr-auto flex items-center justify-center gap-2")),
+			SiteLogo(
+				h,
+				h.a.class("mr-auto flex items-center justify-center gap-2").attr("data-press-nav", ""),
+			),
 			h.nav
 				.class(
 					"mx-auto hidden h-full w-fit items-center justify-center gap-8 text-foreground/80 lg:flex",
@@ -26,6 +29,7 @@ export const Header = <M>(h: Html.H<M>, { path }: { readonly path: string }) =>
 							.attrs({
 								href,
 								"aria-label": `Go to ${title} page`,
+								"data-press-nav": "",
 								...currentSection(href, path),
 							})
 							.children(h.span.class("font-medium").children(title)),

@@ -39,9 +39,12 @@ export const GridPagination = <M>(
 
 	// `data-slot` keeps the group's joined borders.
 	const pageLink = (to: number) =>
-		h.a
-			.key(`page ${to}`)
-			.attrs({ href: href(to), "data-slot": "button", "aria-label": `Page ${to}` })
+		h.a.key(`page ${to}`).attrs({
+			href: href(to),
+			"data-slot": "button",
+			"aria-label": `Page ${to}`,
+			"data-press-nav": "",
+		})
 
 	const step = (label: string, icon: IconNode, to: number, keys: string) => {
 		const arrow = buttonClass({ variant: "outline", size: "icon-sm" })

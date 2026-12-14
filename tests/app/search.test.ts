@@ -4,6 +4,8 @@ import { it } from "@effect/vitest"
 import { Effect } from "effect"
 import { HtmlLocator } from "effect/ui/html/testing"
 import { describe, expect } from "vite-plus/test"
+// The dialog imports its results as it opens, which the test host doesn't wait for.
+import "@/utils/search-items"
 import { button, openApp, option } from "./open-app"
 
 const dialog = HtmlLocator.role("dialog")

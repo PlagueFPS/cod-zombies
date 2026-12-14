@@ -7,6 +7,7 @@ import { defineConfig, lazyPlugins, type Plugin } from "vite-plus"
 import { SITE_ORIGIN } from "./src/utils/constants"
 import { buildTimeData } from "./tools/vite/build-time-data"
 import { guides } from "./tools/vite/guides"
+import { htmlMeta } from "./tools/vite/html-meta"
 
 /** The packages the Worker uses. Found one by one, they reload it mid-startup in dev. */
 const workerPackages = [
@@ -25,7 +26,6 @@ const workerPackages = [
 	"effect/ui",
 	"effect/ui/html",
 	"effect/ui/html/HtmlServer",
-	"effect/ui/html/HtmlServerHttp",
 	"effect/ui/kit",
 	"resend",
 ]
@@ -34,6 +34,7 @@ const workerPackages = [
  * Pages render in workerd through the Cloudflare plugin, in dev as in production.
  * HtmlServerVite's `configureServer` records the page template, then returns a hook that adds a
  * Node render middleware, which would answer before the Worker. This keeps only the first part.
+ * Effect 4.3 makes this unnecessary, so remove it with that upgrade (Effect-TS/effect#11679).
  */
 const renderInWorkerd = (plugin: ReturnType<typeof htmlServer>): Plugin => ({
 	...plugin,
@@ -259,13 +260,15 @@ export default defineConfig(({ command }) => ({
 		lazyPlugins(() =>
 			// oxlint-disable-next-line effecttsgo/process-env -- Vite checks Vitest's env flag before the Effect runtime starts.
 			process.env.VITEST === "true"
-				? []
+				? // Tests open guides too, as JSON like the site does.
+					[guides()]
 				: [
 						// Swaps an edited component in place and keeps the page's state, in dev only.
 						DevToolsVite.plugin(),
 						tailwindcss(),
 						buildTimeData(),
 						guides(),
+						htmlMeta(),
 						// Before `cloudflare`, so the template is recorded before it imports the Worker entry.
 						renderInWorkerd(
 							htmlServer({

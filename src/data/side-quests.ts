@@ -103,6 +103,7 @@ export const findSideQuest = ({
 				guide.map.game === gameId && guide.map.id === mapId
 					? Lookup.Found({ value: guide })
 					: Lookup.Moved({
+							value: guide,
 							route: AppRoute.SideQuest({
 								params: { gameId: guide.map.game, mapId: guide.map.id, questId: guide.quest.id },
 							}),

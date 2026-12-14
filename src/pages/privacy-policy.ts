@@ -1,20 +1,16 @@
 import type { Guide } from "@/guides/guide"
 import { LastUpdated } from "@/components/last-updated"
-import { guideBody } from "@/guides/guide-body"
-import { loadGuide } from "@/guides/load-guide"
+import { GuideBody } from "@/guides/guide-body"
+import { guides } from "@/guides/guide-query"
 import { pageHead } from "@/page-head"
 import { PrivacyPolicyShell } from "@/pages/privacy-policy-shell"
 import { staticPage } from "@/pages/static-page"
 import { AppRoute } from "@/routes"
 
-const documents = import.meta.glob<Guide>("../content/legal/*.md", { import: "default" })
-
 const path = AppRoute.PrivacyPolicy.href()
 
-const privacyPolicyPage = (guide: Guide) => {
-	const Body = guideBody(guide)
-
-	return staticPage({
+const privacyPolicyPage = (guide: Guide) =>
+	staticPage({
 		name: "PrivacyPolicyPage",
 		head: pageHead({
 			title: "Privacy Policy",
@@ -27,10 +23,9 @@ const privacyPolicyPage = (guide: Guide) => {
 				updated: h.span
 					.class("text-sm text-muted-foreground")
 					.children(LastUpdated(h, { props: { lastModified: guide.lastModified } })),
-				body: Body(h, {}),
+				body: GuideBody(h, { props: { guide } }),
 			}),
 	})
-}
 
 export const loadPrivacyPolicyPage = () =>
-	loadGuide(documents, "content/legal/privacy-policy").then(privacyPolicyPage)
+	guides.load("content/legal/privacy-policy").then(privacyPolicyPage)

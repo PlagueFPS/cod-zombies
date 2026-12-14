@@ -164,7 +164,9 @@ export const PrevOrNextCard = <M>(
 				isComingSoon && "pointer-events-none",
 			),
 		)
-		.attrs(isComingSoon ? { role: "link", "aria-disabled": "true" } : { href })
+		.attrs(
+			isComingSoon ? { role: "link", "aria-disabled": "true" } : { href, "data-press-nav": "" },
+		)
 		.children(
 			...media,
 			h.div

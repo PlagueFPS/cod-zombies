@@ -21,7 +21,7 @@ const Newsletter = <M>(h: Html.H<M>) =>
 			SubscribeForm(h, {}),
 			h.a
 				.class(`mt-2 underline-offset-4 ${smallLink}`)
-				.attr("href", AppRoute.Unsubscribe.href())
+				.attrs({ href: AppRoute.Unsubscribe.href(), "data-press-nav": "" })
 				.children("Unsubscribe"),
 		)
 
@@ -33,7 +33,7 @@ export const Footer = <M>(h: Html.H<M>) =>
 				h.div
 					.class("flex flex-col items-start gap-4")
 					.children(
-						SiteLogo(h, h.a.class("flex items-center gap-2")),
+						SiteLogo(h, h.a.class("flex items-center gap-2").attr("data-press-nav", "")),
 						h.p
 							.class("max-w-xs text-muted-foreground")
 							.children("Guides to the quests, relics, enemies and maps of Call of Duty: Zombies."),
@@ -56,7 +56,7 @@ export const Footer = <M>(h: Html.H<M>) =>
 										.children(
 											h.a
 												.class("text-foreground/80 transition-colors hover:text-foreground")
-												.attr("href", href)
+												.attrs({ href, "data-press-nav": "" })
 												.children(title),
 										),
 								),
@@ -76,7 +76,7 @@ export const Footer = <M>(h: Html.H<M>) =>
 						Copyright(h, { class: "border-none py-0 md:pr-0" }),
 						h.a
 							.class(`w-fit underline-offset-2 ${smallLink}`)
-							.attr("href", AppRoute.PrivacyPolicy.href())
+							.attrs({ href: AppRoute.PrivacyPolicy.href(), "data-press-nav": "" })
 							.children("Privacy Policy"),
 					),
 				h.div

@@ -108,6 +108,7 @@ export const findMainQuest = ({
 				guide.map.game === gameId
 					? Lookup.Found({ value: guide })
 					: Lookup.Moved({
+							value: guide,
 							route: AppRoute.MainQuest({
 								params: { gameId: guide.map.game, mapId: guide.map.id },
 							}),

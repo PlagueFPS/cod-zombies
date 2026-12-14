@@ -34,7 +34,7 @@ export const GridSectionHeader = <M>(
 				.class(
 					"group inline-flex items-center gap-1 font-medium text-muted-foreground transition-colors hover:text-primary",
 				)
-				.attr("href", viewAllHref)
+				.attrs({ href: viewAllHref, "data-press-nav": "" })
 				.children(
 					"View All",
 					Icon(

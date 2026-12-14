@@ -8,10 +8,11 @@
 ## Effect UI
 
 - The site is one Effect UI app. Read the matching guide in `node_modules/effect/ai-docs/src/90_ui/` before writing a component, a query or a form.
-- `src/App.ts` maps each route of `src/routes.ts` to its page in `src/pages`, and every page loads on demand. `src/server` answers what isn't a page.
+- `src/App.ts` maps each route of `src/routes.ts` to its page in `src/pages`, and every page loads on demand. `src/server` answers requests: `pages.ts` the pages, with the status and headers of each, and the rest what isn't a page.
+- A guide or a map loads through a query, `GuideQuery` or `MapConfigQuery`. The page's state holds only its id, so `loadPage` loads it again before the browser takes over.
 - A component with state is an `Html.component`. Everything else is a plain function that takes `h` first, such as `Icon(h, Moon)`.
 - A component's model, messages and update live in its own file, and tests drive them through the component. Facts that don't depend on its state, such as a puzzle's answers, go in `src/data`.
-- Pages are prerendered. A page the Worker draws must not wait on work another request started, as the Workers runtime refuses that response. See `inTurn` in `src/utils/in-turn.ts`.
+- Pages are prerendered. Where the Worker draws one, `Component.lazy` may wake it inside another request, and the Workers runtime refuses a response made there. See `inOwnRequest` in `src/server/pages.ts`. A plain `import()` needs no such care.
 
 ## Guides
 

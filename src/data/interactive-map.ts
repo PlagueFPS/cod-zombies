@@ -160,21 +160,23 @@ export const findInteractiveMap = ({ mapId }: { readonly mapId: string }): Looku
 		}),
 	)
 
+/** A map's page, showing one of its layers. */
+export interface InteractiveMapLayer {
+	readonly map: InteractiveMap
+	readonly layer: MapConfigLayer
+}
+
 /** Finds the interactive map behind an address that may name one of its layers. */
-export const findInteractiveMapLayer = async ({
-	mapId,
-	layerId,
-}: {
-	readonly mapId: string
-	readonly layerId: string | undefined
-}): Promise<Lookup<InteractiveMap>> => {
+export const findInteractiveMapLayer = (
+	{ layers }: MapConfig,
+	{ mapId, layerId }: { readonly mapId: string; readonly layerId: string | undefined },
+): Lookup<InteractiveMapLayer> => {
 	const map = findInteractiveMap({ mapId })
-	const load = Rec.get<string, MapConfigLoader>(MAP_CONFIGS, mapId)
+	const layer = findLayer(layers, layerId)
 
-	if (!Lookup.$is("Found")(map) || layerId === undefined || Option.isNone(load)) return map
-	const { config } = await load.value()
-
-	return Option.isSome(findLayer(config.layers, layerId)) ? map : Lookup.Missing()
+	return Lookup.$is("Found")(map) && Option.isSome(layer)
+		? Lookup.Found({ value: { map: map.value, layer: layer.value } })
+		: Lookup.Missing()
 }
 
 /**

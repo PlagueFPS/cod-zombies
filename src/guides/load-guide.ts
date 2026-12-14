@@ -1,22 +1,19 @@
 import type { Guide } from "@/guides/guide"
-import { Component } from "effect/ui"
+import { preloadIslands } from "@/guides/lazy-islands"
 
-/** What `import.meta.glob` gives for a folder of guides: one loader per file. */
-export type GuideFiles = Record<string, () => Promise<Guide>>
+/** One loader per guide, in a chunk apart from the app's own, as there are hundreds. */
+const files = import.meta.glob<Guide>("../content/**/*.md", { import: "default" })
 
-export const Carousel = Component.lazy("Carousel", () => import("./carousel").then(m => m.Carousel))
-
-/** Loads a guide by the path its record has, such as `content/relics/teddy-bear`. */
-export const loadGuide = async (files: GuideFiles, path: string): Promise<Guide> => {
+export const loadGuide = async (path: string) => {
 	const load = files[`../${path}.md`]
 
 	if (load === undefined) throw new Error(`There is no guide at ${path}`)
 
 	const guide = await load()
 
-	// A carousel whose code comes after the page starts replaces what the server drew, and each one
-	// then makes the browser restyle the whole guide.
-	if (guide.carousels.length > 0) await Carousel.preload()
+	// Code that comes after the page starts would replace what the server drew, and each carousel then
+	// makes the browser restyle the whole guide.
+	await preloadIslands(guide.document)
 
 	return guide
 }

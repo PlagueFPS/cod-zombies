@@ -32,9 +32,10 @@ describe("findInteractiveMapLayer", () => {
 		["totenreich", "boss-fight-arena", "Found"],
 		["totenreich", "eidskallen", "Found"],
 		["terminus", "nope", "Missing"],
-		["nope", undefined, "Missing"],
-	])("%s with layer %s is %s", async (mapId, layerId, tag) => {
-		expect((await findInteractiveMapLayer({ mapId, layerId }))._tag).toBe(tag)
+	] as const)("%s with layer %s is %s", async (mapId, layerId, tag) => {
+		const config = await Effect.runPromise(getInteractiveMapConfig(mapId))
+
+		expect(findInteractiveMapLayer(config, { mapId, layerId })._tag).toBe(tag)
 	})
 })
 

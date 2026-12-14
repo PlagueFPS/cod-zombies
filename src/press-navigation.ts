@@ -7,14 +7,9 @@ const linkOf = (event: MouseEvent): HTMLAnchorElement | null => {
 		event.button === 0 && !event.altKey && !event.shiftKey && !event.ctrlKey && !event.metaKey
 
 	if (!plain || event.defaultPrevented || !(event.target instanceof Element)) return null
-	const link = event.target.closest("a")
+	const link = event.target.closest<HTMLAnchorElement>("a[data-press-nav]")
 
-	if (link === null || link.target !== "" || link.origin !== location.origin) return null
-
-	// A dialog closes itself on the click of its links, and a hash link only scrolls.
-	if (link.closest("dialog, [role=dialog], [role=menu]") !== null || link.hash !== "") return null
-
-	return link
+	return link === null || link.target !== "" || link.origin !== location.origin ? null : link
 }
 
 const watchPresses = Effect.gen(function* () {
@@ -54,8 +49,10 @@ const watchPresses = Effect.gen(function* () {
 })
 
 /**
- * Follows a link as the mouse button goes down, about a tenth of a second before the click. The
- * router handles it as any click on the link. Touch and keyboard are left to the browser, whose
+ * Follows a link marked `data-press-nav` as the mouse button goes down, about a tenth of a second
+ * before the click. The marked ones lead to another page. A link in a dialog, which closes on its
+ * click, or in a guide's text, which a drag may select, stays with the browser. The router handles
+ * the press as any click on the link. Touch and keyboard are left to the browser, whose
  * `mousedown` for a tap comes right before its click.
  */
 export const pressNavigation = Subscription.make(

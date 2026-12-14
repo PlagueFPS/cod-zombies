@@ -18,7 +18,8 @@ Effect.gen(function* () {
 
 	const route = AppRoute.resolve(window.location.pathname + window.location.search)
 
-	// The page's title and meta tags come with its code. Without it, they would all go away and come back.
+	// The page's title and meta tags come with its code, and the state names its guide or map by id. Without
+	// them, what the server drew would all go away and come back.
 	if (Option.isSome(route)) yield* Effect.promise(() => loadPage(route.value.route))
 
 	const root = yield* HtmlHydrate.hydrateEffect(App, Router.props(AppRoute), container, state)

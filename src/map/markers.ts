@@ -1,5 +1,6 @@
-import type { MapConfigLayer } from "@/data/interactive-map"
+import type { MapConfig, MapConfigLayer } from "@/data/interactive-map"
 import type { MapMarker } from "@/map-configs/markers"
+import type { MapRoute } from "@/map/toggle-filter"
 import { Array as Arr, Match, Option } from "effect"
 
 /** The id a marker is filtered by: its type when it has one, otherwise its own id. */
@@ -24,6 +25,10 @@ export const findLayer = (
 				layers,
 				layer => layer.id === layerId || (layer.formerIds ?? []).includes(layerId),
 			)
+
+/** The layer a map's page shows. An address that names an unknown one never gets that far. */
+export const shownLayer = ({ layers }: MapConfig, { search }: MapRoute): MapConfigLayer =>
+	Option.getOrElse(findLayer(layers, search.layer), () => layers[0])
 
 /** Pixel size of a marker icon for the chosen base size. */
 export const markerIconSize = (

@@ -47,7 +47,11 @@ export const ListingCard = <M>(
 	return h.article.class(cn("h-full", className, { "pointer-events-none": disabled })).children(
 		h.a
 			.class("group block h-full outline-none")
-			.attrs(disabled ? { role: "link", "aria-disabled": "true", tabindex: "-1" } : { href })
+			.attrs(
+				disabled
+					? { role: "link", "aria-disabled": "true", tabindex: "-1" }
+					: { href, "data-press-nav": "" },
+			)
 			.children(
 				Card(h, {
 					class: cn(

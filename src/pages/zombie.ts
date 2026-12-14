@@ -5,7 +5,16 @@ import type { TipViews } from "@/guides/tips"
 import type { Drawn, Slot } from "@/types/view"
 import type { Html as HtmlTypes } from "effect/ui/html"
 import { cn } from "cn"
-import { Array as Arr, Effect, Option, Queue, Schema, Stream, String as Str } from "effect"
+import {
+	Array as Arr,
+	Effect,
+	Option,
+	Predicate,
+	Queue,
+	Schema,
+	Stream,
+	String as Str,
+} from "effect"
 import { Subscription, UiSchema } from "effect/ui"
 import { Html, Markdown } from "effect/ui/html"
 import { Collapsible } from "effect/ui/kit"
@@ -23,19 +32,19 @@ import { ShareButton } from "@/components/share-button"
 import { collapsiblePanelClass } from "@/components/ui/collapsible"
 import { getWeakPointByKey } from "@/data/weak-points"
 import {
+	findZombie,
 	getAdjacentZombies,
-	getZombieByKey,
 	getZombieWeaknessesByGame,
 	type Zombie,
 } from "@/data/zombies"
 import { tipKey } from "@/guides/guide"
+import { guides } from "@/guides/guide-query"
 import { inlineIslands } from "@/guides/inline-islands"
-import { loadGuide } from "@/guides/load-guide"
 import { proseViews } from "@/guides/prose"
 import { WithTips } from "@/guides/tips"
 import { classTable } from "@/lib/class-table"
 import { pageHead } from "@/page-head"
-import { missingPage } from "@/pages/static-page"
+import { guidePage } from "@/pages/guide-page"
 import {
 	type Appearance,
 	appearancesOf,
@@ -47,8 +56,6 @@ import { AppRoute } from "@/routes"
 import { SITE_ORIGIN } from "@/utils/constants"
 import { opengraphImagePath } from "@/utils/opengraph-image-url"
 import richStyles from "@/rich-text.module.css"
-
-const guides = import.meta.glob<Guide>("../content/zombies/*.md", { import: "default" })
 
 const pathOf = (zombie: Zombie) => AppRoute.Zombie.href({ params: { zombieId: zombie.id } })
 
@@ -344,217 +351,227 @@ const NeighborCard = <M>(h: HtmlTypes.H<M>, zombie: Zombie, direction: "previous
 	})
 }
 
-type Params = Extract<AppRoute, { readonly _tag: "Zombie" }>["params"]
+interface PartOptions {
+	readonly zombie: Zombie
+	readonly guide: Guide
+	readonly Tip: TipViews<Message>["Tip"]
+}
 
-const zombiePage = (zombie: Zombie, guide: Guide) => {
-	const path = pathOf(zombie)
-	const appearances = appearancesOf(zombie)
+const variesByGame = (zombie: Zombie) => getZombieWeaknessesByGame(zombie).length > 1
+
+const Header = (h: HtmlTypes.H<Message>, { zombie, guide, Tip }: PartOptions) => {
 	const first = zombieFirstAppearance(zombie)
 	const weaknessGroups = getZombieWeaknessesByGame(zombie)
-	const varies = weaknessGroups.length > 1
 	const weakPoints = Arr.getSomes(Arr.map(zombie.weakPoints, getWeakPointByKey))
-	const { prev, next } = getAdjacentZombies(zombie.id)
-	const strategy = Markdown.decodeDocument(guide.document)
 
-	const header = (h: HtmlTypes.H<Message>, Tip: TipViews<Message>["Tip"]) => {
-		const facts: ReadonlyArray<readonly [label: string, value: Slot<Message>]> = [
-			["Type", ZombieTypeMeter(h, { type: zombie.type, class: "text-sm" })],
-			["Speed", SpeedMeter(h, { speed: zombie.speed, class: "text-sm" })],
-			[
-				"Weak points",
-				Arr.isArrayNonEmpty(weakPoints)
-					? h.span.class("font-medium text-threat-extreme-foreground").children(
-							Arr.join(
-								Arr.map(weakPoints, ({ title }) => title),
-								" · ",
-							),
-						)
-					: h.span.class("text-muted-foreground").children("None"),
-			],
-			[
-				"Weaknesses",
-				varies
-					? h.a
-							.attr("href", `#${APPEARANCES}`)
-							.on("click", Message.ToggledAppearances({ isUnfolded: true }))
-							.class(
-								"inline-flex items-center gap-1 font-medium text-foreground underline decoration-foreground/30 underline-offset-4 transition-colors hover:decoration-foreground",
-							)
-							.children("Varies by game", Icon(h, ArrowDown, "size-3.5"))
-					: Arr.map(weaknessGroups, ({ weaknesses, games }) =>
-							WeaknessList(h, {
-								weaknesses,
-								game: Arr.lastNonEmpty(games),
-								Tip,
-								place: "facts",
-							}),
-						)[0],
-			],
-		]
-
-		return h.header
-			.class("grid gap-8 md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] md:items-start")
-			.children(
-				h.div.class("relative").children(
-					CardImageGlow(h, { src: zombie.image, class: "opacity-35 blur-3xl" }),
-					FeaturedImage(h, {
-						image: zombie.image,
-						alt: `${zombie.title} image`,
-						width: 422,
-						height: 422,
-						sizes: "(max-width: 768px) 100vw, 422px",
-						loading: "eager",
-						fetchPriority: "high",
-						class: cn(
-							"relative z-20 aspect-square w-full rounded-lg object-cover shadow-lg dark:shadow-none",
-							zombie.imagePosition === "center" ? "object-center" : "object-top",
+	const facts: ReadonlyArray<readonly [label: string, value: Slot<Message>]> = [
+		["Type", ZombieTypeMeter(h, { type: zombie.type, class: "text-sm" })],
+		["Speed", SpeedMeter(h, { speed: zombie.speed, class: "text-sm" })],
+		[
+			"Weak points",
+			Arr.isArrayNonEmpty(weakPoints)
+				? h.span.class("font-medium text-threat-extreme-foreground").children(
+						Arr.join(
+							Arr.map(weakPoints, ({ title }) => title),
+							" · ",
 						),
-					}),
-				),
-				h.div.class("flex flex-col gap-3").children(
-					GuideEyebrow(h, {
-						game: Option.match(first.game, { onNone: () => "", onSome: ({ title }) => title }),
-						map: Option.getOrUndefined(Option.map(first.map, ({ title }) => title)),
-						state: zombie.state,
-					}),
-					h.h1
-						.class("text-gradient pb-1 text-4xl font-extrabold md:text-5xl dark:dark-text-gradient")
-						.children(zombie.title),
-					h.p.class("text-pretty text-muted-foreground").children(zombie.description),
-					h.div
+					)
+				: h.span.class("text-muted-foreground").children("None"),
+		],
+		[
+			"Weaknesses",
+			variesByGame(zombie)
+				? h.a
+						.attr("href", `#${APPEARANCES}`)
+						.on("click", Message.ToggledAppearances({ isUnfolded: true }))
 						.class(
-							"mt-1 flex items-start justify-between gap-4 text-sm text-muted-foreground md:items-center",
+							"inline-flex items-center gap-1 font-medium text-foreground underline decoration-foreground/30 underline-offset-4 transition-colors hover:decoration-foreground",
 						)
-						.children(
-							LastUpdated(h, { props: { lastModified: guide.lastModified } }),
-							ShareButton(h, {
-								props: { url: `${SITE_ORIGIN}${path}`, class: "-my-1.5 w-fit" },
-							}),
-						),
-					h.dl
-						.class(
-							"mt-4 divide-y divide-foreground/10 border-y border-foreground/10 text-sm md:border-b-0",
-						)
-						.children(
-							...Arr.map(facts, ([label, value]) =>
-								h.div
-									.class(
-										"grid grid-cols-[6.5rem_minmax(0,1fr)] items-baseline gap-4 py-3 sm:grid-cols-[9.5rem_minmax(0,1fr)]",
-									)
-									.children(
-										h.dt.class("text-muted-foreground").children(label),
-										h.dd.class("min-w-0").children(value),
-									),
-							),
-						),
-				),
-			)
-	}
-
-	const details = (h: HtmlTypes.H<Message>, Tip: TipViews<Message>["Tip"]): Drawn<Message> =>
-		h.div.class("grid gap-12 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]").children(
-			h.div
-				.class("flex flex-col gap-10")
-				.children(
-					h.section
-						.class("flex flex-col gap-3")
-						.children(
-							SectionHeading(h, "Spawn behavior"),
-							h.p.class("text-sm text-muted-foreground").children(zombie.spawnBehavior),
-						),
-					h.section
-						.class("flex flex-col gap-3")
-						.children(
-							SectionHeading(h, "Attacks"),
-							Arr.isReadonlyArrayNonEmpty(zombie.attacks)
-								? h.ul
-										.class("flex flex-col gap-4")
-										.children(...Arr.map(zombie.attacks, attack => AttackItem(h, attack)))
-								: h.p.class("text-sm text-muted-foreground").children("This enemy has no attacks."),
-						),
-				),
-			h.section.class("flex flex-col gap-3").children(
-				SectionHeading(h, "Combat strategy"),
-				h.div
-					.class(cn("typeset text-sm text-foreground dark:text-foreground/80", richStyles["body"]))
-					.children(
-						...Markdown.viewBlocks(h, strategy, {
-							views: proseViews(),
-							inlineIslands: inlineIslands(h, Tip),
+						.children("Varies by game", Icon(h, ArrowDown, "size-3.5"))
+				: Arr.map(weaknessGroups, ({ weaknesses, games }) =>
+						WeaknessList(h, {
+							weaknesses,
+							game: Arr.lastNonEmpty(games),
+							Tip,
+							place: "facts",
 						}),
+					)[0],
+		],
+	]
+
+	return h.header
+		.class("grid gap-8 md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] md:items-start")
+		.children(
+			h.div.class("relative").children(
+				CardImageGlow(h, { src: zombie.image, class: "opacity-35 blur-3xl" }),
+				FeaturedImage(h, {
+					image: zombie.image,
+					alt: `${zombie.title} image`,
+					width: 422,
+					height: 422,
+					sizes: "(max-width: 768px) 100vw, 422px",
+					loading: "eager",
+					fetchPriority: "high",
+					class: cn(
+						"relative z-20 aspect-square w-full rounded-lg object-cover shadow-lg dark:shadow-none",
+						zombie.imagePosition === "center" ? "object-center" : "object-top",
+					),
+				}),
+			),
+			h.div.class("flex flex-col gap-3").children(
+				GuideEyebrow(h, {
+					game: Option.match(first.game, { onNone: () => "", onSome: ({ title }) => title }),
+					map: Option.getOrUndefined(Option.map(first.map, ({ title }) => title)),
+					state: zombie.state,
+				}),
+				h.h1
+					.class("text-gradient pb-1 text-4xl font-extrabold md:text-5xl dark:dark-text-gradient")
+					.children(zombie.title),
+				h.p.class("text-pretty text-muted-foreground").children(zombie.description),
+				h.div
+					.class(
+						"mt-1 flex items-start justify-between gap-4 text-sm text-muted-foreground md:items-center",
+					)
+					.children(
+						LastUpdated(h, { props: { lastModified: guide.lastModified } }),
+						ShareButton(h, {
+							props: { url: `${SITE_ORIGIN}${pathOf(zombie)}`, class: "-my-1.5 w-fit" },
+						}),
+					),
+				h.dl
+					.class(
+						"mt-4 divide-y divide-foreground/10 border-y border-foreground/10 text-sm md:border-b-0",
+					)
+					.children(
+						...Arr.map(facts, ([label, value]) =>
+							h.div
+								.class(
+									"grid grid-cols-[6.5rem_minmax(0,1fr)] items-baseline gap-4 py-3 sm:grid-cols-[9.5rem_minmax(0,1fr)]",
+								)
+								.children(
+									h.dt.class("text-muted-foreground").children(label),
+									h.dd.class("min-w-0").children(value),
+								),
+						),
 					),
 			),
 		)
+}
 
-	return Html.component({
-		name: "ZombiePage",
-		model: Schema.Struct({ isUnfolded: Schema.Boolean }),
-		message: Message,
-		restore: false,
-	}).make({
-		init: () => ({ isUnfolded: false }),
-		update: {
-			ToggledAppearances: ($, { isUnfolded }) => $.evolve({ isUnfolded }),
-		},
-		subscriptions: () => [linkedToAppearances],
-		head: () =>
-			pageHead({
-				title: zombie.title,
-				description: `Learn elemental weaknesses, spawn behavior, attacks, and more about the "${zombie.title}" ${zombie.type} Zombie.`,
-				path,
-				image: Option.getOrUndefined(opengraphImagePath("zombies", zombie.id)),
-			}),
-		view: (h, { isUnfolded }) =>
-			WithTips(h, guide.tips, ({ Tip, layers }) =>
-				h.article
-					.class("relative mx-auto flex w-full max-w-6xl flex-col gap-12 px-4 pt-10 pb-6")
+const Details = (h: HtmlTypes.H<Message>, { zombie, guide, Tip }: PartOptions): Drawn<Message> =>
+	h.div.class("grid gap-12 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]").children(
+		h.div
+			.class("flex flex-col gap-10")
+			.children(
+				h.section
+					.class("flex flex-col gap-3")
 					.children(
-						h.div.class("absolute inset-x-0 -top-5 z-30 flex justify-center px-6 xl:px-5").children(
-							Breadcrumbs(h, {
-								links: [
-									{ title: "Bestiary", href: "/bestiary" },
-									{ title: zombie.title, href: path },
-								],
-							}),
-						),
-						header(h, Tip),
-						// Stacked on phones, the facts end the header, so their own bottom rule divides it from the
-						// body. A separate rule would leave an empty band that reads like a missing row.
-						h.div
-							.class("flex flex-col gap-12 border-foreground/10 md:border-t md:pt-10")
-							.children(
-								showsAppearances(appearances) &&
-									AppearancesSection(h, { appearances, varies, isUnfolded, Tip }),
-								details(h, Tip),
-							),
-						h.section.class("mt-4 flex w-full flex-row items-center justify-center").children(
-							// Stacked, Next comes first, as on the guides.
-							h.div
-								.class(
-									"mx-auto flex w-full flex-col-reverse items-center justify-center gap-4 lg:flex-row lg:items-stretch",
-								)
-								.children(
-									Option.getOrNull(Option.map(prev, zombie => NeighborCard(h, zombie, "previous"))),
-									Option.getOrNull(Option.map(next, zombie => NeighborCard(h, zombie, "next"))),
-								),
-						),
-						layers,
+						SectionHeading(h, "Spawn behavior"),
+						h.p.class("text-sm text-muted-foreground").children(zombie.spawnBehavior),
+					),
+				h.section
+					.class("flex flex-col gap-3")
+					.children(
+						SectionHeading(h, "Attacks"),
+						Arr.isReadonlyArrayNonEmpty(zombie.attacks)
+							? h.ul
+									.class("flex flex-col gap-4")
+									.children(...Arr.map(zombie.attacks, attack => AttackItem(h, attack)))
+							: h.p.class("text-sm text-muted-foreground").children("This enemy has no attacks."),
 					),
 			),
-	})
-}
-
-export const loadZombiePage = async ({ zombieId }: Params) => {
-	const zombie = getZombieByKey(zombieId).pipe(
-		Option.filter(({ state }) => !Option.contains(state, "Coming Soon")),
-		Option.getOrNull,
+		h.section.class("flex flex-col gap-3").children(
+			SectionHeading(h, "Combat strategy"),
+			h.div
+				.class(cn("typeset text-sm text-foreground dark:text-foreground/80", richStyles["body"]))
+				.children(
+					...Markdown.viewBlocks(h, Markdown.decodeDocument(guide.document), {
+						views: proseViews(),
+						inlineIslands: inlineIslands(h, Tip),
+					}),
+				),
+		),
 	)
 
-	return zombie === null
-		? missingPage({
-				resource: "Zombie",
-				id: zombieId,
-				listings: [{ title: "Bestiary", href: "/bestiary" }],
-			})
-		: zombiePage(zombie, await loadGuide(guides, zombie.combatStrategy))
-}
+/** The whole page, as its header and its appearances unfold the same list. */
+const ZombieGuide = Html.component({
+	name: "ZombieGuide",
+	props: Schema.Struct({
+		zombie: Schema.declare((value): value is Zombie => Predicate.isTagged(value, "Zombie")),
+		guide: guides.schema,
+	}),
+	model: Schema.Struct({ isUnfolded: Schema.Boolean }),
+	message: Message,
+	restore: false,
+}).make({
+	init: () => ({ isUnfolded: false }),
+	update: {
+		ToggledAppearances: ($, { isUnfolded }) => $.evolve({ isUnfolded }),
+	},
+	subscriptions: () => [linkedToAppearances],
+	view: (h, { isUnfolded }) => {
+		const { zombie, guide } = h.props
+		const appearances = appearancesOf(zombie)
+		const { prev, next } = getAdjacentZombies(zombie.id)
+
+		return WithTips(h, guide.tips, ({ Tip, layers }) =>
+			h.article
+				.class("relative mx-auto flex w-full max-w-6xl flex-col gap-12 px-4 pt-10 pb-6")
+				.children(
+					h.div.class("absolute inset-x-0 -top-5 z-30 flex justify-center px-6 xl:px-5").children(
+						Breadcrumbs(h, {
+							links: [
+								{ title: "Bestiary", href: "/bestiary" },
+								{ title: zombie.title, href: pathOf(zombie) },
+							],
+						}),
+					),
+					Header(h, { zombie, guide, Tip }),
+					// Stacked on phones, the facts end the header, so their own bottom rule divides it from the
+					// body. A separate rule would leave an empty band that reads like a missing row.
+					h.div.class("flex flex-col gap-12 border-foreground/10 md:border-t md:pt-10").children(
+						showsAppearances(appearances) &&
+							AppearancesSection(h, {
+								appearances,
+								varies: variesByGame(zombie),
+								isUnfolded,
+								Tip,
+							}),
+						Details(h, { zombie, guide, Tip }),
+					),
+					h.section.class("mt-4 flex w-full flex-row items-center justify-center").children(
+						// Stacked, Next comes first, as on the guides.
+						h.div
+							.class(
+								"mx-auto flex w-full flex-col-reverse items-center justify-center gap-4 lg:flex-row lg:items-stretch",
+							)
+							.children(
+								Option.getOrNull(Option.map(prev, zombie => NeighborCard(h, zombie, "previous"))),
+								Option.getOrNull(Option.map(next, zombie => NeighborCard(h, zombie, "next"))),
+							),
+					),
+					layers,
+				),
+		)
+	},
+})
+
+export const ZombiePage = guidePage({
+	name: "ZombiePage",
+	params: Schema.Struct({ zombieId: Schema.String }),
+	find: findZombie,
+	guideOf: ({ combatStrategy }) => combatStrategy,
+	head: zombie =>
+		pageHead({
+			title: zombie.title,
+			description: `Learn elemental weaknesses, spawn behavior, attacks, and more about the "${zombie.title}" ${zombie.type} Zombie.`,
+			path: pathOf(zombie),
+			image: Option.getOrUndefined(opengraphImagePath("zombies", zombie.id)),
+		}),
+	view: (h, zombie, guide) => ZombieGuide(h, { props: { zombie, guide } }),
+	missing: ({ zombieId }) => ({
+		resource: "Zombie",
+		id: zombieId,
+		listings: [{ title: "Bestiary", href: "/bestiary" }],
+	}),
+})

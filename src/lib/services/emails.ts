@@ -10,7 +10,6 @@ import type {
 	RemoveContactsResponseSuccess,
 } from "resend"
 import { Predicate, Config, Context, Effect, Layer, Option, Redacted, Schema } from "effect"
-import { inTurn } from "@/utils/in-turn"
 
 export class ResendError extends Schema.TaggedError<
 	ResendError,
@@ -47,7 +46,7 @@ export class Email extends Context.Service<Email, EmailService>()(
 const makeEmail = Effect.gen(function* () {
 	const apiKey = yield* Config.Redacted("RESEND_API_KEY")
 	const audienceId = yield* Config.Redacted("RESEND_AUDIENCE_ID")
-	const { Resend } = yield* inTurn(Effect.promise(() => import("resend")))
+	const { Resend } = yield* Effect.promise(() => import("resend"))
 
 	const resend = new Resend(Redacted.value(apiKey))
 

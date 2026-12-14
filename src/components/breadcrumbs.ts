@@ -54,7 +54,9 @@ export const Breadcrumbs = <M>(
 ) => {
 	const trail = (pieces: ReadonlyArray<TrailPiece>, className?: string) =>
 		BreadcrumbList(h, { class: className }).children(
-			BreadcrumbItem(h).children(h.a.class(crumbClass).attr("href", "/").children("Home")),
+			BreadcrumbItem(h).children(
+				h.a.class(crumbClass).attrs({ href: "/", "data-press-nav": "" }).children("Home"),
+			),
 			...Arr.flatMap(pieces, (piece, index) => [
 				BreadcrumbSeparator(h),
 				BreadcrumbItem(h).children(
@@ -64,7 +66,11 @@ export const Breadcrumbs = <M>(
 
 							return h.a
 								.class(cn(crumbClass, { "text-primary": isCurrent }))
-								.attrs({ href: link.href, "aria-current": isCurrent ? "page" : undefined })
+								.attrs({
+									href: link.href,
+									"aria-current": isCurrent ? "page" : undefined,
+									"data-press-nav": "",
+								})
 								.children(link.title)
 						},
 						Ellipsis: ({ links }) =>

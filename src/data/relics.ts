@@ -108,6 +108,7 @@ export const findRelic = ({
 				guide.map.game === gameId
 					? Lookup.Found({ value: guide })
 					: Lookup.Moved({
+							value: guide,
 							route: AppRoute.Relic({
 								params: { gameId: guide.map.game, relicId: guide.relic.id },
 							}),
