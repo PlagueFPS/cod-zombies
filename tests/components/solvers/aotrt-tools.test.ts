@@ -1,6 +1,6 @@
 /** @vitest-environment happy-dom */
 
-import type { AotrtChemical } from "@/utils/aotrt-chemical"
+import type { AotrtChemical } from "@/data/aotrt-chemical"
 import { it, layer } from "@effect/vitest"
 import { Effect, Layer, Schema } from "effect"
 import { Html, HtmlHydrate, HtmlServer } from "effect/ui/html"
@@ -58,9 +58,17 @@ layer(TestHost.layer(), { buildPerTest: true })("AotrtNumberTool", it => {
 			const unfinished = yield* enter("0", "")
 			expect(unfinished).toContain("Enter your M and top TV numbers")
 
-			const text = yield* enter("0", "61")
-			expect(text).toContain("Enter positive whole numbers")
-			expect(text).not.toContain("O number")
+			for (const [m, topTvNumber] of [
+				["0", "61"],
+				["7.5", "61"],
+				["-7", "61"],
+				["7", "0"],
+			] as const) {
+				const text = yield* enter(m, topTvNumber)
+				expect(text).toContain("Enter positive whole numbers")
+				expect(text).not.toContain("O number")
+			}
+
 			expect(savedONumber()).toBeNull()
 		}),
 	)
@@ -195,10 +203,18 @@ layer(TestHost.layer(), { buildPerTest: true })("AotrtChemicalTool", it => {
 	it.effect("asks for positive whole numbers when an entry cannot be used", () =>
 		Effect.gen(function* () {
 			saveONumber("4")
-			const play = yield* enterDiamond(phenol.chemical, "0", "7")
-			const text = textOf(play)
-			expect(text).toContain("Enter positive whole numbers")
-			expect(text).not.toContain("Step 1")
+
+			for (const [top, left] of [
+				["0", "7"],
+				["1.5", "7"],
+				["-1", "7"],
+				["1", "0"],
+			] as const) {
+				const play = yield* enterDiamond(phenol.chemical, top, left)
+				const text = textOf(play)
+				expect(text).toContain("Enter positive whole numbers")
+				expect(text).not.toContain("Step 1")
+			}
 		}),
 	)
 })

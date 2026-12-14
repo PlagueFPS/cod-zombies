@@ -5,7 +5,7 @@ import {
 	isScrollPuzzleSolvable,
 	SCROLL_COUNT,
 	solveScrollPuzzle,
-} from "@/utils/scroll-puzzle"
+} from "@/data/scroll-puzzle"
 
 const allIn = Array.from({ length: SCROLL_COUNT }, () => true)
 

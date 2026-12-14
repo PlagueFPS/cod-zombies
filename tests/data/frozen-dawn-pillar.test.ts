@@ -5,7 +5,7 @@ import {
 	solvePillars,
 	type PillarDirection,
 	type PillarState,
-} from "@/utils/frozen-dawn-pillar"
+} from "@/data/frozen-dawn-pillar"
 
 describe("Frozen Dawn pillars", () => {
 	it("requires no shots when every block faces front", () => {

@@ -288,6 +288,11 @@ export const SolverNumberInput = <M>(
 		)
 }
 
+/** What a player types into a number field, when it counts something. */
+export const PositiveWholeNumber = Schema.FiniteFromString.pipe(
+	Schema.check(Schema.isInt(), Schema.isGreaterThan(0)),
+)
+
 export const SolverNumberField = <M>(
 	h: Html.H<M>,
 	{ title, ...input }: SolverNumberInputOptions<M> & { readonly title: string },

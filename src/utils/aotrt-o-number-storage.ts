@@ -1,6 +1,6 @@
 import { Effect, Option, Queue, Schema, Stream } from "effect"
 import { Command } from "effect/ui"
-import { decodeAotrtONumberString, O_NUMBERS, type ONumber } from "@/utils/aotrt-o-number"
+import { decodeAotrtONumberString, O_NUMBERS, type ONumber } from "@/data/aotrt-o-number"
 
 export const AOTRT_O_NUMBER_STORAGE_KEY = "aotrt-o-number"
 

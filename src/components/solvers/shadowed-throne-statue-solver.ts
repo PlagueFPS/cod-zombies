@@ -27,7 +27,7 @@ import {
 	TARGET_DIRECTION,
 	WALL_IDS,
 	WALL_OFFSETS,
-} from "@/utils/shadowed-throne-statue"
+} from "@/data/shadowed-throne-statue"
 
 const WallId = Schema.Literals(WALL_IDS)
 

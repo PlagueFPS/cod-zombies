@@ -1,5 +1,5 @@
 import { Schema } from "effect"
-import { AotrtChemical } from "@/utils/aotrt-chemical"
+import { AotrtChemical } from "@/data/aotrt-chemical"
 
 // The components a guide can use, as Markdown islands. The build checks every guide against this
 // list, so it stays free of views and data.

@@ -17,13 +17,12 @@ import { CardContent } from "@/components/ui/card"
 import {
 	DIRECTION_NAMES,
 	DIRECTION_SYMBOLS,
-	INITIAL_PILLARS,
 	PILLAR_IDS,
 	PILLAR_LABELS,
 	type PillarState,
 	rotatePillar,
 	solvePillars,
-} from "@/utils/frozen-dawn-pillar"
+} from "@/data/frozen-dawn-pillar"
 
 const BlockId = Schema.Literals(PILLAR_IDS)
 
@@ -51,7 +50,7 @@ type PillarStatus = Data.TaggedEnum<{
 
 const PillarStatus = Data.taggedEnum<PillarStatus>()
 
-const UNTOUCHED: PillarModel = { directions: INITIAL_PILLARS, hasInput: false }
+const UNTOUCHED: PillarModel = { directions: [0, 0, 0, 0], hasInput: false }
 
 const statusOf = ({ directions, hasInput }: PillarModel): PillarStatus => {
 	if (!hasInput) return PillarStatus.Idle()

@@ -1,4 +1,4 @@
-import type { ONumber } from "@/utils/aotrt-o-number"
+import type { ONumber } from "@/data/aotrt-o-number"
 import { Option, Match, Data, Schema, Array as Arr } from "effect"
 
 export const AotrtChemical = Schema.Literals([
@@ -64,17 +64,6 @@ export type AotrtChemicalSolution = Data.TaggedEnum<{
 export const AotrtChemicalSolution = Data.taggedEnum<AotrtChemicalSolution>()
 
 const { WrongTvColor, MissingONumber, Solved } = AotrtChemicalSolution
-
-const PositiveWholeNumberFromString = Schema.FiniteFromString.pipe(
-	Schema.check(Schema.isInt(), Schema.isGreaterThan(0)),
-)
-
-const AotrtDiamondInputSchema = Schema.Struct({
-	top: PositiveWholeNumberFromString,
-	left: PositiveWholeNumberFromString,
-})
-
-export const decodeAotrtDiamondInput = Schema.decodeUnknownOption(AotrtDiamondInputSchema)
 
 const isDiamondKey = Schema.is(DiamondKeySchema)
 

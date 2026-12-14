@@ -34,17 +34,6 @@ export type AotrtONumberResult = {
 	tvColor: AotrtTvColor
 }
 
-const PositiveWholeNumberFromString = Schema.FiniteFromString.pipe(
-	Schema.check(Schema.isInt(), Schema.isGreaterThan(0)),
-)
-
-const AotrtONumberInputSchema = Schema.Struct({
-	m: PositiveWholeNumberFromString,
-	topTvNumber: PositiveWholeNumberFromString,
-})
-
-export const decodeAotrtONumberInput = Schema.decodeUnknownOption(AotrtONumberInputSchema)
-
 const ONumberFromString = Schema.FiniteFromString.pipe(Schema.decodeTo(Schema.Literals(O_NUMBERS)))
 
 /** Accept a remembered O number. Only the values the number tool can produce are valid. */

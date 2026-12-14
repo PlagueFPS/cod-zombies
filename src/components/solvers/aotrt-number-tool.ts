@@ -2,6 +2,7 @@ import { Data, Option, Schema } from "effect"
 import { Command, UiSchema } from "effect/ui"
 import { Html } from "effect/ui/html"
 import {
+	PositiveWholeNumber,
 	SolverCard,
 	SolverHeader,
 	SolverNumberField,
@@ -14,9 +15,8 @@ import { CardContent } from "@/components/ui/card"
 import {
 	type AotrtONumberResult,
 	type AotrtTvColorRow,
-	decodeAotrtONumberInput,
 	solveAotrtONumber,
-} from "@/utils/aotrt-o-number"
+} from "@/data/aotrt-o-number"
 import { SaveAotrtONumber } from "@/utils/aotrt-o-number-storage"
 
 /** What each input holds, as typed. */
@@ -39,8 +39,12 @@ const NumberStatus = Data.taggedEnum<NumberStatus>()
 
 const EMPTY: NumberModel = { m: "", topTvNumber: "" }
 
+const decodeNumbers = Schema.decodeOption(
+	Schema.Struct({ m: PositiveWholeNumber, topTvNumber: PositiveWholeNumber }),
+)
+
 const statusOf = (model: NumberModel): NumberStatus =>
-	decodeAotrtONumberInput(model).pipe(
+	decodeNumbers(model).pipe(
 		Option.match({
 			onNone: () =>
 				model.m !== "" && model.topTvNumber !== ""

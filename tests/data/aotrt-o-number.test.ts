@@ -3,11 +3,10 @@ import { Arbitrary, Schema, Option, Match, Array as Arr } from "effect"
 import { describe, expect, test } from "vite-plus/test"
 import {
 	classifyAotrtTvColor,
-	decodeAotrtONumberInput,
 	decodeAotrtONumberString,
 	O_NUMBERS,
 	solveAotrtONumber,
-} from "@/utils/aotrt-o-number"
+} from "@/data/aotrt-o-number"
 
 describe("solveAotrtONumber", () => {
 	test("multiplies the matched O number by M to choose the TV color", () => {
@@ -122,29 +121,6 @@ describe("classifyAotrtTvColor", () => {
 			middleStart: 61,
 			middleEnd: 63,
 		})
-	})
-})
-
-describe("decodeAotrtONumberInput", () => {
-	test("accepts positive whole numbers", () => {
-		const decoded = decodeAotrtONumberInput({ m: "7", topTvNumber: "61" })
-
-		expect(Option.getOrThrow(decoded)).toEqual({ m: 7, topTvNumber: 61 })
-	})
-
-	test("rejects blank, zero, decimal, and negative input", () => {
-		const rejected = [
-			{ m: "", topTvNumber: "61" },
-			{ m: "0", topTvNumber: "61" },
-			{ m: "7.5", topTvNumber: "61" },
-			{ m: "-7", topTvNumber: "61" },
-			{ m: "7", topTvNumber: "0" },
-			{ m: "M", topTvNumber: "61" },
-		]
-
-		for (const input of rejected) {
-			expect(Option.isNone(decodeAotrtONumberInput(input))).toBe(true)
-		}
 	})
 })
 

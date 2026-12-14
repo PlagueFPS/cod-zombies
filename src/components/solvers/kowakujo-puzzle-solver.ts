@@ -15,7 +15,7 @@ import {
 } from "@/components/solvers/solver-primitives"
 import { CardContent } from "@/components/ui/card"
 import { Toggle } from "@/components/ui/toggle"
-import { SCROLL_COUNT, SCROLL_POSITIONS, solveScrollPuzzle } from "@/utils/scroll-puzzle"
+import { SCROLL_COUNT, SCROLL_POSITIONS, solveScrollPuzzle } from "@/data/scroll-puzzle"
 
 const ScrollMessage = UiSchema.TaggedEnum({
 	ToggledScroll: { index: Schema.Finite, isIn: Schema.Boolean },

@@ -17,8 +17,6 @@ export const DIRECTION_SYMBOLS = ["↓", "→", "↑", "←"] as const
 
 export const DIRECTION_NAMES = ["front", "right", "back", "left"] as const
 
-export const INITIAL_PILLARS: PillarState = [0, 0, 0, 0]
-
 export function rotatePillar(direction: number): PillarDirection {
 	const remainder = direction % 4
 

@@ -11,7 +11,7 @@ import {
 	type StatueDirection,
 	type StatueTurn,
 	type WallId,
-} from "@/utils/shadowed-throne-statue"
+} from "@/data/shadowed-throne-statue"
 
 describe("turnStatue", () => {
 	test("should advance a statue and its neighbors by each statue's own offset", () => {

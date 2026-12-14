@@ -5,6 +5,7 @@ import { Command, Subscription, UiSchema } from "effect/ui"
 import { Html } from "effect/ui/html"
 import {
 	CopyCodeButton,
+	PositiveWholeNumber,
 	SolverCard,
 	SolverHeader,
 	SolverNumberField,
@@ -14,13 +15,8 @@ import {
 	type SolverResultTone,
 } from "@/components/solvers/solver-primitives"
 import { CardContent } from "@/components/ui/card"
-import {
-	AotrtChemical,
-	AotrtChemicalSolution,
-	decodeAotrtDiamondInput,
-	solveAotrtChemical,
-} from "@/utils/aotrt-chemical"
-import { decodeAotrtONumberString, O_NUMBERS } from "@/utils/aotrt-o-number"
+import { AotrtChemical, AotrtChemicalSolution, solveAotrtChemical } from "@/data/aotrt-chemical"
+import { decodeAotrtONumberString, O_NUMBERS } from "@/data/aotrt-o-number"
 import {
 	aotrtONumberChanges,
 	readAotrtONumber,
@@ -59,6 +55,10 @@ const ChemicalStatus = Data.taggedEnum<ChemicalStatus>()
 
 const EMPTY = { top: "", left: "", oNumber: "" }
 
+const decodeDiamond = Schema.decodeOption(
+	Schema.Struct({ top: PositiveWholeNumber, left: PositiveWholeNumber }),
+)
+
 /** The saved O number wins over one typed here. */
 const statusOf = (
 	chemical: AotrtChemical,
@@ -69,7 +69,7 @@ const statusOf = (
 	if (top === "" || left === "")
 		return ChemicalStatus.NeedsDiamond({ hasONumber: Option.isSome(oNumber) })
 
-	return decodeAotrtDiamondInput({ top, left }).pipe(
+	return decodeDiamond({ top, left }).pipe(
 		Option.match({
 			onNone: (): ChemicalStatus => ChemicalStatus.InvalidDiamond(),
 			onSome: diamond =>

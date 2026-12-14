@@ -1,10 +1,6 @@
 import { Option } from "effect"
 import { describe, expect, test } from "vite-plus/test"
-import {
-	AotrtChemicalSolution,
-	decodeAotrtDiamondInput,
-	solveAotrtChemical,
-} from "@/utils/aotrt-chemical"
+import { AotrtChemicalSolution, solveAotrtChemical } from "@/data/aotrt-chemical"
 
 describe("solveAotrtChemical", () => {
 	test("subtracts the O number from the 1,7 column of 1,3,5-Tera-Nitra-Phenol", () => {
@@ -39,29 +35,5 @@ describe("solveAotrtChemical", () => {
 
 	test("keeps 6,6 as a valid diamond", () => {
 		expect(solveAotrtChemical("1,3,5-Tera-Nitra-Phenol", 6, 6, Option.some(2))._tag).toBe("Solved")
-	})
-})
-
-describe("decodeAotrtDiamondInput", () => {
-	test("accepts positive whole numbers", () => {
-		expect(Option.getOrThrow(decodeAotrtDiamondInput({ top: "1", left: "7" }))).toEqual({
-			top: 1,
-			left: 7,
-		})
-	})
-
-	test("rejects blank, zero, decimal, and negative input", () => {
-		const rejected = [
-			{ top: "", left: "7" },
-			{ top: "0", left: "7" },
-			{ top: "1.5", left: "7" },
-			{ top: "-1", left: "7" },
-			{ top: "1", left: "0" },
-			{ top: "eight", left: "1" },
-		]
-
-		for (const input of rejected) {
-			expect(Option.isNone(decodeAotrtDiamondInput(input))).toBe(true)
-		}
 	})
 })
