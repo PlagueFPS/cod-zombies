@@ -1,22 +1,26 @@
 import { Effect, Layer } from "effect"
-import { describe, expect, test } from "vite-plus/test"
+import { describe, expect, test, vi } from "vite-plus/test"
 import { Email } from "@/lib/services/emails"
 import { sendContactEmail } from "@/server/email"
 import { expectExitSuccess } from "@/tests/helpers"
 
-const emailLayerTest = Layer.mock(Email, {
-	sendEmail: () => Effect.succeed({ id: "123" }),
-})
-
 describe("sendContactEmail", () => {
-	test("returns success when the contact email is sent successfully", async () => {
+	test("emails the message to the site, with replies going to its sender", async () => {
+		const send = vi.fn<Email["Service"]["sendEmail"]>(() => Effect.succeed({ id: "123" }))
+
 		const exit = await sendContactEmail({
 			name: "John Doe",
 			email: "john.doe@example.com",
 			message: "Hello, world! ",
-		}).pipe(Effect.provide(emailLayerTest), Effect.runPromiseExit)
+		}).pipe(Effect.provide(Layer.mock(Email, { sendEmail: send })), Effect.runPromiseExit)
 
-		const result = expectExitSuccess(exit)
-		expect(result.success).toBe(true)
+		expect(expectExitSuccess(exit).success).toBe(true)
+		expect(send).toHaveBeenCalledExactlyOnceWith(
+			expect.objectContaining({
+				to: "contact@codzombiesguides.com",
+				replyTo: "john.doe@example.com",
+				text: "Hello, world! ",
+			}),
+		)
 	})
 })

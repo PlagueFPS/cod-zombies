@@ -1,22 +1,25 @@
 import { Effect, Layer } from "effect"
-import { describe, expect, test } from "vite-plus/test"
+import { describe, expect, test, vi } from "vite-plus/test"
 import { IssueTracker } from "@/lib/services/issue-tracker"
 import { submitFeedback } from "@/server/feedback"
 import { expectExitSuccess } from "@/tests/helpers"
 
-const issueTrackerLayerTest = Layer.mock(IssueTracker, {
-	createIssue: () => Effect.succeed(true),
-})
-
 describe("submitFeedback", () => {
-	test("returns a success message after creating a Linear issue", async () => {
-		const exit = await submitFeedback({
+	test("files the feedback as an issue", async () => {
+		const createIssue = vi.fn<IssueTracker["Service"]["createIssue"]>(() => Effect.succeed(true))
+
+		const input = {
 			title: "Typo on the Terminus map",
 			feedback: "The Pack-a-Punch marker is labeled incorrectly.",
 			email: "reader@example.com",
-		}).pipe(Effect.provide(issueTrackerLayerTest), Effect.runPromiseExit)
+		}
 
-		const result = expectExitSuccess(exit)
-		expect(result.success).toBe(true)
+		const exit = await submitFeedback(input).pipe(
+			Effect.provide(Layer.mock(IssueTracker, { createIssue })),
+			Effect.runPromiseExit,
+		)
+
+		expect(expectExitSuccess(exit).success).toBe(true)
+		expect(createIssue).toHaveBeenCalledExactlyOnceWith(input)
 	})
 })

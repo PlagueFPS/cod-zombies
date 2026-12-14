@@ -1,21 +1,23 @@
 import { Option, Array as Arr } from "effect"
 import { describe, expect, test } from "vite-plus/test"
+import { getMapByKey } from "@/data/maps"
 import {
 	compareSideQuestDescending,
 	getAdjacentSideQuests,
 	getSideQuestByKey,
 	getSideQuests,
 } from "@/data/side-quests"
+import { assertSortedDescByDate } from "@/tests/helpers"
 
 describe("getSideQuests", () => {
 	test("sorted by map release date descending", () => {
-		const quests = getSideQuests()
+		const dates = Arr.map(
+			getSideQuests(),
+			quest => getMapByKey(quest.map).pipe(Option.getOrThrow).releaseDate,
+		)
 
-		for (let i = 0; i < quests.length - 1; i++) {
-			expect(
-				compareSideQuestDescending(quests[i]!, quests[i + 1]!).pipe(Option.getOrThrow),
-			).toBeLessThanOrEqual(0)
-		}
+		expect(dates.length).toBeGreaterThan(1)
+		assertSortedDescByDate(dates)
 	})
 })
 
