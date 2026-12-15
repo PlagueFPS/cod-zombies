@@ -171,7 +171,12 @@ test("keeps standalone images independent of carousel expansion", async ({ page 
 test.describe("touch navigation", () => {
 	test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true })
 
-	test("swipes between expanded images on a phone", async ({ page, context }, testInfo) => {
+	test("swipes between expanded images on a phone", async ({
+		page,
+		context,
+		browserName,
+	}, testInfo) => {
+		test.skip(browserName !== "chromium", "Multi-touch needs the Chrome DevTools Protocol")
 		const carousel = page.locator('[data-slot="carousel"]').first()
 		await expect(carousel.getByRole("button", { name: "Next slide" })).toBeEnabled()
 		await carousel.getByRole("button", { name: captions[0] }).tap()

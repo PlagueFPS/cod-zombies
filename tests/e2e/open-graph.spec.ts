@@ -29,7 +29,9 @@ test.describe("canonical URLs", () => {
 			request,
 		}) => {
 			const sitemap = await (await request.get("/sitemap.xml")).text()
-			const html = await (await page.goto(route))!.text()
+			// WebKit drops a navigation's body once the page has loaded, so ask the server again.
+			const html = await (await request.get(route)).text()
+			await page.goto(route)
 			const canonicals = await page.locator('link[rel="canonical"]').all()
 
 			expect(canonicals).toHaveLength(1)

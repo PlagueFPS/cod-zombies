@@ -233,39 +233,44 @@ test.describe("map on a desktop", () => {
 	})
 })
 
-test("fades a sharper tile in the first time only", async ({ page }) => {
-	await openMap(page, "/maps/totenreich")
-	const tiles = page.locator('[data-slot="map-tiles"] > img')
+test.describe(() => {
+	// On a sharper screen the first zoom already needs sharper tiles, so there would be none to fade.
+	test.use({ deviceScaleFactor: 1 })
 
-	// The least opacity any tile was drawn at since it was last asked.
-	const seen = await page.locator('[data-slot="map-tiles"]').evaluateHandle(node => {
-		const seen = { least: 1 }
+	test("fades a sharper tile in the first time only", async ({ page }) => {
+		await openMap(page, "/maps/totenreich")
+		const tiles = page.locator('[data-slot="map-tiles"] > img')
 
-		const look = () => {
-			for (const tile of node.querySelectorAll("img"))
-				seen.least = Math.min(seen.least, Number(getComputedStyle(tile).opacity))
-			requestAnimationFrame(look)
+		// The least opacity any tile was drawn at since it was last asked.
+		const seen = await page.locator('[data-slot="map-tiles"]').evaluateHandle(node => {
+			const seen = { least: 1 }
+
+			const look = () => {
+				for (const tile of node.querySelectorAll("img"))
+					seen.least = Math.min(seen.least, Number(getComputedStyle(tile).opacity))
+				requestAnimationFrame(look)
+			}
+
+			look()
+
+			return seen
+		})
+
+		const zoomIn = async () => {
+			await seen.evaluate(seen => (seen.least = 1))
+			await page.getByRole("button", { name: "Zoom In" }).click()
+			await page.getByRole("button", { name: "Zoom In" }).click()
+			await expect(tiles.first()).toBeVisible()
+			await expect(tiles.first()).toHaveCSS("opacity", "1")
+
+			return seen.evaluate(({ least }) => least)
 		}
 
-		look()
-
-		return seen
+		expect(await zoomIn()).toBeLessThan(0.9)
+		await page.getByRole("button", { name: "Reset Zoom" }).click()
+		await expect(tiles).toHaveCount(0)
+		expect(await zoomIn()).toBe(1)
 	})
-
-	const zoomIn = async () => {
-		await seen.evaluate(seen => (seen.least = 1))
-		await page.getByRole("button", { name: "Zoom In" }).click()
-		await page.getByRole("button", { name: "Zoom In" }).click()
-		await expect(tiles.first()).toBeVisible()
-		await expect(tiles.first()).toHaveCSS("opacity", "1")
-
-		return seen.evaluate(({ least }) => least)
-	}
-
-	expect(await zoomIn()).toBeLessThan(0.9)
-	await page.getByRole("button", { name: "Reset Zoom" }).click()
-	await expect(tiles).toHaveCount(0)
-	expect(await zoomIn()).toBe(1)
 })
 
 test("lines its buttons up with the map controls", async ({ page }) => {
@@ -301,7 +306,13 @@ test("keeps the map it's on in view, in a list three maps tall", async ({ page }
 test.describe("map on a phone", () => {
 	const { defaultBrowserType: _, ...phone } = devices["Pixel 7"]
 
-	test.use(phone)
+	test.use({
+		...phone,
+		// Safari runs on Apple screens, whose pixel ratios are whole. At the Pixel's 2.625, WebKit
+		// rounds the header's 1px border down to whole device pixels, and the map stops 0.25px short.
+		deviceScaleFactor: async ({ browserName }, use) =>
+			use(browserName === "webkit" ? 3 : phone.deviceScaleFactor),
+	})
 
 	test("fills the screen whatever an ad adds to the page", async ({ page }) => {
 		await openMap(page, "/maps/rex-infernus")
@@ -362,7 +373,9 @@ test.describe("map on a phone", () => {
 
 	test("keeps the map sharp and the markers in place while fingers pan and zoom it", async ({
 		page,
+		browserName,
 	}) => {
+		test.skip(browserName !== "chromium", "Multi-touch needs the Chrome DevTools Protocol")
 		await openMap(page, "/maps/rex-infernus")
 		const touch = await page.context().newCDPSession(page)
 
@@ -439,7 +452,9 @@ test.describe("map on a phone", () => {
 
 	test("zooms by pinch and double tap, pans by drag, and opens a marker by tap", async ({
 		page,
+		browserName,
 	}) => {
+		test.skip(browserName !== "chromium", "Multi-touch needs the Chrome DevTools Protocol")
 		await openMap(page, "/maps/the-tomb")
 		const start = await scale(page)
 		const touch = await page.context().newCDPSession(page)

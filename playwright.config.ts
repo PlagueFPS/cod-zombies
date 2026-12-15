@@ -45,5 +45,16 @@ export default defineConfig({
 			name: "chromium",
 			use: { ...devices["Desktop Chrome"] },
 		},
+		{
+			name: "webkit",
+			use: { ...devices["Desktop Safari"] },
+			// On a reload, WebKit asks the dev server again for each of its ~2,600 modules, so a test
+			// that reloads a map takes about three times as long as in Chromium.
+			timeout: 60_000,
+		},
+		{
+			name: "firefox",
+			use: { ...devices["Desktop Firefox"] },
+		},
 	],
 })

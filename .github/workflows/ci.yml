@@ -49,8 +49,12 @@ jobs:
         run: vp run check:bundle
 
   e2e:
-    name: E2E
+    name: E2E (${{ matrix.browser }})
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, webkit, firefox]
 
     steps:
       - name: Checkout repository
@@ -62,8 +66,9 @@ jobs:
           node-version: "24"
           cache: true
 
-      - name: Install Playwright Browsers
-        run: vp exec playwright install --with-deps chromium
+      - name: Install Playwright Browser
+        run: vp exec playwright install --with-deps ${{ matrix.browser }}
 
+      # Without `--`: `vp run` passes one on, and Playwright then ignores `--project` and runs every browser.
       - name: E2E Tests
-        run: vp run test:e2e
+        run: vp run test:e2e --project=${{ matrix.browser }}
