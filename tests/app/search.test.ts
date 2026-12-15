@@ -5,7 +5,6 @@ import { Effect } from "effect"
 import { HtmlLocator } from "effect/ui/html/testing"
 import { describe, expect } from "vite-plus/test"
 // The dialog and its results load with the first open, which the test host doesn't wait for.
-import { AfterPaint } from "@/components/search-popup"
 import "@/utils/search-items"
 import { button, openApp, option } from "./open-app"
 
@@ -18,8 +17,6 @@ describe("site search", () => {
 		Effect.gen(function* () {
 			const { play, address } = yield* openApp("/")
 			yield* play.press("k", { ctrl: true })
-			// The results follow the empty dialog's first frame, which the test host doesn't draw.
-			yield* play.mounted(AfterPaint, undefined)
 			yield* play.type(box, "The Frozen Dawn")
 			yield* play.expect(option("The Frozen Dawn")).toExist()
 			yield* play.keydown(box, "Enter")

@@ -1,7 +1,13 @@
-import { Array as Arr, Effect, Option, Predicate, Schema, String as Str } from "effect"
-import { Command, Mount, Router, UiSchema } from "effect/ui"
-import { Html } from "effect/ui/html"
-import { Autocomplete, Dialog } from "effect/ui/kit"
+import { Array as Arr, Data, Effect, Option, Predicate, Schema, String as Str } from "effect"
+import { Command, Router, UiSchema } from "effect/ui"
+import { Html, HtmlSubscription } from "effect/ui/html"
+import {
+	Autocomplete,
+	Dialog,
+	VirtualList,
+	VirtualListScrollTarget,
+	VirtualListScrollTo,
+} from "effect/ui/kit"
 import {
 	ArrowDown,
 	ArrowUp,
@@ -49,16 +55,45 @@ const iconOf = (href: string) =>
 		Option.map(([, icon]) => icon),
 	)
 
-export const AfterPaint = Mount.make("AfterPaint", {}, (_: HTMLElement) =>
-	Effect.callback<void>(resume => {
-		const frame = requestAnimationFrame(() => resume(Effect.void))
+/** One row of the drawn list: a group's label, a result, or the line after a group. */
+type Row = Data.TaggedEnum<{
+	Label: { readonly group: string }
+	Result: { readonly value: string; readonly label: string; readonly group: number }
+	Line: { readonly group: string }
+}>
 
-		return Effect.sync(() => cancelAnimationFrame(frame))
-	}).pipe(
-		// A frame's callbacks run before it paints. A timer after them runs after.
-		Effect.andThen(Effect.sleep("1 millis")),
-	),
-)
+const Row = Data.taggedEnum<Row>()
+
+const rowsOf = (
+	groups: ReadonlyArray<{
+		readonly key?: string | undefined
+		readonly items: ReadonlyArray<{ readonly value: string; readonly label: string }>
+	}>,
+): ReadonlyArray<Row> =>
+	Arr.flatMap(groups, ({ key = "", items }, index) => [
+		Row.Label({ group: key }),
+		...Arr.map(items, ({ value, label }) => Row.Result({ value, label, group: index })),
+		...(index < groups.length - 1 ? [Row.Line({ group: key })] : []),
+	])
+
+const keyOf = Row.$match({
+	Label: ({ group }) => `group ${group}`,
+	Result: ({ value }) => value,
+	Line: ({ group }) => `after ${group}`,
+})
+
+const SM = "(min-width: 40rem)"
+
+// The list's padding, kept clear around a result the keys bring into view, as `scroll-padding` would.
+const EDGE = 8
+
+// The rows' heights in pixels, as their classes draw them. A result is taller below `sm`.
+const sizeOf = (wide: boolean) =>
+	Row.$match({
+		Label: () => 28,
+		Result: () => (wide ? 32 : 36),
+		Line: () => 17,
+	})
 
 const ResultsEvents = UiSchema.TaggedEnum({
 	ChangedQuery: { query: Schema.String },
@@ -69,9 +104,10 @@ const ResultsEvents = UiSchema.TaggedEnum({
 
 const ResultsMessage = UiSchema.TaggedEnum({
 	LoadedResults: { results: Results },
-	Painted: {},
+	ChangedWidth: { wide: Schema.Boolean },
 	Typed: { query: Schema.String },
-	Highlighted: { href: Schema.NullOr(Schema.String) },
+	Highlighted: { href: Schema.NullOr(Schema.String), index: Schema.Finite, reveal: Schema.Boolean },
+	Touched: { href: Schema.String },
 	Picked: { label: Schema.String },
 	PressedEscape: {},
 })
@@ -86,36 +122,66 @@ const LoadResults = Command.make("LoadSearchResults", {}, () =>
 	),
 )
 
-const emptyMessage = (results: Results, painted: boolean) =>
-	Results.match(results, {
-		Loading: () => "Loading…",
-		Failed: () => "Search failed to load.",
-		Loaded: () => (painted ? "No results found." : null),
-	})
+const highlightedResult = (results: Results, href: string | null) =>
+	ResultsEvents.HighlightedResult({ href, moved: href !== (itemsOf(results)[0]?.value ?? null) })
+
+const emptyMessage = Results.match({
+	Loading: () => "Loading…",
+	Failed: () => "Search failed to load.",
+	Loaded: () => "No results found.",
+})
 
 const SearchResults = Html.component({
 	name: "SearchResults",
-	props: Schema.Struct({ query: Schema.String }),
+	props: Schema.Struct({ query: Schema.String, id: Schema.String }),
 	model: Schema.Struct({
-		painted: Schema.Boolean,
 		results: Results,
+		wide: Schema.Boolean,
+		highlighted: Schema.Finite,
+		scroll: Schema.NullOr(VirtualListScrollTo),
 	}),
 	message: ResultsMessage,
 	events: ResultsEvents,
 	restore: false,
 }).make({
-	init: $ => $.set({ painted: false, results: Results.Loading() }).run(LoadResults.make()),
+	init: $ =>
+		$.set({
+			results: Results.Loading(),
+			wide: true,
+			highlighted: -1,
+			scroll: null,
+		}).run(LoadResults.make()),
 	update: {
 		LoadedResults: ($, { results }) => $.evolve({ results }),
-		Painted: $ => $.evolve({ painted: true }),
+		ChangedWidth: ($, { wide }) => $.evolve({ wide }),
 		Typed: ($, { query }) => $.emit(ResultsEvents.ChangedQuery({ query })),
-		Highlighted: ($, { href }) =>
-			$.emit(
-				ResultsEvents.HighlightedResult({
-					href,
-					moved: href !== (itemsOf($.model.results)[0]?.value ?? null),
-				}),
-			),
+		Highlighted: ($, { href, index, reveal }) => {
+			const highlighted = $.evolve({ highlighted: index })
+
+			if (href === null || !reveal)
+				return highlighted.emit(highlightedResult($.model.results, href))
+
+			// The first result brings its group's label too. Others keep the padding clear on the side they come from.
+			const target =
+				index === 0
+					? VirtualListScrollTarget.Offset({ offset: 0 })
+					: VirtualListScrollTarget.Key({
+							key: href,
+							offset: index > $.model.highlighted ? EDGE : -EDGE,
+						})
+
+			return highlighted
+				.evolve({
+					scroll: {
+						target,
+						align: "nearest",
+						behavior: "instant",
+						id: Number($.model.scroll?.id ?? 0) + 1,
+					},
+				})
+				.emit(highlightedResult($.model.results, href))
+		},
+		Touched: ($, { href }) => $.emit(highlightedResult($.model.results, href)),
 		Picked: ($, { label }) => {
 			const hrefs = Arr.map(
 				Arr.filter(itemsOf($.model.results), item => item.label === label),
@@ -126,7 +192,10 @@ const SearchResults = Html.component({
 		},
 		PressedEscape: $ => $.emit(ResultsEvents.RequestedClose()),
 	},
-	view: (h, { painted, results }) => {
+	subscriptions: () => [
+		HtmlSubscription.onMediaQuery(SM, wide => ResultsMessage.ChangedWidth({ wide })),
+	],
+	view: (h, { results, wide, scroll }) => {
 		const { query } = h.props
 
 		return Autocomplete(h, {
@@ -134,9 +203,10 @@ const SearchResults = Html.component({
 				open: true,
 				inline: true,
 				value: query,
-				items: painted ? itemsOf(results) : [],
+				items: itemsOf(results),
 				autoHighlight: "always",
 				keepHighlight: true,
+				virtualized: true,
 			},
 			onEmit: {
 				RequestedOpen: () => undefined,
@@ -149,13 +219,18 @@ const SearchResults = Html.component({
 					return reason === "escape-key" ? ResultsMessage.PressedEscape() : undefined
 				},
 				Settled: () => undefined,
-				Highlighted: ({ value }) => ResultsMessage.Highlighted({ href: value }),
+				// The pointer is already on what it highlights.
+				Highlighted: ({ value, index, reason }) =>
+					ResultsMessage.Highlighted({ href: value, index, reveal: reason !== "pointer" }),
 				Updated: ({ value, reason }) =>
 					reason === "item-press"
 						? ResultsMessage.Picked({ label: value })
 						: ResultsMessage.Typed({ query: value }),
 			},
 			view: search => {
+				const rows = rowsOf(search.groups)
+				const groupId = (group: number) => `${h.props.id}-group-${group}`
+
 				const panel = h.div.class(
 					"relative -mx-px h-81.25 min-h-0 rounded-t-xl border border-b-0 bg-popover bg-clip-padding shadow-xs/5 [clip-path:inset(0_1px)] before:pointer-events-none before:absolute before:inset-0 before:rounded-t-[calc(var(--radius-xl)-1px)] pointer-coarse:-mb-px pointer-coarse:rounded-b-2xl pointer-coarse:[clip-path:inset(0_1px_1px_1px_round_0_0_calc(var(--radius-2xl)-1px)_calc(var(--radius-2xl)-1px))]",
 				)
@@ -183,67 +258,89 @@ const SearchResults = Html.component({
 							}),
 						),
 					),
-					(painted
-						? panel
-						: panel.onMount(AfterPaint().pipe(Mount.map(() => ResultsMessage.Painted())))
-					).children(
+					panel.children(
 						search
 							.empty(
 								h.div.class(
 									"text-center text-base text-muted-foreground not-empty:p-2 not-empty:py-6 sm:text-sm",
 								),
 							)
-							.children(emptyMessage(results, painted)),
-						search
-							.list(
-								h.div.class(
-									"size-full min-h-0 scroll-fade-y overflow-y-auto overscroll-contain not-empty:scroll-py-2 not-empty:p-2",
-								),
-							)
+							.children(emptyMessage(results)),
+						// A result's group label may be scrolled out of the list, so each result is described by one of these.
+						h.div
+							.attr("hidden", "")
 							.children(
-								...Arr.flatMap(search.groups, ({ key = "", items }, index) => [
-									search
-										.group({
-											element: h.div
-												.key(key)
-												.class(
-													"[content-visibility:auto] [contain-intrinsic-size:auto_220px] [[role=group]+&]:mt-1.5",
-												),
-											group: key,
-										})
-										.children(
-											search
-												.groupLabel({
-													element: h.div.class(
-														"px-2 py-1.5 text-xs font-medium text-muted-foreground",
-													),
-													group: key,
-												})
-												.children(key),
-											...Arr.map(items, ({ value, label }) =>
-												search
-													.item({
-														element: h.div.class(
-															"flex min-h-8 cursor-default items-center gap-2 rounded-sm px-2 py-1.5 text-base outline-none select-none data-highlighted:bg-accent data-highlighted:text-accent-foreground sm:min-h-7 sm:text-sm",
-														),
-														value,
-													})
-													// A tap highlights nothing, so it says which of two equal titles it's on.
-													.on("pointerdown", ResultsMessage.Highlighted({ href: value }))
-													.children(
-														Option.match(iconOf(value), {
-															onNone: () => null,
-															onSome: icon =>
-																Icon(h, icon, "size-4 shrink-0 text-muted-foreground"),
-														}),
-														label,
-													),
+								...Arr.map(search.groups, ({ key = "" }, group) =>
+									h.div.key(key).id(groupId(group)).children(key),
+								),
+							),
+						VirtualList(h, {
+							props: {
+								count: rows.length,
+								itemSize: 32,
+								sizes: Arr.map(rows, sizeOf(wide)),
+								measure: false,
+								keys: Arr.map(rows, keyOf),
+								initialCount: 14,
+								overscan: 4,
+								dataset: query,
+								scrollTo: scroll ?? undefined,
+							},
+							view: virtual =>
+								search
+									.list(
+										virtual.viewport(
+											h.div.class(
+												"size-full min-h-0 scroll-fade-y overflow-y-auto overscroll-contain not-data-empty:p-2",
 											),
 										),
-									index < search.groups.length - 1 &&
-										h.div.key(`after ${key}`).class("mx-2 my-2 h-px bg-border"),
-								]),
-							),
+									)
+									.children(
+										virtual.list(h.div.attr("role", "none")).children(
+											...Arr.map(virtual.items, index => {
+												// Each row is presentational, so the list's count of rows isn't read as the results'.
+												const element = virtual.item({
+													element: h.div.key(keyOf(rows[index]!)).attr("role", "none"),
+													index,
+												})
+
+												return Row.$match(rows[index]!, {
+													Label: ({ group }) =>
+														element
+															.class("px-2 py-1.5 text-xs font-medium text-muted-foreground")
+															.attr("aria-hidden", "true")
+															.children(group),
+													Line: () =>
+														element
+															.class("px-2 py-2")
+															.attr("aria-hidden", "true")
+															.children(h.div.class("h-px bg-border")),
+													Result: ({ value, label, group }) =>
+														element.children(
+															search
+																.item({
+																	element: h.div.class(
+																		"flex h-full min-h-8 cursor-default items-center gap-2 rounded-sm px-2 py-1.5 text-base outline-none select-none data-highlighted:bg-accent data-highlighted:text-accent-foreground sm:min-h-7 sm:text-sm",
+																	),
+																	value,
+																})
+																.attr("aria-describedby", groupId(group))
+																// A tap highlights nothing, so it says which of two equal titles it's on.
+																.on("pointerdown", ResultsMessage.Touched({ href: value }))
+																.children(
+																	Option.match(iconOf(value), {
+																		onNone: () => null,
+																		onSome: icon =>
+																			Icon(h, icon, "size-4 shrink-0 text-muted-foreground"),
+																	}),
+																	h.span.class("truncate").children(label),
+																),
+														),
+												})
+											}),
+										),
+									),
+						}),
 					),
 				)
 			},
@@ -332,7 +429,7 @@ export const SearchPopup = Html.component({
 										dialog.title(h.h2.class("sr-only")).children("Search"),
 										SearchResults(h, {
 											key: String(generation),
-											props: { query },
+											props: { query, id: `${h.props.id}-results` },
 											onEmit: {
 												ChangedQuery: ({ query }) => Message.ChangedQuery({ query }),
 												HighlightedResult: ({ href, moved }) =>
