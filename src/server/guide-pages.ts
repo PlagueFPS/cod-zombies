@@ -62,5 +62,7 @@ export const guidePages = () => ({
 		path: AppRoute.Zombie.href({ params: { zombieId: zombie.id } }),
 		lastModified: modifiedAt(zombie.combatStrategy),
 	})),
-	maps: Arr.map(published(getInteractiveMaps()), ({ id }) => `/maps/${id}`),
+	maps: Arr.map(published(getInteractiveMaps()), ({ id }) =>
+		AppRoute.Map.href({ params: { mapId: id } }),
+	),
 })

@@ -18,7 +18,8 @@ const worker = {
 		// Serves the prerendered `foo.html` at `/foo`, the URL that the sitemap, canonicals, and links
 		// use, and redirects `/foo/` to it.
 		htmlHandling: "drop-trailing-slash",
-		// Static files ignore the query string, so list pages need the Worker to filter.
+		// Static files ignore the query string and cookies, so list pages need the Worker to filter,
+		// and maps to draw a closed sidebar or another layer. The map pictures stay static.
 		runWorkerFirst: [
 			"/main-quests",
 			"/main-quests/",
@@ -29,7 +30,8 @@ const worker = {
 			"/bestiary",
 			"/bestiary/",
 			"/maps",
-			"/maps/",
+			"/maps/*",
+			"!/maps/*.*",
 		],
 	},
 } satisfies Partial<WorkerConfig>
@@ -40,8 +42,9 @@ export default defineConfig(ctx => ({
 		// Previews do not inherit production bindings, and their secrets come from the Preview
 		// base config (`npx wrangler preview base-config secret put`), so they declare only the var.
 		env: ctx.isPreview
-			? { LINEAR_TEAM_ID: bindings.text(LINEAR_TEAM_ID) }
+			? { ASSETS: bindings.assets(), LINEAR_TEAM_ID: bindings.text(LINEAR_TEAM_ID) }
 			: {
+					ASSETS: bindings.assets(),
 					LINEAR_TEAM_ID: bindings.text(LINEAR_TEAM_ID),
 					RESEND_API_KEY: bindings.secret(),
 					RESEND_AUDIENCE_ID: bindings.secret(),

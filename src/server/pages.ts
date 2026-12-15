@@ -13,7 +13,13 @@ import { LIST_PAGE_CACHE_HEADERS } from "@/utils/constants"
 /** Writes a rendered page into `index.html`, as `virtual:effect/ui/document` does. */
 type Document = (page: HtmlServer.Rendered<typeof App.model.Type>) => string
 
-const isListing = AppRoute.isAnyOf(["MainQuests", "SideQuests", "Relics", "Bestiary", "Maps"])
+export const isListing = AppRoute.isAnyOf([
+	"MainQuests",
+	"SideQuests",
+	"Relics",
+	"Bestiary",
+	"Maps",
+])
 
 /** The address without its path, such as `?ref=share`. */
 const queryOf = (url: string) => new URL(url, "http://localhost").search
@@ -101,13 +107,18 @@ const answer = Effect.fnUntraced(function* (
 	if (notFound || (content !== null && Lookup.$is("Missing")(content)))
 		return HttpServerResponse.setStatus(page, 404)
 
-	if (isListing(route)) return HttpServerResponse.setHeaders(page, LIST_PAGE_CACHE_HEADERS)
+	return HttpServerResponse.setHeaders(page, cacheHeadersOf(route))
+})
+
+/** How long caches may keep a page that drew without trouble. */
+export const cacheHeadersOf = (route: AppRoute): Readonly<Record<string, string>> => {
+	if (isListing(route)) return LIST_PAGE_CACHE_HEADERS
 
 	// A map's sidebar is drawn as this reader left it, so no cache may show it to another.
 	return Predicate.isTagged(route, "Map")
-		? HttpServerResponse.setHeader(page, "Cache-Control", "private, max-age=0, must-revalidate")
-		: page
-})
+		? { "Cache-Control": "private, max-age=0, must-revalidate" }
+		: {}
+}
 
 /** Every page of the site, each written into the whole HTML document. */
 export const pagesIn = (document: Document) =>

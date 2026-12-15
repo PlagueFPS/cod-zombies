@@ -17,11 +17,14 @@ export default Layer.mergeAll(
 	CrawlerRoutes,
 ).pipe(Layer.provideMerge(SyncScheduler))
 
-/** Every page but the error pages and the maps, as their addresses decide what they show. */
+/**
+ * Every page but the error pages. A map's file shows its first layer with the sidebar open, and the
+ * Worker draws it any other way a reader asks for.
+ */
 export const prerender = Effect.map(
 	Effect.promise(() => import("./server/guide-pages")),
 	({ guidePages }) => {
-		const { mainQuests, sideQuests, relics, zombies } = guidePages()
+		const { mainQuests, sideQuests, relics, zombies, maps } = guidePages()
 
 		return [
 			AppRoute.Home.href(),
@@ -35,6 +38,7 @@ export const prerender = Effect.map(
 			AppRoute.Unsubscribe.href(),
 			AppRoute.UnsubscribeSuccess.href(),
 			...Arr.map([...mainQuests, ...sideQuests, ...relics, ...zombies], ({ path }) => path),
+			...maps,
 		]
 	},
 )
