@@ -69,6 +69,8 @@ jobs:
       - name: Install Playwright Browser
         run: vp exec playwright install --with-deps ${{ matrix.browser }}
 
+      # Playwright builds the site and tests it on `vp preview`, as deployed. Building here takes about
+      # 20s, less than moving the 841 MB `.cloudflare/output` between jobs.
       # Without `--`: `vp run` passes one on, and Playwright then ignores `--project` and runs every browser.
       - name: E2E Tests
         run: vp run test:e2e --project=${{ matrix.browser }}

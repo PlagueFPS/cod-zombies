@@ -1,5 +1,5 @@
-import { expect, test } from "@playwright/test"
 import { expectHydrated } from "./helpers/ui"
+import { expect, test } from "./test"
 
 test("turns the pages of a listing with the arrow keys and keeps its filters", async ({ page }) => {
 	await page.goto("/side-quests?page=2")

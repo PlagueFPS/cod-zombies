@@ -1,5 +1,5 @@
-import { expect, test } from "@playwright/test"
 import { expectHydrated } from "./helpers/ui"
+import { expect, test } from "./test"
 
 const guides = [
 	{
@@ -23,8 +23,9 @@ for (const { listing, guide, title } of guides) {
 	test(`shows ${title} while ${guide} loads`, async ({ page }) => {
 		const { promise: released, resolve: release } = Promise.withResolvers<void>()
 
-		// The guide's own words are the last thing a guide page loads.
-		await page.route("**/content/**/*.md*", async route => {
+		// Every guide loads through this module, which the listing never needs. It is
+		// `src/guides/load-guide.ts` in dev and a hashed `load-guide-*.js` chunk in a build.
+		await page.route("**/load-guide*", async route => {
 			await released
 			await route.continue()
 		})

@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test"
+import { expect, test } from "./test"
 
 const source = "/content/totenreich/totenreich-hidden-power-ups-max-ammo.webp"
 

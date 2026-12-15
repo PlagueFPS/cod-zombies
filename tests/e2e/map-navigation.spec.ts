@@ -1,6 +1,6 @@
-import { devices, expect, test, type Page } from "@playwright/test"
 import { Array as Arr } from "effect"
 import { expectInteractiveMapReady } from "./helpers/ui"
+import { devices, expect, test, type Page } from "./test"
 
 const markers = (page: Page) => page.locator('[data-slot="map-pin"][data-kind="marker"]')
 

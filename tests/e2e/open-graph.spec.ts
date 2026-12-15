@@ -1,6 +1,6 @@
-import { expect, test } from "@playwright/test"
 import { dynamicRoutes, indexRoutes } from "./fixtures/routes"
 import { expectImageUrlResponds, getMetaContent } from "./helpers/metadata"
+import { expect, test } from "./test"
 
 const routesWithMetadata = [...indexRoutes, ...dynamicRoutes]
 

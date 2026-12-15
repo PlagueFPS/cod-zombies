@@ -1,6 +1,6 @@
-import { expect, type Locator, test } from "@playwright/test"
 import { Predicate } from "effect"
 import { expectHydrated } from "./helpers/ui"
+import { expect, type Locator, test } from "./test"
 
 const captions = [
 	"Core Foundry - in the corner next to the VS-Recon wall buy",

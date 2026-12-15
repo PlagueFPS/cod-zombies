@@ -1,6 +1,6 @@
-import { expect, type Locator, type Page, test } from "@playwright/test"
 import { Array as Arr } from "effect"
 import { expectHydrated } from "./helpers/ui"
+import { expect, type Locator, type Page, test } from "./test"
 
 interface DrawnFrame {
 	readonly opacity: number

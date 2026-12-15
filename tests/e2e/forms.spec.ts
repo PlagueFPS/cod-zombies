@@ -1,5 +1,5 @@
-import { expect, test } from "@playwright/test"
 import { expectHydrated } from "./helpers/ui"
+import { expect, test } from "./test"
 
 test.describe("forms", () => {
 	test("surfaces newsletter validation for invalid input", async ({ page }) => {

@@ -14,7 +14,7 @@
 		<meta name="theme-color" content="%THEME_COLOR_DARK%" media="(prefers-color-scheme: dark)" />
 		<link rel="icon" href="/logo.png" />
 		<link rel="preload" href="%FONT_URL%" as="font" type="font/woff2" crossorigin="anonymous" />
-		<!-- Before the first paint, so a chosen theme never flashes. `src/theme.ts` keeps it in step. `data-mac` picks the labels of keyboard shortcuts. `tools/vite/html-meta.ts` fills in the `%…%`. -->
+		<!-- Before the first paint, so a chosen theme never flashes. `src/theme.ts` keeps it in step. `data-mac` picks the labels of keyboard shortcuts. `tools/vite/html-meta.ts` fills in the `%…%` and adds AdSense to built pages. -->
 		<script>
 			document.documentElement.setAttribute("data-js", "")
 			try {
@@ -58,10 +58,5 @@
 	</head>
 	<body class="flex min-h-svh flex-col data-canvas:overflow-hidden">
 		<div id="app" class="contents"><!--app-html--></div>
-		<script
-			defer
-			src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2572200153117332"
-			crossorigin="anonymous"
-		></script>
 	</body>
 </html>

@@ -1,5 +1,5 @@
-import { expect, test } from "@playwright/test"
 import { expectHydrated } from "./helpers/ui"
+import { expect, test } from "./test"
 
 test.use({ viewport: { width: 390, height: 844 } })
 

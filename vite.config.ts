@@ -43,6 +43,10 @@ const renderInWorkerd = (plugin: ReturnType<typeof htmlServer>): Plugin => ({
 	},
 })
 
+/**
+ * Playwright sets this, so the Worker answers forms without sending email. `vp preview` gives the
+ * Worker only the bindings of the build, so the E2E build carries it. A deploy builds without it.
+ */
 // oxlint-disable-next-line effecttsgo/process-env -- Vite reads the Playwright flag before the Effect runtime starts.
 const mocksEmail = process.env.E2E_MOCK_EMAIL === "success"
 
@@ -184,6 +188,23 @@ export default defineConfig(({ command }) => ({
 				},
 			},
 			{
+				files: ["tests/e2e/**/*.spec.ts"],
+				rules: {
+					"no-restricted-imports": [
+						"error",
+						{
+							paths: [
+								{
+									name: "@playwright/test",
+									importNames: ["test"],
+									message: "Import `test` from ./test, which keeps AdSense and other sites out.",
+								},
+							],
+						},
+					],
+				},
+			},
+			{
 				files: ["tools/vite/**/*.ts", "tests/guides/**/*.ts"],
 				rules: {
 					// Guides become JSON outside an Effect runtime, from values the build made itself.
@@ -298,19 +319,19 @@ export default defineConfig(({ command }) => ({
 						),
 						cloudflare({
 							viteEnvironment: { name: "ssr" },
-							...(command === "serve" && {
-								config: loaded => ({
-									...loaded,
-									worker: {
-										...loaded.worker,
-										// Dev would answer `/` with the bare template, as it has no prerendered pages.
+							config: loaded => ({
+								...loaded,
+								worker: {
+									...loaded.worker,
+									// Dev would answer `/` with the bare template, as it has no prerendered pages.
+									...(command === "serve" && {
 										assets: { ...loaded.worker.assets, runWorkerFirst: ["/"] },
-										env: {
-											...loaded.worker.env,
-											...(mocksEmail && { E2E_MOCK_EMAIL: { type: "text", value: "success" } }),
-										},
+									}),
+									env: {
+										...loaded.worker.env,
+										...(mocksEmail && { E2E_MOCK_EMAIL: { type: "text", value: "success" } }),
 									},
-								}),
+								},
 							}),
 						}),
 					],

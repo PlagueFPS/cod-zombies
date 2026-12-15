@@ -1,5 +1,5 @@
-import { expect, test } from "@playwright/test"
 import { expectHydrated } from "./helpers/ui"
+import { expect, test } from "./test"
 
 for (const query of ["", "Totenreich"])
 	test(`closes with Escape after typing "${query}"`, async ({ page }) => {

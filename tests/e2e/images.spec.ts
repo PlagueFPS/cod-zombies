@@ -1,4 +1,4 @@
-import { expect, type Page, test } from "@playwright/test"
+import { expect, type Page, test } from "./test"
 
 const portrait = (page: Page) => page.getByRole("img", { name: "Hellhound image" })
 
