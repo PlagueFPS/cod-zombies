@@ -165,6 +165,36 @@ function stop(checkout: string, runId: string) {
 	}
 }
 
+/**
+ * Brings every time-based animation and transition to rest: finite ones jump to their end and
+ * endless ones hold their first frame. Playwright's `animations: "disabled"` would also jump
+ * scroll-driven ones, such as `scroll-fade-x`, to their end and hide the fade they draw.
+ * Settling can start new motion, such as an image fading in once it loads, so it repeats
+ * until a pass finds nothing left to settle.
+ */
+async function settleAnimations(page: Page) {
+	for (let pass = 0; pass < 5; pass++) {
+		const settled = await page.evaluate(async () => {
+			let count = 0
+			for (const animation of document.getAnimations()) {
+				const { playState, playbackRate, timeline, effect } = animation
+				if (!(timeline instanceof DocumentTimeline) || playbackRate === 0) continue
+				if (playState !== "running") continue
+				if (effect?.getComputedTiming().endTime === Infinity) {
+					animation.pause()
+					animation.currentTime = 0
+				} else {
+					animation.finish()
+				}
+				count++
+			}
+			await new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done)))
+			return count
+		})
+		if (settled === 0) return
+	}
+}
+
 async function capture(baseUrl: string, side: Side, options: Options) {
 	const dir = join(options.out, "raw")
 	mkdirSync(dir, { recursive: true })
@@ -194,9 +224,11 @@ async function capture(baseUrl: string, side: Side, options: Options) {
 							continue
 						}
 						await element.scrollIntoViewIfNeeded()
-						await element.screenshot({ path: file, animations: "disabled" })
+						await settleAnimations(page)
+						await element.screenshot({ path: file })
 					} else {
-						await page.screenshot({ path: file, fullPage: options.full, animations: "disabled" })
+						await settleAnimations(page)
+						await page.screenshot({ path: file, fullPage: options.full })
 					}
 				}
 				await context.close()
