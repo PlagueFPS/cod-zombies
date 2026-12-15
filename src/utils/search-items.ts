@@ -1,11 +1,17 @@
-import type { SearchItem } from "@/components/search-dialog"
 import { Array as Arr, Option } from "effect"
 import { getGameByKey, getGames } from "@/data/games"
 import { getInteractiveMaps } from "@/data/interactive-map"
-import { getMapByKey, getMaps } from "@/data/maps"
+import { getMaps } from "@/data/maps"
 import { getRelics } from "@/data/relics"
 import { getSideQuests } from "@/data/side-quests"
 import { getZombies } from "@/data/zombies"
+
+/** A page the search finds. `value` is its address. */
+export interface SearchItem {
+	readonly value: string
+	readonly label: string
+	readonly group: string
+}
 
 const released = <T extends { readonly state: Option.Option<string> }>(entries: ReadonlyArray<T>) =>
 	Arr.filter(entries, ({ state }) => !Option.contains(state, "Coming Soon"))
@@ -13,29 +19,24 @@ const released = <T extends { readonly state: Option.Option<string> }>(entries: 
 /** Every page worth searching for, in the order the dialog lists them. Reads every registry, so load this module on demand. */
 export const getSearchItems = (): ReadonlyArray<SearchItem> => {
 	const maps = getMaps()
-	const sideQuests = released(getSideQuests())
-	const relics = released(getRelics())
+	const sideQuests = Arr.groupBy(released(getSideQuests()), ({ map }) => map)
+	const relics = Arr.groupBy(released(getRelics()), ({ map }) => map)
 
 	/** The entries on one map, under a heading of their own. */
-	const onMap = <T extends { readonly id: string; readonly title: string; readonly map: string }>(
+	const onMap = <T extends { readonly id: string; readonly title: string }>(
 		map: (typeof maps)[number],
-		entries: ReadonlyArray<T>,
+		entries: Readonly<Record<string, ReadonlyArray<T>>>,
 		kind: string,
 		href: (gameId: string, entry: T) => string,
 	) =>
 		Option.match(getGameByKey(map.game), {
 			onNone: () => [],
 			onSome: game =>
-				Arr.map(
-					Arr.filter(entries, entry =>
-						Option.exists(getMapByKey(entry.map), ({ id }) => id === map.id),
-					),
-					entry => ({
-						value: href(game.id, entry),
-						label: entry.title,
-						group: `${map.title} ${kind}`,
-					}),
-				),
+				Arr.map(entries[map.id] ?? [], entry => ({
+					value: href(game.id, entry),
+					label: entry.title,
+					group: `${map.title} ${kind}`,
+				})),
 		})
 
 	return [

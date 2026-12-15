@@ -1,18 +1,11 @@
-import { cn } from "cn"
-import { Mail } from "lucide"
-import { Icon } from "@/components/icon"
-import { TooltipShortcut } from "@/components/tooltip-shortcut"
-import { Button } from "@/components/ui/button"
-import { Tooltip } from "@/components/ui/tooltip"
 import { makeFormDialog } from "@/forms/form-dialog"
 import { requiredEmail } from "@/forms/rules"
 import { FormSubmission } from "@/forms/send-form"
 
-export const ContactForm = makeFormDialog({
+export const ContactDialog = makeFormDialog({
 	name: "ContactForm",
 	title: "Contact Us",
 	description: "Get in touch with the people behind Call of Duty: Zombies Guides.",
-	hotkey: "C",
 	submitLabel: "Submit Contact Form",
 	pendingLabel: "Sending...",
 	sentTitle: "Contact form submitted!",
@@ -45,16 +38,4 @@ export const ContactForm = makeFormDialog({
 		},
 	},
 	toSubmission: values => FormSubmission.Contact(values),
-	trigger: (h, { class: className, opens }) =>
-		Tooltip(h, {
-			key: "trigger",
-			trigger: opens(
-				Button(h, {
-					variant: "outline",
-					size: "sm",
-					class: cn("flex gap-2 rounded-sm text-muted-foreground", className),
-				}),
-			).children(Icon(h, Mail, "size-5"), "Contact Us"),
-			content: TooltipShortcut(h, { keys: "C" }),
-		}),
 })

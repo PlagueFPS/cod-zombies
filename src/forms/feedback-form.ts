@@ -1,18 +1,12 @@
-import { cn } from "cn"
-import { MessageCircleHeart } from "lucide"
-import { Icon } from "@/components/icon"
-import { Shortcut } from "@/components/shortcut"
-import { Button } from "@/components/ui/button"
 import { makeFormDialog } from "@/forms/form-dialog"
 import { optionalEmail } from "@/forms/rules"
 import { FormSubmission } from "@/forms/send-form"
 
-export const FeedbackForm = makeFormDialog({
+export const FeedbackDialog = makeFormDialog({
 	name: "FeedbackForm",
 	title: "Feedback Submission",
 	description: "Submit feedback to help us improve the site.",
 	hideDescription: true,
-	hotkey: "F",
 	submitLabel: "Submit Feedback",
 	pendingLabel: "Submitting...",
 	sentTitle: "Feedback submitted successfully!",
@@ -39,16 +33,4 @@ export const FeedbackForm = makeFormDialog({
 	},
 	toSubmission: ({ email, feedback }) =>
 		FormSubmission.Feedback({ title: "Feedback Form Submission", email, feedback }),
-	trigger: (h, { class: className, opens }) =>
-		opens(
-			Button(h, {
-				variant: "outline",
-				size: "sm",
-				class: cn("flex gap-2 rounded-sm text-muted-foreground", className),
-			}),
-		).children(
-			Icon(h, MessageCircleHeart, "size-5"),
-			"Feedback",
-			Shortcut(h, { keys: "F", class: "hidden lg:inline-flex" }),
-		),
 })
