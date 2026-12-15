@@ -258,6 +258,14 @@ export default defineConfig(({ command }) => ({
 	build: {
 		// Split, a guide's styles would arrive with its lazy code, after the guide is drawn, and move it.
 		cssCodeSplit: false,
+		// A warning such as INEFFECTIVE_DYNAMIC_IMPORT means a lazy split broke, so the build stops.
+		// Plugin timings vary from run to run and say nothing about the output.
+		rolldownOptions: {
+			onLog(level, log, handler) {
+				if (level === "warn" && log.code !== "PLUGIN_TIMINGS") throw new Error(log.message)
+				handler(level, log)
+			},
+		},
 		modulePreload: { resolveDependencies: skipHtmlModulePreloads },
 	},
 	// HtmlServerVite's `buildApp` builds the client, then the Worker, then prerenders into the
