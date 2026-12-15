@@ -1,6 +1,5 @@
 import { Option, Predicate, Record as Rec, String as Str } from "effect"
-import { Cookies } from "effect/http"
-import { SIDEBAR_COOKIE } from "@/map/sidebar-state"
+import { isSidebarClosed } from "@/map/sidebar-state"
 import { AppRoute } from "@/routes"
 import { cacheHeadersOf, isListing } from "@/server/pages"
 
@@ -35,8 +34,7 @@ const prerenderedRoute = (request: Request) => {
 		Option.filter(route => isListing(route) || Predicate.isTagged(route, "Map")),
 		Option.filter(
 			route =>
-				!Predicate.isTagged(route, "Map") ||
-				Cookies.parseHeader(request.headers.get("cookie") ?? "")[SIDEBAR_COOKIE] !== "false",
+				!Predicate.isTagged(route, "Map") || !isSidebarClosed(request.headers.get("cookie") ?? ""),
 		),
 	)
 }
