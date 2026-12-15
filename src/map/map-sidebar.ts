@@ -16,7 +16,6 @@ import { TooltipShortcut } from "@/components/tooltip-shortcut"
 import { Button } from "@/components/ui/button"
 import { collapsiblePanelClass } from "@/components/ui/collapsible"
 import { Label } from "@/components/ui/label"
-import { ScrollArea } from "@/components/ui/scroll-area"
 import { Separator } from "@/components/ui/separator"
 import { Switch } from "@/components/ui/switch"
 import { Tooltip } from "@/components/ui/tooltip"
@@ -151,14 +150,13 @@ export const MapSidebar = Html.component({
 			rows: ReadonlyArray<Drawn<typeof SidebarMessage.Type>>,
 		) =>
 			h.nav.attr("aria-label", title).children(
-				ScrollArea(h, {
-					key: title,
-					fade: true,
-					// Three rows, and the rest by scrolling.
-					class:
-						"flex max-h-[calc(3*var(--row))] flex-col overflow-hidden [--row:2rem] pointer-coarse:[--row:2.5rem]",
-					content: h.ul.onMount(CenterCurrentRow({ current })).children(...rows),
-				}),
+				// Three rows, and the rest by scrolling.
+				h.ul
+					.class(
+						"max-h-[calc(3*var(--row))] scroll-fade-y overflow-y-auto overscroll-contain [--row:2rem] pointer-coarse:[--row:2.5rem]",
+					)
+					.onMount(CenterCurrentRow({ current }))
+					.children(...rows),
 			)
 
 		const rowClass = (isCurrent: boolean) =>

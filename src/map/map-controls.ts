@@ -23,6 +23,8 @@ interface MapControlsOptions<M> {
 	readonly atMax: boolean
 	readonly panButtons: boolean
 	readonly onSettings: M
+	/** The pointer or focus reached the settings button, so the settings are likely needed next. */
+	readonly onApproachSettings: M
 }
 
 const PAN_BUTTONS: ReadonlyArray<{
@@ -40,7 +42,7 @@ const PAN_BUTTONS: ReadonlyArray<{
 /** The buttons over the map. The map itself runs each `data-map-action`, from the view on screen. */
 export const MapControls = <M>(
 	h: Html.H<M>,
-	{ atMin, atMax, panButtons, onSettings }: MapControlsOptions<M>,
+	{ atMin, atMax, panButtons, onSettings, onApproachSettings }: MapControlsOptions<M>,
 ) => {
 	// The stack rounds its ends by hand. A `:first-child`/`:last-child` variant would make the browser
 	// restyle the whole page each time an element is added to `<body>`.
@@ -106,7 +108,12 @@ export const MapControls = <M>(
 				action("zoom-in", "Zoom In", ZoomIn, "first", atMax),
 				action("zoom-out", "Zoom Out", ZoomOut, "middle", atMin),
 				action("reset", "Reset Zoom", RotateCcw, "middle"),
-				settings.draw(settings.button.on("click", onSettings)),
+				settings.draw(
+					settings.button
+						.on("click", onSettings)
+						.on("pointerenter", onApproachSettings)
+						.on("focus", onApproachSettings),
+				),
 			),
 		panButtons &&
 			h.div

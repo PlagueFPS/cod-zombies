@@ -1,9 +1,8 @@
 import type { MapConfigLayer } from "@/data/interactive-map"
 import { cn } from "cn"
-import { Array as Arr, Option, Schema } from "effect"
-import { Component, Mount, UiSchema } from "effect/ui"
+import { Array as Arr, Effect, Option, Schema } from "effect"
+import { Command, Component, Mount, UiSchema } from "effect/ui"
 import { Html, HtmlSubscription } from "effect/ui/html"
-import { Drawer } from "effect/ui/kit"
 import { PanelLeftOpen } from "lucide"
 import { Icon } from "@/components/icon"
 import { TooltipShortcut } from "@/components/tooltip-shortcut"
@@ -19,14 +18,37 @@ import { MapSidebar } from "@/map/map-sidebar"
 import { MarkerPopup } from "@/map/marker-popup"
 import { shownLayer } from "@/map/markers"
 import { isLabel, placesOf } from "@/map/places"
-import { DEFAULT_SETTINGS, MapSettings, previewOf, SavedSettings } from "@/map/settings"
-import { SettingsPanel, SettingsTab } from "@/map/settings-panel"
+import {
+	DEFAULT_SETTINGS,
+	MapSettings,
+	previewOf,
+	SavedSettings,
+	SettingsTab,
+} from "@/map/settings"
 import { SidebarOpen } from "@/map/sidebar-state"
 import { placeholderUrl, tileKey, tileSetOf, tilesIn, tileStyle, tileUrl } from "@/map/tiles"
 import { MapRoute, ToggleFilter } from "@/map/toggle-filter"
 import { MapView, scaleOf, viewStyle } from "@/map/view"
 
 const HELP_ID = "map-keyboard-help"
+
+/** A phone's sidebar, which loads once the screen is found narrow and joins the page on the first open. */
+const MapDrawer = Component.lazy("MapDrawer", () =>
+	import("./map-drawer").then(module => module.MapDrawer),
+)
+
+/** The settings, which load as the pointer or focus reaches their button and join the page on the first open. */
+const SettingsPanel = Component.lazy("SettingsPanel", () =>
+	import("./settings-panel").then(module => module.SettingsPanel),
+)
+
+const PreloadDrawer = Command.make("PreloadMapDrawer", {}, () =>
+	Effect.tryPromise(() => MapDrawer.preload()).pipe(Effect.ignore),
+)
+
+const PreloadSettings = Command.make("PreloadMapSettings", {}, () =>
+	Effect.tryPromise(() => SettingsPanel.preload()).pipe(Effect.ignore),
+)
 
 /** The sidebar sits beside the map from this width, and slides over it below. */
 export const WIDE = "(min-width: 48rem)"
@@ -63,6 +85,7 @@ const MapMessage = UiSchema.TaggedEnum({
 	PressedSidebarShortcut: {},
 	PickedResult: { key: Schema.String },
 	OpenedSettings: {},
+	ApproachedSettings: {},
 	SelectedSettingsTab: { tab: SettingsTab },
 	ChangedDraft: { draft: MapSettings },
 	CanceledSettings: {},
@@ -106,9 +129,12 @@ export const MapScreen = Html.component({
 		wide: Schema.NullOr(Schema.Boolean),
 		/** Whether a phone's sidebar is open over the map. */
 		drawer: Schema.Boolean,
+		/** Whether a phone's sidebar has opened since the screen was found narrow, so it stays drawn. */
+		drawerOpened: Schema.Boolean,
 		/** A shortcut opens and closes the sidebar at once, and a press slides it. */
 		instant: Schema.Boolean,
 		settingsOpen: Schema.Boolean,
+		settingsOpened: Schema.Boolean,
 		settingsTab: SettingsTab,
 		draft: MapSettings,
 	}),
@@ -121,8 +147,10 @@ export const MapScreen = Html.component({
 			canvas: { layerId: "", view: null, minZoom: null, openPlace: null, reveal: null },
 			wide: null,
 			drawer: false,
+			drawerOpened: false,
 			instant: false,
 			settingsOpen: false,
+			settingsOpened: false,
 			settingsTab: "Markers" as const,
 			draft: DEFAULT_SETTINGS,
 		}),
@@ -136,7 +164,7 @@ export const MapScreen = Html.component({
 
 			const showSidebar = (open: boolean, instant: boolean) =>
 				model.wide === false
-					? $.evolve({ drawer: open })
+					? $.evolve({ drawer: open, drawerOpened: model.drawerOpened || open })
 					: $.evolve({ instant }).run(SidebarOpen.set(open))
 
 			return MapMessage.match(message, {
@@ -144,7 +172,11 @@ export const MapScreen = Html.component({
 				// The map centers the opened marker, from the view on screen.
 				OpenedPlace: ({ key }) => move({ openPlace: key }),
 				ClosedPlace: () => move({ openPlace: null }),
-				ChangedWidth: ({ wide }) => $.evolve({ wide, drawer: false }),
+				ChangedWidth: ({ wide }) => {
+					const changed = $.evolve({ wide, drawer: false, drawerOpened: false })
+
+					return wide ? changed : changed.run(PreloadDrawer.make().pipe(Command.asNoop))
+				},
 				ToggledSidebar: ({ open, instant }) => showSidebar(open, instant),
 				PressedSidebarShortcut: () =>
 					showSidebar(model.wide === false ? !model.drawer : !reads.sidebarOpen, true),
@@ -186,7 +218,9 @@ export const MapScreen = Html.component({
 						},
 					)
 				},
-				OpenedSettings: () => $.evolve({ settingsOpen: true, draft: reads.settings }),
+				OpenedSettings: () =>
+					$.evolve({ settingsOpen: true, settingsOpened: true, draft: reads.settings }),
+				ApproachedSettings: () => $.run(PreloadSettings.make().pipe(Command.asNoop)),
 				SelectedSettingsTab: ({ tab }) => $.evolve({ settingsTab: tab }),
 				ChangedDraft: ({ draft }) => $.evolve({ draft }),
 				CanceledSettings: () => $.evolve({ settingsOpen: false }),
@@ -230,14 +264,8 @@ export const MapScreen = Html.component({
 			const isBeside = model.wide !== false
 			const { sidebarOpen } = h.reads
 
-			const sidebar = () =>
-				MapSidebar(h, {
-					key: "sidebar",
-					props: { route, config },
-					onEmit: {
-						RequestedClose: () => MapMessage.ToggledSidebar({ open: false, instant: false }),
-					},
-				})
+			// A phone draws the sidebar in the drawer once it has opened there, and the one beside stays empty.
+			const isDrawerDrawn = !isBeside && model.drawerOpened
 
 			const beside = h.div
 				.key("beside")
@@ -253,44 +281,28 @@ export const MapScreen = Html.component({
 					h.aside
 						.class("absolute inset-y-0 right-0 w-72 border-r")
 						.attrs({ "aria-label": "Map", inert: sidebarOpen ? undefined : "" })
-						.children(sidebar()),
+						.children(
+							!isDrawerDrawn &&
+								MapSidebar(h, {
+									key: "sidebar",
+									props: { route, config },
+									onEmit: {
+										RequestedClose: () =>
+											MapMessage.ToggledSidebar({ open: false, instant: false }),
+									},
+								}),
+						),
 				)
 
-			const over = Drawer(h, {
-				key: "over",
-				props: { open: model.drawer, swipeDirection: "left" },
-				onEmit: {
-					RequestedOpen: () => undefined,
-					RequestedClose: () => MapMessage.ToggledSidebar({ open: false, instant: false }),
-					Settled: () => undefined,
-					Snapped: () => undefined,
-				},
-				view: drawer =>
-					h.div
-						.class("contents")
-						.children(
-							drawer
-								.portal(h.div.class("dialog-layer"))
-								?.children(
-									drawer.backdrop(
-										h.div.class(
-											"fixed inset-0 z-50 bg-black/10 opacity-[calc(1-var(--drawer-swipe-progress,0))] transition-opacity duration-300 data-ending-style:opacity-0 data-starting-style:opacity-0 data-swiping:duration-0 supports-backdrop-filter:backdrop-blur-xs",
-										),
-									),
-									drawer
-										.viewport(h.div.class("fixed inset-0 z-50 flex"))
-										.children(
-											drawer
-												.popup(
-													h.div.class(
-														"h-full w-3/4 sm:max-w-sm [transform:translateX(var(--drawer-swipe-movement-x,0px))] border-r bg-background text-sm shadow-lg transition-transform duration-300 ease-drawer data-ending-style:[transform:translateX(-100%)] data-ending-style:duration-200 data-starting-style:[transform:translateX(-100%)] data-swiping:duration-0 data-swiping:select-none motion-reduce:transition-opacity motion-reduce:data-ending-style:[transform:none] motion-reduce:data-ending-style:opacity-0 motion-reduce:data-starting-style:[transform:none] motion-reduce:data-starting-style:opacity-0",
-													),
-												)
-												.children(drawer.title(h.h2.class("sr-only")).children("Map"), sidebar()),
-										),
-								),
-						),
-			})
+			const over =
+				isDrawerDrawn &&
+				MapDrawer(h, {
+					key: "over",
+					props: { open: model.drawer, route, config },
+					onEmit: {
+						RequestedClose: () => MapMessage.ToggledSidebar({ open: false, instant: false }),
+					},
+				})
 
 			const isSidebarShown = isBeside ? sidebarOpen : model.drawer
 
@@ -380,7 +392,8 @@ export const MapScreen = Html.component({
 				.class("absolute inset-0 flex")
 				.attrs({ "data-slot": "map-page", "data-ready": model.wide === null ? undefined : "" })
 				.children(
-					isBeside ? beside : over,
+					beside,
+					over,
 					h.div.class("relative isolate h-full min-w-0 flex-1 overflow-clip").children(
 						h.h1.class("sr-only").children(pageName),
 						h.p
@@ -396,6 +409,7 @@ export const MapScreen = Html.component({
 							atMax,
 							panButtons: settings.panButtons,
 							onSettings: MapMessage.OpenedSettings(),
+							onApproachSettings: MapMessage.ApproachedSettings(),
 						}),
 						h.p
 							.class("sr-only")
@@ -407,16 +421,22 @@ export const MapScreen = Html.component({
 							onOpen: key => MapMessage.OpenedPlace({ key }),
 							onClose: MapMessage.ClosedPlace(),
 						}),
-						SettingsPanel(h, {
-							open: model.settingsOpen,
-							tab: isBeside ? null : model.settingsTab,
-							onTab: tab => MapMessage.SelectedSettingsTab({ tab }),
-							draft: model.draft,
-							onOpen: MapMessage.OpenedSettings(),
-							onChange: draft => MapMessage.ChangedDraft({ draft }),
-							onCancel: MapMessage.CanceledSettings(),
-							onSave: MapMessage.SavedDraft(),
-						}),
+						model.settingsOpened &&
+							SettingsPanel(h, {
+								key: "settings",
+								props: {
+									open: model.settingsOpen,
+									tab: isBeside ? null : model.settingsTab,
+									draft: model.draft,
+								},
+								onEmit: {
+									RequestedOpen: () => MapMessage.OpenedSettings(),
+									SelectedTab: ({ tab }) => MapMessage.SelectedSettingsTab({ tab }),
+									ChangedDraft: ({ draft }) => MapMessage.ChangedDraft({ draft }),
+									Canceled: () => MapMessage.CanceledSettings(),
+									Saved: () => MapMessage.SavedDraft(),
+								},
+							}),
 					),
 				)
 		},

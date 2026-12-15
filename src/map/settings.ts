@@ -20,6 +20,10 @@ export const MapSettings = Schema.Struct({
 
 export type MapSettings = typeof MapSettings.Type
 
+export const SettingsTab = Schema.Literals(["Markers", "Animations", "Controls"])
+
+export type SettingsTab = typeof SettingsTab.Type
+
 /** What the map shows while the panel is open: the marker settings change it before they're saved. */
 export const previewOf = (
 	saved: MapSettings,
