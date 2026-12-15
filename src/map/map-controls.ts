@@ -23,7 +23,6 @@ interface MapControlsOptions<M> {
 	readonly atMax: boolean
 	readonly panButtons: boolean
 	readonly onSettings: M
-	/** The pointer or focus reached the settings button, so the settings are likely needed next. */
 	readonly onApproachSettings: M
 }
 
@@ -44,8 +43,7 @@ export const MapControls = <M>(
 	h: Html.H<M>,
 	{ atMin, atMax, panButtons, onSettings, onApproachSettings }: MapControlsOptions<M>,
 ) => {
-	// The stack rounds its ends by hand. A `:first-child`/`:last-child` variant would make the browser
-	// restyle the whole page each time an element is added to `<body>`.
+	// `group-last/*` compiles to `:last-child *`: Blink restyles the whole subtree on `<body>` inserts.
 	const control = (
 		label: string,
 		icon: IconNode,

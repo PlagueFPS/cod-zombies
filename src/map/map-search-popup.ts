@@ -17,9 +17,7 @@ import { capitalize } from "@/utils/shared-functions"
 
 export const MapSearchPopupEvents = UiSchema.TaggedEnum({
 	RequestedClose: {},
-	/** A result was picked, so the popup closes at once. */
 	Chose: {},
-	/** The popup has closed after a pick, so the page can show the result. */
 	Picked: { key: Schema.String },
 })
 
@@ -30,7 +28,6 @@ const Message = UiSchema.TaggedEnum({
 	Settled: { open: Schema.Boolean },
 })
 
-/** The areas and markers the search looks through: those the filters show. */
 const entriesOf = (config: MapConfig, route: MapRoute): ReadonlyArray<SearchEntry> => {
 	const places = placesOf(shownLayer(config, route))
 
@@ -38,25 +35,20 @@ const entriesOf = (config: MapConfig, route: MapRoute): ReadonlyArray<SearchEntr
 		Arr.flatMap(places, ({ key, filterId }) => (isShown(route.search, filterId) ? [key] : [])),
 	)
 
-	// The areas group the markers, so they're left out only after that, when their names are hidden.
 	return Arr.filter(
 		searchEntriesOf(places, place => capitalize(place.filterId)),
 		({ value }) => shown.has(value),
 	)
 }
 
-/** The map search's popup, which `MapSearch` loads with its first open. */
 export const MapSearchPopup = Html.component({
 	name: "MapSearchPopup",
 	props: Schema.Struct({
 		route: MapRoute,
 		config: mapConfigs.schema,
 		open: Schema.Boolean,
-		/** The popup's own, which the button names. */
 		id: Schema.String,
-		/** The button's, which the popup is placed against and gives focus back to. */
 		triggerId: Schema.String,
-		/** A key and a pick open and close it at once. A press scales it out of the button. */
 		instant: Schema.Boolean,
 		openMethod: Schema.NullOr(PressMethod),
 	}),
@@ -73,7 +65,6 @@ export const MapSearchPopup = Html.component({
 	update: {
 		RequestedClose: $ => $.emit(MapSearchPopupEvents.RequestedClose()),
 		UpdatedQuery: ($, { query }) => $.evolve({ query }),
-		// Labels are unique on a layer.
 		PickedResult: ($, { label }) =>
 			Option.match(
 				Arr.findFirst(entriesOf($.props.config, $.props.route), entry => entry.label === label),
@@ -82,7 +73,6 @@ export const MapSearchPopup = Html.component({
 					onSome: ({ value }) => $.evolve({ picked: value }).emit(MapSearchPopupEvents.Chose()),
 				},
 			),
-		// Each open starts with an empty search.
 		Settled: ($, { open }) => {
 			if (open) return $.model
 			const { picked } = $.model
@@ -105,7 +95,6 @@ export const MapSearchPopup = Html.component({
 				align: "start",
 				sideOffset: 6,
 				positionMethod: "fixed",
-				// Clear of the site's header, and in line with the buttons on a phone.
 				collisionPadding: { top: 72, right: 16, bottom: 8, left: 16 },
 			},
 			onEmit: {
@@ -114,7 +103,6 @@ export const MapSearchPopup = Html.component({
 				Settled: ({ open }) => Message.Settled({ open }),
 			},
 			view: popover => {
-				/** The box and its list, which holds every area and its markers until something is typed. */
 				const panel = () => {
 					const entries = entriesOf(h.props.config, h.props.route)
 					const kinds = new Map(Arr.map(entries, entry => [entry.value, entry.kind]))

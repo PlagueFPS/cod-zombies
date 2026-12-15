@@ -10,6 +10,8 @@ const decodeState = Schema.decodeUnknownEffect(
 	Schema.fromJsonString(Schema.Record(Schema.String, Schema.Unknown)),
 )
 
+const yieldToBrowser = Effect.sleep("1 millis")
+
 Effect.gen(function* () {
 	const container = document.getElementById("app")
 
@@ -22,9 +24,7 @@ Effect.gen(function* () {
 	// them, what the server drew would all go away and come back.
 	if (Option.isSome(route)) yield* Effect.promise(() => loadPage(route.value.route))
 
-	// Lets the browser paint and take input between running the page's code and hydrating, which
-	// would otherwise make one long task.
-	yield* Effect.sleep("1 millis")
+	yield* yieldToBrowser
 
 	const root = yield* HtmlHydrate.hydrateEffect(App, Router.props(AppRoute), container, state)
 

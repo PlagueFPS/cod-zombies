@@ -5,17 +5,13 @@
 
 /*
  * A dialog or a tooltip opened from the text sits inside it in the page, though it's drawn over it.
- * Each rule that would reach into one is followed by one that hands it back: `revert-layer` drops
- * what this unlayered file says, for what Tailwind's layers say. Looking for the layer from inside
- * it, as `:not(.dialog-layer *)` did, checked every ancestor of every element in the text, twice.
+ * `revert-layer` hands each rule that reaches into one back to Tailwind's layers.
  */
 .body * {
 	max-width: 90vw;
 }
 
-/* Heavier than `.body *`, though no other rule here sets the width of what is in a layer. */
-.body :global(.dialog-layer) *,
-.body :global(.popup-layer) * {
+.body :where(:global(.dialog-layer), :global(.popup-layer)) * {
 	max-width: revert-layer;
 }
 
@@ -23,7 +19,6 @@
 	position: relative;
 }
 
-/* `:where` keeps these as heavy as the rule they undo, so the rules below still win over them. */
 .body :where(:global(.dialog-layer), :global(.popup-layer)) :is(h2, h3, h4, h5, h6) {
 	position: revert-layer;
 }

@@ -32,12 +32,10 @@ import { MapView, scaleOf, viewStyle } from "@/map/view"
 
 const HELP_ID = "map-keyboard-help"
 
-/** A phone's sidebar, which loads once the screen is found narrow and joins the page on the first open. */
 const MapDrawer = Component.lazy("MapDrawer", () =>
 	import("./map-drawer").then(module => module.MapDrawer),
 )
 
-/** The settings, which load as the pointer or focus reaches their button and join the page on the first open. */
 const SettingsPanel = Component.lazy("SettingsPanel", () =>
 	import("./settings-panel").then(module => module.SettingsPanel),
 )
@@ -129,7 +127,6 @@ export const MapScreen = Html.component({
 		wide: Schema.NullOr(Schema.Boolean),
 		/** Whether a phone's sidebar is open over the map. */
 		drawer: Schema.Boolean,
-		/** Whether a phone's sidebar has opened since the screen was found narrow, so it stays drawn. */
 		drawerOpened: Schema.Boolean,
 		/** A shortcut opens and closes the sidebar at once, and a press slides it. */
 		instant: Schema.Boolean,
@@ -264,7 +261,6 @@ export const MapScreen = Html.component({
 			const isBeside = model.wide !== false
 			const { sidebarOpen } = h.reads
 
-			// A phone draws the sidebar in the drawer once it has opened there, and the one beside stays empty.
 			const isDrawerDrawn = !isBeside && model.drawerOpened
 
 			const beside = h.div

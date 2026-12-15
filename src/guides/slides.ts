@@ -3,7 +3,6 @@ import { Array as Arr, Effect, Queue, Schema, Stream } from "effect"
 import { Mount } from "effect/ui"
 import EmblaCarousel from "embla-carousel"
 
-/** How far from the screen a row starts, so it is ready before it scrolls into view. */
 const NEAR = "400px 0px"
 
 /**
@@ -63,7 +62,6 @@ export const Slides = Mount.makeStream(
 
 				yield* Stream.runForEach(changes, ({ index, instant }) =>
 					Effect.sync(() => {
-						// Only `instant` changed, for a row that hasn't started: it still shows the first slide.
 						if (embla === undefined && index === latest) return
 						latest = index
 						const carousel = start()

@@ -8,7 +8,6 @@ const shown = new Set<string>()
 
 const isShown = ({ complete, naturalWidth }: HTMLImageElement) => complete && naturalWidth > 0
 
-/** The fading images at or under a node. */
 const imagesIn = (node: Node): Iterable<HTMLImageElement> =>
 	node instanceof HTMLImageElement
 		? node.matches(FADING)
@@ -33,11 +32,6 @@ const mark = (image: HTMLImageElement) => {
 	else figure?.setAttribute("data-load", state)
 }
 
-/**
- * Marks each fading image under the element as it is added, and remembers the shown ones as they go.
- * The script in `index.html` marks every other one as it loads. One watcher serves the whole page, so
- * a guide's many images don't each need a mount of their own.
- */
 export const WatchImages = Mount.make("WatchImages", {}, (root: HTMLElement) =>
 	Effect.acquireRelease(
 		Effect.sync(() => {

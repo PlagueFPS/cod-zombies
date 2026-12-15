@@ -7,12 +7,10 @@ import { Shortcut } from "@/components/shortcut"
 import { Button } from "@/components/ui/button"
 import { DialogTrigger } from "@/components/ui/dialog-trigger"
 
-/** The dialog loads with the first open, or as the pointer or focus reaches the button. */
 const SearchPopup = Component.lazy("SearchPopup", () =>
 	import("./search-popup").then(module => module.SearchPopup),
 )
 
-// The results load beside the dialog rather than inside it, so the dialog shows without waiting for them.
 const PreloadSearch = Command.make("PreloadSearch", {}, () =>
 	Effect.tryPromise(() =>
 		Promise.all([SearchPopup.preload(), import("../utils/search-items")]),
@@ -21,11 +19,9 @@ const PreloadSearch = Command.make("PreloadSearch", {}, () =>
 
 const SearchMessage = UiSchema.TaggedEnum({
 	Toggled: { open: Schema.Boolean },
-	/** The pointer or focus reached the button, so the dialog is likely needed next. */
 	ApproachedButton: {},
 })
 
-/** The header's search button. The dialog joins the page on the first open and stays. */
 export const SearchDialog = Html.component({
 	name: "SearchDialog",
 	model: Schema.Struct({ open: Schema.Boolean, opened: Schema.Boolean }),

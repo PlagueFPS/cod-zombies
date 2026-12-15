@@ -661,11 +661,6 @@ summary {
 	}
 }
 
-/*
- * A native scroller with the thin bar and edge fade of `ScrollArea`, without its script, which reads
- * the layout as the page starts. Each edge with more past it fades by up to 1.5rem, from the scroll
- * position itself. A box that doesn't overflow has no active timeline, so no fade.
- */
 @property --scroll-fade-start {
 	syntax: "<length>";
 	inherits: false;

@@ -1,3 +1,4 @@
+import type { SearchItem } from "@/components/search-popup"
 import { Array as Arr, Option } from "effect"
 import { getGameByKey, getGames } from "@/data/games"
 import { getInteractiveMaps } from "@/data/interactive-map"
@@ -5,13 +6,6 @@ import { getMaps } from "@/data/maps"
 import { getRelics } from "@/data/relics"
 import { getSideQuests } from "@/data/side-quests"
 import { getZombies } from "@/data/zombies"
-
-/** A page the search finds. `value` is its address. */
-export interface SearchItem {
-	readonly value: string
-	readonly label: string
-	readonly group: string
-}
 
 const released = <T extends { readonly state: Option.Option<string> }>(entries: ReadonlyArray<T>) =>
 	Arr.filter(entries, ({ state }) => !Option.contains(state, "Coming Soon"))

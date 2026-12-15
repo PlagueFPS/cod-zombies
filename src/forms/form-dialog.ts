@@ -48,7 +48,6 @@ const FormDialogMessage = UiSchema.TaggedEnum({
 	CompletedSend: { result: FormResult },
 })
 
-/** A form in a dialog, opened by a button drawn elsewhere with the dialog's `id` as its `popupId`. Closing the dialog clears the form. */
 export const makeFormDialog = <const Name extends string>(options: FormDialogOptions<Name>) => {
 	const fields: Record<string, FormField> = options.fields
 

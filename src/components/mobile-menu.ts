@@ -13,7 +13,6 @@ import { currentSection, NAV_ROUTES } from "@/utils/nav-routes"
 
 export const MobileMenuEvents = UiSchema.TaggedEnum({ RequestedClose: {} })
 
-/** The phone menu's drawer. `MobileNav` draws its button. */
 export const MobileMenu = Html.component({
 	name: "MobileMenu",
 	props: Schema.Struct({ open: Schema.Boolean, id: Schema.String, path: Schema.String }),
@@ -36,7 +35,6 @@ export const MobileMenu = Html.component({
 			view: drawer =>
 				h.div.class("contents").children(
 					drawer.portal(h.div.class("dialog-layer"))?.children(
-						// Fades with the swipe, so the page shows through as the panel is pulled away.
 						drawer.backdrop(
 							h.div.class(
 								"fixed inset-0 z-50 bg-black/10 opacity-[calc(1-var(--drawer-swipe-progress,0))] transition-opacity duration-300 data-ending-style:opacity-0 data-starting-style:opacity-0 data-swiping:duration-0 supports-backdrop-filter:backdrop-blur-xs",
@@ -48,14 +46,11 @@ export const MobileMenu = Html.component({
 									h.div.class(
 										Arr.join(
 											[
-												// No transition while a finger is down, so the panel tracks it 1:1.
 												"flex h-full w-3/4 flex-col border-l bg-background text-sm shadow-lg sm:max-w-sm",
 												"[transform:translateX(var(--drawer-swipe-movement-x,0px))] transition-transform duration-450 ease-drawer",
 												"data-swiping:duration-0 data-swiping:select-none",
 												"data-ending-style:[transform:translateX(100%)] data-starting-style:[transform:translateX(100%)]",
-												// A fast fling closes faster; the strength scales the remaining slide.
 												"data-ending-style:duration-[calc(var(--drawer-swipe-strength,1)*400ms)]",
-												// Reduced motion fades instead of sliding. Dragging still follows the finger.
 												"motion-reduce:transition-opacity motion-reduce:data-ending-style:[transform:none] motion-reduce:data-ending-style:opacity-0 motion-reduce:data-starting-style:[transform:none] motion-reduce:data-starting-style:opacity-0",
 											],
 											" ",
@@ -64,7 +59,6 @@ export const MobileMenu = Html.component({
 								)
 								.children(
 									drawer.title(h.h2.class("sr-only")).children("Menu"),
-									// The same logo as the header, at the header's height, so opening the menu doesn't jump.
 									h.div.class("flex h-16 shrink-0 flex-col justify-center border-b px-6").children(
 										SiteLogo(
 											h,
@@ -75,7 +69,6 @@ export const MobileMenu = Html.component({
 												}),
 										),
 									),
-									// On a short screen, like a phone on its side, the links scroll between the logo and the footer.
 									h.nav
 										.class("flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain px-6")
 										.attr("aria-label", "Main")

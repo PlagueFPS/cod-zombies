@@ -32,7 +32,6 @@ export const Callout = <M>(h: Html.H<M>, ...content: ReadonlyArray<Slot<M>>) =>
 				),
 		)
 
-/** How a guide's Markdown looks: everything but its islands. */
 export const proseViews = <M>(): Partial<Markdown.Views<M, Scope.Scope>> => ({
 	Heading: (h, { level, content: inlines }, content) => {
 		const id = slugify(textOf(inlines))
@@ -73,22 +72,23 @@ export const proseViews = <M>(): Partial<Markdown.Views<M, Scope.Scope>> => ({
 	Blockquote: (h, _quote, blocks) => Callout(h, ...blocks),
 	ThematicBreak: h => h.hr.class("my-2"),
 	Table: (h, _table, headerRow, bodyRows) =>
-		h.div.class("my-8 overflow-hidden rounded-lg border shadow-xl dark:shadow-none").children(
-			// Fades whichever edge has more columns past it, a quiet hint on phones that the table scrolls.
-			h.div
-				.class("overflow-x-auto scroll-fade-x")
-				.children(
-					h.table
-						.class("w-full caption-bottom text-sm")
-						.attr("data-slot", "table")
-						.children(
-							h.thead
-								.class("rounded-t-xl dark:border-brand-700 [&_tr]:border-b")
-								.children(headerRow),
-							h.tbody.class("[&_tr:last-child]:border-0").children(bodyRows),
-						),
-				),
-		),
+		h.div
+			.class("my-8 overflow-hidden rounded-lg border shadow-xl dark:shadow-none")
+			.children(
+				h.div
+					.class("overflow-x-auto scroll-fade-x")
+					.children(
+						h.table
+							.class("w-full caption-bottom text-sm")
+							.attr("data-slot", "table")
+							.children(
+								h.thead
+									.class("rounded-t-xl dark:border-brand-700 [&_tr]:border-b")
+									.children(headerRow),
+								h.tbody.class("[&_tr:last-child]:border-0").children(bodyRows),
+							),
+					),
+			),
 	TableRow: (h, _row, cells) =>
 		h.tr
 			.class(

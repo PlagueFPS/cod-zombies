@@ -30,13 +30,12 @@ type GuideViews = Markdown.Islands<typeof Message.Type, Scope.Scope>
 
 const VIEWER = "guide-image-viewer"
 
-/** Each guide's decoded Markdown. Opening or closing the image viewer draws the guide again. */
-const documents = new WeakMap<Markdown.DocumentEncoded, Markdown.Document>()
+const decodedMarkdownCache = new WeakMap<Markdown.DocumentEncoded, Markdown.Document>()
 
 const documentOf = (encoded: Markdown.DocumentEncoded) => {
-	const decoded = documents.get(encoded) ?? Markdown.decodeDocument(encoded)
+	const decoded = decodedMarkdownCache.get(encoded) ?? Markdown.decodeDocument(encoded)
 
-	documents.set(encoded, decoded)
+	decodedMarkdownCache.set(encoded, decoded)
 
 	return decoded
 }

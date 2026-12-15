@@ -8,7 +8,6 @@ import { MapRoute } from "@/map/toggle-filter"
 
 export const MapDrawerEvents = UiSchema.TaggedEnum({ RequestedClose: {} })
 
-/** The map's sidebar on a phone, over the map. The map loads it with the first open. */
 export const MapDrawer = Html.component({
 	name: "MapDrawer",
 	props: Schema.Struct({ open: Schema.Boolean, route: MapRoute, config: mapConfigs.schema }),

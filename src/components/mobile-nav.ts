@@ -6,7 +6,6 @@ import { Icon } from "@/components/icon"
 import { Button } from "@/components/ui/button"
 import { DialogTrigger } from "@/components/ui/dialog-trigger"
 
-/** The drawer loads with the first open, or as the pointer or focus reaches the button. */
 const MobileMenu = Component.lazy("MobileMenu", () =>
 	import("./mobile-menu").then(module => module.MobileMenu),
 )
@@ -17,11 +16,9 @@ const PreloadMenu = Command.make("PreloadMenu", {}, () =>
 
 const MobileNavMessage = UiSchema.TaggedEnum({
 	Toggled: { open: Schema.Boolean },
-	/** The pointer or focus reached the button, so the drawer is likely needed next. */
 	ApproachedButton: {},
 })
 
-/** The phone menu's button. The drawer joins the page on the first open and stays. */
 export const MobileNav = Html.component({
 	name: "MobileNav",
 	props: Schema.Struct({ path: Schema.String }),

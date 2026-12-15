@@ -14,35 +14,27 @@ import { DialogTrigger } from "@/components/ui/dialog-trigger"
 import { Tooltip } from "@/components/ui/tooltip"
 import { emailAttrs, SubscribeView } from "@/forms/subscribe-view"
 
-// The forms load on the first touch of their buttons or field, not with the page. The buttons and the
-// field are drawn here, the same as the forms draw them, so nothing moves when the forms arrive.
-
 type FormButton<M> = Html.Element<M, Scope.Scope, any, any, "button">
 
 const FormTriggerMessage = UiSchema.TaggedEnum({
 	Toggled: { open: Schema.Boolean },
-	/** The pointer or focus reached the button, so the form is likely needed next. */
 	Approached: {},
 })
 
-/** A button that opens a form in a dialog. The dialog joins the page on the first open and stays. */
 const makeFormTrigger = (options: {
 	readonly name: string
 	readonly hotkey: string
 	readonly dialog: () => Promise<ReturnType<typeof makeFormDialog>>
-	/** The button on the page, given the class its place asks for. */
 	readonly trigger: <M>(
 		h: Html.H<M>,
 		button: {
 			readonly class: string | undefined
-			/** Makes the button open the dialog. */
 			readonly opens: (button: FormButton<M>) => FormButton<M>
 		},
 	) => Drawn<M>
 }) => {
 	const Dialog = Component.lazy(`${options.name}Dialog`, options.dialog)
 
-	// A failed load is left for the first open, which tries again.
 	const Preload = Command.make(`Preload${options.name}`, {}, () =>
 		Effect.tryPromise(() => Dialog.preload()).pipe(Effect.ignore),
 	)
@@ -136,7 +128,6 @@ const LoadedSubscribeForm = Component.lazy("LoadedSubscribeForm", () =>
 )
 
 const SubscribeMessage = UiSchema.TaggedEnum({
-	/** The pointer or focus reached the form, so it is likely needed next. */
 	Approached: {},
 	Loaded: {},
 	FailedLoad: {},
@@ -155,10 +146,6 @@ const LoadSubscribeForm = Command.make("LoadSubscribeForm", {}, () =>
 	),
 )
 
-/**
- * The newsletter sign-up in the footer. A stand-in takes the email until the form loads, then hands it
- * over with focus, so typing goes on where it was.
- */
 export const SubscribeForm = Html.component({
 	name: "SubscribeForm",
 	model: Schema.Struct({

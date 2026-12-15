@@ -1,3 +1,4 @@
+import type { DialogInteraction } from "effect/ui/kit"
 import { Effect, Schema } from "effect"
 import { Command, Component, UiSchema } from "effect/ui"
 import { Html, HtmlSubscription } from "effect/ui/html"
@@ -10,10 +11,13 @@ import { Tooltip } from "@/components/ui/tooltip"
 import { mapConfigs } from "@/map/map-config-query"
 import { MapRoute } from "@/map/toggle-filter"
 
-/** How the button was pressed, as the kit's `DialogInteraction`, which loads with the popup. */
-export const PressMethod = Schema.Literals(["mouse", "touch", "pen", "keyboard"])
+export const PressMethod: typeof DialogInteraction = Schema.Literals([
+	"mouse",
+	"touch",
+	"pen",
+	"keyboard",
+])
 
-/** The popup, with the list and its filter, loads with the first open, or as the pointer or focus reaches the button. */
 const MapSearchPopup = Component.lazy("MapSearchPopup", () =>
 	import("./map-search-popup").then(module => module.MapSearchPopup),
 )
@@ -28,14 +32,12 @@ export const MapSearchEvents = UiSchema.TaggedEnum({ Picked: { key: Schema.Strin
 const Message = UiSchema.TaggedEnum({
 	PressedButton: { method: PressMethod },
 	PressedShortcut: {},
-	/** The pointer or focus reached the button, so the popup is likely needed next. */
 	ApproachedButton: {},
 	RequestedClose: {},
 	Chose: {},
 	Picked: { key: Schema.String },
 })
 
-/** The button over the map that searches its areas and markers. The popup joins the page on the first open and stays. */
 export const MapSearch = Html.component({
 	name: "MapSearch",
 	props: Schema.Struct({
@@ -57,7 +59,6 @@ export const MapSearch = Html.component({
 }).make({
 	init: () => ({ open: false, opened: false, instant: false, method: null }),
 	update: {
-		// The button closes the popup it opened. From the keyboard, it skips the scale, as the kit's own trigger does.
 		PressedButton: ($, { method }) =>
 			$.evolve({
 				open: !$.model.open,

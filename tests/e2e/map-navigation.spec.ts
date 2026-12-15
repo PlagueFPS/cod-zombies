@@ -136,7 +136,8 @@ test.describe("map on a desktop", () => {
 		await openMap(page, "/maps/terminus")
 		const zoomIn = page.getByRole("button", { name: "Zoom In" })
 
-		for (let i = 0; i < 4; i++) await zoomIn.click()
+		await zoomIn.click()
+		await zoomIn.click()
 		await expect(zoomIn).toHaveAttribute("aria-disabled", "true")
 		await expect(page.locator('[data-slot="map-tiles"] img[src*="/1/"]').first()).toBeVisible()
 	})

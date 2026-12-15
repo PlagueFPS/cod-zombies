@@ -12,7 +12,6 @@ import {
 import { Spinner } from "@/components/ui/spinner"
 import { Tooltip } from "@/components/ui/tooltip"
 
-/** What a newsletter form's email field says about itself, whatever it is drawn by. */
 export const emailAttrs = (id: string, invalid: boolean) =>
 	({
 		id,
@@ -31,7 +30,6 @@ interface SubscribeViewOptions<M> extends Pick<InputOptions<M>, "control"> {
 	readonly submit: M
 }
 
-/** The newsletter sign-up in the footer. Both the form and its stand-in draw it, so the swap moves nothing. */
 export const SubscribeView = <M>(
 	h: Html.H<M>,
 	{ id, control, sending, error, submit }: SubscribeViewOptions<M>,
@@ -51,7 +49,6 @@ export const SubscribeView = <M>(
 									.attr("type", "submit")
 									.disabled(sending)
 									.children(
-										// The label keeps its place while pending and the spinner sits over it, so the button never resizes.
 										h.span
 											.class("relative inline-flex items-center justify-center")
 											.children(

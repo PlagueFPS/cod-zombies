@@ -150,7 +150,6 @@ export const MapSidebar = Html.component({
 			rows: ReadonlyArray<Drawn<typeof SidebarMessage.Type>>,
 		) =>
 			h.nav.attr("aria-label", title).children(
-				// Three rows, and the rest by scrolling.
 				h.ul
 					.class(
 						"max-h-[calc(3*var(--row))] scroll-fade-y overflow-y-auto overscroll-contain [--row:2rem] pointer-coarse:[--row:2.5rem]",

@@ -15,7 +15,6 @@ import { Tabs } from "@/components/ui/tabs"
 import { Tooltip } from "@/components/ui/tooltip"
 import { DEFAULT_SETTINGS, MapSettings, SettingsTab } from "@/map/settings"
 
-/** What the panel asks of the map, which owns the draft and whether the panel is open. */
 export const SettingsPanelEvents = UiSchema.TaggedEnum({
 	RequestedOpen: {},
 	SelectedTab: { tab: SettingsTab },
@@ -30,17 +29,11 @@ type Toggle = {
 	[Key in keyof MapSettings]: MapSettings[Key] extends boolean ? Key : never
 }[keyof MapSettings]
 
-/**
- * The map's settings, which the map loads with their first open. The map shows marker changes as
- * they're made, so they're judged where they apply. The rest applies on Save.
- */
 export const SettingsPanel = Html.component({
 	name: "SettingsPanel",
 	props: Schema.Struct({
 		open: Schema.Boolean,
-		/** The only tab a phone shows. Null on a wider screen, which has room for all of them. */
 		tab: Schema.NullOr(SettingsTab),
-		/** The settings as changed in the panel, not saved yet. */
 		draft: MapSettings,
 	}),
 	model: Schema.Struct({}),
@@ -182,7 +175,6 @@ export const SettingsPanel = Html.component({
 							),
 						class: "gap-4",
 						listClass: "grid w-full grid-cols-3",
-						// As tall as the tallest tab, so the buttons below stay put.
 						panelClass: "min-h-48 space-y-4",
 						panel: rows[tab],
 					})
@@ -193,7 +185,6 @@ export const SettingsPanel = Html.component({
 			onToggle: open => (open ? SettingsPanelEvents.RequestedOpen() : onCancel),
 			title: "Interactive Map Settings",
 			description: "Marker changes show on the map as you make them. The rest applies on save.",
-			// No blur behind it, so the markers it previews stay clear.
 			backdropClass: "supports-backdrop-filter:backdrop-blur-none",
 			class: "max-h-[calc(100svh-2rem)] overflow-y-auto",
 			content: h.div.class("contents").children(

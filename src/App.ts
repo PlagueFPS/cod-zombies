@@ -240,7 +240,6 @@ export const App = Html.component({
 			const screen = screenOf(model.route)
 
 			return [
-				// Each page sets a title of its own, so this one shows where there is none, or while it loads.
 				Head.title(SITE_TITLE),
 				...siteHead(),
 				...(screen === null ? notFoundHead() : []),

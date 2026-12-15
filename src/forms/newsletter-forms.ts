@@ -19,7 +19,6 @@ const EmailValidation = Validation.make({ email: requiredEmail }, { mode: "onBlu
 
 const emptyForm = EmailValidation.init({ email: "" })
 
-/** Takes focus over from the stand-in the form replaced. */
 const TakeFocus = Mount.make("TakeFocus", {}, (input: HTMLInputElement) =>
 	Effect.sync(() => {
 		input.focus()
@@ -37,7 +36,6 @@ const EmailFormMessage = UiSchema.TaggedEnum({
 	CompletedSend: { result: FormResult },
 })
 
-/** Sends what the stand-in was asked to send before the form loaded. */
 const SubmitHandedOver = Command.make("SubmitHandedOver", {}, () =>
 	Effect.succeed(EmailFormMessage.SubmittedForm()),
 )
@@ -64,11 +62,8 @@ const emailForm = (
 	Html.component({
 		name: `${name}Form`,
 		props: Schema.Struct({
-			/** What was typed before the form loaded. */
 			email: Schema.optionalKey(Schema.String),
-			/** Whether its stand-in had focus. */
 			focused: Schema.optionalKey(Schema.Boolean),
-			/** Whether its stand-in was sent. */
 			submitted: Schema.optionalKey(Schema.Boolean),
 		}),
 		model: EmailFormModel,

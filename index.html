@@ -56,10 +56,8 @@
 		<link rel="stylesheet" href="/src/globals.css" />
 		<script type="module" src="/src/entry.client.ts"></script>
 	</head>
-	<!-- A map sets `data-canvas`, through the head of `src/App.ts`, so the window doesn't scroll. -->
 	<body class="flex min-h-svh flex-col data-canvas:overflow-hidden">
 		<div id="app" class="contents"><!--app-html--></div>
-		<!-- Deferred, so it runs after the first paint rather than racing the stylesheet for it. -->
 		<script
 			defer
 			src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2572200153117332"

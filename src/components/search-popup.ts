@@ -18,12 +18,13 @@ import { Shortcut } from "@/components/shortcut"
 import { Input } from "@/components/ui/input"
 import { AppRoute } from "@/routes"
 
-/** A page the search finds. `value` is its address. */
-const SearchItem = Schema.Struct({
+export const SearchItem = Schema.Struct({
 	value: Schema.String,
 	label: Schema.String,
 	group: Schema.String,
 })
+
+export type SearchItem = typeof SearchItem.Type
 
 const Results = UiSchema.TaggedEnum({
 	Loading: {},
@@ -48,7 +49,6 @@ const iconOf = (href: string) =>
 		Option.map(([, icon]) => icon),
 	)
 
-/** Ends once the frame it started in has painted. */
 export const AfterPaint = Mount.make("AfterPaint", {}, (_: HTMLElement) =>
 	Effect.callback<void>(resume => {
 		const frame = requestAnimationFrame(() => resume(Effect.void))
@@ -62,16 +62,13 @@ export const AfterPaint = Mount.make("AfterPaint", {}, (_: HTMLElement) =>
 
 const ResultsEvents = UiSchema.TaggedEnum({
 	ChangedQuery: { query: Schema.String },
-	/** `moved` when it's another than the first result, which the list starts on. */
 	HighlightedResult: { href: Schema.NullOr(Schema.String), moved: Schema.Boolean },
-	/** Every result with the picked title: a quest and a relic can share one. */
 	PickedResult: { hrefs: Schema.Array(Schema.String) },
 	RequestedClose: {},
 })
 
 const ResultsMessage = UiSchema.TaggedEnum({
 	LoadedResults: { results: Results },
-	/** The empty dialog has painted, so the results can follow. */
 	Painted: {},
 	Typed: { query: Schema.String },
 	Highlighted: { href: Schema.NullOr(Schema.String) },
@@ -93,19 +90,13 @@ const emptyMessage = (results: Results, painted: boolean) =>
 	Results.match(results, {
 		Loading: () => "Loading…",
 		Failed: () => "Search failed to load.",
-		// Nothing until the results have had their frame, so "No results" never shows before them.
 		Loaded: () => (painted ? "No results found." : null),
 	})
 
-/**
- * The field and the results. A component of its own, so the dialog opening and closing around it,
- * which changes none of its props, draws none of the results again.
- */
 const SearchResults = Html.component({
 	name: "SearchResults",
 	props: Schema.Struct({ query: Schema.String }),
 	model: Schema.Struct({
-		/** False until the empty dialog has painted: the results would hold that frame back. */
 		painted: Schema.Boolean,
 		results: Results,
 	}),
@@ -165,8 +156,6 @@ const SearchResults = Html.component({
 						: ResultsMessage.Typed({ query: value }),
 			},
 			view: search => {
-				// One height for loading, results, and no results, so the footer never moves while typing.
-				// On touch the footer is hidden, so the panel takes the dialog's rounded bottom.
 				const panel = h.div.class(
 					"relative -mx-px h-81.25 min-h-0 rounded-t-xl border border-b-0 bg-popover bg-clip-padding shadow-xs/5 [clip-path:inset(0_1px)] before:pointer-events-none before:absolute before:inset-0 before:rounded-t-[calc(var(--radius-xl)-1px)] pointer-coarse:-mb-px pointer-coarse:rounded-b-2xl pointer-coarse:[clip-path:inset(0_1px_1px_1px_round_0_0_calc(var(--radius-2xl)-1px)_calc(var(--radius-2xl)-1px))]",
 				)
@@ -184,7 +173,6 @@ const SearchResults = Html.component({
 								size: "lg",
 								class:
 									"border-transparent! bg-transparent! shadow-none before:hidden has-focus-visible:ring-0 *:ps-[calc(--spacing(8.5)-1px)] sm:*:ps-[calc(--spacing(8)-1px)]",
-								// The first field in the dialog, so it takes focus as the dialog opens.
 								control: search.input(
 									h.input.attrs({
 										placeholder: "Search quests, relics, zombies, maps",
@@ -273,16 +261,13 @@ const Message = UiSchema.TaggedEnum({
 	Settled: { open: Schema.Boolean },
 })
 
-/** The site search's dialog. It stays in the page once opened, so opening it again builds nothing. */
 export const SearchPopup = Html.component({
 	name: "SearchPopup",
 	props: Schema.Struct({ open: Schema.Boolean, id: Schema.String }),
 	model: Schema.Struct({
 		query: Schema.String,
 		highlighted: Schema.NullOr(Schema.String),
-		/** Whether the list has left where it starts: text typed, or another result highlighted. */
 		moved: Schema.Boolean,
-		/** Part of the results' key. A new one starts them over, highlight and scroll included. */
 		generation: Schema.Finite,
 	}),
 	message: Message,
@@ -298,7 +283,6 @@ export const SearchPopup = Html.component({
 		PickedResult: ($, { hrefs }) => {
 			if (!$.props.open) return $.model
 
-			// Of two equal titles, the highlight tells which one was picked.
 			return Arr.findFirst(hrefs, href => href === $.model.highlighted).pipe(
 				Option.orElse(() => Arr.head(hrefs)),
 				Option.flatMap(href => AppRoute.parse(href)),
@@ -311,8 +295,6 @@ export const SearchPopup = Html.component({
 				}),
 			)
 		},
-		// Each open starts with an empty search at the top of the list. The list starts over while
-		// hidden, so opening again finds it ready.
 		Settled: ($, { open }) =>
 			open
 				? $.model
