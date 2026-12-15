@@ -30,6 +30,17 @@ type GuideViews = Markdown.Islands<typeof Message.Type, Scope.Scope>
 
 const VIEWER = "guide-image-viewer"
 
+/** Each guide's decoded Markdown. Opening or closing the image viewer draws the guide again. */
+const documents = new WeakMap<Markdown.DocumentEncoded, Markdown.Document>()
+
+const documentOf = (encoded: Markdown.DocumentEncoded) => {
+	const decoded = documents.get(encoded) ?? Markdown.decodeDocument(encoded)
+
+	documents.set(encoded, decoded)
+
+	return decoded
+}
+
 const imageOptions = ({ src, width }: GuideImage) => ({
 	image: src,
 	variants: getGuideImageVariants(src, width),
@@ -133,7 +144,7 @@ export const GuideBody = Html.component({
 				ValveSolver: h => Lazy.GkValve(h, placed),
 			})
 
-			const blocks = Markdown.viewBlocks(h, Markdown.decodeDocument(guide.document), {
+			const blocks = Markdown.viewBlocks(h, documentOf(guide.document), {
 				views: proseViews(),
 				islands,
 				inlineIslands: inlineIslands(h, Tip),

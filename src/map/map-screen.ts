@@ -6,7 +6,6 @@ import { Html, HtmlSubscription } from "effect/ui/html"
 import { Drawer } from "effect/ui/kit"
 import { PanelLeftOpen } from "lucide"
 import { Icon } from "@/components/icon"
-import { LoadState } from "@/components/load-state"
 import { TooltipShortcut } from "@/components/tooltip-shortcut"
 import { Button } from "@/components/ui/button"
 import { Tooltip } from "@/components/ui/tooltip"
@@ -85,8 +84,7 @@ const Stage = <M>(h: Html.H<M>, { tiles }: MapConfigLayer) => {
 						"data-fade": "",
 						fetchpriority: "high",
 						style: tileStyle(set, tile),
-					})
-					.onMount(LoadState()),
+					}),
 			),
 		),
 		h.div.attr("data-slot", "map-tiles"),

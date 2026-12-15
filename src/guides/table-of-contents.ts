@@ -8,7 +8,6 @@ import { Icon } from "@/components/icon"
 import { TooltipShortcut } from "@/components/tooltip-shortcut"
 import { Button } from "@/components/ui/button"
 import { Progress } from "@/components/ui/progress"
-import { ScrollArea } from "@/components/ui/scroll-area"
 import { Tooltip } from "@/components/ui/tooltip"
 import { scrollListToItem } from "@/utils/scroll-list-to-item"
 import { lockDocumentScroll, unlockDocumentScroll } from "@/utils/scroll-lock/document-lock"
@@ -292,18 +291,17 @@ export const TableOfContents = Html.component({
 							),
 						)
 						.children(
-							ScrollArea(h, {
-								fade: true,
+							h.nav
+								.attr("aria-label", "Table of contents")
 								// As tall as the screen allows below the sticky header, progress and toggle, leaving room for Scroll to Top.
-								class: "flex max-h-[calc(100svh-17rem)] flex-col overflow-hidden",
-								content: h.nav
-									.attr("aria-label", "Table of contents")
-									.children(
-										h.ul
-											.class("flex flex-col py-4 text-sm")
-											.children(...entries("block py-1.5", () => h.a)),
-									),
-							}),
+								.class(
+									"size-full max-h-[calc(100svh-17rem)] min-h-0 scroll-fade-y overflow-y-auto overscroll-contain",
+								)
+								.children(
+									h.ul
+										.class("flex flex-col py-4 text-sm")
+										.children(...entries("block py-1.5", () => h.a)),
+								),
 						),
 					h.div
 						.class(

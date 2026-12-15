@@ -1,6 +1,7 @@
 import type { Slot } from "@/types/view"
 import type { Html } from "effect/ui/html"
 import type { IconNode } from "lucide"
+import { cn } from "cn"
 import { Array as Arr } from "effect"
 import {
 	ArrowDown,
@@ -41,13 +42,23 @@ export const MapControls = <M>(
 	h: Html.H<M>,
 	{ atMin, atMax, panButtons, onSettings }: MapControlsOptions<M>,
 ) => {
-	const control = (label: string, icon: IconNode, content: Slot<M> = label) => {
+	// The stack rounds its ends by hand. A `:first-child`/`:last-child` variant would make the browser
+	// restyle the whole page each time an element is added to `<body>`.
+	const control = (
+		label: string,
+		icon: IconNode,
+		edge: "first" | "middle" | "last",
+		content: Slot<M> = label,
+	) => {
 		const button = Button(h, {
 			variant: "outline",
 			size: "icon-lg",
 			// Quick taps step the map, and must not zoom the page as a double tap.
-			class:
-				"w-full touch-manipulation rounded-none border-t-0 group-first/control:rounded-t-lg group-first/control:border-t group-last/control:rounded-b-lg focus-visible:relative focus-visible:z-10 aria-disabled:cursor-not-allowed aria-disabled:text-muted-foreground/50 aria-disabled:active:scale-100",
+			class: cn(
+				"w-full touch-manipulation rounded-none border-t-0 focus-visible:relative focus-visible:z-10 aria-disabled:cursor-not-allowed aria-disabled:text-muted-foreground/50 aria-disabled:active:scale-100",
+				edge === "first" && "rounded-t-lg border-t",
+				edge === "last" && "rounded-b-lg",
+			),
 		})
 			.attr("aria-label", label)
 			.children(Icon(h, icon, "size-4"))
@@ -55,22 +66,25 @@ export const MapControls = <M>(
 		return {
 			button,
 			draw: (trigger: typeof button) =>
-				h.div
-					.key(label)
-					.class("group/control")
-					.children(
-						Tooltip(h, {
-							key: label,
-							side: "left",
-							trigger,
-							content,
-						}),
-					),
+				h.div.key(label).children(
+					Tooltip(h, {
+						key: label,
+						side: "left",
+						trigger,
+						content,
+					}),
+				),
 		}
 	}
 
-	const action = (name: string, label: string, icon: IconNode, isDisabled = false) => {
-		const { button, draw } = control(label, icon)
+	const action = (
+		name: string,
+		label: string,
+		icon: IconNode,
+		edge: "first" | "middle",
+		isDisabled = false,
+	) => {
+		const { button, draw } = control(label, icon, edge)
 
 		return draw(
 			button.attrs({ "data-map-action": name, "aria-disabled": isDisabled ? "true" : undefined }),
@@ -80,6 +94,7 @@ export const MapControls = <M>(
 	const settings = control(
 		"Map Settings. Keyboard Shortcut: ?",
 		Settings,
+		"last",
 		TooltipShortcut(h, { label: "Map Settings", keys: "?" }),
 	)
 
@@ -88,9 +103,9 @@ export const MapControls = <M>(
 			.class("absolute top-4 right-4 z-10 w-10 rounded-lg bg-background md:w-9")
 			.attrs({ role: "group", "aria-label": "Map controls" })
 			.children(
-				action("zoom-in", "Zoom In", ZoomIn, atMax),
-				action("zoom-out", "Zoom Out", ZoomOut, atMin),
-				action("reset", "Reset Zoom", RotateCcw),
+				action("zoom-in", "Zoom In", ZoomIn, "first", atMax),
+				action("zoom-out", "Zoom Out", ZoomOut, "middle", atMin),
+				action("reset", "Reset Zoom", RotateCcw, "middle"),
 				settings.draw(settings.button.on("click", onSettings)),
 			),
 		panButtons &&

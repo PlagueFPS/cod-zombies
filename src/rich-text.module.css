@@ -5,18 +5,35 @@
 
 /*
  * A dialog or a tooltip opened from the text sits inside it in the page, though it's drawn over it.
- * The rules that would reach into one leave it out. `:where` keeps their weight as it was.
+ * Each rule that would reach into one is followed by one that hands it back: `revert-layer` drops
+ * what this unlayered file says, for what Tailwind's layers say. Looking for the layer from inside
+ * it, as `:not(.dialog-layer *)` did, checked every ancestor of every element in the text, twice.
  */
-.body :where(:not(:global(.dialog-layer) *, :global(.popup-layer) *)) {
+.body * {
 	max-width: 90vw;
 }
 
-.body :is(h2, h3, h4, h5, h6):where(:not(:global(.dialog-layer) *, :global(.popup-layer) *)) {
+/* Heavier than `.body *`, though no other rule here sets the width of what is in a layer. */
+.body :global(.dialog-layer) *,
+.body :global(.popup-layer) * {
+	max-width: revert-layer;
+}
+
+.body :is(h2, h3, h4, h5, h6) {
 	position: relative;
 }
 
-.body p:where(:not(:global(.dialog-layer) *, :global(.popup-layer) *)) {
+/* `:where` keeps these as heavy as the rule they undo, so the rules below still win over them. */
+.body :where(:global(.dialog-layer), :global(.popup-layer)) :is(h2, h3, h4, h5, h6) {
+	position: revert-layer;
+}
+
+.body p {
 	color: color-mix(in oklab, var(--color-foreground) 90%, transparent);
+}
+
+.body :where(:global(.dialog-layer), :global(.popup-layer)) p {
+	color: revert-layer;
 }
 
 /* Every list in a guide is tight, so an item's paragraph adds no space or color of its own. */
@@ -99,7 +116,12 @@
 	}
 }
 
-.guide figcaption:where(:not(:global(.dialog-layer) *, :global(.popup-layer) *)) {
+.guide figcaption {
 	font-size: 0.875em;
 	line-height: 1.5;
+}
+
+.guide :where(:global(.dialog-layer), :global(.popup-layer)) figcaption {
+	font-size: revert-layer;
+	line-height: revert-layer;
 }

@@ -2,10 +2,11 @@ import type { View } from "effect/ui"
 import type { Html as HtmlTypes } from "effect/ui/html"
 import { Record as Rec } from "effect"
 import { Component, Head, Router } from "effect/ui"
-import { Html } from "effect/ui/html"
+import { Html, HtmlHead } from "effect/ui/html"
 import { TooltipProvider } from "effect/ui/kit"
 import { Footer } from "@/components/footer"
 import { Header } from "@/components/header"
+import { WatchImages } from "@/components/load-state"
 import { NotFound } from "@/components/not-found"
 import { PageError } from "@/components/page-error"
 import { ToastLayer } from "@/components/toast-layer"
@@ -235,12 +236,19 @@ export const App = Html.component({
 			Router.prefetch(AppRoute, pages),
 			pressNavigation,
 		],
-		head: ({ model }) => [
-			// Each page sets a title of its own, so this one shows where there is none, or while it loads.
-			Head.title(SITE_TITLE),
-			...siteHead(),
-			...(screenOf(model.route) === null ? notFoundHead() : []),
-		],
+		head: ({ model }) => {
+			const screen = screenOf(model.route)
+
+			return [
+				// Each page sets a title of its own, so this one shows where there is none, or while it loads.
+				Head.title(SITE_TITLE),
+				...siteHead(),
+				...(screen === null ? notFoundHead() : []),
+				// The window doesn't scroll under a map. On `<body>` itself, as a rule that looked for the
+				// map inside it would be checked again whenever anything on the page changed.
+				...(screen?.isCanvas === true ? [HtmlHead.bodyData("data-canvas", "")] : []),
+			]
+		},
 		view: (h, { route, attempt }) => {
 			const path = AppRoute.printPath(route)
 			const screen = screenOf(route)
@@ -262,19 +270,21 @@ export const App = Html.component({
 				TooltipProvider(h, {
 					props: {},
 					view: () =>
-						h.div.class("contents").children(
-							Header(h, { path }),
-							h.main
-								.class(
-									isCanvas
-										? "relative h-[calc(100dvh-(--spacing(16)+1px))] shrink-0"
-										: "mt-10 mb-4 grow",
-								)
-								.attr("data-canvas", isCanvas ? "" : undefined)
-								.children(page),
-							!isCanvas && Footer(h),
-							toasts,
-						),
+						h.div
+							.class("contents")
+							.onMount(WatchImages())
+							.children(
+								Header(h, { path }),
+								h.main
+									.class(
+										isCanvas
+											? "relative h-[calc(100dvh-(--spacing(16)+1px))] shrink-0"
+											: "mt-10 mb-4 grow",
+									)
+									.children(page),
+								!isCanvas && Footer(h),
+								toasts,
+							),
 				}),
 			)
 		},

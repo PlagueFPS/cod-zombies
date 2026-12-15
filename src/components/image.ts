@@ -1,7 +1,6 @@
 import type { ImageVariantMetadata } from "@/lib/image-variant-paths"
 import type { Styled } from "@/types/styled"
 import type { Html } from "effect/ui/html"
-import { LoadState } from "@/components/load-state"
 import { generateImgAttrs } from "@/lib/generate-img-attrs"
 
 export interface ImageOptions extends Styled {
@@ -29,7 +28,7 @@ export interface ImageOptions extends Styled {
 export const Image = <M>(h: Html.H<M>, options: ImageOptions) => {
 	const { src, srcSet, sizes } = generateImgAttrs(options.src, options.sizes, options.variants)
 
-	const image = h.img.class(options.class ?? "").attrs({
+	return h.img.class(options.class ?? "").attrs({
 		"data-fade": options.fade === false ? undefined : "",
 		// Before `src`, so the browser has read it by the time it starts the request.
 		loading: options.loading ?? "lazy",
@@ -42,6 +41,4 @@ export const Image = <M>(h: Html.H<M>, options: ImageOptions) => {
 		src,
 		alt: options.alt,
 	})
-
-	return image.onMount(LoadState())
 }

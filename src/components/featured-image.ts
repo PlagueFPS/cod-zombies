@@ -50,19 +50,19 @@ export const FeaturedImage = <M>(
 					cn(
 						"absolute inset-0 flex items-center justify-center rounded-lg border",
 						// Most images load before the delay is over, and then it never shows.
-						"invisible opacity-0 transition-[opacity,visibility] duration-200 in-data-js:group-not-has-data-load/figure:visible in-data-js:group-not-has-data-load/figure:opacity-100 in-data-js:group-not-has-data-load/figure:delay-400 in-data-js:group-not-has-data-load/figure:starting:opacity-0",
+						"invisible opacity-0 transition-[opacity,visibility] duration-200 in-data-js:group-not-data-load/figure:visible in-data-js:group-not-data-load/figure:opacity-100 in-data-js:group-not-data-load/figure:delay-400 in-data-js:group-not-data-load/figure:starting:opacity-0",
 					),
 				)
 				.attr("aria-hidden", "true")
 				.children(
 					h.div.class(
-						"size-16 rounded-full in-data-js:group-not-has-data-load/figure:animate-spin border-[6px] border-border border-r-transparent",
+						"size-16 rounded-full in-data-js:group-not-data-load/figure:animate-spin border-[6px] border-border border-r-transparent",
 					),
 				),
 			h.div
 				.class(
 					cn(
-						"hidden aspect-video h-auto w-full bg-[url(/article-img-placeholder.jpg)] bg-cover bg-center group-has-data-[load=failed]/figure:block",
+						"hidden aspect-video h-auto w-full bg-[url(/article-img-placeholder.jpg)] bg-cover bg-center group-data-[load=failed]/figure:block",
 						className,
 					),
 				)

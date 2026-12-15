@@ -249,6 +249,18 @@ export default defineConfig(({ command }) => ({
 	resolve: {
 		tsconfigPaths: true,
 	},
+	build: {
+		// One stylesheet, in the page from the start. A guide's own styles would otherwise come with its
+		// code, after the guide is drawn, and move it.
+		cssCodeSplit: false,
+		// The entry's imports as `modulepreload` links in `<head>` would contend with the stylesheet, which
+		// holds the first paint, on a slow phone. The browser finds them as the entry loads. A page's code
+		// still preloads its imports when the app asks for it.
+		modulePreload: {
+			resolveDependencies: (_filename, dependencies, { hostType }) =>
+				hostType === "html" ? [] : dependencies,
+		},
+	},
 	// HtmlServerVite's `buildApp` builds the client, then the Worker, then prerenders into the
 	// client output. The Cloudflare plugin's post hook skips what is already built.
 	builder: { buildApp: async () => {} },

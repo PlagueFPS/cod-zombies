@@ -35,8 +35,9 @@
 				}
 			} catch {}
 
-			// Says which images have loaded, for `globals.css` to fade them in. The page is drawn before
-			// its code runs, and so are its images. `src/components/load-state.ts` knows the other half.
+			// Says which images have loaded, for `globals.css` to fade them in, and tells the figure around
+			// one too, for its spinner and placeholder. The page is drawn before its code runs, and so are
+			// its images. `src/components/load-state.ts` knows the other half.
 			for (const [event, state] of [
 				["load", "loaded"],
 				["error", "failed"],
@@ -44,21 +45,25 @@
 				document.addEventListener(
 					event,
 					({ target }) => {
-						if (target instanceof HTMLImageElement && target.hasAttribute("data-fade"))
+						if (target instanceof HTMLImageElement && target.hasAttribute("data-fade")) {
 							target.dataset.load = state
+							target.closest("figure")?.setAttribute("data-load", state)
+						}
 					},
 					true,
 				)
 		</script>
 		<link rel="stylesheet" href="/src/globals.css" />
 		<script type="module" src="/src/entry.client.ts"></script>
+	</head>
+	<!-- A map sets `data-canvas`, through the head of `src/App.ts`, so the window doesn't scroll. -->
+	<body class="flex min-h-svh flex-col data-canvas:overflow-hidden">
+		<div id="app" class="contents"><!--app-html--></div>
+		<!-- Deferred, so it runs after the first paint rather than racing the stylesheet for it. -->
 		<script
-			async
+			defer
 			src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2572200153117332"
 			crossorigin="anonymous"
 		></script>
-	</head>
-	<body class="flex min-h-svh flex-col has-data-canvas:overflow-hidden">
-		<div id="app" class="contents"><!--app-html--></div>
 	</body>
 </html>
