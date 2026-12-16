@@ -1,5 +1,5 @@
 import { Array as Arr, Option, Record as Rec } from "effect"
-import { MapPreviewCard } from "@/components/map-preview-card"
+import { MapPreviewCard } from "@/components/cards/map-preview-card"
 import { getGameByKey } from "@/data/games"
 import { getInteractiveMaps } from "@/data/interactive-map"
 import mapSummaries from "@/data/map-summaries.build"

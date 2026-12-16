@@ -4,8 +4,8 @@ import { cn } from "cn"
 import { Effect, Schema, Stream } from "effect"
 import { Command } from "effect/ui"
 import { Check, X } from "lucide"
-import { Icon } from "@/components/icon"
-import { copyTextToClipboard } from "@/utils/shared-functions"
+import { Icon } from "@/components/icons/icon"
+import { copyTextToClipboard } from "@/utils/clipboard"
 
 export const CopyStatus = Schema.Literals(["idle", "copied", "failed"])
 

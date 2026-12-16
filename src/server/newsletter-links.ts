@@ -1,9 +1,9 @@
 import { Effect, Layer, Option, String as Str } from "effect"
 import { HttpRouter, HttpServerRequest, HttpServerResponse } from "effect/http"
-import { emailLayer } from "@/lib/services/emails"
-import { NewsletterTokens, newsletterTokensLayer } from "@/lib/services/newsletter-tokens"
 import { AppRoute } from "@/routes"
 import { subscribeEmail, unsubscribeEmail } from "@/server/email"
+import { emailLayer } from "@/server/services/emails"
+import { NewsletterTokens, newsletterTokensLayer } from "@/server/services/newsletter-tokens"
 
 const links = {
 	subscribe: {

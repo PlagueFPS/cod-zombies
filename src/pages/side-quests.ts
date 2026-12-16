@@ -1,12 +1,12 @@
 import type { SideQuest } from "@/data/side-quests"
 import { Array as Arr, Option } from "effect"
-import { SideQuestCard } from "@/components/quest-card"
+import { SideQuestCard } from "@/components/cards/quest-card"
 import { getGames } from "@/data/games"
 import { getMapByKey, getMaps } from "@/data/maps"
 import { getSideQuests } from "@/data/side-quests"
 import { makeListingPage } from "@/listing/listing-page"
 import { AppRoute } from "@/routes"
-import { compareByOptionalSome, sortDates } from "@/utils/shared-functions"
+import { compareByOptionalSome, sortDates } from "@/utils/sort"
 
 const quests = getSideQuests()
 

@@ -1,8 +1,8 @@
-import type { Styled } from "@/types/styled"
+import type { Styled } from "@/types/ui"
 import type { Html } from "effect/ui/html"
 import { cn } from "cn"
 import { MoreHorizontal, Slash } from "lucide"
-import { Icon } from "@/components/icon"
+import { Icon } from "@/components/icons/icon"
 
 export const Breadcrumb = <M>(h: Html.H<M>, { class: className }: Styled = {}) =>
 	h.nav.class(cn(className)).attr("aria-label", "breadcrumb")

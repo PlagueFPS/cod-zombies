@@ -4,7 +4,7 @@ import { Router } from "effect/ui"
 import { HtmlLocator, HtmlPlay, TestGlobalEvents, TestMediaQueries } from "effect/ui/html/testing"
 import { TestHost } from "effect/ui/testing"
 import { App, loadPage } from "@/App"
-import { WIDE } from "@/map/map-screen"
+import { WIDE } from "@/map/ui/map-screen"
 import { AppRoute } from "@/routes"
 
 /** Loads the page at an address ahead, as the test host doesn't wait for the import of a page or a guide. */

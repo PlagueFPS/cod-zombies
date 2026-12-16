@@ -2,10 +2,10 @@ import type { Guide } from "@/guides/guide"
 import { LastUpdated } from "@/components/last-updated"
 import { GuideBody } from "@/guides/guide-body"
 import { guides } from "@/guides/guide-query"
-import { pageHead } from "@/page-head"
 import { PrivacyPolicyShell } from "@/pages/privacy-policy-shell"
 import { staticPage } from "@/pages/static-page"
 import { AppRoute } from "@/routes"
+import { pageHead } from "@/seo"
 
 const path = AppRoute.PrivacyPolicy.href()
 

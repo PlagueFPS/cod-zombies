@@ -14,7 +14,7 @@ import {
 } from "@/components/solvers/solver-primitives"
 import { CardContent } from "@/components/ui/card"
 import { Toggle } from "@/components/ui/toggle"
-import { chalkboardCodes, codeWords, letterGroups } from "@/data/shattered-veil-codes"
+import { chalkboardCodes, codeWords, letterGroups } from "@/data/solvers/shattered-veil-codes"
 
 const CodeWord = Schema.Literals(codeWords)
 

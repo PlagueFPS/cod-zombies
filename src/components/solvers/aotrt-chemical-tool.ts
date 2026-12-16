@@ -4,6 +4,11 @@ import { Array as Arr, Data, Option, Schema, Stream } from "effect"
 import { Command, Subscription, UiSchema } from "effect/ui"
 import { Html } from "effect/ui/html"
 import {
+	aotrtONumberChanges,
+	readAotrtONumber,
+	SaveAotrtONumber,
+} from "@/components/solvers/aotrt-o-number-storage"
+import {
 	CopyCodeButton,
 	PositiveWholeNumber,
 	SolverCard,
@@ -15,14 +20,13 @@ import {
 	type SolverResultTone,
 } from "@/components/solvers/solver-primitives"
 import { CardContent } from "@/components/ui/card"
-import { AotrtChemical, AotrtChemicalSolution, solveAotrtChemical } from "@/data/aotrt-chemical"
-import { decodeAotrtONumberString, O_NUMBERS } from "@/data/aotrt-o-number"
 import {
-	aotrtONumberChanges,
-	readAotrtONumber,
-	SaveAotrtONumber,
-} from "@/utils/aotrt-o-number-storage"
-import { slugify } from "@/utils/shared-functions"
+	AotrtChemical,
+	AotrtChemicalSolution,
+	solveAotrtChemical,
+} from "@/data/solvers/aotrt-chemical"
+import { decodeAotrtONumberString, O_NUMBERS } from "@/data/solvers/aotrt-o-number"
+import { slugify } from "@/utils/format"
 
 const SavedONumber = Schema.Option(Schema.Literals(O_NUMBERS))
 

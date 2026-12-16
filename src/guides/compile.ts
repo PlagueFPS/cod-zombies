@@ -34,7 +34,7 @@ import { getZombieByKey, getZombies, getZombieWeaknesses } from "@/data/zombies"
 import { Tip, textOf, tipKey } from "@/guides/guide"
 import { GuideInlineIslands, GuideIslands, TipIslands, type TipName } from "@/guides/vocabulary"
 import { CONTENT_IMAGE_WIDTHS } from "@/types/generated/content-image-widths.gen"
-import { slugify } from "@/utils/shared-functions"
+import { slugify } from "@/utils/format"
 
 // Runs in the build only. It reads every item registry, which no page should ship.
 

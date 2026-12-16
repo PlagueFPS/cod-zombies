@@ -10,7 +10,7 @@ import {
 	Array as Arr,
 	String as Str,
 } from "effect"
-import { toPascalCase } from "@/utils/shared-functions"
+import { toPascalCase } from "@/utils/format"
 import { nowDate } from "@/utils/system-time"
 
 const CONTENT_EXTENSIONS = HashSet.make(".md")

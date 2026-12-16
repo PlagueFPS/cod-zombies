@@ -1,7 +1,7 @@
 import { Effect, Layer } from "effect"
 import { describe, expect, test, vi } from "vite-plus/test"
-import { IssueTracker } from "@/lib/services/issue-tracker"
-import { submitFeedback } from "@/server/feedback"
+import { submitFeedback } from "@/server/forms"
+import { IssueTracker } from "@/server/services/issue-tracker"
 import { expectExitSuccess } from "@/tests/helpers"
 
 describe("submitFeedback", () => {

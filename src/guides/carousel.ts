@@ -1,5 +1,5 @@
 import type { GuideImage } from "@/guides/guide"
-import type { Slot } from "@/types/view"
+import type { Slot } from "@/types/ui"
 import { cn } from "cn"
 import { Array as Arr, Schema } from "effect"
 import { Mount, UiSchema } from "effect/ui"
@@ -7,12 +7,12 @@ import { Html, HtmlKeyboard } from "effect/ui/html"
 import { DialogTrigger } from "effect/ui/kit"
 import { ChevronLeft, ChevronRight } from "lucide"
 import { FeaturedImage } from "@/components/featured-image"
-import { Icon } from "@/components/icon"
+import { Icon } from "@/components/icons/icon"
 import { Button } from "@/components/ui/button"
 import { Dialog } from "@/components/ui/dialog"
 import { Slides } from "@/guides/slides"
 import { GuideIslands } from "@/guides/vocabulary"
-import { getGuideImageVariants } from "@/lib/generate-img-attrs"
+import { getGuideImageVariants } from "@/utils/images/generate-img-attrs"
 
 const Message = UiSchema.TaggedEnum({
 	MovedTo: { index: Schema.Finite },

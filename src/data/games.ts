@@ -1,6 +1,7 @@
 import { Data, Option } from "effect"
 import { type RegistryKeyInput, registryGet, uniqueMap } from "@/data/registry-helpers"
-import { capitalize, sortDates } from "@/utils/shared-functions"
+import { capitalize } from "@/utils/format"
+import { sortDates } from "@/utils/sort"
 
 export interface Game {
 	/** The internal tag to discriminate against for type-narrowing */

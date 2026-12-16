@@ -13,7 +13,7 @@
  * Title, description, and the guide URL come from the site catalog. Override copy with `-t` / `--title` and `-d` / `--description`.
  */
 import type { RelicType } from "@/data/relics"
-import type { EmailPart } from "@/emails/_components/email-parts"
+import type { EmailPart } from "@/emails/components/email-parts"
 import type { ContentState } from "@/types/data"
 import { BunServices, BunRuntime } from "@effect/platform-bun"
 import {
@@ -50,7 +50,7 @@ import {
 import { QuestReleaseEmail, questReleaseSubject } from "@/emails/quest-release-email"
 import { RelicReleaseEmail, relicReleaseSubject } from "@/emails/relic-release-email"
 import { ZombieReleaseEmail, zombieReleaseSubject } from "@/emails/zombie-release-email"
-import { Email, emailLayer } from "@/lib/services/emails"
+import { Email, emailLayer } from "@/server/services/emails"
 import { NEWSLETTER_FROM_ADDRESS, SITE_ORIGIN } from "@/utils/constants"
 
 const RESEND_UNSUBSCRIBE_URL = "{{{RESEND_UNSUBSCRIBE_URL}}}"

@@ -1,8 +1,8 @@
-import type { Styled } from "@/types/styled"
+import type { Styled } from "@/types/ui"
 import type { Html } from "effect/ui/html"
 import { cn } from "cn"
 import { Toggle as TogglePrimitive } from "effect/ui/kit"
-import { classTable } from "@/lib/class-table"
+import { classTable } from "@/utils/class-table"
 
 const base =
 	"group/toggle inline-flex items-center justify-center gap-1 rounded-lg text-sm font-medium whitespace-nowrap transition-[transform,color,background-color,border-color,box-shadow] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] outline-none hover:bg-muted hover:text-foreground focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 active:scale-[0.97] disabled:pointer-events-none disabled:opacity-50 disabled:active:scale-100 aria-invalid:border-destructive aria-invalid:ring-destructive/20 aria-pressed:bg-muted motion-reduce:transition-none motion-reduce:active:scale-100 dark:aria-invalid:ring-destructive/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4"

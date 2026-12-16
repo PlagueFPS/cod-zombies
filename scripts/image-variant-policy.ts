@@ -1,5 +1,5 @@
 import { HashSet, Array as Arr, String as Str, Predicate } from "effect"
-import { VARIANT_WIDTHS_LIST, type VariantWidth } from "@/lib/image-variant-paths"
+import { VARIANT_WIDTHS_LIST, type VariantWidth } from "@/utils/images/image-variant-paths"
 /** Top-level `public/` dirs that skip responsive width variants during optimization. */
 
 export const NO_VARIANT_CATEGORIES = HashSet.make(

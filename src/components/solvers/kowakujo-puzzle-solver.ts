@@ -3,7 +3,7 @@ import { Array as Arr, Data, Predicate, Schema } from "effect"
 import { UiSchema } from "effect/ui"
 import { Html } from "effect/ui/html"
 import { CircleCheck } from "lucide"
-import { Icon } from "@/components/icon"
+import { Icon } from "@/components/icons/icon"
 import {
 	choiceClass,
 	CopyCodeButton,
@@ -15,7 +15,7 @@ import {
 } from "@/components/solvers/solver-primitives"
 import { CardContent } from "@/components/ui/card"
 import { Toggle } from "@/components/ui/toggle"
-import { SCROLL_COUNT, SCROLL_POSITIONS, solveScrollPuzzle } from "@/data/scroll-puzzle"
+import { SCROLL_COUNT, SCROLL_POSITIONS, solveScrollPuzzle } from "@/data/solvers/scroll-puzzle"
 
 const ScrollMessage = UiSchema.TaggedEnum({
 	ToggledScroll: { index: Schema.Finite, isIn: Schema.Boolean },

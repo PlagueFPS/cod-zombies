@@ -12,7 +12,16 @@ import {
 	type SolverResultTone,
 } from "@/components/solvers/solver-primitives"
 import { CardContent } from "@/components/ui/card"
-import { decodeTerminusCode } from "@/utils/validation-schemas"
+
+const isValidInt = Schema.isBetween({ minimum: 0, maximum: 99 })
+
+const TerminusCodeSchema = Schema.Struct({
+	x: Schema.FiniteFromString.pipe(Schema.check(Schema.isInt(), isValidInt)),
+	y: Schema.FiniteFromString.pipe(Schema.check(Schema.isInt(), isValidInt)),
+	z: Schema.FiniteFromString.pipe(Schema.check(Schema.isInt(), isValidInt)),
+})
+
+const decodeTerminusCode = Schema.decodeUnknownExit(TerminusCodeSchema)
 
 const FIELDS = ["x", "y", "z"] as const
 

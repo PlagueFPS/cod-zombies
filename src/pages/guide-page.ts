@@ -1,18 +1,18 @@
-import type { Crumb } from "@/components/breadcrumbs"
+import type { Crumb } from "@/components/layout/breadcrumbs"
 import type { Guide } from "@/guides/guide"
-import type { Drawn } from "@/types/view"
+import type { Drawn } from "@/types/ui"
 import { Effect, Schema } from "effect"
 import { AsyncResult } from "effect/reactivity"
 import { Command, Component, Router } from "effect/ui"
 import { Html, type HtmlHead } from "effect/ui/html"
-import { NotFound } from "@/components/not-found"
-import { Lookup } from "@/data/lookup"
+import { NotFound } from "@/components/layout/not-found"
 import { GuideQuery } from "@/guides/guide-query"
+import { AppRoute } from "@/routes"
 // Loads with the page's own code, so its guide is one request away, not two.
 import "@/guides/load-guide"
-import { notFoundHead } from "@/page-head"
-import { AppRoute } from "@/routes"
-import { capitalize } from "@/utils/shared-functions"
+import { Lookup } from "@/routing/lookup"
+import { notFoundHead } from "@/seo"
+import { capitalize } from "@/utils/format"
 
 /** Corrects the address in place. `Router.replace` would drop its `#heading`. */
 class CorrectAddress extends Command.Service<CorrectAddress>()("pages/CorrectAddress", {

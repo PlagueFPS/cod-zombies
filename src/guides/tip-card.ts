@@ -1,18 +1,18 @@
 import type { Tip, TipKey, TipOf, TipTone } from "@/guides/guide"
 import type { ImagePaths } from "@/types/generated/image-paths.gen"
-import type { Drawn, Slot } from "@/types/view"
+import type { Drawn, Slot } from "@/types/ui"
 import type { Html } from "effect/ui/html"
 import { cn } from "cn"
 import { Array as Arr, Match } from "effect"
 import { ArrowRight } from "lucide"
 import { ArtBanner } from "@/components/art-banner"
-import { BuildCode } from "@/components/build-code"
-import { Icon } from "@/components/icon"
-import { IconImage } from "@/components/icon-image"
+import { Icon } from "@/components/icons/icon"
+import { IconImage } from "@/components/icons/icon-image"
 import { SpeedMeter, ZombieTypeMeter } from "@/components/meter"
 import { TooltipEyebrow } from "@/components/tooltip-eyebrow"
-import { classTable } from "@/lib/class-table"
+import { BuildCode } from "@/guides/build-code"
 import { AppRoute } from "@/routes"
+import { classTable } from "@/utils/class-table"
 
 /*
  * Color lives in a tip's eyebrow and behind its image, never in a filled surface. Items known by

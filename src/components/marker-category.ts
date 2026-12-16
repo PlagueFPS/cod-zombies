@@ -1,5 +1,5 @@
-import type { MarkerCategory } from "@/map-configs/markers"
-import type { Styled } from "@/types/styled"
+import type { MarkerCategory } from "@/data/map-configs/markers"
+import type { Styled } from "@/types/ui"
 import type { Html } from "effect/ui/html"
 import { cn } from "cn"
 import { tagBaseClassName } from "@/components/custom-badges"

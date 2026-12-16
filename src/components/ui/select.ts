@@ -1,12 +1,12 @@
-import type { Styled } from "@/types/styled"
-import type { Slot } from "@/types/view"
+import type { Styled } from "@/types/ui"
+import type { Slot } from "@/types/ui"
 import { cn } from "cn"
 import { Array as Arr, Predicate, Schema, Struct } from "effect"
 import { UiSchema } from "effect/ui"
 import { Html } from "effect/ui/html"
 import { Select as SelectPrimitive, SelectEvents, SelectProps } from "effect/ui/kit"
 import { Check, ChevronDown } from "lucide"
-import { Icon } from "@/components/icon"
+import { Icon } from "@/components/icons/icon"
 
 const PickedValue = UiSchema.TaggedEnum({ Picked: { value: Schema.String } })
 

@@ -2,7 +2,7 @@ import { Array as Arr } from "effect"
 import { expectInteractiveMapReady } from "./helpers/ui"
 import { devices, expect, test, type Page } from "./test"
 
-const markers = (page: Page) => page.locator('[data-slot="map-pin"][data-kind="marker"]')
+const markers = (page: Page) => page.locator('[data-slot="map-marker"][data-kind="marker"]')
 
 const popup = (page: Page) => page.locator("#map-marker-popup")
 
@@ -224,7 +224,7 @@ test.describe("map on a desktop", () => {
 		await page.keyboard.press("?")
 		await page.getByRole("switch", { name: "Group Nearby Markers" }).click()
 		await page.getByRole("button", { name: "Save" }).click()
-		const groups = page.locator('[data-slot="map-pin"][data-kind="group"]')
+		const groups = page.locator('[data-slot="map-marker"][data-kind="group"]')
 		await expect(groups.first()).toBeVisible()
 		expect(await markers(page).count()).toBeLessThan(all)
 		const before = await scale(page)

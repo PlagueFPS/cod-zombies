@@ -1,10 +1,10 @@
 import type { MapConfigLayer } from "@/data/interactive-map"
-import type { MapMarker } from "@/map-configs/markers"
+import type { MapMarker } from "@/data/map-configs/markers"
 import { Array as Arr, Effect, Option } from "effect"
 import { describe, expect, test } from "vite-plus/test"
 import { getInteractiveMapConfig, getInteractiveMaps } from "@/data/interactive-map"
 import { findLayer, markerFilterId, markerIconSize, uniqueMarkerIds } from "@/map/markers"
-import { slugify } from "@/utils/shared-functions"
+import { slugify } from "@/utils/format"
 
 const marker = (id: string, type?: MapMarker["type"]): MapMarker => ({
 	id,

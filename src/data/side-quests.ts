@@ -1,12 +1,12 @@
 import type { ContentState } from "@/types/data"
 import type { SideQuestsPaths } from "@/types/generated/content-paths.gen"
 import { HashMap, Data, Option, Array as Arr } from "effect"
-import { Lookup } from "@/data/lookup"
 import { compareMapReleaseDescending, getMapByKey, type MapEntry, type MapKey } from "@/data/maps"
 import { type RegistryKeyInput, registryGet, uniqueMap } from "@/data/registry-helpers"
 import { AppRoute } from "@/routes"
+import { Lookup } from "@/routing/lookup"
 import { isComingSoon, resolveNewContentState } from "@/utils/content-state"
-import { getAdjacentItems } from "@/utils/shared-functions"
+import { getAdjacentItems } from "@/utils/sort"
 import { nowMillis } from "@/utils/system-time"
 
 export interface SideQuest {

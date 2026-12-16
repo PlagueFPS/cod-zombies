@@ -5,7 +5,7 @@ import { Array as Arr, String as Str } from "effect"
 import { normalizePath, type HtmlTagDescriptor, type Plugin } from "vite-plus"
 import { THEME_COLOR_OVERRIDE_ID, THEME_COLORS } from "../../src/utils/constants"
 
-/** The face `src/globals.css` uses. */
+/** The face `src/styles/globals.css` uses. */
 const font = createRequire(import.meta.url).resolve(
 	"@fontsource-variable/geist/files/geist-latin-wght-normal.woff2",
 )

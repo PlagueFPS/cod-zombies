@@ -1,5 +1,5 @@
 import type { MapConfig, MapConfigLayer } from "@/data/interactive-map"
-import type { MapMarker } from "@/map-configs/markers"
+import type { MapMarker } from "@/data/map-configs/markers"
 import type { MapRoute } from "@/map/toggle-filter"
 import { Array as Arr, Match, Option } from "effect"
 

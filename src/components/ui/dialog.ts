@@ -1,11 +1,11 @@
-import type { Styled } from "@/types/styled"
-import type { Slot } from "@/types/view"
+import type { Styled } from "@/types/ui"
+import type { Slot } from "@/types/ui"
 import type { Scope } from "effect"
 import type { Html } from "effect/ui/html"
 import { cn } from "cn"
 import { Dialog as DialogPrimitive } from "effect/ui/kit"
 import { X } from "lucide"
-import { Icon } from "@/components/icon"
+import { Icon } from "@/components/icons/icon"
 import { Button } from "@/components/ui/button"
 
 export interface DialogOptions<M> extends Styled {

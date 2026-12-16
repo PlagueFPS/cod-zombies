@@ -1,4 +1,4 @@
-import type { OpengraphKind } from "@/utils/validation-schemas"
+import type { OpengraphKind } from "@/utils/manifest-schemas"
 import { Option, Record as Rec } from "effect"
 import manifest from "@/data/opengraph-manifest.json" with { type: "json" }
 

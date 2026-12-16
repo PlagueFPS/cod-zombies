@@ -102,7 +102,7 @@ export default defineConfig(({ command }) => ({
 			newlinesBetween: false,
 		},
 		sortTailwindcss: {
-			stylesheet: "./src/globals.css",
+			stylesheet: "./src/styles/globals.css",
 			functions: ["cn", "clsx", "twMerge"],
 		},
 	},
@@ -160,7 +160,7 @@ export default defineConfig(({ command }) => ({
 			"vite-plus/prefer-vite-plus-imports": "error",
 			"shadcn/no-unknown-classes": "error",
 			"shadcn/require-static-classes": "warn",
-			// Every color comes from a token in src/globals.css, so a new title palette is one edit.
+			// Every color comes from a token in src/styles/globals.css, so a new title palette is one edit.
 			"shadcn/no-raw-colors": "error",
 			"project/prefer-at-alias": "error",
 			"project/no-alias-in-vite-dynamic-import": "error",
@@ -217,6 +217,7 @@ export default defineConfig(({ command }) => ({
 					"vitest.setup.ts",
 					"tests/**/*.{ts,tsx}",
 					"scripts/generate-og-images.tsx",
+					"scripts/og/**/*.{ts,tsx}",
 					"src/data/**/*.ts",
 					"src/emails/**/*.ts",
 					"src/utils/**/*.ts",
@@ -228,7 +229,7 @@ export default defineConfig(({ command }) => ({
 			},
 		],
 		settings: {
-			// Lets shadcn lint read the classes inside src/lib/class-table.ts tables.
+			// Lets shadcn lint read the classes inside src/utils/class-table.ts tables.
 			shadcn: { variantFunctions: ["classTable"] },
 		},
 		options: {

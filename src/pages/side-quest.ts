@@ -1,17 +1,17 @@
 import type { Html } from "effect/ui/html"
 import { Option, Schema } from "effect"
-import { PrevOrNextCard } from "@/components/prev-or-next-card"
+import { PrevOrNextCard } from "@/components/cards/prev-or-next-card"
 import { getGameByKey } from "@/data/games"
 import { getMapByKey } from "@/data/maps"
 import { findSideQuest, getAdjacentSideQuests, type SideQuest } from "@/data/side-quests"
 import { GuideBody } from "@/guides/guide-body"
 import { GuideLayout } from "@/guides/guide-layout"
-import { pageHead } from "@/page-head"
 import { guidePage } from "@/pages/guide-page"
 import { AppRoute } from "@/routes"
+import { pageHead } from "@/seo"
 import { SITE_ORIGIN } from "@/utils/constants"
+import { capitalize } from "@/utils/format"
 import { opengraphImagePath } from "@/utils/opengraph-image-url"
-import { capitalize } from "@/utils/shared-functions"
 
 const placeOf = (quest: SideQuest) => {
 	const map = getMapByKey(quest.map).pipe(Option.getOrThrow)

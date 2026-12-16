@@ -1,11 +1,12 @@
 import { Array as Arr } from "effect"
-import { RelicCard } from "@/components/relic-card"
+import { RelicCard } from "@/components/cards/relic-card"
 import { getMaps } from "@/data/maps"
-import { relicTypeSlug } from "@/data/relic-filters"
 import { getRelics } from "@/data/relics"
 import { makeListingPage } from "@/listing/listing-page"
+import { relicTypeSlug } from "@/listing/relic-filters"
 import { AppRoute } from "@/routes"
-import { sortDates, sortEstimatedTime, sortRelicTypes } from "@/utils/shared-functions"
+import { sortDates, sortRelicTypes } from "@/utils/sort"
+import { sortEstimatedTime } from "@/utils/time-range"
 
 const relics = getRelics()
 

@@ -1,9 +1,9 @@
 import type { MapConfigLayer } from "@/data/interactive-map"
-import type { Location, MapMarker, MarkerCategory } from "@/map-configs/markers"
+import type { Location, MapMarker, MarkerCategory } from "@/data/map-configs/markers"
 import type { ImagePaths } from "@/types/generated/image-paths.gen"
 import { Array as Arr, Option, Record as Rec, String as Str } from "effect"
 import { markerFilterId } from "@/map/markers"
-import { capitalize } from "@/utils/shared-functions"
+import { capitalize } from "@/utils/format"
 
 /** One location of a marker on a layer. */
 export interface Place {

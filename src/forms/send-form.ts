@@ -3,11 +3,7 @@ import { FetchHttpClient } from "effect/http"
 import { HttpApiClient } from "effect/http-api"
 import { Command, UiSchema } from "effect/ui"
 import { FormResult, FormsApi } from "@/forms/api"
-import {
-	ContactFormSchema,
-	FeedbackFormSchema,
-	NewsletterFormSchema,
-} from "@/utils/validation-schemas"
+import { ContactFormSchema, FeedbackFormSchema, NewsletterFormSchema } from "@/forms/schemas"
 
 export const FormSubmission = UiSchema.TaggedEnum({
 	Feedback: FeedbackFormSchema.fields,

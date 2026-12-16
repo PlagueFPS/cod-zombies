@@ -35,9 +35,9 @@
 				}
 			} catch {}
 
-			// Says which images have loaded, for `globals.css` to fade them in, and tells the figure around
+			// Says which images have loaded, for `styles/globals.css` to fade them in, and tells the figure around
 			// one too, for its spinner and placeholder. The page is drawn before its code runs, and so are
-			// its images. `src/components/load-state.ts` knows the other half.
+			// its images. `src/components/layout/load-state.ts` knows the other half.
 			for (const [event, state] of [
 				["load", "loaded"],
 				["error", "failed"],
@@ -53,7 +53,7 @@
 					true,
 				)
 		</script>
-		<link rel="stylesheet" href="/src/globals.css" />
+		<link rel="stylesheet" href="/src/styles/globals.css" />
 		<script type="module" src="/src/entry.client.ts"></script>
 	</head>
 	<body class="flex min-h-svh flex-col data-canvas:overflow-hidden">

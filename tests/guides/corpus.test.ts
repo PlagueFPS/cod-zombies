@@ -10,7 +10,7 @@ import { findZombie } from "@/data/zombies"
 import { TipIslands } from "@/guides/vocabulary"
 import { AppRoute } from "@/routes"
 import { corpus, linksOf } from "@/tests/guides/corpus"
-import { isInternalHref } from "@/utils/shared-functions"
+import { isInternalHref } from "@/utils/format"
 
 type Block = (typeof corpus)[number]["guide"]["document"]["blocks"][number]
 

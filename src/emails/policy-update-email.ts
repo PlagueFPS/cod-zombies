@@ -6,7 +6,7 @@ import {
 	Link,
 	Strong,
 	Title,
-} from "@/emails/_components/email-parts"
+} from "@/emails/components/email-parts"
 import { DATE_OPTIONS } from "@/utils/constants"
 import { nowDate } from "@/utils/system-time"
 

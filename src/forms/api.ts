@@ -1,10 +1,6 @@
 import { Schema } from "effect"
 import { HttpApi, HttpApiEndpoint, HttpApiGroup } from "effect/http-api"
-import {
-	ContactFormSchema,
-	FeedbackFormSchema,
-	NewsletterFormSchema,
-} from "@/utils/validation-schemas"
+import { ContactFormSchema, FeedbackFormSchema, NewsletterFormSchema } from "@/forms/schemas"
 
 /** What the visitor reads in a toast after sending a form. */
 export const FormResult = Schema.Struct({ success: Schema.Boolean, message: Schema.String })

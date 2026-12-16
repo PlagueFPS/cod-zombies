@@ -12,7 +12,7 @@
 		"noImplicitOverride": true,
 		"noEmit": true,
 		"jsx": "react-jsx",
-		"jsxImportSource": "@/scripts/og-jsx",
+		"jsxImportSource": "@/scripts/og/jsx",
 		"esModuleInterop": true,
 		"module": "preserve",
 		"moduleResolution": "bundler",

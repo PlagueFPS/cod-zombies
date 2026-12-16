@@ -1,7 +1,7 @@
 import type { ImagePaths } from "@/types/generated/image-paths.gen"
 import type { Html } from "effect/ui/html"
 import { cn } from "cn"
-import { IconImage } from "@/components/icon-image"
+import { IconImage } from "@/components/icons/icon-image"
 
 type BannerFit = "icon" | "wide" | "portrait" | "portrait-center"
 

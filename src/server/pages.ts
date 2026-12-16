@@ -4,10 +4,10 @@ import { AtomRegistry } from "effect/reactivity"
 import { Router } from "effect/ui"
 import { HtmlServer } from "effect/ui/html"
 import { App } from "@/App"
-import { findContent } from "@/data/find-content"
-import { Lookup } from "@/data/lookup"
 import { SIDEBAR_COOKIE, SidebarOpen } from "@/map/sidebar-state"
 import { AppRoute } from "@/routes"
+import { findContent } from "@/routing/find-content"
+import { Lookup } from "@/routing/lookup"
 import { LIST_PAGE_CACHE_HEADERS } from "@/utils/constants"
 
 /** Writes a rendered page into `index.html`, as `virtual:effect/ui/document` does. */

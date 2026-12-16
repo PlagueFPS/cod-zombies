@@ -1,9 +1,9 @@
 import type { TimeRange } from "@/types/data"
 import type { Html } from "effect/ui/html"
 import { Hourglass } from "lucide"
-import { Icon } from "@/components/icon"
+import { Icon } from "@/components/icons/icon"
 import { InfoTooltip } from "@/components/info-tooltip"
-import { formatEstimatedTimeRange } from "@/utils/shared-functions"
+import { formatEstimatedTimeRange } from "@/utils/time-range"
 
 /** How long a quest or relic takes. When the range needs explaining, a tip does. */
 export const CompletionTime = <M>(h: Html.H<M>, time: TimeRange) => {

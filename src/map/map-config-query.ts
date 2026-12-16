@@ -1,8 +1,8 @@
 import type { MapConfig } from "@/data/interactive-map"
 import { Effect, Option, Record as Rec, Schema } from "effect"
 import { Query } from "effect/ui"
-import { onDemand } from "@/lib/on-demand"
-import { MAP_CONFIGS, type MapConfigLoader } from "@/map-configs"
+import { MAP_CONFIGS, type MapConfigLoader } from "@/data/map-configs"
+import { onDemand } from "@/utils/on-demand"
 
 const loaderOf = Rec.get<string, MapConfigLoader>
 

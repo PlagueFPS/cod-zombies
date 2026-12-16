@@ -4,20 +4,20 @@ import { Record as Rec } from "effect"
 import { Component, Head, Router } from "effect/ui"
 import { Html, HtmlHead } from "effect/ui/html"
 import { TooltipProvider } from "effect/ui/kit"
-import { Footer } from "@/components/footer"
-import { Header } from "@/components/header"
-import { WatchImages } from "@/components/load-state"
-import { NotFound } from "@/components/not-found"
-import { PageError } from "@/components/page-error"
-import { ToastLayer } from "@/components/toast-layer"
-import { loadContent } from "@/data/find-content"
+import { Footer } from "@/components/layout/footer"
+import { Header } from "@/components/layout/header"
+import { WatchImages } from "@/components/layout/load-state"
+import { NotFound } from "@/components/layout/not-found"
+import { PageError } from "@/components/layout/page-error"
+import { ToastLayer } from "@/components/layout/toast-layer"
 import { GuideQuery } from "@/guides/guide-query"
 import { MapConfigQuery, isMapId } from "@/map/map-config-query"
-import { MapLoading } from "@/map/map-loading"
-import { notFoundHead, siteHead } from "@/page-head"
-import { pressNavigation } from "@/press-navigation"
-import { RouteOutlet } from "@/route-outlet"
+import { MapLoading } from "@/pages/loading/map-loading"
 import { AppRoute } from "@/routes"
+import { loadContent } from "@/routing/find-content"
+import { pressNavigation } from "@/routing/press-navigation"
+import { RouteOutlet } from "@/routing/route-outlet"
+import { notFoundHead, siteHead } from "@/seo"
 import { SITE_TITLE } from "@/utils/constants"
 
 const HomePage = Component.lazy("HomePage", () => import("./pages/home").then(m => m.HomePage))
@@ -49,7 +49,7 @@ const BestiaryPage = Component.lazy("BestiaryPage", () =>
 )
 
 const ZombiePage = Component.lazy("ZombiePage", () =>
-	import("./pages/zombie").then(m => m.ZombiePage),
+	import("./pages/zombie/zombie").then(m => m.ZombiePage),
 )
 
 const MapsPage = Component.lazy("MapsPage", () => import("./pages/maps").then(m => m.MapsPage))
@@ -83,23 +83,23 @@ const UnsubscribeErrorPage = Component.lazy("UnsubscribeErrorPage", () =>
 // What stands in for a page that takes long to load. A quick one never asks for its code.
 
 const MainQuestLoading = Component.lazy("MainQuestLoading", () =>
-	import("./pages/quest-loading").then(m => m.MainQuestLoading),
+	import("./pages/loading/quest-loading").then(m => m.MainQuestLoading),
 )
 
 const SideQuestLoading = Component.lazy("SideQuestLoading", () =>
-	import("./pages/quest-loading").then(m => m.SideQuestLoading),
+	import("./pages/loading/quest-loading").then(m => m.SideQuestLoading),
 )
 
 const RelicLoading = Component.lazy("RelicLoading", () =>
-	import("./pages/relic-loading").then(m => m.RelicLoading),
+	import("./pages/loading/relic-loading").then(m => m.RelicLoading),
 )
 
 const ZombieLoading = Component.lazy("ZombieLoading", () =>
-	import("./pages/zombie-loading").then(m => m.ZombieLoading),
+	import("./pages/loading/zombie-loading").then(m => m.ZombieLoading),
 )
 
 const PrivacyPolicyLoading = Component.lazy("PrivacyPolicyLoading", () =>
-	import("./pages/privacy-policy-loading").then(m => m.PrivacyPolicyLoading),
+	import("./pages/loading/privacy-policy-loading").then(m => m.PrivacyPolicyLoading),
 )
 
 /** Draws the placeholder of a page. */

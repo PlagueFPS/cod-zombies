@@ -1,4 +1,4 @@
-import type { MapMarker } from "@/map-configs/markers"
+import type { MapMarker } from "@/data/map-configs/markers"
 import { existsSync } from "node:fs"
 import { Effect, Option, Array as Arr } from "effect"
 import { describe, expect, test } from "vite-plus/test"

@@ -1,5 +1,5 @@
 import type { ContentState } from "@/types/data"
-import type { Styled } from "@/types/styled"
+import type { Styled } from "@/types/ui"
 import type { Html } from "effect/ui/html"
 import { cn } from "cn"
 import { Option } from "effect"

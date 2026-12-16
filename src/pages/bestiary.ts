@@ -1,13 +1,14 @@
 import type { Zombie } from "@/data/zombies"
 import { Array as Arr, Option } from "effect"
-import { BestiaryCard } from "@/components/bestiary-card"
+import { BestiaryCard } from "@/components/cards/bestiary-card"
 import { getAmmoModByKey } from "@/data/ammo-mods"
 import { getGames } from "@/data/games"
 import { getMaps } from "@/data/maps"
 import { getZombies, getZombieWeaknessesByGame, zombieHasWeakness } from "@/data/zombies"
 import { makeListingPage } from "@/listing/listing-page"
 import { AppRoute } from "@/routes"
-import { slugify, sortDates, sortZombieSpeeds, sortZombieTypes } from "@/utils/shared-functions"
+import { slugify } from "@/utils/format"
+import { sortDates, sortZombieSpeeds, sortZombieTypes } from "@/utils/sort"
 
 const zombies = getZombies()
 

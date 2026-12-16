@@ -1,5 +1,5 @@
-import type { Styled } from "@/types/styled"
-import type { Slot } from "@/types/view"
+import type { Styled } from "@/types/ui"
+import type { Slot } from "@/types/ui"
 import type { Html } from "effect/ui/html"
 import { cn } from "cn"
 import { Array as Arr } from "effect"

@@ -1,16 +1,16 @@
-import type { Styled } from "@/types/styled"
-import type { Slot } from "@/types/view"
+import type { Styled } from "@/types/ui"
+import type { Slot } from "@/types/ui"
 import { cn } from "cn"
 import { Schema, String as Str } from "effect"
 import { Command, UiSchema } from "effect/ui"
 import { Html } from "effect/ui/html"
 import { type IconNode, Copy, Minus, Plus, RotateCcw } from "lucide"
 import { CopyStatus, copyStatusClass, CopyStatusIcon, CopyText } from "@/components/copy-feedback"
-import { Icon } from "@/components/icon"
+import { Icon } from "@/components/icons/icon"
 import { Button } from "@/components/ui/button"
 import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Label } from "@/components/ui/label"
-import { classTable } from "@/lib/class-table"
+import { classTable } from "@/utils/class-table"
 
 /** Resets the `p` and `li` margins that guide prose gives everything inside it. */
 export const SolverCard = <M>(h: Html.H<M>, { class: className }: Styled = {}) =>

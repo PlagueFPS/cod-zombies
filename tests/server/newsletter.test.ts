@@ -1,8 +1,8 @@
 import { Effect, Layer, Option } from "effect"
 import { describe, expect, test, vi } from "vite-plus/test"
-import { ResendError, Email } from "@/lib/services/emails"
-import { NewsletterTokens } from "@/lib/services/newsletter-tokens"
 import { newsletterAcknowledgements, newsletterRequest } from "@/server/email"
+import { ResendError, Email } from "@/server/services/emails"
+import { NewsletterTokens } from "@/server/services/newsletter-tokens"
 
 describe("newsletter eligibility", () => {
 	for (const action of ["subscribe", "unsubscribe"] as const) {

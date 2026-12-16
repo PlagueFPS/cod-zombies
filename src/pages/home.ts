@@ -1,21 +1,45 @@
-import type { Drawn } from "@/types/view"
+import type { Drawn } from "@/types/ui"
+import type { Html as HtmlTypes } from "effect/ui/html"
 import { Array as Arr, Record as Rec, Schema } from "effect"
 import { Html } from "effect/ui/html"
-import { BestiaryCard } from "@/components/bestiary-card"
-import { GridSection, GridSectionHeader } from "@/components/grid-section"
-import { HeroSection } from "@/components/hero-section"
-import { MapPreviewCard } from "@/components/map-preview-card"
-import { MainQuestCard, SideQuestCard } from "@/components/quest-card"
-import { RelicCard } from "@/components/relic-card"
+import { BestiaryCard } from "@/components/cards/bestiary-card"
+import { MapPreviewCard } from "@/components/cards/map-preview-card"
+import { MainQuestCard, SideQuestCard } from "@/components/cards/quest-card"
+import { RelicCard } from "@/components/cards/relic-card"
 import { getInteractiveMaps } from "@/data/interactive-map"
 import mapSummaries from "@/data/map-summaries.build"
 import { getMapsWithMainQuest } from "@/data/maps"
 import { getRelics } from "@/data/relics"
 import { getSideQuests } from "@/data/side-quests"
 import { getZombies } from "@/data/zombies"
-import { homeHead } from "@/page-head"
+import { GridSection, GridSectionHeader } from "@/listing/grid-section"
 import { AppRoute } from "@/routes"
+import { homeHead } from "@/seo"
 import { HOME_PREVIEW_LIMIT } from "@/utils/constants"
+
+const HeroSection = <M>(h: HtmlTypes.H<M>) =>
+	h.section
+		.class("flex max-w-2xl flex-col items-center justify-center gap-4 text-center")
+		.children(
+			h.h1
+				.class(
+					"flex flex-col text-3xl font-extrabold tracking-tight sm:text-4xl md:text-5xl lg:text-6xl",
+				)
+				.children(
+					h.span.class("text-gradient dark:dark-text-gradient").children("Unlock the Secrets of"),
+					h.span
+						.class("flex items-center justify-center gap-2")
+						.children(
+							h.span.class("text-gradient pb-2 dark:dark-text-gradient").children("Call of Duty:"),
+							h.span.class("text-primary-gradient pb-2").children("Zombies"),
+						),
+				),
+			h.p
+				.class("text-foreground/75 md:text-lg")
+				.children(
+					"Explore our comprehensive guides to the most challenging and rewarding Main Quests, Side Quests, Cursed Relics, and more in Call of Duty: Zombies.",
+				),
+		)
 
 interface PreviewSectionOptions<M> {
 	readonly title: string

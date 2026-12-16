@@ -6,7 +6,7 @@ import {
 	Email,
 	PreviewImage,
 	Title,
-} from "@/emails/_components/email-parts"
+} from "@/emails/components/email-parts"
 import { requireOpengraphImageUrl } from "@/utils/opengraph-image-url"
 
 export interface RelicReleaseOptions {

@@ -1,5 +1,5 @@
-import { BodyText, Button, Email, Link, Paragraph, Title } from "@/emails/_components/email-parts"
-import { emailColors } from "@/emails/_components/email-theme"
+import { BodyText, Button, Email, Link, Paragraph, Title } from "@/emails/components/email-parts"
+import { emailColors } from "@/emails/components/email-theme"
 
 interface SubscribeEmailOptions {
 	readonly subscribeUrl: string

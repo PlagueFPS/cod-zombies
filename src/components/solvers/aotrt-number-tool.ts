@@ -1,6 +1,7 @@
 import { Data, Option, Schema } from "effect"
 import { Command, UiSchema } from "effect/ui"
 import { Html } from "effect/ui/html"
+import { SaveAotrtONumber } from "@/components/solvers/aotrt-o-number-storage"
 import {
 	PositiveWholeNumber,
 	SolverCard,
@@ -16,8 +17,7 @@ import {
 	type AotrtONumberResult,
 	type AotrtTvColorRow,
 	solveAotrtONumber,
-} from "@/data/aotrt-o-number"
-import { SaveAotrtONumber } from "@/utils/aotrt-o-number-storage"
+} from "@/data/solvers/aotrt-o-number"
 
 /** What each input holds, as typed. */
 const NumberModel = Schema.Struct({ m: Schema.String, topTvNumber: Schema.String })

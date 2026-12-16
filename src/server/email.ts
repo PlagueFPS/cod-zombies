@@ -1,9 +1,9 @@
-import type { ContactFormSchema } from "@/utils/validation-schemas"
+import type { ContactFormSchema } from "@/forms/schemas"
 import { Effect, Option, Predicate, Schedule } from "effect"
 import { SubscribeEmail, subscribeEmailSubject } from "@/emails/subscribe-email"
 import { UnsubscribeEmail, unsubscribeEmailSubject } from "@/emails/unsubscribe-email"
-import { Email } from "@/lib/services/emails"
-import { NewsletterTokens } from "@/lib/services/newsletter-tokens"
+import { Email } from "@/server/services/emails"
+import { NewsletterTokens } from "@/server/services/newsletter-tokens"
 import { NEWSLETTER_FROM_ADDRESS } from "@/utils/constants"
 
 export const newsletterAcknowledgements = {

@@ -1,4 +1,4 @@
-import type { Styled } from "@/types/styled"
+import type { Styled } from "@/types/ui"
 import type { Html } from "effect/ui/html"
 import { cn } from "cn"
 import { Label } from "@/components/ui/label"

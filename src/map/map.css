@@ -80,7 +80,7 @@
  * part of a name reads as layering, not a collision. Groups sit lowest: a name over one zooms to
  * its area, which holds the group.
  */
-[data-slot="map-pin"] {
+[data-slot="map-marker"] {
 	/* The share of its size it shows at. A transform, so a zoom lays nothing out again. */
 	--shrink: 1;
 	--left: calc(var(--x) * var(--map-w) * var(--map-scale) * 1px - 50% * var(--shrink));
@@ -97,25 +97,25 @@
 	 */
 	will-change: transform;
 }
-[data-slot="map-pin"][data-kind="marker"] {
-	--shrink: var(--pin-scale, 1);
+[data-slot="map-marker"][data-kind="marker"] {
+	--shrink: var(--marker-scale, 1);
 }
-[data-slot="map-pin"][data-kind="group"] {
+[data-slot="map-marker"][data-kind="group"] {
 	z-index: 1;
 }
-[data-slot="map-pin"][data-kind="area"] {
+[data-slot="map-marker"][data-kind="area"] {
 	z-index: 2;
 }
-[data-slot="map-pin"]:is(:focus-visible, [data-popup-open]) {
+[data-slot="map-marker"]:is(:focus-visible, [data-popup-open]) {
 	z-index: 4;
 }
 /* Lifts markers off the map so they clearly sit above the names they cross. */
-[data-slot="map-pin"] > img {
+[data-slot="map-marker"] > img {
 	opacity: var(--marker-opacity, 1);
 	filter: drop-shadow(0 1px 2px rgb(0 0 0 / 0.7));
 }
 /* A dark halo keeps each letter of an area's name readable on any part of the map. */
-[data-slot="map-pin"][data-kind="area"] {
+[data-slot="map-marker"][data-kind="area"] {
 	-webkit-text-stroke: 3px rgb(0 0 0 / 0.85);
 	paint-order: stroke fill;
 	text-shadow: 0 1px 4px rgb(0 0 0 / 0.6);
@@ -136,14 +136,14 @@
 		left: round(50%, 1px);
 		top: round(50%, 1px);
 	}
-	[data-slot="map-pin"] {
+	[data-slot="map-marker"] {
 		transform: translate(
 				round(var(--left), var(--step, 1) * 1px),
 				round(var(--top), var(--step, 1) * 1px)
 			)
 			scale(var(--shrink));
 	}
-	[data-slot="map-pin"][data-kind="marker"] {
-		--shrink: calc(round(var(--size) * var(--pin-scale, 1), var(--step, 1)) / var(--size));
+	[data-slot="map-marker"][data-kind="marker"] {
+		--shrink: calc(round(var(--size) * var(--marker-scale, 1), var(--step, 1)) / var(--size));
 	}
 }

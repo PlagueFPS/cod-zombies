@@ -1,13 +1,13 @@
-import type { Styled } from "@/types/styled"
+import type { Styled } from "@/types/ui"
 import type { Html } from "effect/ui/html"
 import { cn } from "cn"
 import { Array as Arr } from "effect"
-import { DiscordSVG } from "@/components/discord-svg"
 import { ExternalLink } from "@/components/external-link"
-import { GitHubSVG } from "@/components/github-svg"
-import { RedditSVG } from "@/components/reddit-svg"
+import { DiscordSVG } from "@/components/icons/discord-svg"
+import { GitHubSVG } from "@/components/icons/github-svg"
+import { RedditSVG } from "@/components/icons/reddit-svg"
+import { XSVG } from "@/components/icons/x-svg"
 import { Separator } from "@/components/ui/separator"
-import { XSVG } from "@/components/x-svg"
 
 const socials = [
 	{

@@ -4,13 +4,13 @@ import { Command, Mount, Subscription, UiSchema } from "effect/ui"
 import { Html, HtmlCommand, HtmlSubscription } from "effect/ui/html"
 import { Collapsible } from "effect/ui/kit"
 import { ChevronDown, ChevronUp } from "lucide"
-import { Icon } from "@/components/icon"
+import { Icon } from "@/components/icons/icon"
 import { TooltipShortcut } from "@/components/tooltip-shortcut"
 import { Button } from "@/components/ui/button"
 import { Progress } from "@/components/ui/progress"
 import { Tooltip } from "@/components/ui/tooltip"
+import { lockDocumentScroll, unlockDocumentScroll } from "@/utils/document-lock"
 import { scrollListToItem } from "@/utils/scroll-list-to-item"
-import { lockDocumentScroll, unlockDocumentScroll } from "@/utils/scroll-lock/document-lock"
 
 const GuideHeading = Schema.Struct({
 	level: Schema.Literals([2, 3, 4]),

@@ -1,6 +1,6 @@
-import type { Slot } from "@/types/view"
+import type { Slot } from "@/types/ui"
 import type { Html } from "effect/ui/html"
-import { Breadcrumbs } from "@/components/breadcrumbs"
+import { Breadcrumbs } from "@/components/layout/breadcrumbs"
 
 interface PrivacyPolicyShellOptions<M> {
 	/** When the policy changed. */

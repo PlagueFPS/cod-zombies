@@ -1,6 +1,6 @@
 import { Array as Arr } from "effect"
-import { BodyText, Email, GuideLink, Strong, Title } from "@/emails/_components/email-parts"
-import { emailColors } from "@/emails/_components/email-theme"
+import { BodyText, Email, GuideLink, Strong, Title } from "@/emails/components/email-parts"
+import { emailColors } from "@/emails/components/email-theme"
 import { SITE_ORIGIN } from "@/utils/constants"
 import { requireOpengraphImageUrl } from "@/utils/opengraph-image-url"
 

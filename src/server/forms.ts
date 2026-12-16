@@ -1,15 +1,24 @@
 import type { FormResult } from "@/forms/api"
-import type { ContactFormSchema, TFeedbackForm } from "@/utils/validation-schemas"
+import type { ContactFormSchema, TFeedbackForm } from "@/forms/schemas"
 import { Config, Effect, Layer, Option, Predicate, Schedule } from "effect"
 import { HttpRouter, HttpServerRequest, HttpServerResponse } from "effect/http"
 import { HttpApiBuilder } from "effect/http-api"
 import { FormsApi } from "@/forms/api"
-import { emailLayer } from "@/lib/services/emails"
-import { issueTrackerLayer } from "@/lib/services/issue-tracker"
-import { newsletterTokensLayer } from "@/lib/services/newsletter-tokens"
 import { newsletterAcknowledgements, newsletterRequest, sendContactEmail } from "@/server/email"
-import { submitFeedback } from "@/server/feedback"
 import { requestOrigin } from "@/server/public-origin"
+import { emailLayer } from "@/server/services/emails"
+import { issueTrackerLayer, IssueTracker } from "@/server/services/issue-tracker"
+import { newsletterTokensLayer } from "@/server/services/newsletter-tokens"
+
+export const submitFeedback = Effect.fnUntraced(function* (input: TFeedbackForm) {
+	const issueTracker = yield* IssueTracker
+	yield* issueTracker.createIssue(input)
+
+	return {
+		success: true,
+		message: "Thank you for submitting! Your submission has been received.",
+	}
+})
 
 const failed = (message: string): FormResult => ({ success: false, message })
 

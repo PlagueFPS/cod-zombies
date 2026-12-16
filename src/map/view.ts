@@ -64,14 +64,14 @@ const WHOLE_ZOOM_TOLERANCE = 1e-6
 export const scaleOf = (zoom: number): number => 2 ** zoom
 
 /** Icons shrink to this share of their size while the map is small, so they cover less of it. */
-const MIN_PIN_SCALE = 0.625
+const MIN_MARKER_SCALE = 0.625
 
 /** The scale from which icons have their full size. */
-const FULL_PIN_AT = 1.75
+const FULL_MARKER_AT = 1.75
 
 /** The share of its size an icon has at a scale of the map. */
-export const pinScaleAt = (scale: number): number =>
-	Num.clamp(scale / FULL_PIN_AT, { minimum: MIN_PIN_SCALE, maximum: 1 })
+export const markerScaleAt = (scale: number): number =>
+	Num.clamp(scale / FULL_MARKER_AT, { minimum: MIN_MARKER_SCALE, maximum: 1 })
 
 const clampZoom = (zoom: number, frame: Frame) =>
 	Num.clamp(zoom, { minimum: frame.minZoom, maximum: frame.maxZoom })
@@ -165,7 +165,7 @@ const FIT_FILL = 0.5
 
 /**
  * The view that shows a box of the image, in image pixels, as large as fits. A box with no size,
- * such as pins at one spot, zooms all the way in.
+ * such as markers at one spot, zooms all the way in.
  */
 export const fitBox = (box: Box, viewport: ImageSize, frame: Frame): MapView => {
 	const width = box.maxX - box.minX

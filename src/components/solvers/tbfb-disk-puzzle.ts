@@ -1,11 +1,11 @@
-import type { Styled } from "@/types/styled"
+import type { Styled } from "@/types/ui"
 import type { Html as HtmlTypes } from "effect/ui/html"
 import { cn } from "cn"
 import { Array as Arr, Schema } from "effect"
 import { UiSchema } from "effect/ui"
 import { Html } from "effect/ui/html"
 import { Check, ChevronRight } from "lucide"
-import { Icon } from "@/components/icon"
+import { Icon } from "@/components/icons/icon"
 import {
 	SolverCard,
 	SolverHeader,
@@ -14,8 +14,16 @@ import {
 	SolverResult,
 } from "@/components/solvers/solver-primitives"
 import { CardContent } from "@/components/ui/card"
-import { DISK_SELECTION_SIZE, diskInsertionOrders, TbfbDiskSymbolId } from "@/data/tbfb-disk-paths"
-import { getTbfbDiskSymbol, TBFB_DISK_SYMBOLS, type TbfbDiskSymbol } from "@/data/tbfb-disk-puzzle"
+import {
+	DISK_SELECTION_SIZE,
+	diskInsertionOrders,
+	TbfbDiskSymbolId,
+} from "@/data/solvers/tbfb-disk-paths"
+import {
+	getTbfbDiskSymbol,
+	TBFB_DISK_SYMBOLS,
+	type TbfbDiskSymbol,
+} from "@/data/solvers/tbfb-disk-puzzle"
 
 const DiskMessage = UiSchema.TaggedEnum({
 	ToggledSymbol: { symbolId: TbfbDiskSymbolId },

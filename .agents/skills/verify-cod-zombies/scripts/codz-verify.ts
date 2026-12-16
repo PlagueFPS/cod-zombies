@@ -28,7 +28,7 @@ import { chromium, expect, type Locator, type Page } from "@playwright/test"
 import { Option } from "effect"
 import { getMapsWithMainQuest } from "../../../../src/data/maps"
 import { MAIN_QUEST_DIFFICULTIES } from "../../../../src/utils/constants"
-import { slugify } from "../../../../src/utils/shared-functions"
+import { slugify } from "../../../../src/utils/format"
 const SITE_TITLE = "Call of Duty: Zombies Guides"
 
 const FEATURES = ["main-quests", "side-quests", "relics", "bestiary", "maps"] as const
@@ -993,7 +993,7 @@ async function driveMaps(page: Page, dir: string) {
 	await cardLink(page, "Terminus Map").click()
 	await page.waitForURL(/\/maps\/terminus/)
 	await waitForMapLayer(page, "terminus/terminus-layer")
-	const markers = page.locator('[data-slot="map-pin"]')
+	const markers = page.locator('[data-slot="map-marker"]')
 	await expect(markers.first()).toBeAttached()
 	const markerCount = await markers.count()
 	await shot(page, dir, "02-terminus.png")

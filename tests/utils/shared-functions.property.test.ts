@@ -1,11 +1,8 @@
 import { it } from "@effect/vitest"
 import { Arbitrary, Schema } from "effect"
 import { describe, expect } from "vite-plus/test"
-import {
-	formatEstimatedTimeMidpoint,
-	formatEstimatedTimeRange,
-	slugify,
-} from "@/utils/shared-functions"
+import { slugify } from "@/utils/format"
+import { formatEstimatedTimeMidpoint, formatEstimatedTimeRange } from "@/utils/time-range"
 
 const SLUG = /^(?:[a-z0-9]+(?:-[a-z0-9]+)*)$/
 

@@ -3,7 +3,7 @@ import { UiSchema } from "effect/ui"
 import { Html } from "effect/ui/html"
 import { Combobox } from "effect/ui/kit"
 import { Check, X } from "lucide"
-import { Icon } from "@/components/icon"
+import { Icon } from "@/components/icons/icon"
 import { Button } from "@/components/ui/button"
 import { menuPopupClass } from "@/components/ui/menu"
 

@@ -18,7 +18,7 @@ import {
 	ELEMENT_LETTERS,
 	elementCode,
 	matchElement,
-} from "@/data/reckoning-elements"
+} from "@/data/solvers/reckoning-elements"
 
 const ElementMessage = UiSchema.TaggedEnum({
 	ToggledLetter: { letter: Schema.String },

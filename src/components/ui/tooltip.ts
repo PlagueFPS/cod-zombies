@@ -1,4 +1,4 @@
-import type { Slot } from "@/types/view"
+import type { Slot } from "@/types/ui"
 import type { Scope } from "effect"
 import { Schema, Struct } from "effect"
 import { Html } from "effect/ui/html"

@@ -1,11 +1,11 @@
-import type { Styled } from "@/types/styled"
+import type { Styled } from "@/types/ui"
 import type { Html } from "effect/ui/html"
 import type { IconNode } from "lucide"
 import { cn } from "cn"
 import { Array as Arr, Predicate, String as Str } from "effect"
-import { Icon } from "@/components/icon"
+import { Icon } from "@/components/icons/icon"
 import { Kbd, KbdGroup } from "@/components/ui/kbd"
-import { classTable } from "@/lib/class-table"
+import { classTable } from "@/utils/class-table"
 
 const variants = classTable({
 	default:

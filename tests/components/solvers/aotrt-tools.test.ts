@@ -1,6 +1,6 @@
 /** @vitest-environment happy-dom */
 
-import type { AotrtChemical } from "@/data/aotrt-chemical"
+import type { AotrtChemical } from "@/data/solvers/aotrt-chemical"
 import { it, layer } from "@effect/vitest"
 import { Effect, Layer, Schema } from "effect"
 import { Html, HtmlHydrate, HtmlServer } from "effect/ui/html"
@@ -9,7 +9,10 @@ import { TestHost } from "effect/ui/testing"
 import { afterEach, describe, expect, vi } from "vite-plus/test"
 import { AotrtChemicalTool } from "@/components/solvers/aotrt-chemical-tool"
 import { AotrtNumberTool } from "@/components/solvers/aotrt-number-tool"
-import { AOTRT_O_NUMBER_STORAGE_KEY, SaveAotrtONumber } from "@/utils/aotrt-o-number-storage"
+import {
+	AOTRT_O_NUMBER_STORAGE_KEY,
+	SaveAotrtONumber,
+} from "@/components/solvers/aotrt-o-number-storage"
 import { button, expectCopied, field, textOf } from "./reading"
 
 const saveONumber = (oNumber: string) => sessionStorage.setItem(AOTRT_O_NUMBER_STORAGE_KEY, oNumber)

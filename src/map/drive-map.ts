@@ -1,22 +1,35 @@
-import {
-	Array as Arr,
-	Data,
-	Effect,
-	Number as Num,
-	Option,
-	Queue,
-	Schema,
-	Stream,
-	String as Str,
-} from "effect"
+import { Array as Arr, Data, Effect, Number as Num, Option, Queue, Schema, Stream } from "effect"
 import { Mount } from "effect/ui"
 import { HtmlSubscription } from "effect/ui/html"
+import {
+	ANIMATION_MS,
+	EXACT,
+	FLING_SAMPLE_MS,
+	GLIDE_DECAY_PER_MS,
+	MAP_ACTIONS,
+	MAP_KEYS,
+	MAX_FRAME_MS,
+	MAX_STRETCH,
+	MIN_GLIDE_PX_PER_MS,
+	MOUSE_DRAG_THRESHOLD_PX,
+	REDUCED_MOTION,
+	REST,
+	TOUCH_DRAG_THRESHOLD_PX,
+	WHEEL_GLIDE_MS,
+	WHEEL_REST,
+	easeOut,
+	flingVelocity,
+	isWithinDoubleTap,
+	liftForPopup,
+	parseBoxAttribute,
+	wheelDeltaZoom,
+	type PointerSample,
+} from "@/map/motion"
 import { sharpenerFor } from "@/map/sharpen"
 import { LayerTiles, tileSetOf } from "@/map/tiles"
 import {
 	Box,
 	MapView,
-	PAN_STEP_PX,
 	clampView,
 	dragBy,
 	fitBox,
@@ -24,98 +37,14 @@ import {
 	frameOf,
 	interpolate,
 	layerTranslate,
-	pinScaleAt,
+	markerScaleAt,
 	sameView,
 	scaleOf,
 	zoomAround,
 	zoomToNextWholeLevel,
-	type Frame,
 	type MapView as View,
 	type OffsetFromCenter,
 } from "@/map/view"
-
-const MOUSE_DRAG_THRESHOLD_PX = 4
-
-const TOUCH_DRAG_THRESHOLD_PX = 10
-
-const ANIMATION_MS = 250
-
-// A wheel's zoom covers about two thirds of the way left in this time. A turn mid-glide moves the
-// end, so a fast spin is one movement.
-const WHEEL_GLIDE_MS = 60
-
-/** How close, in zoom levels, a wheel's zoom ends its glide. */
-const WHEEL_REST = 1e-3
-
-// How long the map stays still before it counts as at rest. Tiles load then, and a wheel
-// zoom, which has no end event, reports its view.
-const REST = "150 millis"
-
-// A zoom places the layers to this fraction of a pixel, so nothing on them jumps between frames.
-const EXACT = 0.001
-
-// How far a zoom stretches the picture before it's drawn again, so a long one stays readable.
-const MAX_STRETCH = 2
-
-const MIN_GLIDE_PX_PER_MS = 0.15
-
-const GLIDE_DECAY_PER_MS = 0.995
-
-// A release this long after the last move is a stop, not a fling.
-const FLING_WINDOW_MS = 80
-
-// A fling's speed is measured over the moves this recent, so a hold before a flick doesn't slow it.
-const FLING_SAMPLE_MS = 100
-
-// Caps a frame's step, so a frame after a stall doesn't jump.
-const MAX_FRAME_MS = 50
-
-/** About half a marker popup's height, in pixels. */
-const POPUP_LIFT = 130
-
-// Two taps this close in time and place zoom in. iOS sends no `dblclick` where the page can't zoom.
-const DOUBLE_TAP_MS = 300
-
-const DOUBLE_TAP_PX = 40
-
-const REDUCED_MOTION = "(prefers-reduced-motion: reduce)"
-
-const CENTER = { dx: 0, dy: 0 }
-
-// Pixels per wheel delta, by `deltaMode`: pixels, lines, pages.
-const WHEEL_UNIT_PX = [1, 16, 400]
-
-const pan = (dx: number, dy: number) => (from: View, frame: Frame) =>
-	dragBy(from, { dx, dy }, frame)
-
-const zoom = (direction: 1 | -1) => (from: View, frame: Frame) =>
-	zoomToNextWholeLevel(from, direction, CENTER, frame)
-
-/**
- * The view each control's `data-map-action` moves to from where the map is or is heading.
- * The map runs them itself, so they always start from the view on screen.
- */
-const ACTIONS = new Map<string, (from: View, frame: Frame) => View>([
-	["pan-left", pan(PAN_STEP_PX, 0)],
-	["pan-right", pan(-PAN_STEP_PX, 0)],
-	["pan-up", pan(0, PAN_STEP_PX)],
-	["pan-down", pan(0, -PAN_STEP_PX)],
-	["zoom-in", zoom(1)],
-	["zoom-out", zoom(-1)],
-	["reset", (_, frame) => fitted(frame)],
-])
-
-/** The action each key runs on the focused map. */
-const KEYS = new Map([
-	["ArrowLeft", "pan-left"],
-	["ArrowRight", "pan-right"],
-	["ArrowUp", "pan-up"],
-	["ArrowDown", "pan-down"],
-	["+", "zoom-in"],
-	["=", "zoom-in"],
-	["-", "zoom-out"],
-	["0", "reset"],
-])
 
 /** The marker popup, which the page draws after the map. */
 export const POPUP_ID = "map-marker-popup"
@@ -131,14 +60,6 @@ export type MapEvent = Data.TaggedEnum<{
 }>
 
 export const MapEvent = Data.taggedEnum<MapEvent>()
-
-interface Sample {
-	readonly x: number
-	readonly y: number
-	readonly t: number
-}
-
-const easeOut = (t: number) => 1 - (1 - t) ** 3
 
 /**
  * A search result for the map to show. An area fits its box. A marker, at `at` in image
@@ -228,28 +149,32 @@ export const DriveMap = Mount.makeStream(
 				})
 
 				// Each marker by itself, as a variable they inherit restyles all of them and their icons.
-				const placePins = (scale: number) => {
-					const pinScale = String(pinScaleAt(scale))
+				const placeMarkers = (scale: number) => {
+					const markerScale = String(markerScaleAt(scale))
 
-					for (const pin of markers.querySelectorAll<HTMLElement>(":scope > [data-slot=map-pin]")) {
-						const { kind } = pin.dataset
-						const x = Number(pin.style.getPropertyValue("--x")) * frame.width * scale
-						const y = Number(pin.style.getPropertyValue("--y")) * frame.height * scale
-						pin.style.transform = `translate(${x}px, ${y}px) scale(${kind === "marker" ? pinScale : 1}) translate(-50%, -50%)`
+					for (const marker of markers.querySelectorAll<HTMLElement>(
+						":scope > [data-slot=map-marker]",
+					)) {
+						const { kind } = marker.dataset
+						const x = Number(marker.style.getPropertyValue("--x")) * frame.width * scale
+						const y = Number(marker.style.getPropertyValue("--y")) * frame.height * scale
+						marker.style.transform = `translate(${x}px, ${y}px) scale(${kind === "marker" ? markerScale : 1}) translate(-50%, -50%)`
 
 						// A group's number keeps its size, so its circle resizes around it.
-						if (kind === "group") pin.style.setProperty("--pin-scale", pinScale)
+						if (kind === "group") marker.style.setProperty("--marker-scale", markerScale)
 					}
 				}
 
 				/** Hands the markers back to `map.css`, which puts them on whole pixels. */
-				const restPins = (scale: number) => {
+				const restMarkers = (scale: number) => {
 					markers.style.setProperty("--map-scale", String(scale))
-					markers.style.setProperty("--pin-scale", String(pinScaleAt(scale)))
+					markers.style.setProperty("--marker-scale", String(markerScaleAt(scale)))
 
-					for (const pin of markers.querySelectorAll<HTMLElement>(":scope > [data-slot=map-pin]")) {
-						pin.style.removeProperty("transform")
-						pin.style.removeProperty("--pin-scale")
+					for (const marker of markers.querySelectorAll<HTMLElement>(
+						":scope > [data-slot=map-marker]",
+					)) {
+						marker.style.removeProperty("transform")
+						marker.style.removeProperty("--marker-scale")
 					}
 				}
 
@@ -269,12 +194,12 @@ export const DriveMap = Mount.makeStream(
 					stage.style.transform = `${translate} scale(${scale / laidOut})`
 					markers.style.transform = translate
 
-					if (zooming) placePins(scale)
+					if (zooming) placeMarkers(scale)
 					else if (scale !== restScale || step !== restStep) {
 						restScale = scale
 						restStep = step
 						markers.style.setProperty("--step", String(step))
-						restPins(scale)
+						restMarkers(scale)
 					}
 				}
 
@@ -424,28 +349,15 @@ export const DriveMap = Mount.makeStream(
 				// a frame in a pinch.
 				let touchedBox = node.getBoundingClientRect()
 				let dragThreshold = MOUSE_DRAG_THRESHOLD_PX
-				let samples: Array<Sample> = []
+				let samples: Array<PointerSample> = []
 				// The click that ends a drag, which must not reach the marker under the pointer.
 				let swallowClick = false
 
 				/** The speed to glide at after a release, or null when the release was a stop. */
-				const flingOf = (event: PointerEvent) => {
-					const first = samples[0]
-					const last = samples.at(-1)
-
-					if (
-						event.type !== "pointerup" ||
-						reducedMotion() ||
-						first === undefined ||
-						last === undefined ||
-						last.t <= first.t ||
-						event.timeStamp - last.t >= FLING_WINDOW_MS
-					)
-						return null
-					const dt = last.t - first.t
-
-					return { vx: (last.x - first.x) / dt, vy: (last.y - first.y) / dt }
-				}
+				const flingOf = (event: PointerEvent) =>
+					event.type !== "pointerup" || reducedMotion()
+						? null
+						: flingVelocity(samples, event.timeStamp)
 
 				const onPointerDown = (event: PointerEvent) => {
 					if (event.pointerType === "mouse" && event.button !== 0) return
@@ -520,7 +432,7 @@ export const DriveMap = Mount.makeStream(
 					pointers.set(event.pointerId, current)
 				}
 
-				let lastTap: Sample | null = null
+				let lastTap: PointerSample | null = null
 
 				const zoomIn = (clientX: number, clientY: number, direction: 1 | -1) =>
 					animateTo(
@@ -539,12 +451,7 @@ export const DriveMap = Mount.makeStream(
 
 					lastTap = travelled > dragThreshold || isOnButton(event) ? null : tap
 
-					if (
-						first === null ||
-						tap.t - first.t > DOUBLE_TAP_MS ||
-						Math.hypot(tap.x - first.x, tap.y - first.y) > DOUBLE_TAP_PX
-					)
-						return false
+					if (first === null || !isWithinDoubleTap(first, tap)) return false
 					lastTap = null
 					zoomIn(tap.x, tap.y, 1)
 
@@ -583,9 +490,7 @@ export const DriveMap = Mount.makeStream(
 					event.preventDefault()
 					const from = wheel
 					const anchor = offsetOf(event.clientX, event.clientY)
-					// Trackpad pinches arrive as wheel events with `ctrlKey` set.
-					const rate = event.ctrlKey ? 0.01 : 0.002
-					const change = -event.deltaY * (WHEEL_UNIT_PX[event.deltaMode] ?? 1) * rate
+					const change = wheelDeltaZoom(event.deltaY, event.deltaMode, event.ctrlKey)
 
 					// A pinch already moves in small steps, and must keep up with the fingers.
 					if (event.ctrlKey || reducedMotion() || !animate.zoom) {
@@ -630,23 +535,14 @@ export const DriveMap = Mount.makeStream(
 						event.altKey
 					)
 						return
-					const action = ACTIONS.get(KEYS.get(event.key) ?? "")
+					const action = MAP_ACTIONS.get(MAP_KEYS.get(event.key) ?? "")
 
 					if (action === undefined) return
 					event.preventDefault()
 					animateTo(action(goal ?? view, frame), "zoom")
 				}
 
-				// A popup opens above its marker, so an opened marker rests below the middle, where its
-				// popup fits on the screen.
-				const popupLift = () =>
-					Num.clamp(viewport.height / 2 - 24, { minimum: 0, maximum: POPUP_LIFT })
-
-				const lifted = (target: View): View =>
-					clampView(
-						{ ...target, centerY: target.centerY - popupLift() / scaleOf(target.zoom) },
-						frame,
-					)
+				const lifted = (target: View): View => liftForPopup(target, viewport.height, frame)
 
 				// The marker's offset is measured on the view on screen. A zoom still running keeps
 				// its target zoom.
@@ -699,17 +595,14 @@ export const DriveMap = Mount.makeStream(
 
 				// A cluster zooms to the box around its markers, then hands focus to the first one.
 				const expand = (cluster: Element) => {
-					const [minX, minY = minX, maxX = minX, maxY = minY] = Arr.map(
-						Str.split(",")(cluster.getAttribute("data-map-box") ?? ""),
-						Number,
-					)
+					const box = parseBoxAttribute(cluster.getAttribute("data-map-box") ?? "")
 
 					focusAfterSplit =
 						cluster.contains(node.ownerDocument.activeElement) ||
 						cluster === node.ownerDocument.activeElement
 							? cluster.getAttribute("data-map-focus")
 							: null
-					animateTo(fitBox({ minX, minY, maxX, maxY }, viewport, frame), "zoom")
+					animateTo(fitBox(box, viewport, frame), "zoom")
 				}
 
 				// The zoom and pan controls sit beside the map, outside this node.
@@ -722,7 +615,7 @@ export const DriveMap = Mount.makeStream(
 					if (control === null || control.getAttribute("aria-disabled") === "true") return
 
 					if (name === "fit") return expand(control)
-					const action = ACTIONS.get(name)
+					const action = MAP_ACTIONS.get(name)
 
 					if (action !== undefined) animateTo(action(goal ?? view, frame), "zoom")
 				}

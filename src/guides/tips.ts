@@ -1,12 +1,12 @@
 import type { Guide, TipKey } from "@/guides/guide"
-import type { Drawn } from "@/types/view"
+import type { Drawn } from "@/types/ui"
 import type { Scope } from "effect"
 import { cn } from "cn"
 import { Array as Arr, Effect, Schema, String as Str } from "effect"
 import { Command, UiSchema, View } from "effect/ui"
 import { Html } from "effect/ui/html"
 import { Popover, PopoverTrigger } from "effect/ui/kit"
-import { IconImage } from "@/components/icon-image"
+import { IconImage } from "@/components/icons/icon-image"
 import { TipCard, tipTrigger } from "@/guides/tip-card"
 
 /**

@@ -3,7 +3,7 @@ import { Array as Arr, Option, Schema } from "effect"
 import { UiSchema } from "effect/ui"
 import { Html } from "effect/ui/html"
 import { Check } from "lucide"
-import { Icon } from "@/components/icon"
+import { Icon } from "@/components/icons/icon"
 import {
 	choiceClass,
 	CopyCodeButton,
@@ -14,7 +14,10 @@ import {
 } from "@/components/solvers/solver-primitives"
 import { CardContent } from "@/components/ui/card"
 import { Toggle } from "@/components/ui/toggle"
-import { DRAVAKAR_PUZZLE_QUOTES, formatDravakarSwitchSolution } from "@/data/dravakar-puzzle"
+import {
+	DRAVAKAR_PUZZLE_QUOTES,
+	formatDravakarSwitchSolution,
+} from "@/data/solvers/dravakar-puzzle"
 
 const QuoteId = Schema.Literals(Arr.map(DRAVAKAR_PUZZLE_QUOTES, ({ id }) => id))
 

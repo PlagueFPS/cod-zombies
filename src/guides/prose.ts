@@ -1,13 +1,13 @@
-import type { Slot } from "@/types/view"
+import type { Slot } from "@/types/ui"
 import type { Scope } from "effect"
 import type { Html, Markdown } from "effect/ui/html"
 import { Match } from "effect"
 import { ExternalLink as ExternalLinkIcon, Info } from "lucide"
 import { ExternalLink } from "@/components/external-link"
-import { Icon } from "@/components/icon"
-import { LinkSVG } from "@/components/link-svg"
+import { Icon } from "@/components/icons/icon"
+import { LinkSVG } from "@/components/icons/link-svg"
 import { textOf } from "@/guides/guide"
-import { isInternalHref, slugify } from "@/utils/shared-functions"
+import { isInternalHref, slugify } from "@/utils/format"
 
 const headingClass = {
 	2: "mt-8 mb-4 scroll-m-36 text-2xl font-extrabold md:text-3xl lg:text-4xl xl:mt-16",

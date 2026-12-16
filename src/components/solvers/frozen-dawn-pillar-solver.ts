@@ -2,7 +2,7 @@ import { Array as Arr, Data, Option, Schema } from "effect"
 import { UiSchema } from "effect/ui"
 import { Html } from "effect/ui/html"
 import { CircleCheck } from "lucide"
-import { Icon } from "@/components/icon"
+import { Icon } from "@/components/icons/icon"
 import { FacingButton } from "@/components/solvers/facing-button"
 import {
 	CopyCodeButton,
@@ -22,7 +22,7 @@ import {
 	type PillarState,
 	rotatePillar,
 	solvePillars,
-} from "@/data/frozen-dawn-pillar"
+} from "@/data/solvers/frozen-dawn-pillar"
 
 const BlockId = Schema.Literals(PILLAR_IDS)
 

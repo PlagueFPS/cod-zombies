@@ -1,4 +1,4 @@
-import type { Styled } from "@/types/styled"
+import type { Styled } from "@/types/ui"
 import type { Scope } from "effect"
 import { cn } from "cn"
 import { Array as Arr, Predicate, Schema, Struct } from "effect"

@@ -13,7 +13,7 @@ import {
 import { CardContent } from "@/components/ui/card"
 import { Label } from "@/components/ui/label"
 import { Select } from "@/components/ui/select"
-import { locations, type ValveSetting, valveSettings } from "@/data/gk-values"
+import { locations, type ValveSetting, valveSettings } from "@/data/solvers/gk-values"
 
 const ValveMessage = UiSchema.TaggedEnum({
 	PickedGreen: { location: Schema.String },

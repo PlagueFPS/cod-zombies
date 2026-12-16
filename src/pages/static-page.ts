@@ -1,4 +1,4 @@
-import type { Drawn } from "@/types/view"
+import type { Drawn } from "@/types/ui"
 import { Schema } from "effect"
 import { Html, type HtmlHead } from "effect/ui/html"
 

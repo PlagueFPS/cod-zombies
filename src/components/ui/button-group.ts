@@ -1,7 +1,7 @@
-import type { Styled } from "@/types/styled"
+import type { Styled } from "@/types/ui"
 import type { Html } from "effect/ui/html"
 import { cn } from "cn"
-import { classTable } from "@/lib/class-table"
+import { classTable } from "@/utils/class-table"
 
 const orientations = classTable({
 	horizontal:

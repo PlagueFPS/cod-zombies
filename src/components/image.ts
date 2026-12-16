@@ -1,7 +1,7 @@
-import type { ImageVariantMetadata } from "@/lib/image-variant-paths"
-import type { Styled } from "@/types/styled"
+import type { Styled } from "@/types/ui"
+import type { ImageVariantMetadata } from "@/utils/images/image-variant-paths"
 import type { Html } from "effect/ui/html"
-import { generateImgAttrs } from "@/lib/generate-img-attrs"
+import { generateImgAttrs } from "@/utils/images/generate-img-attrs"
 
 export interface ImageOptions extends Styled {
 	/** A path under `public`, or an external URL. */

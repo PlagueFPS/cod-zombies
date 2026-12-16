@@ -2,7 +2,7 @@ import { Array as Arr, Data, Match, Option, Schema } from "effect"
 import { UiSchema } from "effect/ui"
 import { Html } from "effect/ui/html"
 import { CircleCheck } from "lucide"
-import { Icon } from "@/components/icon"
+import { Icon } from "@/components/icons/icon"
 import { FacingButton } from "@/components/solvers/facing-button"
 import {
 	CopyCodeButton,
@@ -27,7 +27,7 @@ import {
 	TARGET_DIRECTION,
 	WALL_IDS,
 	WALL_OFFSETS,
-} from "@/data/shadowed-throne-statue"
+} from "@/data/solvers/shadowed-throne-statue"
 
 const WallId = Schema.Literals(WALL_IDS)
 

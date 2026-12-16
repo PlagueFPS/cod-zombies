@@ -1,6 +1,6 @@
 import { String as Str } from "effect"
 import { Validation } from "effect/ui"
-import { EMAIL_PATTERN } from "@/utils/validation-schemas"
+import { EMAIL_PATTERN } from "@/forms/schemas"
 
 const invalidEmail = "Please enter a valid email address."
 

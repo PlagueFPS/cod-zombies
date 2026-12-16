@@ -1,23 +1,22 @@
 import { Option, String as Str } from "effect"
 import { describe, expect, test } from "vite-plus/test"
 import { MAIN_QUEST_DIFFICULTIES } from "@/utils/constants"
+import { capitalize, getYouTubeVideoId, slugify, toPascalCase } from "@/utils/format"
 import {
-	capitalize,
 	compareByOptionalSome,
-	formatEstimatedTimeMidpoint,
-	formatEstimatedTimeRange,
 	getAdjacentItems,
-	getEstimatedTimeMidpoint,
-	getYouTubeVideoId,
-	slugify,
 	sortDates,
 	sortDifficulties,
-	sortEstimatedTime,
 	sortRelicTypes,
 	sortZombieSpeeds,
 	sortZombieTypes,
-	toPascalCase,
-} from "@/utils/shared-functions"
+} from "@/utils/sort"
+import {
+	formatEstimatedTimeMidpoint,
+	formatEstimatedTimeRange,
+	getEstimatedTimeMidpoint,
+	sortEstimatedTime,
+} from "@/utils/time-range"
 
 describe("slugify", () => {
 	test("should convert basic text to slug", () => {

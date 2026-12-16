@@ -7,7 +7,7 @@ import {
 	fitBox,
 	fitted,
 	frameOf,
-	pinScaleAt,
+	markerScaleAt,
 	scaleOf,
 	zoomAround,
 	zoomToNextWholeLevel,
@@ -92,8 +92,8 @@ test("fits a box on the screen", () => {
 })
 
 test("icons shrink while the whole map shows, and reach full size as it opens up", () => {
-	expect(pinScaleAt(0.4)).toBeLessThan(1)
-	expect(pinScaleAt(0.4)).toBeGreaterThan(0.5)
-	expect(pinScaleAt(2)).toBe(1)
-	expect(pinScaleAt(4)).toBe(1)
+	expect(markerScaleAt(0.4)).toBeLessThan(1)
+	expect(markerScaleAt(0.4)).toBeGreaterThan(0.5)
+	expect(markerScaleAt(2)).toBe(1)
+	expect(markerScaleAt(4)).toBe(1)
 })

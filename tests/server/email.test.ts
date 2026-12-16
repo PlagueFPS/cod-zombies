@@ -1,7 +1,7 @@
 import { Effect, Layer } from "effect"
 import { describe, expect, test, vi } from "vite-plus/test"
-import { Email } from "@/lib/services/emails"
 import { sendContactEmail } from "@/server/email"
+import { Email } from "@/server/services/emails"
 import { expectExitSuccess } from "@/tests/helpers"
 
 describe("sendContactEmail", () => {
