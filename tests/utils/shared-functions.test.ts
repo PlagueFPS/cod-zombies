@@ -1,7 +1,13 @@
 import { Option, String as Str } from "effect"
 import { describe, expect, test } from "vite-plus/test"
 import { MAIN_QUEST_DIFFICULTIES } from "@/utils/constants"
-import { capitalize, getYouTubeVideoId, slugify, toPascalCase } from "@/utils/format"
+import {
+	capitalize,
+	getYouTubeStartSeconds,
+	getYouTubeVideoId,
+	slugify,
+	toPascalCase,
+} from "@/utils/format"
 import {
 	compareByOptionalSome,
 	getAdjacentItems,
@@ -250,5 +256,24 @@ describe("compareByOptionalSome", () => {
 
 	test("returns 0 when both are None", () => {
 		expect(compareByOptionalSome(Option.none(), Option.none(), compare)).toBe(0)
+	})
+})
+
+describe("getYouTubeStartSeconds", () => {
+	test("extracts numeric t and start parameters", () => {
+		expect(getYouTubeStartSeconds("https://youtu.be/aLL3jmoiKhE?si=abc&t=20")).toBe(20)
+		expect(getYouTubeStartSeconds("https://www.youtube.com/watch?v=aLL3jmoiKhE&start=107")).toBe(
+			107,
+		)
+	})
+
+	test("extracts hms timestamps", () => {
+		expect(getYouTubeStartSeconds("https://youtu.be/aLL3jmoiKhE?t=1m30s")).toBe(90)
+		expect(getYouTubeStartSeconds("https://youtu.be/aLL3jmoiKhE?t=1h2m3s")).toBe(3723)
+	})
+
+	test("returns null when absent or non-positive", () => {
+		expect(getYouTubeStartSeconds("https://youtu.be/aLL3jmoiKhE")).toBeNull()
+		expect(getYouTubeStartSeconds("https://youtu.be/aLL3jmoiKhE?t=0")).toBeNull()
 	})
 })

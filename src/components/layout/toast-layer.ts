@@ -8,8 +8,9 @@ import { CircleCheck, OctagonX, X } from "lucide"
 import { Icon } from "@/components/icons/icon"
 import { SUBSCRIBE_TOAST } from "@/forms/form-toast"
 
-const tones =
-	"data-[type=error]:border-toast-error-border data-[type=error]:bg-toast-error data-[type=error]:text-toast-error-foreground data-[type=success]:border-toast-success-border data-[type=success]:bg-toast-success data-[type=success]:text-toast-success-foreground"
+const tones = cn(
+	"data-[type=error]:border-toast-error-border data-[type=error]:bg-toast-error data-[type=error]:text-toast-error-foreground data-[type=success]:border-toast-success-border data-[type=success]:bg-toast-success data-[type=success]:text-toast-success-foreground",
+)
 
 /**
  * Draws a page whose components can send toasts. `page` places them: they stack in the bottom right

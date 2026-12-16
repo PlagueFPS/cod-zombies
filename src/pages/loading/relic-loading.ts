@@ -1,3 +1,4 @@
+import { cn } from "cn"
 import { Schema } from "effect"
 import { Calendar, Clock, Hourglass } from "lucide"
 import { Dot } from "@/components/guide-eyebrow"
@@ -18,7 +19,7 @@ export const RelicLoading = loadingPage({
 	name: "RelicLoading",
 	params: Schema.Struct({ gameId: Schema.String, relicId: Schema.String }),
 	view: (h, { gameId, relicId }) => {
-		const dotClass = "hidden sm:block"
+		const dotClass = cn("hidden sm:block")
 
 		return h.section
 			.attr("aria-busy", "true")

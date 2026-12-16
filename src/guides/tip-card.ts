@@ -20,7 +20,7 @@ import { classTable } from "@/utils/class-table"
  * fill the card.
  */
 
-const brandText = "text-brand-700 dark:text-brand-500"
+const brandText = cn("text-brand-700 dark:text-brand-500")
 
 /** `name` colors the item's name in a sentence, `label` the line above its title, `glow` its art. */
 const toneClasses = classTable({

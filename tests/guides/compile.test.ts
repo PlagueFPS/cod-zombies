@@ -1,4 +1,4 @@
-import { Array as Arr, String as Str } from "effect"
+import { Array as Arr, Predicate, String as Str } from "effect"
 import { describe, expect, test } from "vite-plus/test"
 import { compileGuide } from "@/guides/compile"
 
@@ -65,5 +65,31 @@ describe("compileGuide", () => {
 				{ src: "/content/b.webp", caption: "Second" },
 			],
 		])
+	})
+
+	test("validates YouTube links and extracts id, start offset, and preceding heading title", () => {
+		const { document } = compile(
+			"### Solo Guide by Joltz",
+			"",
+			'::YouTube{video="https://youtu.be/aLL3jmoiKhE?si=abc&t=20"}',
+		)
+
+		const island = document.blocks[1]
+
+		expect(island !== undefined && Predicate.isTagged(island, "Island")).toBe(true)
+		expect(island).toMatchObject({
+			name: "YouTube",
+			attributes: {
+				id: "aLL3jmoiKhE",
+				start: "20",
+				title: "Solo Guide by Joltz",
+			},
+		})
+	})
+
+	test("fails on an invalid YouTube video URL", () => {
+		expect(() => compile('::YouTube{video="https://example.com/not-youtube"}')).toThrow(
+			"Invalid YouTube video URL",
+		)
 	})
 })

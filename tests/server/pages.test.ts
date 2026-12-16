@@ -64,3 +64,25 @@ describe("how the server answers an address", () => {
 		expect(await edge("/maps/terminus")).toBeNull()
 	})
 })
+
+test("formats page titles and social titles with Head.titleTemplate", async () => {
+	const home = await (await get("/")).text()
+	expect(home).toContain("<title data-eui>Call of Duty: Zombies Guides</title>")
+	expect(home).toContain('property="og:title" content="Call of Duty: Zombies Guides"')
+	expect(home).toContain('name="twitter:title" content="Call of Duty: Zombies Guides"')
+
+	const relics = await (await get("/relics")).text()
+	expect(relics).toContain("<title data-eui>Cursed Relics - Call of Duty: Zombies Guides</title>")
+	expect(relics).toContain(
+		'property="og:title" content="Cursed Relics - Call of Duty: Zombies Guides"',
+	)
+	expect(relics).toContain(
+		'name="twitter:title" content="Cursed Relics - Call of Duty: Zombies Guides"',
+	)
+
+	const notFound = await (await get("/nothing-here")).text()
+	expect(notFound).toContain(
+		"<title data-eui>Page not found - Call of Duty: Zombies Guides</title>",
+	)
+	expect(notFound).not.toContain('property="og:title"')
+})

@@ -1,16 +1,20 @@
 import type { Html as HtmlTypes } from "effect/ui/html"
 import { Schema } from "effect"
-import { UiSchema } from "effect/ui"
-import { Html, HtmlHead } from "effect/ui/html"
+import { Component, UiSchema, View } from "effect/ui"
+import { Html, HtmlCommand, HtmlHead } from "effect/ui/html"
 
 const PLAYER = "https://www.youtube-nocookie.com"
+
+const GOOGLE = "https://www.google.com"
+
+const Player = Html.ref("Player", "iframe")
 
 const Message = UiSchema.TaggedEnum({ PointedAt: {}, PressedPlay: {} })
 
 const PlayButton = <M>(h: HtmlTypes.H<M>) =>
 	h.svg
 		.class(
-			"absolute top-1/2 left-1/2 h-12 w-17 -translate-1/2 opacity-80 grayscale transition-[filter] duration-100 group-hover/video:opacity-100 group-hover/video:grayscale-0 group-focus-visible/video:opacity-100 group-focus-visible/video:grayscale-0",
+			"absolute top-1/2 left-1/2 h-12 w-17 -translate-1/2 opacity-80 grayscale transition-[filter,opacity] duration-100 group-hover/video:opacity-100 group-hover/video:grayscale-0 group-focus-visible/video:opacity-100 group-focus-visible/video:grayscale-0 motion-reduce:transition-none",
 		)
 		.attrs({ viewBox: "0 0 68 48", "aria-hidden": "true" })
 		.children(
@@ -24,44 +28,71 @@ const PlayButton = <M>(h: HtmlTypes.H<M>) =>
 /** A video's thumbnail, which turns into YouTube's player when pressed. Nothing of YouTube's runs before that. */
 export const YouTubeEmbed = Html.component({
 	name: "YouTubeEmbed",
-	props: Schema.Struct({ id: Schema.String }),
+	props: Schema.Struct({
+		id: Schema.String,
+		title: Schema.optional(Schema.String),
+		start: Schema.optional(Schema.Finite),
+	}),
 	model: Schema.Literals(["idle", "near", "playing"]),
 	message: Message,
 	restore: false,
 }).make({
 	init: () => "idle",
 	update: {
-		// The pointer is over the video, so connecting to the player now saves time if it is pressed.
+		// Pointer hover or keyboard focus over the video warms connections before Play is pressed.
 		PointedAt: $ => ($.model === "idle" ? "near" : $.model),
-		PressedPlay: () => "playing",
+		PressedPlay: $ => $.set("playing").run(HtmlCommand.focus(Player, () => Component.noop)),
 	},
 	head: ({ model }) =>
-		model === "idle" ? [] : [HtmlHead.link({ rel: "preconnect", href: PLAYER })],
-	view: (h, stage) =>
-		h.div
-			.class("not-typeset relative aspect-video bg-black contain-content")
+		model === "idle"
+			? []
+			: [
+					HtmlHead.link({ rel: "preconnect", href: PLAYER }),
+					HtmlHead.link({ rel: "preconnect", href: GOOGLE }),
+				],
+	view: (h, stage) => {
+		if (h.props.id === "") return View.text("")
+
+		const id = encodeURIComponent(h.props.id)
+		const label = h.props.title ?? "Video Guide"
+
+		const start =
+			h.props.start !== undefined && h.props.start > 0 ? `&start=${Math.floor(h.props.start)}` : ""
+
+		return h.div
+			.class(
+				"not-typeset relative aspect-video overflow-hidden rounded-lg bg-black contain-content",
+			)
 			.on("pointerenter", Message.PointedAt())
 			.children(
 				stage === "playing"
-					? h.iframe.class("absolute inset-0 size-full").attrs({
-							src: `${PLAYER}/embed/${h.props.id}?autoplay=1`,
-							title: "Video Guide",
-							allow:
-								"accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture",
-							allowfullscreen: "",
-						})
+					? h.iframe
+							.ref(Player)
+							.class("absolute inset-0 size-full")
+							.attrs({
+								src: `${PLAYER}/embed/${id}?autoplay=1${start}`,
+								title: label,
+								allow:
+									"accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share",
+								referrerpolicy: "strict-origin-when-cross-origin",
+								allowfullscreen: "",
+							})
 					: h.button
-							.class("group/video absolute inset-0 size-full cursor-pointer")
-							.attrs({ type: "button", "aria-label": "Play the video guide" })
+							.class(
+								"group/video absolute inset-0 size-full cursor-pointer rounded-lg outline-none focus-visible:ring-[3px] focus-visible:ring-ring focus-visible:ring-inset",
+							)
+							.attrs({ type: "button", "aria-label": `Play ${label}` })
+							.on("focus", Message.PointedAt())
 							.on("click", Message.PressedPlay())
 							.children(
-								h.img.class("absolute inset-0 size-full rounded-lg object-cover").attrs({
+								h.img.class("absolute inset-0 size-full object-cover").attrs({
 									loading: "lazy",
 									decoding: "async",
-									src: `https://i.ytimg.com/vi/${h.props.id}/hqdefault.jpg`,
+									src: `https://i.ytimg.com/vi/${id}/hqdefault.jpg`,
 									alt: "",
 								}),
 								PlayButton(h),
 							),
-			),
+			)
+	},
 })

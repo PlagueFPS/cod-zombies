@@ -58,7 +58,7 @@ const macShortcutLabel = (shortcut: string): string => {
 interface ShortcutOptions extends Styled {
 	/** Keys joined with `+`, where `Mod` is Ctrl, or ⌘ on a Mac. Or icons, one key each. */
 	readonly keys: string | ReadonlyArray<IconNode>
-	readonly variant?: keyof typeof variants
+	readonly variant?: keyof typeof variants | undefined
 }
 
 /**
@@ -69,14 +69,13 @@ export const Shortcut = <M>(
 	h: Html.H<M>,
 	{ keys, variant = "default", class: className }: ShortcutOptions,
 ) => {
-	const key = () =>
-		Kbd(h, {
-			class: cn(
-				"inline-flex h-5 min-w-[1.25rem] items-center justify-center rounded border px-1.5 py-0.5 text-xs font-medium transition-colors",
-				variants[variant],
-				className,
-			),
-		})
+	const kbdClass = cn(
+		"inline-flex h-5 min-w-[1.25rem] items-center justify-center rounded border px-1.5 py-0.5 text-xs font-medium transition-colors",
+		variants[variant],
+		className,
+	)
+
+	const key = () => Kbd(h, { class: kbdClass })
 
 	if (!Predicate.isString(keys))
 		return KbdGroup(h, { class: "pointer-coarse:hidden" }).children(

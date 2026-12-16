@@ -11,11 +11,13 @@ export const CopyStatus = Schema.Literals(["idle", "copied", "failed"])
 
 export type CopyStatus = typeof CopyStatus.Type
 
-export const COPY_SWAP =
-	"transition-[opacity,scale,filter] duration-200 ease-out motion-reduce:transition-opacity"
+export const COPY_SWAP = cn(
+	"transition-[opacity,scale,filter] duration-200 ease-out motion-reduce:transition-opacity",
+)
 
-export const COPY_SWAP_HIDDEN =
-	"opacity-0 scale-75 blur-[2px] motion-reduce:scale-100 motion-reduce:blur-none"
+export const COPY_SWAP_HIDDEN = cn(
+	"scale-75 opacity-0 blur-[2px] motion-reduce:scale-100 motion-reduce:blur-none",
+)
 
 /**
  * Copies `text` for a button that is its own feedback: it reports `copied` or `failed`, then

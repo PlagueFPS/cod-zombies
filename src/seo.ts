@@ -1,8 +1,7 @@
-import { String as Str } from "effect"
+import { Array as Arr, String as Str } from "effect"
 import { Head } from "effect/ui"
 import { HtmlHead } from "effect/ui/html"
 import { SITE_DESCRIPTION, SITE_ORIGIN, SITE_TITLE } from "@/utils/constants"
-import { createSeoTitle } from "@/utils/format"
 
 const DEFAULT_IMAGE = "/opengraph-image.png"
 
@@ -39,7 +38,6 @@ const entries = ({
 	return [
 		Head.title(title),
 		HtmlHead.meta({ name: "description", content: description }),
-		HtmlHead.meta({ property: "og:title", content: title }),
 		HtmlHead.meta({ property: "og:description", content: description }),
 		HtmlHead.meta({ property: "og:url", content: url }),
 		HtmlHead.meta({ property: "og:type", content: type }),
@@ -50,15 +48,31 @@ const entries = ({
 		}),
 		HtmlHead.meta({ property: "og:image:alt", content: imageAlt }),
 		HtmlHead.meta({ name: "twitter:url", content: url }),
-		HtmlHead.meta({ name: "twitter:title", content: title }),
 		HtmlHead.meta({ name: "twitter:description", content: description }),
 		HtmlHead.meta({ name: "twitter:image", content: imageUrl }),
 		HtmlHead.link({ rel: "canonical", href: url }),
 	]
 }
 
+const socialTitles = HtmlHead.reduce(head => {
+	if (head.title === undefined || !Arr.some(head.meta, meta => meta.property === "og:url")) {
+		return head
+	}
+
+	return {
+		...head,
+		meta: [
+			...head.meta,
+			HtmlHead.meta({ property: "og:title", content: head.title }),
+			HtmlHead.meta({ name: "twitter:title", content: head.title }),
+		],
+	}
+})
+
 /** What every page has in its `<head>`, for the app shell. */
 export const siteHead = () => [
+	Head.titleTemplate(title => (title === SITE_TITLE ? SITE_TITLE : `${title} - ${SITE_TITLE}`)),
+	socialTitles,
 	HtmlHead.lang("en"),
 	HtmlHead.meta({ property: "og:locale", content: "en_US" }),
 	HtmlHead.meta({ property: "og:site_name", content: SITE_TITLE }),
@@ -72,10 +86,10 @@ export const homeHead = () =>
 	entries({ title: SITE_TITLE, description: SITE_DESCRIPTION, path: "/" })
 
 /** A page's title, description and link preview. */
-export const pageHead = (page: PageHead) => entries({ ...page, title: createSeoTitle(page.title) })
+export const pageHead = (page: PageHead) => entries(page)
 
 /** For a page that search engines should leave out. */
 export const noIndex = () => HtmlHead.meta({ name: "robots", content: "noindex" })
 
 /** For an address that shows nothing. */
-export const notFoundHead = () => [Head.title(createSeoTitle("Page not found")), noIndex()]
+export const notFoundHead = () => [Head.title("Page not found"), noIndex()]

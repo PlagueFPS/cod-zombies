@@ -45,7 +45,7 @@ export const collapsedTrail = (links: ReadonlyArray<Crumb>): ReadonlyArray<Trail
 	]
 }
 
-const crumbClass = "transition-colors hover:text-foreground"
+const crumbClass = cn("transition-colors hover:text-foreground")
 
 /** The way back up from the page, whose own name comes last. */
 export const Breadcrumbs = <M>(

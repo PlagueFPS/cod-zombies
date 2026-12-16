@@ -1,5 +1,4 @@
 import { Array as Arr, Option, pipe, Predicate, String as Str } from "effect"
-import { SITE_TITLE } from "@/utils/constants"
 
 /** Returns true if the href is an internal link (starts with "/") or a fragment link (starts with "#"). */
 export function isInternalHref(href: string): boolean {
@@ -69,6 +68,32 @@ export const getYouTubeVideoId = (url: string) => {
 }
 
 /**
+ * Extracts a positive start offset in seconds from a YouTube URL ("t=20", "start=107", "t=1m30s").
+ */
+export const getYouTubeStartSeconds = (url: string): number | null => {
+	const param = Option.getOrNull(Str.match(/[?&](?:t|start)=([0-9hms]+)/i)(url))?.[1]
+
+	if (param === undefined) return null
+
+	if (/^\d+$/.test(param)) {
+		const seconds = Number.parseInt(param, 10)
+
+		return seconds > 0 ? seconds : null
+	}
+
+	const hms = Option.getOrNull(Str.match(/^(?:(\d+)h)?(?:(\d+)m)?(?:(\d+)s)?$/i)(param))
+
+	if (hms === null) return null
+
+	const hours = hms[1] !== undefined ? Number.parseInt(hms[1], 10) : 0
+	const minutes = hms[2] !== undefined ? Number.parseInt(hms[2], 10) : 0
+	const seconds = hms[3] !== undefined ? Number.parseInt(hms[3], 10) : 0
+	const total = hours * 3600 + minutes * 60 + seconds
+
+	return total > 0 ? total : null
+}
+
+/**
  * Transforms a string to PascalCase.
  * @param s - The string to transform.
  * @returns The transformed string.
@@ -88,5 +113,3 @@ export const toPascalCase = (s: string) =>
 		),
 		Arr.join(""),
 	)
-
-export const createSeoTitle = (title: string) => `${title} - ${SITE_TITLE}`

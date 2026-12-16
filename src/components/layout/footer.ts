@@ -1,4 +1,5 @@
 import type { Html } from "effect/ui/html"
+import { cn } from "cn"
 import { Array as Arr } from "effect"
 import { Copyright } from "@/components/layout/copyright"
 import { DonateButton } from "@/components/layout/donate-button"
@@ -8,7 +9,9 @@ import { Socials } from "@/components/socials"
 import { ContactForm, SubscribeForm } from "@/forms/lazy-forms"
 import { AppRoute } from "@/routes"
 
-const smallLink = "text-xs text-muted-foreground underline hover:text-foreground hover:no-underline"
+const smallLink = cn(
+	"text-xs text-muted-foreground underline hover:text-foreground hover:no-underline",
+)
 
 const Newsletter = <M>(h: Html.H<M>) =>
 	h.div
@@ -20,7 +23,7 @@ const Newsletter = <M>(h: Html.H<M>) =>
 				.children("Stay updated on new releases, important updates, and features."),
 			SubscribeForm(h, {}),
 			h.a
-				.class(`mt-2 underline-offset-4 ${smallLink}`)
+				.class(cn("mt-2 underline-offset-4", smallLink))
 				.attrs({ href: AppRoute.Unsubscribe.href(), "data-press-nav": "" })
 				.children("Unsubscribe"),
 		)

@@ -1,21 +1,23 @@
 import type { Slot } from "@/types/ui"
 import type { Scope } from "effect"
 import type { Html, Markdown } from "effect/ui/html"
+import { cn } from "cn"
 import { Match } from "effect"
 import { ExternalLink as ExternalLinkIcon, Info } from "lucide"
 import { ExternalLink } from "@/components/external-link"
 import { Icon } from "@/components/icons/icon"
 import { LinkSVG } from "@/components/icons/link-svg"
 import { textOf } from "@/guides/guide"
+import { classTable } from "@/utils/class-table"
 import { isInternalHref, slugify } from "@/utils/format"
 
-const headingClass = {
+const headingClass = classTable({
 	2: "mt-8 mb-4 scroll-m-36 text-2xl font-extrabold md:text-3xl lg:text-4xl xl:mt-16",
 	3: "mt-8 mb-4 scroll-m-36 text-xl font-bold md:text-2xl lg:text-3xl",
 	4: "mt-8 mb-4 scroll-m-36 text-lg font-semibold md:text-xl lg:text-2xl",
-}
+})
 
-const listClass = "mt-4 rounded-sm bg-input py-2 ps-10 pe-2 dark:bg-input/20"
+const listClass = cn("mt-4 rounded-sm bg-input py-2 ps-10 pe-2 dark:bg-input/20")
 
 const textAlign = { None: undefined, Left: "left", Center: "center", Right: "right" }
 
@@ -67,8 +69,8 @@ export const proseViews = <M>(): Partial<Markdown.Views<M, Scope.Scope>> => ({
 				}).children(content, Icon(h, ExternalLinkIcon, "ml-1 h-4 w-4")),
 	List: (h, { isOrdered }, items) =>
 		isOrdered
-			? h.ol.class(`list-decimal ${listClass}`).children(items)
-			: h.ul.class(`list-disc ${listClass}`).children(items),
+			? h.ol.class(cn("list-decimal", listClass)).children(items)
+			: h.ul.class(cn("list-disc", listClass)).children(items),
 	Blockquote: (h, _quote, blocks) => Callout(h, ...blocks),
 	ThematicBreak: h => h.hr.class("my-2"),
 	Table: (h, _table, headerRow, bodyRows) =>

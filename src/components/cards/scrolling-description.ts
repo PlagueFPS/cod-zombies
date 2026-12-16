@@ -3,6 +3,7 @@ import type { Html } from "effect/ui/html"
 import { cn } from "cn"
 import { Array as Arr, Effect } from "effect"
 import { Mount } from "effect/ui"
+import { classTable } from "@/utils/class-table"
 
 /** Wait before scrolling, so a cursor passing over the card doesn't set the text moving. */
 const START_DELAY_MS = 900
@@ -29,10 +30,10 @@ const EDGE_RAMP_MS = 250
 const EASE_OUT = "cubic-bezier(0.23, 1, 0.32, 1)"
 
 /** Each clamp pairs the viewport height with the text's line clamp, spelled out so Tailwind sees them. */
-const CLAMP = {
+const CLAMP = classTable({
 	2: { viewport: "max-h-[2lh]", text: "line-clamp-2" },
 	3: { viewport: "max-h-[3lh]", text: "line-clamp-3" },
-} as const
+} as const)
 
 const scrollWhileActive = (viewport: HTMLElement, text: HTMLElement, trigger: HTMLElement) => {
 	let hovered = false

@@ -52,7 +52,7 @@ const PreloadSettings = Command.make("PreloadMapSettings", {}, () =>
 export const WIDE = "(min-width: 48rem)"
 
 /** A button in the stack at the map's top left, which draws the border around them. */
-const STACKED_BUTTON = "h-8.75 w-full rounded-none border-0 focus-visible:ring-inset"
+const STACKED_BUTTON = cn("h-8.75 w-full rounded-none border-0 focus-visible:ring-inset")
 
 /** How close to a zoom limit counts as at it. A pinch lands near a limit but rarely on it. */
 const ZOOM_SLACK = 1e-3

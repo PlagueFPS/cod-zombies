@@ -4,6 +4,7 @@ import type { ContentState, TimeRange } from "@/types/data"
 import type { ImagePaths } from "@/types/generated/image-paths.gen"
 import type { Slot } from "@/types/ui"
 import type { Html } from "effect/ui/html"
+import { cn } from "cn"
 import { Option } from "effect"
 import { Calendar, Clock } from "lucide"
 import { CardImageGlow } from "@/components/cards/card-image-glow"
@@ -91,7 +92,7 @@ export const GuideLayout = <M>(
 		),
 	)
 
-	const dotClass = "hidden md:block"
+	const dotClass = cn("hidden md:block")
 
 	// The quest's own facts lead, with the colored difficulty first, and the page's facts follow.
 	const facts = h.div

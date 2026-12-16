@@ -5,6 +5,7 @@ import type { Styled } from "@/types/ui"
 import type { Html } from "effect/ui/html"
 import { cn } from "cn"
 import { Array as Arr } from "effect"
+import { classTable } from "@/utils/class-table"
 
 const STEPS = [1, 2, 3, 4] as const
 
@@ -13,17 +14,22 @@ export type MeterLevel = (typeof STEPS)[number]
 /** Most scales have four steps; relic tiers have three. */
 export type MeterSteps = 3 | 4
 
-const tone = {
+const tone = classTable({
 	1: { text: "text-threat-low-foreground", bar: "bg-threat-low" },
 	2: { text: "text-threat-medium-foreground", bar: "bg-threat-medium" },
 	3: { text: "text-threat-high-foreground", bar: "bg-threat-high" },
 	4: { text: "text-threat-extreme-foreground", bar: "bg-threat-extreme" },
-} satisfies Record<MeterLevel, { text: string; bar: string }>
+} satisfies Record<MeterLevel, { text: string; bar: string }>)
 
 /** For a scale that isn't a danger rating, so color only ever means type, difficulty or tier. */
-const neutralTone = { text: "text-muted-foreground", bar: "bg-foreground/60" }
+const neutralTone = classTable({ text: "text-muted-foreground", bar: "bg-foreground/60" })
 
-const height = { 1: "h-1.5", 2: "h-2", 3: "h-2.5", 4: "h-3" } satisfies Record<MeterLevel, string>
+const height = classTable({
+	1: "h-1.5",
+	2: "h-2",
+	3: "h-2.5",
+	4: "h-3",
+} satisfies Record<MeterLevel, string>)
 
 /** Signal bars and a label. The label carries the meaning, and the bars are decoration that climbs when a `group` card is hovered. */
 export const Meter = <M>(
@@ -59,7 +65,7 @@ export const Meter = <M>(
 									"w-[3px] origin-bottom rounded-[1px]",
 									height[step],
 									step <= level
-										? cn(bar, "motion-safe:pointer-fine:group-hover:animate-meter-climb")
+										? [bar, "motion-safe:pointer-fine:group-hover:animate-meter-climb"]
 										: "bg-foreground/15",
 								),
 							)

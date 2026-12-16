@@ -124,10 +124,14 @@ export const GuideBody = Html.component({
 						key: `carousel-${place}`,
 						props: { id: `carousel-${place}`, slides: guide.carousels[place] ?? [] },
 					}),
-				YouTube: (h, { video }, _content, place) =>
+				YouTube: (h, { video, id, title, start }, _content, place) =>
 					YouTubeEmbed(h, {
 						key: `video-${place}`,
-						props: { id: getYouTubeVideoId(video) ?? "" },
+						props: {
+							id: id ?? getYouTubeVideoId(video) ?? "",
+							title,
+							start,
+						},
 					}),
 				ChalkboardCode: h => Lazy.ShatteredVeilCode(h, placed),
 				ChemicalTool: (h, { chemical }) =>

@@ -1,6 +1,6 @@
 import type { View } from "effect/ui"
 import type { Html as HtmlTypes } from "effect/ui/html"
-import { Record as Rec } from "effect"
+import { Record as Rec, Schema } from "effect"
 import { Component, Head, Router } from "effect/ui"
 import { Html, HtmlHead } from "effect/ui/html"
 import { TooltipProvider } from "effect/ui/kit"
@@ -222,6 +222,19 @@ export const loadPage = (route: AppRoute) => {
 	])
 }
 
+const NotFoundPage = Html.component({
+	name: "NotFoundPage",
+	props: Schema.Struct({ path: Schema.String }),
+	model: Schema.Null,
+	message: Schema.Never,
+	restore: false,
+}).make({
+	init: () => null,
+	update: $ => $.model,
+	head: () => notFoundHead(),
+	view: h => NotFound(h, { resource: "Page", name: h.props.path }),
+})
+
 export const App = Html.component({
 	name: "App",
 	props: RouteOutlet.Props,
@@ -242,7 +255,6 @@ export const App = Html.component({
 			return [
 				Head.title(SITE_TITLE),
 				...siteHead(),
-				...(screen === null ? notFoundHead() : []),
 				// The window doesn't scroll under a map. On `<body>` itself, as a rule that looked for the
 				// map inside it would be checked again whenever anything on the page changed.
 				...(screen?.isCanvas === true ? [HtmlHead.bodyData("data-canvas", "")] : []),
@@ -262,7 +274,7 @@ export const App = Html.component({
 					// change, so its filter box stays open.
 					key: `${path} ${attempt}`,
 					failed: () => PageError(h, { path, onRetry: RouteOutlet.Message.RetriedPage() }),
-				}) ?? NotFound(h, { resource: "Page", name: path })
+				}) ?? NotFoundPage(h, { props: { path } })
 
 			return ToastLayer(h, toasts =>
 				// While one tooltip is open its neighbours open at once.

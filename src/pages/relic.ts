@@ -1,4 +1,5 @@
 import type { Html } from "effect/ui/html"
+import { cn } from "cn"
 import { Option, Schema } from "effect"
 import { Clock } from "lucide"
 import { PrevOrNextCard } from "@/components/cards/prev-or-next-card"
@@ -59,7 +60,7 @@ const NeighborCard = <M>(h: Html.H<M>, relic: Relic, direction: "previous" | "ne
 	})
 }
 
-const dotClass = "hidden sm:block"
+const dotClass = cn("hidden sm:block")
 
 export const RelicPage = guidePage({
 	name: "RelicPage",

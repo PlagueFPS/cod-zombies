@@ -3,8 +3,9 @@ import type { Html } from "effect/ui/html"
 import { cn } from "cn"
 import { ArrowRight } from "lucide"
 import { Icon } from "@/components/icons/icon"
+import { classTable } from "@/utils/class-table"
 
-const mobileTitleClass = { sm: "text-xl", md: "text-2xl", lg: undefined }
+const mobileTitleClass = classTable({ sm: "text-xl", md: "text-2xl", lg: undefined })
 
 /** The frame of a page section, with its title row. Add the content with `.children(...)`. */
 export const GridSectionHeader = <M>(

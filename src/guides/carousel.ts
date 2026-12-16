@@ -31,7 +31,7 @@ const keyboard = HtmlKeyboard.shortcuts([
  * The viewer's first two rows, which every slide shares: its picture in the first and its caption in
  * the second. So pictures of any shape sit on one line, and the arrows on it stay put.
  */
-const pictureAndCaption = "row-span-2 grid grid-rows-subgrid"
+const pictureAndCaption = cn("row-span-2 grid grid-rows-subgrid")
 
 /** Images in a row, one shown at a time. Pressing one opens the row in a viewer that fills the screen. */
 export const Carousel = Html.component({

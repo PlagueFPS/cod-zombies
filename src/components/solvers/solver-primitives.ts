@@ -52,7 +52,7 @@ export type SolverResultTone = "idle" | "solved" | "warning" | "error"
 const toneStyles = classTable({
 	idle: "border-dashed border-border/80 bg-muted/30 dark:bg-muted/15",
 	solved:
-		"border-primary/35 bg-primary/[0.06] dark:bg-primary/[0.09] animate-solver-reveal motion-reduce:animate-none",
+		"animate-solver-reveal border-primary/35 bg-primary/[0.06] motion-reduce:animate-none dark:bg-primary/[0.09]",
 	warning: "border-warning/35 bg-warning/10",
 	error:
 		"border-destructive/35 bg-destructive/10 dark:border-destructive/40 dark:bg-destructive/15",

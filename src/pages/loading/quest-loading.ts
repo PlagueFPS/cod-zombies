@@ -1,5 +1,6 @@
 import type { Crumb } from "@/components/layout/breadcrumbs"
 import type { Html } from "effect/ui/html"
+import { cn } from "cn"
 import { Schema } from "effect"
 import { Calendar, Clock, Hourglass } from "lucide"
 import { Dot } from "@/components/guide-eyebrow"
@@ -16,7 +17,7 @@ const QuestLoading = <M>(
 	h: Html.H<M>,
 	{ trail, isMainQuest }: { readonly trail: ReadonlyArray<Crumb>; readonly isMainQuest: boolean },
 ) => {
-	const dotClass = "hidden md:block"
+	const dotClass = cn("hidden md:block")
 
 	return h.div
 		.attr("aria-busy", "true")

@@ -15,7 +15,14 @@ export const GuideIslands = {
 	}),
 	/** A `:::Carousel` block holds its `::Image` lines. */
 	Carousel: Schema.Struct({}),
-	YouTube: Schema.Struct({ video: Schema.String }),
+	YouTube: Schema.Struct({
+		video: Schema.String,
+		title: Schema.optionalKey(Schema.String),
+		/** Extracted from `video` at build time so invalid links fail the build. Guides never write it. */
+		id: Schema.optionalKey(Schema.String),
+		/** Extracted from `video`'s `t` / `start` query parameter at build time. Guides never write it. */
+		start: Schema.optionalKey(Schema.FiniteFromString),
+	}),
 	ChalkboardCode: Schema.Struct({}),
 	ChemicalTool: Schema.Struct({ chemical: AotrtChemical }),
 	DiskPuzzle: Schema.Struct({}),

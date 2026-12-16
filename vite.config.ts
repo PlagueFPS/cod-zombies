@@ -103,7 +103,7 @@ export default defineConfig(({ command }) => ({
 		},
 		sortTailwindcss: {
 			stylesheet: "./src/styles/globals.css",
-			functions: ["cn", "clsx", "twMerge"],
+			functions: ["cn", "clsx", "twMerge", "classTable"],
 		},
 	},
 	lint: {

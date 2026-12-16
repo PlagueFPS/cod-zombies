@@ -34,7 +34,7 @@ import { getZombieByKey, getZombies, getZombieWeaknesses } from "@/data/zombies"
 import { Tip, textOf, tipKey } from "@/guides/guide"
 import { GuideInlineIslands, GuideIslands, TipIslands, type TipName } from "@/guides/vocabulary"
 import { CONTENT_IMAGE_WIDTHS } from "@/types/generated/content-image-widths.gen"
-import { slugify } from "@/utils/format"
+import { getYouTubeStartSeconds, getYouTubeVideoId, slugify } from "@/utils/format"
 
 // Runs in the build only. It reads every item registry, which no page should ship.
 
@@ -356,8 +356,8 @@ const decodeImage = Schema.decodeUnknownOption(GuideIslands.Image)
 const widthOf = (src: string) => Rec.get<string, number>(CONTENT_IMAGE_WIDTHS, src)
 
 /**
- * Adds each image's own width, so the page can offer the browser a smaller file, and moves the
- * images of each carousel into `carousels`, as a carousel is drawn from data.
+ * Adds each image's own width, validates and enriches YouTube embeds with their video id, start
+ * offset and preceding heading title, and moves carousel slides into `carousels`.
  */
 const withImages = (document: Markdown.Document) => {
 	const carousels: Array<ReadonlyArray<GuideImage>> = []
@@ -368,11 +368,41 @@ const withImages = (document: Markdown.Document) => {
 			onSome: width => ({ ...attributes, width: String(width) }),
 		})
 
+	const youtube = (attributes: Readonly<Record<string, string>>, heading: string | undefined) => {
+		const video = attributes["video"] ?? ""
+		const id = getYouTubeVideoId(video)
+
+		if (id === null || id === undefined) {
+			throw GuideError.make({ message: `Invalid YouTube video URL: ${video}` })
+		}
+
+		const start = getYouTubeStartSeconds(video)
+		const title = attributes["title"] ?? heading
+		let next = Rec.set(attributes, "id", id)
+
+		if (title !== undefined && title !== "") next = Rec.set(next, "title", title)
+
+		if (start !== null) next = Rec.set(next, "start", String(start))
+
+		return next
+	}
+
 	const convert = (blocks: ReadonlyArray<Markdown.Block>): ReadonlyArray<Markdown.Block> =>
-		Arr.map(blocks, block => {
+		Arr.map(blocks, (block, index) => {
 			if (!Predicate.isTagged(block, "Island")) return block
 
 			if (block.name === "Image") return { ...block, attributes: image(block.attributes) }
+
+			if (block.name === "YouTube") {
+				const previous = blocks[index - 1]
+
+				const heading =
+					previous !== undefined && Predicate.isTagged(previous, "Heading")
+						? textOf(previous.content)
+						: undefined
+
+				return { ...block, attributes: youtube(block.attributes, heading) }
+			}
 
 			if (block.name !== "Carousel") return block
 
