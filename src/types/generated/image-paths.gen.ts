@@ -396,6 +396,7 @@ export type MapsImagePath =
 	| "/maps/shi-no-numa.webp"
 	| "/maps/tag-der-toten.webp"
 	| "/maps/terminus.webp"
+	| "/maps/terra-maledicta.webp"
 	| "/maps/the-beast-from-beyond.webp"
 	| "/maps/the-darkest-shore.webp"
 	| "/maps/the-final-reich.webp"

@@ -2385,7 +2385,7 @@ const ZOMBIES = uniqueMap([
 		description:
 			"Boom Schreiers are a special enemy introduced in Vanguard, appearing as charred zombies with glowing red cracks that run at players and explode.",
 		games: ["vanguard"],
-		maps: ["der-anfang"],
+		maps: ["der-anfang", "terra-maledicta"],
 		type: "Special",
 		speed: "Fast",
 		weakPoints: ["head"],
@@ -2409,7 +2409,7 @@ const ZOMBIES = uniqueMap([
 		description:
 			"Sturmkriegers are a special enemy introduced in Vanguard, appearing as large, armored zombies that carry a Deathmachine fed by an ammo backpack.",
 		games: ["vanguard"],
-		maps: ["der-anfang"],
+		maps: ["der-anfang", "terra-maledicta"],
 		type: "Special",
 		speed: "Moderate",
 		weakPoints: ["head", "backpack"],
@@ -2434,13 +2434,14 @@ const ZOMBIES = uniqueMap([
 		description:
 			"Zaballa the Deceiver is an elite enemy introduced in Vanguard's Season Two, appearing as a sorceress in service of Kortifex who wears three masks.",
 		games: ["vanguard"],
-		maps: ["der-anfang"],
+		maps: ["der-anfang", "terra-maledicta"],
 		type: "Elite",
 		speed: "Moderate",
 		weakPoints: ["masks"],
 		elementalWeakness: [],
 		attacks: ["eruption"],
-		spawnBehavior: "Zaballa can spawn from Round 6 onward, and only one can be alive at once.",
+		spawnBehavior:
+			"Zaballa can spawn from Round 6 onward, and only one can be alive at once. During the Terra Maledicta main quest, she also appears at the start of the Sacrifice objective.",
 		combatStrategy: "content/zombies/zaballa",
 	}),
 	makeZombie("vermin", {
