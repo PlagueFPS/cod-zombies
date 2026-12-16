@@ -3027,6 +3027,7 @@ export const CONTENT_IMAGE_WIDTHS = {
 	"/content/terminus/terminus-zombie-prisoners-left-group.webp": 1901,
 	"/content/terminus/terminus-zombie-prisoners-right-group.webp": 1901,
 	"/content/terminus/terminus-zombie-prisoners.webp": 1891,
+	"/content/terra-maledicta/terra-maledicta-decimator-shield-equipped.webp": 1251,
 	"/content/the-beast-from-beyond/tbfb-desk-button.webp": 1920,
 	"/content/the-beast-from-beyond/tbfb-ending.webp": 1920,
 	"/content/the-beast-from-beyond/tbfb-entangler.webp": 1920,

@@ -59,6 +59,7 @@ export const IMAGE_VARIANTS = {
 	"/maps/shi-no-numa.webp": { sourceWidth: 1000, widths: [384] },
 	"/maps/tag-der-toten.webp": { sourceWidth: 1920, widths: [384, 1200] },
 	"/maps/terminus.webp": { sourceWidth: 1920, widths: [384, 1200] },
+	"/maps/terra-maledicta.webp": { sourceWidth: 1920, widths: [384, 1200] },
 	"/maps/the-beast-from-beyond.webp": { sourceWidth: 1366, widths: [384, 1200] },
 	"/maps/the-darkest-shore.webp": { sourceWidth: 1920, widths: [384, 1200] },
 	"/maps/the-final-reich.webp": { sourceWidth: 1920, widths: [384, 1200] },
