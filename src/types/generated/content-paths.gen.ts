@@ -3,8 +3,8 @@
  * Run 'generate:content:paths' to regenerate.
  *
  * content directory scanned: src/content
- * generated at: 2026-11-16T15:00:10.900Z
- * generated in: 49ms
+ * generated at: 2026-12-16T11:47:25.555Z
+ * generated in: 25ms
  */
 
 /** Union of content paths in `content/legal` */
@@ -21,6 +21,7 @@ export type MainQuestsPaths =
 	| "content/main-quests/casimir-mechanism"
 	| "content/main-quests/citadelles-des-morts"
 	| "content/main-quests/classified"
+	| "content/main-quests/der-anfang"
 	| "content/main-quests/dust-to-dust"
 	| "content/main-quests/electromagnetic-awakening-party"
 	| "content/main-quests/ensemble-cast"
@@ -366,6 +367,7 @@ export type ZombiesPaths =
 	| "content/zombies/blightfather"
 	| "content/zombies/blinker"
 	| "content/zombies/bomber"
+	| "content/zombies/boom-schreier"
 	| "content/zombies/brenner"
 	| "content/zombies/brute"
 	| "content/zombies/brutus"
@@ -473,6 +475,7 @@ export type ZombiesPaths =
 	| "content/zombies/spiker"
 	| "content/zombies/stadtjager"
 	| "content/zombies/stoker"
+	| "content/zombies/sturmkrieger"
 	| "content/zombies/tempest"
 	| "content/zombies/the-corrupted-keeper"
 	| "content/zombies/the-dark-heart"
@@ -495,6 +498,7 @@ export type ZombiesPaths =
 	| "content/zombies/werewolf"
 	| "content/zombies/wustling"
 	| "content/zombies/z-rex"
+	| "content/zombies/zaballa"
 	| "content/zombies/zombie"
 	| "content/zombies/zursa"
 

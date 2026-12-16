@@ -883,6 +883,18 @@ const MAPS = uniqueMap([
 			reason: "Time varies mainly based on player knowledge of the steps.",
 		}),
 	}),
+	makeMap("der-anfang", {
+		title: "Der Anfang",
+		releaseDate: "2021-11-05",
+		description:
+			"Explore new mysteries of the Dark Aether and join forces with otherworldly allies to stop Oberführer Wolfram Von List and the demon-lord Kortifex from raising an undead Nazi army.",
+		image: "/maps/der-anfang.webp",
+		game: "vanguard",
+		state: Option.some("Coming Soon"),
+		mainQuest: Option.some("content/main-quests/der-anfang"),
+		difficulty: Option.none(),
+		estimatedTimeMins: Option.none(),
+	}),
 	makeMap("liberty-falls", {
 		title: "Liberty Falls",
 		releaseDate: "2024-10-25",
