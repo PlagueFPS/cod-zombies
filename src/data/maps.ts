@@ -890,10 +890,15 @@ const MAPS = uniqueMap([
 			"Explore new mysteries of the Dark Aether and join forces with otherworldly allies to stop Oberführer Wolfram Von List and the demon-lord Kortifex from raising an undead Nazi army.",
 		image: "/maps/der-anfang.webp",
 		game: "vanguard",
-		state: Option.some("Coming Soon"),
+		state: Option.none(),
 		mainQuest: Option.some("content/main-quests/der-anfang"),
-		difficulty: Option.none(),
-		estimatedTimeMins: Option.none(),
+		difficulty: Option.some("Easy"),
+		estimatedTimeMins: Option.some({
+			min: 25,
+			max: 45,
+			reason:
+				"Time varies mainly based on how many objectives you need to open and how long you stay in the Void.",
+		}),
 	}),
 	makeMap("liberty-falls", {
 		title: "Liberty Falls",
