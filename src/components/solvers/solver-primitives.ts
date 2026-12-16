@@ -2,7 +2,7 @@ import type { Styled } from "@/types/ui"
 import type { Slot } from "@/types/ui"
 import { cn } from "cn"
 import { Schema, String as Str } from "effect"
-import { Command, UiSchema } from "effect/ui"
+import { Command, Component, UiSchema } from "effect/ui"
 import { Html } from "effect/ui/html"
 import { type IconNode, Copy, Minus, Plus, RotateCcw } from "lucide"
 import { CopyStatus, copyStatusClass, CopyStatusIcon, CopyText } from "@/components/copy-feedback"
@@ -116,7 +116,7 @@ const CopyCodeMessage = UiSchema.TaggedEnum({
 	ChangedStatus: { status: CopyStatus },
 })
 
-export const CopyCodeButton = Html.component({
+export const CopyCodeButtonNoDeps = Html.component({
 	name: "CopyCodeButton",
 	props: Schema.Struct({ value: Schema.String, label: Schema.optional(Schema.String) }),
 	model: Schema.Struct({ status: CopyStatus }),
@@ -155,6 +155,8 @@ export const CopyCodeButton = Html.component({
 				.children({ idle: "", copied: "Copied", failed: "Couldn't copy" }[status]),
 		),
 })
+
+export const CopyCodeButton = CopyCodeButtonNoDeps.pipe(Component.provide(CopyText.layer))
 
 export const SolverResetButton = <M>(h: Html.H<M>, { class: className }: Styled = {}) =>
 	Button(h, {

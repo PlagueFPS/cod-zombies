@@ -1,4 +1,5 @@
-import { Effect, Option, Predicate, Queue, Schema, Stream } from "effect"
+import { BrowserStream } from "@effect/platform-browser"
+import { Option, Predicate, Schema, Stream } from "effect"
 import { Subscription, UiSchema } from "effect/ui"
 import { Html } from "effect/ui/html"
 import { Breadcrumbs } from "@/components/layout/breadcrumbs"
@@ -28,23 +29,10 @@ type Message = typeof Message.Type
 /** Tells when the address asks for the appearances, on arrival or later. */
 const linkedToAppearances = Subscription.make(
 	"linkedToAppearances",
-	Stream.callback<Message>(queue =>
-		Effect.acquireRelease(
-			Effect.sync(() => {
-				const controller = new AbortController()
-
-				const check = () => {
-					if (window.location.hash === `#${APPEARANCES}`)
-						Queue.offerUnsafe(queue, Message.ToggledAppearances({ isUnfolded: true }))
-				}
-
-				window.addEventListener("hashchange", check, { signal: controller.signal })
-				check()
-
-				return controller
-			}),
-			controller => Effect.sync(() => controller.abort()),
-		),
+	Stream.suspend(() => BrowserStream.fromEventListenerWindow("hashchange")).pipe(
+		Stream.merge(Stream.succeed(undefined)),
+		Stream.filter(() => window.location.hash === `#${APPEARANCES}`),
+		Stream.as(Message.ToggledAppearances({ isUnfolded: true })),
 	),
 )
 

@@ -1,7 +1,8 @@
+import { BrowserStream } from "@effect/platform-browser"
 import { cn } from "cn"
-import { Array as Arr, Effect, Option, Queue, Schema, Stream } from "effect"
+import { Array as Arr, Effect, Option, Schema, Stream } from "effect"
 import { Command, Mount, Subscription, UiSchema } from "effect/ui"
-import { Html, HtmlCommand, HtmlSubscription } from "effect/ui/html"
+import { Html, HtmlCommand, type HtmlKeyboard, HtmlSubscription } from "effect/ui/html"
 import { Collapsible } from "effect/ui/kit"
 import { ChevronDown, ChevronUp } from "lucide"
 import { Icon } from "@/components/icons/icon"
@@ -9,7 +10,6 @@ import { TooltipShortcut } from "@/components/tooltip-shortcut"
 import { Button } from "@/components/ui/button"
 import { Progress } from "@/components/ui/progress"
 import { Tooltip } from "@/components/ui/tooltip"
-import { lockDocumentScroll, unlockDocumentScroll } from "@/utils/document-lock"
 import { scrollListToItem } from "@/utils/scroll-list-to-item"
 
 const GuideHeading = Schema.Struct({
@@ -55,38 +55,27 @@ const readPosition = (headings: ReadonlyArray<GuideHeading>): typeof Position.Ty
 	}
 }
 
+const nextFrame = Effect.callback<void>(resume => {
+	const frame = requestAnimationFrame(() => resume(Effect.void))
+
+	return Effect.sync(() => cancelAnimationFrame(frame))
+})
+
+const oncePerFrame = <A>(read: () => A) =>
+	Stream.mapArrayEffect(() => Effect.map(nextFrame, () => Arr.of(read())))
+
 /** Where the reader is in the guide, read at most once a frame while they scroll. */
 const readingPosition = (headings: ReadonlyArray<GuideHeading>) =>
 	Subscription.make(
 		"readingPosition",
-		Stream.callback<typeof Position.Type>(queue =>
-			Effect.acquireRelease(
-				Effect.sync(() => {
-					const controller = new AbortController()
-					let frame = 0
-
-					const update = () => {
-						frame = 0
-						Queue.offerUnsafe(queue, readPosition(headings))
-					}
-
-					const schedule = () => {
-						if (frame === 0) frame = requestAnimationFrame(update)
-					}
-
-					controller.signal.addEventListener("abort", () => cancelAnimationFrame(frame))
-					window.addEventListener("scroll", schedule, {
-						passive: true,
-						signal: controller.signal,
-					})
-					window.addEventListener("resize", schedule, { signal: controller.signal })
-					update()
-
-					return controller
-				}),
-				controller => Effect.sync(() => controller.abort()),
+		Stream.suspend(() =>
+			Stream.merge(
+				BrowserStream.fromEventListenerWindow("scroll", { passive: true }),
+				BrowserStream.fromEventListenerWindow("resize"),
 			),
 		).pipe(
+			oncePerFrame(() => readPosition(headings)),
+			Stream.merge(Stream.sync(() => readPosition(headings))),
 			Stream.changesWith((a, b) => a.current === b.current && a.progress === b.progress),
 			Stream.map(position => Message.Scrolled({ position })),
 		),
@@ -141,14 +130,33 @@ const ScrollToTop = Command.make("ScrollToTop", {}, () =>
 )
 
 /** Holds the page still behind the open panel. */
-const HoldPage = Mount.make("HoldPage", {}, (_: HTMLElement) =>
-	Effect.acquireRelease(Effect.sync(lockDocumentScroll), () =>
-		Effect.sync(unlockDocumentScroll),
+export const HoldPage = Mount.make("HoldPage", {}, (_: HTMLElement) =>
+	Effect.acquireRelease(
+		Effect.sync(() => {
+			const html = document.documentElement
+			const saved = { overflow: html.style.overflow, paddingRight: html.style.paddingRight }
+			const gap = Math.max(0, window.innerWidth - html.clientWidth)
+			html.style.overflow = "hidden"
+
+			if (gap > 0) html.style.paddingRight = `${gap}px`
+
+			return saved
+		}),
+		({ overflow, paddingRight }) =>
+			Effect.sync(() => {
+				const html = document.documentElement
+				html.style.overflow = overflow
+				html.style.paddingRight = paddingRight
+			}),
 	).pipe(Effect.andThen(Effect.never)),
 )
 
 /** A Mac types another letter while Alt is held, so each shortcut has that one too. */
-const altKey = <M>(key: string, onMac: string, message: M) => [
+const altKey = <M>(
+	key: string,
+	onMac: string,
+	message: M,
+): readonly [HtmlKeyboard.Shortcut<M>, HtmlKeyboard.Shortcut<M>] => [
 	{ key, alt: true, message },
 	{ key: onMac, alt: true, message },
 ]

@@ -3,7 +3,9 @@ import { Match, Schema } from "effect"
 /** Chemical-step O values for Attack of the Radioactive Thing. */
 export const O_NUMBERS = [2, 4, 5, 6, 8, 9, 11, 15] as const
 
-export type ONumber = (typeof O_NUMBERS)[number]
+export const ONumberSchema = Schema.Literals(O_NUMBERS)
+
+export type ONumber = typeof ONumberSchema.Type
 
 /** Which row on Elvira's TV to read. The printed color changes each game. */
 export type AotrtTvColorRow = "top" | "middle" | "bottom"
@@ -34,7 +36,7 @@ export type AotrtONumberResult = {
 	tvColor: AotrtTvColor
 }
 
-const ONumberFromString = Schema.FiniteFromString.pipe(Schema.decodeTo(Schema.Literals(O_NUMBERS)))
+const ONumberFromString = Schema.FiniteFromString.pipe(Schema.decodeTo(ONumberSchema))
 
 /** Accept a remembered O number. Only the values the number tool can produce are valid. */
 export const decodeAotrtONumberString = Schema.decodeUnknownOption(ONumberFromString)

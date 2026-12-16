@@ -1,5 +1,5 @@
+import { BrowserHttpClient } from "@effect/platform-browser"
 import { Effect, Layer } from "effect"
-import { FetchHttpClient } from "effect/http"
 import { HttpApiClient } from "effect/http-api"
 import { Command, UiSchema } from "effect/ui"
 import { FormResult, FormsApi } from "@/forms/api"
@@ -38,5 +38,5 @@ export class SendForm extends Command.Service<SendForm>()("forms/SendForm", {
 					),
 				)
 		}),
-	).pipe(Layer.provide(FetchHttpClient.layer))
+	).pipe(Layer.provide(BrowserHttpClient.layerFetch))
 }

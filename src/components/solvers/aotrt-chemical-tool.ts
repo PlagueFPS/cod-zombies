@@ -1,13 +1,10 @@
 import type { Html as HtmlTypes } from "effect/ui/html"
 import { cn } from "cn"
-import { Array as Arr, Data, Option, Schema, Stream } from "effect"
-import { Command, Subscription, UiSchema } from "effect/ui"
+import { Array as Arr, Data, Option, Schema } from "effect"
+import { AsyncResult } from "effect/reactivity"
+import { Component, UiSchema } from "effect/ui"
 import { Html } from "effect/ui/html"
-import {
-	aotrtONumberChanges,
-	readAotrtONumber,
-	SaveAotrtONumber,
-} from "@/components/solvers/aotrt-o-number-storage"
+import { SaveAotrtONumber, SavedAotrtONumber } from "@/components/solvers/aotrt-o-number-storage"
 import {
 	CopyCodeButton,
 	PositiveWholeNumber,
@@ -25,17 +22,13 @@ import {
 	AotrtChemicalSolution,
 	solveAotrtChemical,
 } from "@/data/solvers/aotrt-chemical"
-import { decodeAotrtONumberString, O_NUMBERS } from "@/data/solvers/aotrt-o-number"
+import { decodeAotrtONumberString, type ONumber } from "@/data/solvers/aotrt-o-number"
 import { slugify } from "@/utils/format"
 
-const SavedONumber = Schema.Option(Schema.Literals(O_NUMBERS))
-
-/** What each input holds, as typed, and the O number saved for the session. */
 const ChemicalModel = Schema.Struct({
 	top: Schema.String,
 	left: Schema.String,
 	oNumber: Schema.String,
-	savedONumber: SavedONumber,
 })
 
 type ChemicalModel = typeof ChemicalModel.Type
@@ -43,7 +36,6 @@ type ChemicalModel = typeof ChemicalModel.Type
 const ChemicalMessage = UiSchema.TaggedEnum({
 	ChangedValue: { field: Schema.Literals(["top", "left", "oNumber"]), value: Schema.String },
 	PressedReset: {},
-	ReadSavedONumber: { savedONumber: SavedONumber },
 })
 
 type ChemicalStatus = Data.TaggedEnum<{
@@ -66,7 +58,8 @@ const decodeDiamond = Schema.decodeOption(
 /** The saved O number wins over one typed here. */
 const statusOf = (
 	chemical: AotrtChemical,
-	{ top, left, oNumber: typed, savedONumber }: ChemicalModel,
+	{ top, left, oNumber: typed }: ChemicalModel,
+	savedONumber: Option.Option<ONumber>,
 ): ChemicalStatus => {
 	const oNumber = Option.orElse(savedONumber, () => decodeAotrtONumberString(typed))
 
@@ -103,39 +96,33 @@ const statusTones = {
  * The steps at one chemical station of Attack of the Radioactive Thing. It asks for the O number
  * only until one is saved, here or in the number tool.
  */
-export const AotrtChemicalTool = Html.component({
+export const AotrtChemicalToolNoDeps = Html.component({
 	name: "AotrtChemicalTool",
 	props: Schema.Struct({ chemical: AotrtChemical }),
 	model: ChemicalModel,
 	message: ChemicalMessage,
 	restore: false,
+	queries: { savedONumber: { query: SavedAotrtONumber, args: () => ({}) } },
 }).make({
-	init: () => ({ ...EMPTY, savedONumber: readAotrtONumber() }),
+	init: () => EMPTY,
 	update: {
 		ChangedValue: ($, { field, value }) => {
 			const next = $.set({ ...$.model, [field]: value })
 			const typed = field === "oNumber" ? decodeAotrtONumberString(value) : Option.none()
+			const saved = Option.flatten(AsyncResult.value($.queries.savedONumber))
 
-			return Option.isSome(typed) && Option.isNone($.model.savedONumber)
-				? next.run(SaveAotrtONumber.make({ oNumber: typed.value }).pipe(Command.asNoop))
+			return Option.isSome(typed) && Option.isNone(saved)
+				? next.run(SaveAotrtONumber.make({ oNumber: typed.value }))
 				: next
 		},
 		PressedReset: $ => $.evolve(EMPTY),
-		ReadSavedONumber: ($, { savedONumber }) => $.evolve({ savedONumber }),
 	},
-	subscriptions: () => [
-		Subscription.make(
-			"savedONumber",
-			aotrtONumberChanges.pipe(
-				Stream.map(savedONumber => ChemicalMessage.ReadSavedONumber({ savedONumber })),
-			),
-		),
-	],
 	view: (h, model) => {
 		const { chemical } = h.props
-		const status = statusOf(chemical, model)
+		const savedONumber = Option.flatten(AsyncResult.value(h.queries.savedONumber))
+		const status = statusOf(chemical, model, savedONumber)
 		const idPrefix = `aotrt-${slugify(chemical)}`
-		const asksONumber = Option.isNone(model.savedONumber)
+		const asksONumber = Option.isNone(savedONumber)
 
 		return SolverCard(h, { class: "max-w-md" }).children(
 			SolverHeader(h, { title: "Chemical station numbers", badge: chemical }),
@@ -195,6 +182,10 @@ export const AotrtChemicalTool = Html.component({
 		)
 	},
 })
+
+export const AotrtChemicalTool = AotrtChemicalToolNoDeps.pipe(
+	Component.provide([SavedAotrtONumber.layer, SaveAotrtONumber.layer]),
+)
 
 const statusContent = <M>(h: HtmlTypes.H<M>, status: ChemicalStatus) =>
 	ChemicalStatus.$match(status, {

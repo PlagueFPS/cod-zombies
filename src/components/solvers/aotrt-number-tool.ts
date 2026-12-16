@@ -1,5 +1,5 @@
 import { Data, Option, Schema } from "effect"
-import { Command, UiSchema } from "effect/ui"
+import { Component, UiSchema } from "effect/ui"
 import { Html } from "effect/ui/html"
 import { SaveAotrtONumber } from "@/components/solvers/aotrt-o-number-storage"
 import {
@@ -68,7 +68,7 @@ const statusTones = {
 } satisfies Record<NumberStatus["_tag"], SolverResultTone>
 
 /** Finds the O number and TV color of Attack of the Radioactive Thing, and saves the O number for the chemical tools. */
-export const AotrtNumberTool = Html.component({
+export const AotrtNumberToolNoDeps = Html.component({
 	name: "AotrtNumberTool",
 	model: NumberModel,
 	message: NumberMessage,
@@ -81,9 +81,7 @@ export const AotrtNumberTool = Html.component({
 			const status = statusOf(values)
 
 			return NumberStatus.$is("Solved")(status)
-				? $.set(values).run(
-						SaveAotrtONumber.make({ oNumber: status.result.oNumber }).pipe(Command.asNoop),
-					)
+				? $.set(values).run(SaveAotrtONumber.make({ oNumber: status.result.oNumber }))
 				: values
 		},
 		PressedReset: () => EMPTY,
@@ -172,3 +170,5 @@ export const AotrtNumberTool = Html.component({
 		)
 	},
 })
+
+export const AotrtNumberTool = AotrtNumberToolNoDeps.pipe(Component.provide(SaveAotrtONumber.layer))

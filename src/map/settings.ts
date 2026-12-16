@@ -1,3 +1,4 @@
+import { BrowserKeyValueStore } from "@effect/platform-browser"
 import { Effect, Schema, SchemaTransformation } from "effect"
 import { KeyValueStore } from "effect/persistence"
 import { Atom } from "effect/reactivity"
@@ -92,7 +93,7 @@ export const StoredMapSettings = Schema.Struct({
 const storage = Atom.runtime(
 	typeof window === "undefined"
 		? KeyValueStore.layerMemory
-		: KeyValueStore.layerStorage(() => localStorage),
+		: BrowserKeyValueStore.layerLocalStorage,
 )
 
 /** The reader's saved map settings, which components list in `reads` and write with `set`. */

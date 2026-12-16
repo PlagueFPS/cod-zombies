@@ -1,14 +1,20 @@
 /** @vitest-environment happy-dom */
 
+import { Clipboard } from "@effect/platform-browser"
 import { it, layer } from "@effect/vitest"
-import { Effect, Schema } from "effect"
+import { Effect, Layer, Schema } from "effect"
 import { TestClock } from "effect/testing"
 import { UiSchema } from "effect/ui"
 import { Html } from "effect/ui/html"
 import { HtmlLocator, HtmlPlay, HtmlScene } from "effect/ui/html/testing"
 import { TestHost } from "effect/ui/testing"
 import { afterEach, describe, expect, vi } from "vite-plus/test"
-import { CopyCodeButton, SolverNumberInput } from "@/components/solvers/solver-primitives"
+import { CopyText } from "@/components/copy-feedback"
+import {
+	CopyCodeButton,
+	CopyCodeButtonNoDeps,
+	SolverNumberInput,
+} from "@/components/solvers/solver-primitives"
 import { button, field } from "./reading"
 
 type ClipboardWriter = Pick<Clipboard, "writeText">
@@ -60,6 +66,57 @@ layer(TestHost.layer(), { buildPerTest: true })("CopyCodeButton", it => {
 			yield* TestClock.adjust("1 second")
 			yield* play.expect(copy).toHaveText("Copy")
 			yield* play.expect(status).toHaveText("")
+		}),
+	)
+})
+
+const fakeClipboard = (
+	writeString: (text: string) => Effect.Effect<void, Clipboard.ClipboardError>,
+) =>
+	CopyText.layerNoDeps.pipe(
+		Layer.provide(
+			Layer.succeed(
+				Clipboard.Clipboard,
+				Clipboard.make({
+					read: Effect.die("unused"),
+					readString: Effect.die("unused"),
+					write: () => Effect.die("unused"),
+					writeString,
+				}),
+			),
+		),
+	)
+
+const writeString = vi.fn<(text: string) => Effect.Effect<void>>(() => Effect.void)
+
+layer(fakeClipboard(writeString).pipe(Layer.provideMerge(TestHost.layer())), {
+	buildPerTest: true,
+})("CopyCodeButton with a fake clipboard", it => {
+	it.effect("writes through the Clipboard it is given", () =>
+		Effect.gen(function* () {
+			const play = yield* HtmlPlay.make(CopyCodeButtonNoDeps, { value: "456" })
+			yield* play.click(copy)
+			expect(writeString).toHaveBeenCalledWith("456")
+			yield* play.expect(copy).toHaveText("Copied")
+
+			yield* TestClock.adjust("3 seconds")
+			yield* play.expect(copy).toHaveText("Copy")
+		}),
+	)
+})
+
+layer(
+	fakeClipboard(() =>
+		Effect.fail(new Clipboard.ClipboardError({ message: "denied", cause: null })),
+	).pipe(Layer.provideMerge(TestHost.layer())),
+	{ buildPerTest: true },
+)("CopyCodeButton with a refusing clipboard", it => {
+	it.effect("reports failure from the Clipboard it is given", () =>
+		Effect.gen(function* () {
+			const play = yield* HtmlPlay.make(CopyCodeButtonNoDeps, { value: "456" })
+			yield* play.click(copy)
+			yield* play.expect(copy).toHaveText("Failed")
+			yield* play.expect(status).toHaveText("Couldn't copy")
 		}),
 	)
 })

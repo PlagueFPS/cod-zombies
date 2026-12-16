@@ -1,64 +1,61 @@
-import { Effect, Option, Queue, Schema, Stream } from "effect"
-import { Command } from "effect/ui"
-import { decodeAotrtONumberString, O_NUMBERS, type ONumber } from "@/data/solvers/aotrt-o-number"
+import { BrowserKeyValueStore, BrowserStream } from "@effect/platform-browser"
+import { Effect, Layer, Option, Schema, Stream } from "effect"
+import { KeyValueStore } from "effect/persistence"
+import { Command, Query } from "effect/ui"
+import { decodeAotrtONumberString, ONumberSchema } from "@/data/solvers/aotrt-o-number"
 
 export const AOTRT_O_NUMBER_STORAGE_KEY = "aotrt-o-number"
 
-const CHANGE_EVENT = "aotrt-o-number-change"
+const storage =
+	typeof window === "undefined"
+		? KeyValueStore.layerMemory
+		: BrowserKeyValueStore.layerSessionStorage
 
-/** An invalid value counts as unset. */
-export function readAotrtONumber(): Option.Option<ONumber> {
-	if (typeof window === "undefined") return Option.none()
+export class SavedAotrtONumber extends Query.StreamService<SavedAotrtONumber>()(
+	"solvers/SavedAotrtONumber",
+	{ success: Schema.Option(ONumberSchema), server: false, idleTimeToLive: 0 },
+) {
+	static readonly layerNoDeps = this.toLayer(
+		Effect.gen(function* () {
+			const store = yield* KeyValueStore.KeyValueStore
 
-	return Option.fromNullOr(window.sessionStorage.getItem(AOTRT_O_NUMBER_STORAGE_KEY)).pipe(
-		Option.flatMap(decodeAotrtONumberString),
+			const read = store.get(AOTRT_O_NUMBER_STORAGE_KEY).pipe(
+				Effect.map(value =>
+					Option.fromUndefinedOr(value).pipe(Option.flatMap(decodeAotrtONumberString)),
+				),
+				Effect.orElseSucceed(Option.none),
+			)
+
+			return () =>
+				Stream.suspend(() =>
+					typeof window === "undefined"
+						? Stream.empty
+						: BrowserStream.fromEventListenerWindow("storage").pipe(
+								Stream.filter(event => event.key === AOTRT_O_NUMBER_STORAGE_KEY),
+							),
+				).pipe(
+					Stream.prepend([undefined]),
+					Stream.mapEffect(() => read),
+					Stream.changes,
+				)
+		}),
 	)
+
+	static readonly layer = this.layerNoDeps.pipe(Layer.provide(storage))
 }
 
-/** Save the O number and notify other tools on this page. */
-export function writeAotrtONumber(oNumber: ONumber) {
-	if (typeof window === "undefined") return
+export class SaveAotrtONumber extends Command.Service<SaveAotrtONumber>()(
+	"solvers/SaveAotrtONumber",
+	{ args: { oNumber: ONumberSchema }, invalidates: () => [SavedAotrtONumber] },
+) {
+	static readonly layerNoDeps = this.toLayer(
+		Effect.gen(function* () {
+			const store = yield* KeyValueStore.KeyValueStore
 
-	const current = readAotrtONumber()
-	window.sessionStorage.setItem(AOTRT_O_NUMBER_STORAGE_KEY, String(oNumber))
+			return ({ oNumber }) =>
+				store.set(AOTRT_O_NUMBER_STORAGE_KEY, String(oNumber)).pipe(Effect.ignore)
+		}),
+	)
 
-	if (!Option.contains(current, oNumber)) {
-		window.dispatchEvent(new Event(CHANGE_EVENT))
-	}
+	static readonly layer = this.layerNoDeps.pipe(Layer.provide(storage))
 }
-
-export const SaveAotrtONumber = Command.make(
-	"SaveAotrtONumber",
-	{ args: { oNumber: Schema.Literals(O_NUMBERS) } },
-	({ oNumber }) => Effect.sync(() => writeAotrtONumber(oNumber)),
-)
-
-export function subscribeAotrtONumber(onStoreChange: () => void) {
-	const onStorage = (event: StorageEvent) => {
-		if (event.key !== AOTRT_O_NUMBER_STORAGE_KEY) return
-		onStoreChange()
-	}
-
-	window.addEventListener(CHANGE_EVENT, onStoreChange)
-	window.addEventListener("storage", onStorage)
-
-	return () => {
-		window.removeEventListener(CHANGE_EVENT, onStoreChange)
-		window.removeEventListener("storage", onStorage)
-	}
-}
-
-/** The saved O number, first as it is now and then on every change. */
-export const aotrtONumberChanges = Stream.callback<Option.Option<ONumber>>(queue =>
-	Effect.gen(function* () {
-		const send = () => {
-			Queue.offerUnsafe(queue, readAotrtONumber())
-		}
-
-		yield* Effect.acquireRelease(
-			Effect.sync(() => subscribeAotrtONumber(send)),
-			unsubscribe => Effect.sync(unsubscribe),
-		)
-		send()
-	}),
-)

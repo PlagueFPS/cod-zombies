@@ -1,11 +1,11 @@
 import type { Html } from "effect/ui/html"
 import type { IconNode } from "lucide"
+import { Clipboard } from "@effect/platform-browser"
 import { cn } from "cn"
-import { Effect, Schema, Stream } from "effect"
+import { Effect, Layer, Schema, Stream } from "effect"
 import { Command } from "effect/ui"
 import { Check, X } from "lucide"
 import { Icon } from "@/components/icons/icon"
-import { copyTextToClipboard } from "@/utils/clipboard"
 
 export const CopyStatus = Schema.Literals(["idle", "copied", "failed"])
 
@@ -22,20 +22,32 @@ export const COPY_SWAP_HIDDEN =
  * `idle` 3 seconds later. A repeat copy starts the 3 seconds over.
  * Put the result in a `role="status"` element too, so screen readers hear it.
  */
-export const CopyText = Command.make(
-	"CopyText",
-	{ args: { text: Schema.String }, stream: true, mode: "switch" },
-	({ text }) =>
-		Stream.fromEffect(
-			Effect.promise(() => copyTextToClipboard(text)).pipe(
-				Effect.map((copied): CopyStatus => (copied ? "copied" : "failed")),
-			),
-		).pipe(
-			Stream.concat(
-				Stream.fromEffect(Effect.sleep("3 seconds").pipe(Effect.as<CopyStatus>("idle"))),
-			),
-		),
-)
+export class CopyText extends Command.Service<CopyText>()("clipboard/CopyText", {
+	args: { text: Schema.String },
+	success: CopyStatus,
+	stream: true,
+	mode: "switch",
+}) {
+	static readonly layerNoDeps = this.toLayer(
+		Effect.gen(function* () {
+			const clipboard = yield* Clipboard.Clipboard
+
+			return ({ text }) =>
+				Stream.fromEffect(
+					clipboard.writeString(text).pipe(
+						Effect.as<CopyStatus>("copied"),
+						Effect.catchTag("ClipboardError", () => Effect.succeed<CopyStatus>("failed")),
+					),
+				).pipe(
+					Stream.concat(
+						Stream.fromEffect(Effect.sleep("3 seconds").pipe(Effect.as<CopyStatus>("idle"))),
+					),
+				)
+		}),
+	)
+
+	static readonly layer = this.layerNoDeps.pipe(Layer.provide(Clipboard.layer))
+}
 
 /** The text color of a copy button that shows its result. Put it last, so it wins. */
 export const copyStatusClass = (status: CopyStatus) =>

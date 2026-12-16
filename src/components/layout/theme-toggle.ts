@@ -1,6 +1,6 @@
 import { cn } from "cn"
 import { Schema } from "effect"
-import { Command, UiSchema } from "effect/ui"
+import { Component, UiSchema } from "effect/ui"
 import { Html, HtmlSubscription } from "effect/ui/html"
 import { Moon, Sun } from "lucide"
 import { Icon } from "@/components/icons/icon"
@@ -11,7 +11,7 @@ import { ToggleTheme } from "@/theme"
 
 const ThemeToggleMessage = UiSchema.TaggedEnum({ Toggled: {} })
 
-export const ThemeToggle = Html.component({
+export const ThemeToggleNoDeps = Html.component({
 	name: "ThemeToggle",
 	props: Schema.Struct({
 		/** Off for a second copy (the mobile menu), so T doesn't toggle twice. */
@@ -22,7 +22,7 @@ export const ThemeToggle = Html.component({
 	message: ThemeToggleMessage,
 }).make({
 	init: () => null,
-	update: $ => $.run(ToggleTheme.make().pipe(Command.asNoop)),
+	update: $ => $.run(ToggleTheme.make()),
 	subscriptions: ({ props }) => [
 		props.hotkey &&
 			HtmlSubscription.shortcuts([{ key: "t", message: ThemeToggleMessage.Toggled() }]),
@@ -43,3 +43,5 @@ export const ThemeToggle = Html.component({
 			}),
 		),
 })
+
+export const ThemeToggle = ThemeToggleNoDeps.pipe(Component.provide(ToggleTheme.layer))

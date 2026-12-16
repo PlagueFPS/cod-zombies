@@ -3,6 +3,7 @@
 import type { AotrtChemical } from "@/data/solvers/aotrt-chemical"
 import { it, layer } from "@effect/vitest"
 import { Effect, Layer, Schema } from "effect"
+import { Component } from "effect/ui"
 import { Html, HtmlHydrate, HtmlServer } from "effect/ui/html"
 import { HtmlPlay, HtmlScene } from "effect/ui/html/testing"
 import { TestHost } from "effect/ui/testing"
@@ -42,7 +43,9 @@ describe("AotrtNumberTool", () => {
 			const scene = yield* enter("7", "61")
 			expect(textOf(scene)).toContain("O number = 9")
 			expect(textOf(scene)).toContain("TV Color = Middle")
-			scene.expectExact(SaveAotrtONumber.make({ oNumber: 9 })).resolve(SaveAotrtONumber, undefined)
+			scene
+				.expectExact(SaveAotrtONumber.make({ oNumber: 9 }))
+				.resolve(SaveAotrtONumber, Component.noop)
 		}),
 	)
 
@@ -51,7 +54,9 @@ describe("AotrtNumberTool", () => {
 			const scene = yield* enter("15", "61")
 			expect(textOf(scene)).toContain("O number = 4")
 			expect(textOf(scene)).toContain("TV Color = Top")
-			scene.expectExact(SaveAotrtONumber.make({ oNumber: 4 })).resolve(SaveAotrtONumber, undefined)
+			scene
+				.expectExact(SaveAotrtONumber.make({ oNumber: 4 }))
+				.resolve(SaveAotrtONumber, Component.noop)
 		}),
 	)
 
