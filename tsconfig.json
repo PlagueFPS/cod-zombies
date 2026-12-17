@@ -1,7 +1,7 @@
 {
 	"$schema": "./node_modules/@effect/tsgo/schema.json",
 	"compilerOptions": {
-		"types": ["node", "bun", "effect/ui/html/HtmlServerViteDocument"],
+		"types": ["node", "bun", "vite/client", "effect/ui/html/HtmlServerViteDocument"],
 		"target": "es2022",
 		"lib": ["dom", "dom.iterable", "es2022"],
 		"allowJs": true,
