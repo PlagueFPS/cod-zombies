@@ -3,7 +3,7 @@ import { AtomRegistry } from "effect/reactivity"
 import { Router } from "effect/ui"
 import { HtmlLocator, HtmlPlay, TestGlobalEvents, TestMediaQueries } from "effect/ui/html/testing"
 import { TestHost } from "effect/ui/testing"
-import { App, loadPage } from "@/App"
+import { App, loadPage } from "@/app"
 import { WIDE } from "@/map/ui/map-screen"
 import { AppRoute } from "@/routes"
 

@@ -2,7 +2,7 @@ import { Effect, Layer, Option, Schema } from "effect"
 import { AtomRegistry } from "effect/reactivity"
 import { Router } from "effect/ui"
 import { BrowserRouter, HtmlHydrate } from "effect/ui/html"
-import { App, loadPage } from "@/App"
+import { App, loadPage } from "@/app"
 import { AppRoute } from "@/routes"
 
 // The server writes the render state as JSON into `#state`.
