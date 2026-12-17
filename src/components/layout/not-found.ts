@@ -1,4 +1,5 @@
 import type { Html } from "effect/ui/html"
+import { cn } from "cn"
 import { Array as Arr } from "effect"
 import { Breadcrumbs, type Crumb } from "@/components/layout/breadcrumbs"
 import { buttonClass } from "@/components/ui/button"
@@ -20,34 +21,38 @@ export const NotFound = <M>(h: Html.H<M>, { resource, name, trail = [] }: NotFou
 			? Arr.map(listings, ({ href, title }) => ({ href, label: `View ${title}` }))
 			: [{ href: "/", label: "Back to Home" }]
 
-	return h.div.class("container flex h-full flex-col gap-8").children(
-		trail.length > 0 && Breadcrumbs(h, { links: trail, class: "ml-4" }),
-		h.div.class("flex h-3/4 grow flex-col items-center justify-center gap-12").children(
+	return h.div.class(cn("container flex h-full flex-col gap-8")).children(
+		trail.length > 0 && Breadcrumbs(h, { links: trail, class: cn("ml-4") }),
+		h.div.class(cn("flex h-3/4 grow flex-col items-center justify-center gap-12")).children(
 			h.div
-				.class("flex flex-col items-center justify-center gap-4")
+				.class(cn("flex flex-col items-center justify-center gap-4"))
 				.children(
 					h.h1
 						.class(
-							"text-gradient text-2xl font-extrabold tracking-tight sm:text-4xl md:text-5xl lg:text-6xl dark:dark-text-gradient",
+							cn(
+								"text-gradient text-2xl font-extrabold tracking-tight sm:text-4xl md:text-5xl lg:text-6xl dark:dark-text-gradient",
+							),
 						)
 						.children(`${resource} could not be found`),
 					h.p
-						.class("text-sm md:text-base lg:text-lg")
+						.class(cn("text-sm md:text-base lg:text-lg"))
 						.children(
 							`The requested ${resource}`,
-							h.span.class("mx-1 text-primary-gradient font-bold").children(name),
+							h.span.class(cn("mx-1 text-primary-gradient font-bold")).children(name),
 							"does not exist or could not be found",
 						),
 				),
-			h.div.class("flex w-fit flex-col items-center justify-between gap-8 sm:flex-row").children(
-				...Arr.map(links, ({ href, label }) =>
-					h.a
-						.key(`${label} ${href}`)
-						.class(buttonClass({ variant: "outline" }))
-						.attr("href", href)
-						.children(label),
+			h.div
+				.class(cn("flex w-fit flex-col items-center justify-between gap-8 sm:flex-row"))
+				.children(
+					...Arr.map(links, ({ href, label }) =>
+						h.a
+							.key(`${label} ${href}`)
+							.class(buttonClass({ variant: "outline" }))
+							.attr("href", href)
+							.children(label),
+					),
 				),
-			),
 		),
 	)
 }

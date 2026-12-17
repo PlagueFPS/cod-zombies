@@ -39,9 +39,9 @@ const socials = [
 export const Socials = <M>(h: Html.H<M>, { class: className }: Styled = {}) =>
 	h.div.class(cn("flex items-center gap-3 text-muted-foreground", className)).children(
 		...Arr.flatMap(socials, ({ title, label, href, logo }, index) => [
-			index > 0 && Separator(h, { orientation: "vertical", class: "min-h-5" }),
-			ExternalLink(h, { href, class: "text-muted-foreground hover:text-primary" })
+			index > 0 && Separator(h, { orientation: "vertical", class: cn("min-h-5") }),
+			ExternalLink(h, { href, class: cn("text-muted-foreground hover:text-primary") })
 				.attrs({ title, "aria-label": label })
-				.children(logo(h, { class: "size-5" })),
+				.children(logo(h, { class: cn("size-5") })),
 		]),
 	)

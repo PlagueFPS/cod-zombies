@@ -275,7 +275,7 @@ export const MapScreen = Html.component({
 				.attr("data-slot", "sidebar")
 				.children(
 					h.aside
-						.class("absolute inset-y-0 right-0 w-72 border-r")
+						.class(cn("absolute inset-y-0 right-0 w-72 border-r"))
 						.attrs({ "aria-label": "Map", inert: sidebarOpen ? undefined : "" })
 						.children(
 							!isDrawerDrawn &&
@@ -305,7 +305,9 @@ export const MapScreen = Html.component({
 			// As wide and tall as the map controls' buttons, which start at the same height.
 			const buttons = h.div
 				.class(
-					"absolute top-4 left-4 z-20 w-10 overflow-clip rounded-lg border bg-background md:w-9 dark:border-input",
+					cn(
+						"absolute top-4 left-4 z-20 w-10 overflow-clip rounded-lg border bg-background md:w-9 dark:border-input",
+					),
 				)
 				.attrs({ role: "group", "aria-label": "Sidebar and search" })
 				.children(
@@ -320,14 +322,14 @@ export const MapScreen = Html.component({
 							),
 						)
 						.children(
-							h.div.class("min-h-0 overflow-clip").children(
+							h.div.class(cn("min-h-0 overflow-clip")).children(
 								Tooltip(h, {
 									key: "sidebar-opener",
 									side: "right",
 									trigger: Button(h, {
 										variant: "outline",
 										size: "icon-lg",
-										class: `${STACKED_BUTTON} border-b dark:border-input`,
+										class: cn(`${STACKED_BUTTON} border-b dark:border-input`),
 									})
 										.attrs({
 											"aria-label": "Open Sidebar",
@@ -335,7 +337,7 @@ export const MapScreen = Html.component({
 											"aria-keyshortcuts": "Control+B Meta+B",
 										})
 										.on("click", MapMessage.ToggledSidebar({ open: true, instant: false }))
-										.children(Icon(h, PanelLeftOpen, "size-4")),
+										.children(Icon(h, PanelLeftOpen, cn("size-4"))),
 									content: TooltipShortcut(h, { label: "Open Sidebar", keys: "Mod+B" }),
 								}),
 							),
@@ -350,7 +352,7 @@ export const MapScreen = Html.component({
 			// Every map is dark, so the space around one is too, and reads as more of it.
 			const viewport = h.div
 				.key(layer.id)
-				.class("dark absolute inset-0 overflow-clip bg-background outline-none")
+				.class(cn("dark absolute inset-0 overflow-clip bg-background outline-none"))
 				.attrs({
 					"data-slot": "map-viewport",
 					tabindex: "0",
@@ -385,16 +387,16 @@ export const MapScreen = Html.component({
 				)
 
 			return h.div
-				.class("absolute inset-0 flex")
+				.class(cn("absolute inset-0 flex"))
 				.attrs({ "data-slot": "map-page", "data-ready": model.wide === null ? undefined : "" })
 				.children(
 					beside,
 					over,
-					h.div.class("relative isolate h-full min-w-0 flex-1 overflow-clip").children(
-						h.h1.class("sr-only").children(pageName),
+					h.div.class(cn("relative isolate h-full min-w-0 flex-1 overflow-clip")).children(
+						h.h1.class(cn("sr-only")).children(pageName),
 						h.p
 							.id(HELP_ID)
-							.class("sr-only")
+							.class(cn("sr-only"))
 							.children(
 								"Drag to pan, scroll or pinch to zoom. With the map focused, the arrow keys pan, plus and minus zoom, and 0 resets. To reach a marker or an area from the keyboard, press slash to search.",
 							),
@@ -408,7 +410,7 @@ export const MapScreen = Html.component({
 							onApproachSettings: MapMessage.ApproachedSettings(),
 						}),
 						h.p
-							.class("sr-only")
+							.class(cn("sr-only"))
 							.attr("role", "status")
 							.children(atMin ? "Whole map" : `Zoom ${Math.round(scaleOf(zoom) * 100)}%`),
 						MarkerPopup(h, {

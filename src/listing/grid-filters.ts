@@ -1,3 +1,4 @@
+import { cn } from "cn"
 import { Array as Arr, Predicate, Record as Rec, Schema, String as Str, Struct } from "effect"
 import { UiSchema } from "effect/ui"
 import { Html } from "effect/ui/html"
@@ -107,12 +108,14 @@ export const GridFilters = Html.component({
 				Settled: () => undefined,
 			},
 			view: combobox =>
-				h.div.class("contents").children(
-					combobox.inputGroup(h.div.class("w-full max-w-xs")).children(
+				h.div.class(cn("contents")).children(
+					combobox.inputGroup(h.div.class(cn("w-full max-w-xs"))).children(
 						combobox
 							.chips(
 								h.div.class(
-									"flex min-h-8 flex-wrap items-center gap-1 rounded-lg border border-input bg-transparent bg-clip-padding px-2.5 py-1 text-sm transition-colors focus-within:border-ring focus-within:ring-[3px] focus-within:ring-ring/50 has-data-chip:px-1 dark:bg-input/30",
+									cn(
+										"flex min-h-8 flex-wrap items-center gap-1 rounded-lg border border-input bg-transparent bg-clip-padding px-2.5 py-1 text-sm transition-colors focus-within:border-ring focus-within:ring-[3px] focus-within:ring-ring/50 has-data-chip:px-1 dark:bg-input/30",
+									),
 								),
 							)
 							.children(
@@ -121,7 +124,9 @@ export const GridFilters = Html.component({
 										.chip({
 											element: h.div
 												.class(
-													"flex h-[calc(--spacing(5.25))] w-fit items-center justify-center gap-1 rounded-sm bg-muted pl-1.5 text-xs font-medium whitespace-nowrap text-foreground",
+													cn(
+														"flex h-[calc(--spacing(5.25))] w-fit items-center justify-center gap-1 rounded-sm bg-muted pl-1.5 text-xs font-medium whitespace-nowrap text-foreground",
+													),
 												)
 												.attrs({ "aria-label": label, "data-chip": "" }),
 											value,
@@ -133,39 +138,45 @@ export const GridFilters = Html.component({
 													element: Button(h, {
 														variant: "ghost",
 														size: "icon-xs",
-														class: "-ml-1 opacity-50 hover:opacity-100",
+														class: cn("-ml-1 opacity-50 hover:opacity-100"),
 													}).attr("aria-label", `Remove ${label}`),
 													value,
 												})
-												.children(Icon(h, X, "pointer-events-none")),
+												.children(Icon(h, X, cn("pointer-events-none"))),
 										),
 								),
 								combobox.input(
 									h.input
-										.class("min-w-16 flex-1 text-foreground outline-none")
+										.class(cn("min-w-16 flex-1 text-foreground outline-none"))
 										.attrs({ placeholder: `Filter: ${placeholder}` }),
 								),
 							),
 					),
-					combobox.positioner(h.div.class("popup-layer isolate z-50")).children(
+					combobox.positioner(h.div.class(cn("isolate z-50 popup-layer"))).children(
 						combobox
 							.popup(
 								h.div.class(
-									`${menuPopupClass} relative max-h-72 w-(--anchor-width) max-w-(--available-width) overflow-hidden`,
+									cn(
+										`${menuPopupClass} relative max-h-72 w-(--anchor-width) max-w-(--available-width) overflow-hidden`,
+									),
 								),
 							)
 							.children(
 								combobox
 									.empty(
 										h.div.class(
-											"flex w-full justify-center text-center text-sm text-muted-foreground not-empty:py-2",
+											cn(
+												"flex w-full justify-center text-center text-sm text-muted-foreground not-empty:py-2",
+											),
 										),
 									)
 									.children("No filters found."),
 								combobox
 									.list(
 										h.div.class(
-											"no-scrollbar max-h-[min(calc(--spacing(72)---spacing(9)),calc(var(--available-height)---spacing(9)))] scroll-py-1 overflow-y-auto overscroll-contain p-1 data-empty:p-0",
+											cn(
+												"no-scrollbar max-h-[min(calc(--spacing(72)---spacing(9)),calc(var(--available-height)---spacing(9)))] scroll-py-1 overflow-y-auto overscroll-contain p-1 data-empty:p-0",
+											),
 										),
 									)
 									.children(
@@ -173,7 +184,7 @@ export const GridFilters = Html.component({
 											combobox.group({ element: h.div.key(key), group: key }).children(
 												combobox
 													.groupLabel({
-														element: h.div.class("px-2 py-1.5 text-xs text-muted-foreground"),
+														element: h.div.class(cn("px-2 py-1.5 text-xs text-muted-foreground")),
 														group: key,
 													})
 													.children(`${key} Filters`),
@@ -181,7 +192,9 @@ export const GridFilters = Html.component({
 													combobox
 														.item({
 															element: h.div.class(
-																"relative flex w-full cursor-default items-center gap-2 rounded-md py-1 pr-8 pl-1.5 text-sm outline-hidden select-none data-highlighted:bg-accent data-highlighted:text-accent-foreground",
+																cn(
+																	"relative flex w-full cursor-default items-center gap-2 rounded-md py-1 pr-8 pl-1.5 text-sm outline-hidden select-none data-highlighted:bg-accent data-highlighted:text-accent-foreground",
+																),
 															),
 															value,
 														})
@@ -190,15 +203,17 @@ export const GridFilters = Html.component({
 															combobox
 																.itemIndicator({
 																	element: h.span.class(
-																		"pointer-events-none absolute right-2 flex size-4 items-center justify-center",
+																		cn(
+																			"pointer-events-none absolute right-2 flex size-4 items-center justify-center",
+																		),
 																	),
 																	value,
 																})
-																?.children(Icon(h, Check, "size-4")),
+																?.children(Icon(h, Check, cn("size-4"))),
 														),
 												),
 												index < combobox.groups.length - 1 &&
-													combobox.separator(h.div.class("-mx-1 my-1 h-px bg-border")),
+													combobox.separator(h.div.class(cn("-mx-1 my-1 h-px bg-border"))),
 											),
 										),
 									),

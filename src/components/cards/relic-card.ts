@@ -1,6 +1,7 @@
 import type { Relic } from "@/data/relics"
 import type { CardLoading } from "@/types/preview-card"
 import type { Html } from "effect/ui/html"
+import { cn } from "cn"
 import { Option } from "effect"
 import { Clock } from "lucide"
 import { ListingCard } from "@/components/cards/listing-card"
@@ -31,7 +32,9 @@ export const RelicCard = <M>(
 		image: relic.image,
 		media: h.div
 			.class(
-				"flex aspect-[4/3] w-full items-center justify-center overflow-hidden rounded-md bg-muted/50",
+				cn(
+					"flex aspect-[4/3] w-full items-center justify-center overflow-hidden rounded-md bg-muted/50",
+				),
 			)
 			.children(
 				FeaturedImage(h, {
@@ -42,26 +45,27 @@ export const RelicCard = <M>(
 					loading,
 					fetchPriority,
 					sizes: "272px",
-					class:
+					class: cn(
 						"size-36 object-contain transition-[scale,opacity] duration-200 ease-out motion-safe:pointer-fine:group-hover:scale-105",
+					),
 				}),
 			),
-		title: CardTitle(h, { class: "text-xl leading-snug" }).children(relic.title),
-		body: CardDescription(h, { class: "text-foreground/85" }).children(
+		title: CardTitle(h, { class: cn("text-xl leading-snug") }).children(relic.title),
+		body: CardDescription(h, { class: cn("text-foreground/85") }).children(
 			ScrollingDescription(h, relic.description),
 		),
 		footer: isComingSoon
 			? [
-					h.span.class("min-w-0 truncate font-medium text-map-label").children(map.title),
-					h.span.class("shrink-0").children("Guide in progress"),
+					h.span.class(cn("min-w-0 truncate font-medium text-map-label")).children(map.title),
+					h.span.class(cn("shrink-0")).children("Guide in progress"),
 				]
 			: [
 					RelicTypeLabel(h, { type: relic.type }),
-					h.span.class("min-w-0 truncate font-medium text-map-label").children(map.title),
+					h.span.class(cn("min-w-0 truncate font-medium text-map-label")).children(map.title),
 					h.span
-						.class("inline-flex shrink-0 items-center gap-1.5 font-medium tabular-nums")
+						.class(cn("inline-flex shrink-0 items-center gap-1.5 font-medium tabular-nums"))
 						.children(
-							Icon(h, Clock, "size-3.5"),
+							Icon(h, Clock, cn("size-3.5")),
 							formatEstimatedTimeMidpoint(relic.estimatedTimeMins),
 						),
 				],

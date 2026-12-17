@@ -1,6 +1,7 @@
 import type { MapConfigLayer } from "@/data/interactive-map"
 import type { MapSettings } from "@/map/settings"
 import type { Html } from "effect/ui/html"
+import { cn } from "cn"
 import { Array as Arr, Order } from "effect"
 import { PopoverTrigger } from "effect/ui/kit"
 import { boundsOf, centerOf, clusterMarkers } from "@/map/cluster"
@@ -83,7 +84,7 @@ export const MapMarkers = <M>(
 		markerButton("area", place)
 			.key(place.key)
 			.id(place.key)
-			.class("cursor-pointer px-2 py-1 text-sm font-medium whitespace-nowrap text-white")
+			.class(cn("cursor-pointer px-2 py-1 text-sm font-medium whitespace-nowrap text-white"))
 			.attrs({
 				type: "button",
 				"data-map-action": "fit",
@@ -100,7 +101,9 @@ export const MapMarkers = <M>(
 				.id(place.key)
 				.attrs({ "aria-label": place.name, style: `${at(place)};--size:${px}` })
 				.class(
-					"cursor-pointer rounded-md outline-none focus-visible:ring-[calc(3px/var(--shrink))] focus-visible:ring-ring",
+					cn(
+						"cursor-pointer rounded-md outline-none focus-visible:ring-[calc(3px/var(--shrink))] focus-visible:ring-ring",
+					),
 				),
 			props: { open: openPlace === place.key, popupId: POPUP_ID },
 		}).children(
@@ -122,7 +125,9 @@ export const MapMarkers = <M>(
 			.key(`cluster-${first.key}`)
 			.id(`cluster-${first.key}`)
 			.class(
-				"grid size-[calc(var(--group-size)*var(--marker-scale,1))] min-w-6 min-h-6 cursor-pointer place-items-center rounded-full bg-popover/90 text-sm font-semibold text-popover-foreground tabular-nums opacity-(--marker-opacity) shadow-md ring-2 ring-info outline-none focus-visible:ring-4",
+				cn(
+					"grid size-[calc(var(--group-size)*var(--marker-scale,1))] min-h-6 min-w-6 cursor-pointer place-items-center rounded-full bg-popover/90 text-sm font-semibold text-popover-foreground tabular-nums opacity-(--marker-opacity) shadow-md ring-2 ring-info outline-none focus-visible:ring-4",
+				),
 			)
 			.attrs({
 				type: "button",

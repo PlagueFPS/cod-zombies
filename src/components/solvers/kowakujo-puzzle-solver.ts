@@ -79,15 +79,15 @@ export const KowakujoPuzzleSolver = Html.component({
 	view: (h, scrolls) => {
 		const status = statusOf(scrolls)
 
-		return SolverCard(h, { class: "max-w-2xl" }).children(
+		return SolverCard(h, { class: cn("max-w-2xl") }).children(
 			SolverHeader(h, {
 				title: "Scroll Puzzle Solver",
 				description: "Select which scrolls are pushed in to find the fewest presses needed.",
 			}),
-			CardContent(h, { class: "px-5" }).children(
-				h.div.class("flex flex-col items-stretch gap-5 sm:flex-row").children(
-					h.div.class("flex flex-col items-center gap-3").children(
-						h.div.class("grid w-full grid-cols-3 gap-2 sm:w-fit").children(
+			CardContent(h, { class: cn("px-5") }).children(
+				h.div.class(cn("flex flex-col items-stretch gap-5 sm:flex-row")).children(
+					h.div.class(cn("flex flex-col items-center gap-3")).children(
+						h.div.class(cn("grid w-full grid-cols-3 gap-2 sm:w-fit")).children(
 							...Arr.map(Arr.zip(SCROLL_POSITIONS, scrolls), ([position, isIn], index) =>
 								Toggle(h, {
 									variant: "outline",
@@ -120,7 +120,7 @@ export const KowakujoPuzzleSolver = Html.component({
 												isIn ? "In" : "Out",
 											),
 										h.span
-											.class("text-xs font-medium whitespace-nowrap text-foreground/90")
+											.class(cn("text-xs font-medium whitespace-nowrap text-foreground/90"))
 											.children(position),
 									),
 							),
@@ -142,40 +142,46 @@ export const KowakujoPuzzleSolver = Html.component({
 									}),
 								]
 							: [],
-						class: "flex flex-1 flex-col justify-between sm:min-w-[13rem]",
+						class: cn("flex flex-1 flex-col justify-between sm:min-w-[13rem]"),
 						content: ScrollStatus.$match(status, {
 							Idle: () =>
 								h.div
-									.class("my-auto py-3 text-center text-sm text-muted-foreground")
+									.class(cn("my-auto py-3 text-center text-sm text-muted-foreground"))
 									.children("Toggle the scrolls currently pushed in."),
 							Solved: () =>
 								h.div
 									.class(
-										"my-auto flex flex-col items-center gap-1.5 py-2 text-center text-sm text-foreground",
+										cn(
+											"my-auto flex flex-col items-center gap-1.5 py-2 text-center text-sm text-foreground",
+										),
 									)
 									.children(
-										Icon(h, CircleCheck, "size-5 text-primary"),
+										Icon(h, CircleCheck, cn("size-5 text-primary")),
 										h.span.children("All scrolls are already pushed in. No presses needed."),
 									),
 							Unsolvable: () =>
 								h.div
-									.class("my-auto py-2 text-center text-sm text-warning-foreground")
+									.class(cn("my-auto py-2 text-center text-sm text-warning-foreground"))
 									.children(
 										"This layout cannot be solved. Double-check which scrolls are pushed in.",
 									),
 							Solvable: ({ presses }) =>
 								h.ol
-									.class("my-auto list-none space-y-1.5 pl-0")
+									.class(cn("my-auto list-none space-y-1.5 pl-0"))
 									.children(
 										...Arr.map(presses, (scroll, step) =>
 											h.li
 												.class(
-													"flex items-center gap-2.5 rounded-lg border border-border/60 bg-background/70 px-3 py-1.5 text-sm font-medium text-foreground dark:bg-background/40",
+													cn(
+														"flex items-center gap-2.5 rounded-lg border border-border/60 bg-background/70 px-3 py-1.5 text-sm font-medium text-foreground dark:bg-background/40",
+													),
 												)
 												.children(
 													h.span
 														.class(
-															"flex size-5 shrink-0 items-center justify-center rounded-full bg-primary/15 text-xs font-semibold text-primary tabular-nums",
+															cn(
+																"flex size-5 shrink-0 items-center justify-center rounded-full bg-primary/15 text-xs font-semibold text-primary tabular-nums",
+															),
 														)
 														.children(String(step + 1)),
 													h.span.children(SCROLL_POSITIONS[scroll]),

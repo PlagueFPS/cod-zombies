@@ -1,4 +1,5 @@
 import type { Html } from "effect/ui/html"
+import { cn } from "cn"
 import { Shortcut } from "@/components/shortcut"
 
 /**
@@ -8,4 +9,7 @@ import { Shortcut } from "@/components/shortcut"
 export const TooltipShortcut = <M>(
 	h: Html.H<M>,
 	{ label = "Shortcut", keys }: { readonly label?: string; readonly keys: string },
-) => h.span.class("flex items-center gap-2").children(label, Shortcut(h, { keys, class: "-mr-1" }))
+) =>
+	h.span
+		.class(cn("flex items-center gap-2"))
+		.children(label, Shortcut(h, { keys, class: cn("-mr-1") }))

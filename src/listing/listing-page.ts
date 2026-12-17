@@ -163,14 +163,14 @@ export const makeListingPage = <T>({
 			const shown = shownFor(h.props)
 			const address = AppRoute.print(toRoute(h.props))
 
-			return h.div.class("flex w-full flex-col items-center justify-center").children(
-				h.div.class("container flex flex-col items-center justify-center gap-6").children(
+			return h.div.class(cn("flex w-full flex-col items-center justify-center")).children(
+				h.div.class(cn("container flex flex-col items-center justify-center gap-6")).children(
 					Breadcrumbs(h, { links: [{ title: crumb, href: path }] }),
-					GridSection(h, { class: sorts.length === 0 ? "mb-10" : undefined }).children(
+					GridSection(h, { class: cn(sorts.length === 0 ? "mb-10" : undefined) }).children(
 						GridSectionHeader(h, { title: heading }),
-						h.p.class("-mt-6 mb-2 text-muted-foreground sm:text-lg").children(intro),
+						h.p.class(cn("-mt-6 mb-2 text-muted-foreground sm:text-lg")).children(intro),
 						h.div
-							.class("flex w-full flex-col items-center justify-between gap-2 md:flex-row")
+							.class(cn("flex w-full flex-col items-center justify-between gap-2 md:flex-row"))
 							.children(
 								GridFilters(h, {
 									props: {
@@ -195,7 +195,7 @@ export const makeListingPage = <T>({
 										value: Arr.some(sorts, ({ key }) => key === sort) ? (sort ?? "") : defaultSort,
 										flush: true,
 										onPick: sort => ListingMessage.ChangedSort({ sort }),
-										class: "w-full sm:w-72",
+										class: cn("w-full sm:w-72"),
 									}),
 							),
 						h.div

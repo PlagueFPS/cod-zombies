@@ -1,3 +1,4 @@
+import { cn } from "cn"
 import { Effect, Schema } from "effect"
 import { Command, Component, UiSchema } from "effect/ui"
 import { Html } from "effect/ui/html"
@@ -34,7 +35,7 @@ export const MobileNav = Html.component({
 	view: (h, { open, opened }) => {
 		const drawerId = h.id("menu")
 
-		return h.div.class("contents").children(
+		return h.div.class(cn("contents")).children(
 			DialogTrigger(
 				Button(h, { variant: "ghost", size: "icon" })
 					.on("pointerenter", MobileNavMessage.ApproachedButton())
@@ -42,7 +43,7 @@ export const MobileNav = Html.component({
 				{ open, popupId: drawerId, onPress: MobileNavMessage.Toggled({ open: true }) },
 			)
 				.attr("aria-label", "Toggle Nav")
-				.children(Icon(h, Menu, "size-6 text-muted-foreground")),
+				.children(Icon(h, Menu, cn("size-6 text-muted-foreground"))),
 			opened &&
 				MobileMenu(h, {
 					props: { open, id: drawerId, path: h.props.path },

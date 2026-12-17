@@ -54,7 +54,7 @@ export const Meter = <M>(
 		.class(cn("inline-flex items-center gap-2 text-xs font-medium", text, className))
 		.children(
 			h.span
-				.class("flex items-end gap-0.5")
+				.class(cn("flex items-end gap-0.5"))
 				.attr("aria-hidden", "true")
 				.children(
 					...Arr.map(Arr.take(STEPS, steps), step =>

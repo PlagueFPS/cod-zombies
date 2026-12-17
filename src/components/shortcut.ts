@@ -78,19 +78,19 @@ export const Shortcut = <M>(
 	const key = () => Kbd(h, { class: kbdClass })
 
 	if (!Predicate.isString(keys))
-		return KbdGroup(h, { class: "pointer-coarse:hidden" }).children(
+		return KbdGroup(h, { class: cn("pointer-coarse:hidden") }).children(
 			...Arr.map(keys, icon => key().children(Icon(h, icon))),
 		)
 
 	const other = shortcutLabel(keys)
 	const mac = macShortcutLabel(keys)
 
-	return KbdGroup(h, { class: "pointer-coarse:hidden" }).children(
+	return KbdGroup(h, { class: cn("pointer-coarse:hidden") }).children(
 		other === mac
 			? key().children(other)
 			: key().children(
-					h.span.class("in-data-mac:hidden").children(other),
-					h.span.class("hidden in-data-mac:inline").children(mac),
+					h.span.class(cn("in-data-mac:hidden")).children(other),
+					h.span.class(cn("hidden in-data-mac:inline")).children(mac),
 				),
 	)
 }

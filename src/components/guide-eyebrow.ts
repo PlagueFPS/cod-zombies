@@ -36,22 +36,22 @@ export const GuideEyebrow = <M>(
 	const tag = Option.getOrNull(state)
 
 	const line = [
-		h.span.class("text-brand-700 dark:text-brand-500").children(game),
+		h.span.class(cn("text-brand-700 dark:text-brand-500")).children(game),
 		map !== undefined && Dot(h),
-		map !== undefined && h.span.class("text-map-label").children(map),
+		map !== undefined && h.span.class(cn("text-map-label")).children(map),
 	]
 
 	const text = "text-[13px] font-medium"
 
 	if (align === "center")
 		return h.div.class(cn("flex flex-col items-center gap-2", className)).children(
-			tag !== null && StatusTag(h, { state: tag, class: "sm:hidden" }),
+			tag !== null && StatusTag(h, { state: tag, class: cn("sm:hidden") }),
 			h.div.class(cn("relative flex items-center gap-x-3", text)).children(
 				...line,
 				tag !== null &&
 					StatusTag(h, {
 						state: tag,
-						class: "absolute top-1/2 left-full ml-3 hidden -translate-y-1/2 sm:inline-flex",
+						class: cn("absolute top-1/2 left-full ml-3 hidden -translate-y-1/2 sm:inline-flex"),
 					}),
 			),
 		)

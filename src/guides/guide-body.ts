@@ -58,7 +58,7 @@ const placeholder = <M>(h: HtmlTypes.H<M>) => ({
 	fallback: ({ _tag }: { readonly _tag: string }): Drawn<M> =>
 		_tag === "Failure"
 			? h.p.children("This part of the guide didn't load. Refresh the page to try again.")
-			: h.div.class("mt-8 aspect-video").attr("aria-busy", "true"),
+			: h.div.class(cn("mt-8 aspect-video")).attr("aria-busy", "true"),
 })
 
 /** The written part of a guide, with its images, tips and puzzle solvers. */
@@ -94,14 +94,14 @@ export const GuideBody = Html.component({
 					const id = `guide-image-${place}`
 
 					return h.div
-						.class("relative mt-8 w-full")
+						.class(cn("relative mt-8 w-full"))
 						.attr("data-breakout", "")
 						.children(
 							DialogTrigger(h, {
 								element: h.button
 									.id(id)
 									// The viewer would be no larger than the image on a phone.
-									.class("pointer-events-none relative z-20 w-full sm:pointer-events-auto")
+									.class(cn("pointer-events-none relative z-20 w-full sm:pointer-events-auto"))
 									// The prose styles skip what is inside a slot, so the caption keeps its own color.
 									.attr("data-slot", "dialog-trigger"),
 								props: { open: isOpen && opened?.id === id, popupId: VIEWER },
@@ -113,7 +113,7 @@ export const GuideBody = Html.component({
 									height: 436,
 									caption: image.caption,
 									alt: image.alt ?? image.caption ?? "",
-									class: "cursor-default rounded-lg sm:cursor-zoom-in",
+									class: cn("cursor-default rounded-lg sm:cursor-zoom-in"),
 								}),
 							),
 						)
@@ -156,7 +156,7 @@ export const GuideBody = Html.component({
 			const label = opened?.image.caption ?? opened?.image.alt ?? "Preview Image"
 
 			// The tips and the viewer sit outside the prose, whose styles they shouldn't take.
-			return h.div.class("contents").children(
+			return h.div.class(cn("contents")).children(
 				h.div
 					.id("body")
 					.class(
@@ -177,7 +177,7 @@ export const GuideBody = Html.component({
 					title: label,
 					hideTitle: true,
 					hideClose: true,
-					class: "border-none bg-transparent p-0 sm:max-w-[calc(80%)]",
+					class: cn("border-none bg-transparent p-0 sm:max-w-[calc(80%)]"),
 					content:
 						opened !== null &&
 						h.button
@@ -190,7 +190,7 @@ export const GuideBody = Html.component({
 									height: 1080,
 									alt: opened.image.alt ?? "",
 									sources: expandedSources(opened.image),
-									class: "cursor-zoom-out rounded-lg",
+									class: cn("cursor-zoom-out rounded-lg"),
 								}),
 							),
 				}),

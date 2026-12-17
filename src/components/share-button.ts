@@ -79,8 +79,8 @@ export const ShareButton = Html.component({
 		]),
 	],
 	view: (h, status) =>
-		h.div.class("contents").children(
-			h.span.class("sr-only").attr("role", "status").children(announcement[status]),
+		h.div.class(cn("contents")).children(
+			h.span.class(cn("sr-only")).attr("role", "status").children(announcement[status]),
 			Tooltip(h, {
 				trigger: Button(h, {
 					variant: "ghost",
@@ -94,11 +94,13 @@ export const ShareButton = Html.component({
 					.attr("aria-label", `Copy URL. Keyboard shortcut: ${shortcutLabel(SHORTCUT)}`)
 					.on("click", Message.PressedCopy())
 					.children(
-						CopyStatusIcon(h, { status, icon: Link2, class: "size-4" }),
+						CopyStatusIcon(h, { status, icon: Link2, class: cn("size-4") }),
 						// Until it is measured, the idle label in the flow gives the box its width.
 						h.span
 							.class(
-								"relative inline-block text-left transition-[width] duration-200 ease-out motion-reduce:transition-none",
+								cn(
+									"relative inline-block text-left transition-[width] duration-200 ease-out motion-reduce:transition-none",
+								),
 							)
 							.onMount(HugLabel({ status }))
 							.children(

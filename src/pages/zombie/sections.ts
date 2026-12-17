@@ -52,7 +52,7 @@ const rangeRule = classTable({
 } satisfies Record<ZombieAttack["range"], string>)
 
 const SectionHeading = <M>(h: HtmlTypes.H<M>, title: string) =>
-	h.h2.class("text-xl font-bold tracking-tight").children(title)
+	h.h2.class(cn("text-xl font-bold tracking-tight")).children(title)
 
 interface WeaknessListOptions<M> {
 	readonly weaknesses: Appearance["weaknesses"]
@@ -71,7 +71,7 @@ const WeaknessList = <M>(
 		? h.span
 				.class(cn("flex flex-wrap items-center gap-x-3 gap-y-1", className))
 				.children(...Arr.map(weaknesses, id => Tip(tipKey("AmmoMod", id, game), place)))
-		: h.span.class("text-muted-foreground").children("None")
+		: h.span.class(cn("text-muted-foreground")).children("None")
 
 /**
  * Each name wraps as a unit, so a line breaks between maps rather than inside one, unless a single
@@ -84,7 +84,9 @@ const MapNames = <M>(h: HtmlTypes.H<M>, maps: Appearance["maps"]) =>
 			index > 0 && " ",
 			h.span
 				.class(
-					"inline-block max-w-full after:ml-1.5 after:text-foreground/35 after:content-['·'] last:after:content-none",
+					cn(
+						"inline-block max-w-full after:ml-1.5 after:text-foreground/35 after:content-['·'] last:after:content-none",
+					),
 				)
 				.children(map.title),
 		]),
@@ -114,20 +116,20 @@ const AppearanceItem = <M>(
 
 	const weaknesses =
 		varies &&
-		h.span.class("md:order-3 md:justify-self-end").children(
-			h.span.class("sr-only").children("Weaknesses: "),
+		h.span.class(cn("md:order-3 md:justify-self-end")).children(
+			h.span.class(cn("sr-only")).children("Weaknesses: "),
 			WeaknessList(h, {
 				weaknesses: appearance.weaknesses,
 				game: appearance.game.id,
 				Tip,
 				place: "appearances",
-				class: "md:justify-end",
+				class: cn("md:justify-end"),
 			}),
 		)
 
 	return h.li
 		.key(appearance.game.id)
-		.class("grid grid-cols-[2.75rem_0.75rem_minmax(0,1fr)] gap-x-3")
+		.class(cn("grid grid-cols-[2.75rem_0.75rem_minmax(0,1fr)] gap-x-3"))
 		.children(
 			h.time
 				.attr("datetime", year)
@@ -158,17 +160,17 @@ const AppearanceItem = <M>(
 				)
 				.children(
 					h.div
-						.class("flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 md:contents")
+						.class(cn("flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 md:contents"))
 						.children(
 							h.span
-								.class("font-semibold text-brand-700 dark:text-brand-500")
+								.class(cn("font-semibold text-brand-700 dark:text-brand-500"))
 								.children(appearance.game.title),
 							weaknesses,
 						),
 					h.span
-						.class("text-muted-foreground")
+						.class(cn("text-muted-foreground"))
 						.children(
-							h.span.class("sr-only").children("Maps: "),
+							h.span.class(cn("sr-only")).children("Maps: "),
 							Arr.isReadonlyArrayNonEmpty(appearance.maps) ? MapNames(h, appearance.maps) : "—",
 						),
 				),
@@ -193,7 +195,7 @@ export const AppearancesSection = <M>(
 
 	return h.section
 		.id(APPEARANCES)
-		.class("flex scroll-mt-24 flex-col gap-4")
+		.class(cn("flex scroll-mt-24 flex-col gap-4"))
 		.children(
 			SectionHeading(h, "Appearances"),
 			Collapsible(h, {
@@ -204,7 +206,7 @@ export const AppearancesSection = <M>(
 					Settled: () => undefined,
 				},
 				view: collapsible =>
-					h.div.class("flex flex-col text-sm").children(
+					h.div.class(cn("flex flex-col text-sm")).children(
 						h.ol.children(
 							...Arr.map(shown, (appearance, index) =>
 								AppearanceItem(h, {
@@ -236,12 +238,14 @@ export const AppearancesSection = <M>(
 							),
 						folds &&
 							h.div
-								.class("flex justify-center border-t border-foreground/10 pt-3")
+								.class(cn("flex justify-center border-t border-foreground/10 pt-3"))
 								.children(
 									collapsible
 										.trigger(
 											h.button.class(
-												"flex cursor-pointer items-center gap-1 font-medium text-muted-foreground transition-colors hover:text-foreground",
+												cn(
+													"flex cursor-pointer items-center gap-1 font-medium text-muted-foreground transition-colors hover:text-foreground",
+												),
 											),
 										)
 										.children(
@@ -266,7 +270,7 @@ const AttackItem = <M>(h: HtmlTypes.H<M>, attack: ZombieAttack) =>
 		.class(cn("flex flex-col gap-1 border-l-2 pl-4", rangeRule[attack.range]))
 		.children(
 			h.div
-				.class("flex items-baseline justify-between gap-4")
+				.class(cn("flex items-baseline justify-between gap-4"))
 				.children(
 					h.h3.class(cn("font-semibold", rangeText[attack.range])).children(attack.title),
 					h.span
@@ -278,7 +282,7 @@ const AttackItem = <M>(h: HtmlTypes.H<M>, attack: ZombieAttack) =>
 						)
 						.children(`${attack.range} range`),
 				),
-			h.p.class("text-sm text-muted-foreground").children(attack.description),
+			h.p.class(cn("text-sm text-muted-foreground")).children(attack.description),
 		)
 
 export const ZombieNeighborCard = <M>(
@@ -321,18 +325,18 @@ export const ZombieHeader = <M>(
 	const weakPoints = Arr.getSomes(Arr.map(zombie.weakPoints, getWeakPointByKey))
 
 	const facts: ReadonlyArray<readonly [label: string, value: Slot<M>]> = [
-		["Type", ZombieTypeMeter(h, { type: zombie.type, class: "text-sm" })],
-		["Speed", SpeedMeter(h, { speed: zombie.speed, class: "text-sm" })],
+		["Type", ZombieTypeMeter(h, { type: zombie.type, class: cn("text-sm") })],
+		["Speed", SpeedMeter(h, { speed: zombie.speed, class: cn("text-sm") })],
 		[
 			"Weak points",
 			Arr.isArrayNonEmpty(weakPoints)
-				? h.span.class("font-medium text-threat-extreme-foreground").children(
+				? h.span.class(cn("font-medium text-threat-extreme-foreground")).children(
 						Arr.join(
 							Arr.map(weakPoints, ({ title }) => title),
 							" · ",
 						),
 					)
-				: h.span.class("text-muted-foreground").children("None"),
+				: h.span.class(cn("text-muted-foreground")).children("None"),
 		],
 		[
 			"Weaknesses",
@@ -341,9 +345,11 @@ export const ZombieHeader = <M>(
 						.attr("href", `#${APPEARANCES}`)
 						.on("click", onOpenAppearances)
 						.class(
-							"inline-flex items-center gap-1 font-medium text-foreground underline decoration-foreground/30 underline-offset-4 transition-colors hover:decoration-foreground",
+							cn(
+								"inline-flex items-center gap-1 font-medium text-foreground underline decoration-foreground/30 underline-offset-4 transition-colors hover:decoration-foreground",
+							),
 						)
-						.children("Varies by game", Icon(h, ArrowDown, "size-3.5"))
+						.children("Varies by game", Icon(h, ArrowDown, cn("size-3.5")))
 				: Arr.map(weaknessGroups, ({ weaknesses, games }) =>
 						WeaknessList(h, {
 							weaknesses,
@@ -356,10 +362,10 @@ export const ZombieHeader = <M>(
 	]
 
 	return h.header
-		.class("grid gap-8 md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] md:items-start")
+		.class(cn("grid gap-8 md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] md:items-start"))
 		.children(
-			h.div.class("relative").children(
-				CardImageGlow(h, { src: zombie.image, class: "opacity-35 blur-3xl" }),
+			h.div.class(cn("relative")).children(
+				CardImageGlow(h, { src: zombie.image, class: cn("opacity-35 blur-3xl") }),
 				FeaturedImage(h, {
 					image: zombie.image,
 					alt: `${zombie.title} image`,
@@ -374,39 +380,47 @@ export const ZombieHeader = <M>(
 					),
 				}),
 			),
-			h.div.class("flex flex-col gap-3").children(
+			h.div.class(cn("flex flex-col gap-3")).children(
 				GuideEyebrow(h, {
 					game: Option.match(first.game, { onNone: () => "", onSome: ({ title }) => title }),
 					map: Option.getOrUndefined(Option.map(first.map, ({ title }) => title)),
 					state: zombie.state,
 				}),
 				h.h1
-					.class("text-gradient pb-1 text-4xl font-extrabold md:text-5xl dark:dark-text-gradient")
+					.class(
+						cn("text-gradient pb-1 text-4xl font-extrabold md:text-5xl dark:dark-text-gradient"),
+					)
 					.children(zombie.title),
-				h.p.class("text-pretty text-muted-foreground").children(zombie.description),
+				h.p.class(cn("text-pretty text-muted-foreground")).children(zombie.description),
 				h.div
 					.class(
-						"mt-1 flex items-start justify-between gap-4 text-sm text-muted-foreground md:items-center",
+						cn(
+							"mt-1 flex items-start justify-between gap-4 text-sm text-muted-foreground md:items-center",
+						),
 					)
 					.children(
 						LastUpdated(h, { props: { lastModified: guide.lastModified } }),
 						ShareButton(h, {
-							props: { url: `${SITE_ORIGIN}${zombiePath(zombie)}`, class: "-my-1.5 w-fit" },
+							props: { url: `${SITE_ORIGIN}${zombiePath(zombie)}`, class: cn("-my-1.5 w-fit") },
 						}),
 					),
 				h.dl
 					.class(
-						"mt-4 divide-y divide-foreground/10 border-y border-foreground/10 text-sm md:border-b-0",
+						cn(
+							"mt-4 divide-y divide-foreground/10 border-y border-foreground/10 text-sm md:border-b-0",
+						),
 					)
 					.children(
 						...Arr.map(facts, ([label, value]) =>
 							h.div
 								.class(
-									"grid grid-cols-[6.5rem_minmax(0,1fr)] items-baseline gap-4 py-3 sm:grid-cols-[9.5rem_minmax(0,1fr)]",
+									cn(
+										"grid grid-cols-[6.5rem_minmax(0,1fr)] items-baseline gap-4 py-3 sm:grid-cols-[9.5rem_minmax(0,1fr)]",
+									),
 								)
 								.children(
-									h.dt.class("text-muted-foreground").children(label),
-									h.dd.class("min-w-0").children(value),
+									h.dt.class(cn("text-muted-foreground")).children(label),
+									h.dd.class(cn("min-w-0")).children(value),
 								),
 						),
 					),
@@ -424,28 +438,30 @@ export const ZombieDetails = <M>(
 	h: HtmlTypes.H<M>,
 	{ zombie, guide, Tip }: ZombieDetailsOptions<M>,
 ): Drawn<M> =>
-	h.div.class("grid gap-12 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]").children(
+	h.div.class(cn("grid gap-12 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]")).children(
 		h.div
-			.class("flex flex-col gap-10")
+			.class(cn("flex flex-col gap-10"))
 			.children(
 				h.section
-					.class("flex flex-col gap-3")
+					.class(cn("flex flex-col gap-3"))
 					.children(
 						SectionHeading(h, "Spawn behavior"),
-						h.p.class("text-sm text-muted-foreground").children(zombie.spawnBehavior),
+						h.p.class(cn("text-sm text-muted-foreground")).children(zombie.spawnBehavior),
 					),
 				h.section
-					.class("flex flex-col gap-3")
+					.class(cn("flex flex-col gap-3"))
 					.children(
 						SectionHeading(h, "Attacks"),
 						Arr.isReadonlyArrayNonEmpty(zombie.attacks)
 							? h.ul
-									.class("flex flex-col gap-4")
+									.class(cn("flex flex-col gap-4"))
 									.children(...Arr.map(zombie.attacks, attack => AttackItem(h, attack)))
-							: h.p.class("text-sm text-muted-foreground").children("This enemy has no attacks."),
+							: h.p
+									.class(cn("text-sm text-muted-foreground"))
+									.children("This enemy has no attacks."),
 					),
 			),
-		h.section.class("flex flex-col gap-3").children(
+		h.section.class(cn("flex flex-col gap-3")).children(
 			SectionHeading(h, "Combat strategy"),
 			h.div
 				.class(cn("typeset text-sm text-foreground dark:text-foreground/80", richStyles["body"]))

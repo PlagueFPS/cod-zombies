@@ -24,7 +24,9 @@ export const ToastLayer = <M, R>(h: Html.H<M>, page: (toasts: Drawn<M>) => View.
 				toasts
 					.viewport(
 						h.div.class(
-							"pointer-events-none fixed inset-x-4 top-auto bottom-4 m-0 h-0 w-auto overflow-visible border-0 bg-transparent p-0 outline-none sm:inset-x-6 sm:bottom-6",
+							cn(
+								"pointer-events-none fixed inset-x-4 top-auto bottom-4 m-0 h-0 w-auto overflow-visible border-0 bg-transparent p-0 outline-none sm:inset-x-6 sm:bottom-6",
+							),
 						),
 					)
 					.children(
@@ -57,23 +59,28 @@ export const ToastLayer = <M, R>(h: Html.H<M>, page: (toasts: Drawn<M>) => View.
 												)
 												.attrs({ type: "button", "aria-label": "Close toast" }),
 										})
-										.children(Icon(h, X, "size-3 stroke-[1.5]")),
+										.children(Icon(h, X, cn("size-3 stroke-[1.5]"))),
 									h.span
-										.class("mr-1 -ml-1 flex size-4 shrink-0 items-center")
+										.class(cn("mr-1 -ml-1 flex size-4 shrink-0 items-center"))
 										.children(
-											Icon(h, toast.type === "success" ? CircleCheck : OctagonX, "size-4 shrink-0"),
+											Icon(
+												h,
+												toast.type === "success" ? CircleCheck : OctagonX,
+												cn("size-4 shrink-0"),
+											),
 										),
-									h.div
-										.class("flex min-w-0 flex-1 flex-col gap-0.5")
-										.children(
+									h.div.class(cn("flex min-w-0 flex-1 flex-col gap-0.5")).children(
+										toasts
+											.title({ toast, element: h.div.class(cn("leading-normal font-medium")) })
+											.children(toast.title),
+										toast.description !== undefined &&
 											toasts
-												.title({ toast, element: h.div.class("leading-normal font-medium") })
-												.children(toast.title),
-											toast.description !== undefined &&
-												toasts
-													.description({ toast, element: h.div.class("leading-[1.4] font-normal") })
-													.children(toast.description),
-										),
+												.description({
+													toast,
+													element: h.div.class(cn("leading-[1.4] font-normal")),
+												})
+												.children(toast.description),
+									),
 								),
 						),
 					),

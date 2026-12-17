@@ -60,9 +60,9 @@ export const MarkerPopup = <M>(
 			Settled: () => undefined,
 		},
 		view: popover =>
-			h.div.class("contents").children(
-				popover.portal(h.div.class("popup-layer"))?.children(
-					popover.positioner(h.div.class("z-40 data-anchor-hidden:invisible")).children(
+			h.div.class(cn("contents")).children(
+				popover.portal(h.div.class(cn("popup-layer")))?.children(
+					popover.positioner(h.div.class(cn("z-40 data-anchor-hidden:invisible"))).children(
 						popover
 							.popup(
 								h.div.class(
@@ -79,43 +79,49 @@ export const MarkerPopup = <M>(
 							.children(
 								popover.arrow(
 									h.div.class(
-										"size-3 rotate-45 bg-popover ring-1 ring-foreground/10 data-[side=bottom]:-top-1.5 data-[side=left]:-right-1.5 data-[side=right]:-left-1.5 data-[side=top]:-bottom-1.5",
+										cn(
+											"size-3 rotate-45 bg-popover ring-1 ring-foreground/10 data-[side=bottom]:-top-1.5 data-[side=left]:-right-1.5 data-[side=right]:-left-1.5 data-[side=top]:-bottom-1.5",
+										),
 									),
 								),
 								place !== null &&
 									h.div
-										.class("relative flex flex-col overflow-hidden rounded-xl bg-popover")
+										.class(cn("relative flex flex-col overflow-hidden rounded-xl bg-popover"))
 										.children(
 											ArtBanner(h, {
 												image: iconOf(place.marker),
 												alt: "",
 												glow: markerGlow[place.marker.category],
 											}),
-											h.div.class("flex flex-col gap-1.5 px-4 pt-3").children(
+											h.div.class(cn("flex flex-col gap-1.5 px-4 pt-3")).children(
 												MarkerCategoryTag(h, {
 													category: place.marker.category,
-													class: "self-start",
+													class: cn("self-start"),
 												}),
 												popover
-													.title(h.h2.class("text-lg leading-tight font-semibold text-balance"))
+													.title(h.h2.class(cn("text-lg leading-tight font-semibold text-balance")))
 													.children(place.title),
 											),
 											popover
 												.description(
-													h.p.class("px-4 pt-3 pb-4 text-[13px] leading-5 text-foreground/80"),
+													h.p.class(cn("px-4 pt-3 pb-4 text-[13px] leading-5 text-foreground/80")),
 												)
 												.children(place.description),
 											h.div
 												.class(
-													"flex items-baseline gap-3 border-t border-foreground/10 px-4 py-2 text-xs text-muted-foreground",
+													cn(
+														"flex items-baseline gap-3 border-t border-foreground/10 px-4 py-2 text-xs text-muted-foreground",
+													),
 												)
 												.children(
 													place.areaTitle !== undefined &&
-														h.span.class("min-w-0 flex-1").children(place.areaTitle),
+														h.span.class(cn("min-w-0 flex-1")).children(place.areaTitle),
 													// One press selects both, to paste into a message.
 													h.span
 														.class(
-															"ml-auto shrink-0 cursor-text whitespace-nowrap tabular-nums select-all",
+															cn(
+																"ml-auto shrink-0 cursor-text whitespace-nowrap tabular-nums select-all",
+															),
 														)
 														.attr("title", "Coordinates")
 														.children(`${coordinate(place.x)}, ${coordinate(place.y)}`),
@@ -126,7 +132,7 @@ export const MarkerPopup = <M>(
 										Button(h, {
 											variant: "ghost",
 											size: "icon-sm",
-											class: "absolute top-1 right-1 text-muted-foreground",
+											class: cn("absolute top-1 right-1 text-muted-foreground"),
 										}),
 									)
 									.attr("aria-label", "Close")

@@ -11,7 +11,7 @@ export const Empty = <M>(h: Html.H<M>, { class: className }: Styled = {}) =>
 	)
 
 export const EmptyHeader = <M>(h: Html.H<M>) =>
-	h.div.class("flex max-w-sm flex-col items-center gap-2")
+	h.div.class(cn("flex max-w-sm flex-col items-center gap-2"))
 
 export const EmptyMedia = <M>(h: Html.H<M>, { class: className }: Styled = {}) =>
 	h.div.class(
@@ -21,12 +21,14 @@ export const EmptyMedia = <M>(h: Html.H<M>, { class: className }: Styled = {}) =
 		),
 	)
 
-export const EmptyTitle = <M>(h: Html.H<M>) => h.div.class("text-sm font-medium tracking-tight")
+export const EmptyTitle = <M>(h: Html.H<M>) => h.div.class(cn("text-sm font-medium tracking-tight"))
 
 export const EmptyDescription = <M>(h: Html.H<M>) =>
 	h.div.class(
-		"text-sm/relaxed text-muted-foreground [&>a]:underline [&>a]:underline-offset-4 [&>a:hover]:text-primary",
+		cn(
+			"text-sm/relaxed text-muted-foreground [&>a]:underline [&>a]:underline-offset-4 [&>a:hover]:text-primary",
+		),
 	)
 
 export const EmptyContent = <M>(h: Html.H<M>) =>
-	h.div.class("flex w-full max-w-sm min-w-0 flex-col items-center gap-2.5 text-sm text-balance")
+	h.div.class(cn("flex w-full max-w-sm min-w-0 flex-col items-center gap-2.5 text-sm text-balance"))

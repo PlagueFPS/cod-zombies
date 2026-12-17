@@ -32,24 +32,28 @@ export const Slider = <M>(
 				.attr("data-slot", "slider")
 				.children(
 					slider
-						.control(h.div.class("relative flex h-3 w-full touch-none items-center select-none"))
+						.control(
+							h.div.class(cn("relative flex h-3 w-full touch-none items-center select-none")),
+						)
 						.children(
 							slider
 								.track(
-									h.div.class("relative h-1 w-full grow overflow-hidden rounded-full bg-muted"),
+									h.div.class(cn("relative h-1 w-full grow overflow-hidden rounded-full bg-muted")),
 								)
 								.attr("data-slot", "slider-track")
 								.children(
 									slider
-										.indicator(h.div.class("h-full w-(--slider-indicator-size) bg-primary"))
+										.indicator(h.div.class(cn("h-full w-(--slider-indicator-size) bg-primary")))
 										.attr("data-slot", "slider-range"),
 								),
 							// Half a thumb in from each end, so the thumb stays inside the track.
-							h.div.class("absolute inset-x-1.5 inset-y-0").children(
+							h.div.class(cn("absolute inset-x-1.5 inset-y-0")).children(
 								slider
 									.thumb({
 										element: h.div.class(
-											"absolute left-(--slider-thumb-position) size-3 -translate-x-1/2 rounded-full border border-ring bg-white ring-ring/50 transition-[color,box-shadow] select-none after:absolute after:-inset-2 hover:ring-[3px] has-focus-visible:ring-[3px] data-dragging:ring-[3px]",
+											cn(
+												"absolute left-(--slider-thumb-position) size-3 -translate-x-1/2 rounded-full border border-ring bg-white ring-ring/50 transition-[color,box-shadow] select-none after:absolute after:-inset-2 hover:ring-[3px] has-focus-visible:ring-[3px] data-dragging:ring-[3px]",
+											),
 										),
 										input: h.input.attr("id", id),
 									})

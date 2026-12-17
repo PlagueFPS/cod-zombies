@@ -239,40 +239,41 @@ export const TableOfContents = Html.component({
 				),
 			)
 			.children(
-				h.div.class("relative flex flex-col").children(
+				h.div.class(cn("relative flex flex-col")).children(
 					h.div
-						.class("mt-4 flex flex-col gap-2")
+						.class(cn("mt-4 flex flex-col gap-2"))
 						.children(
 							h.div
-								.class("flex items-center justify-between text-xs")
+								.class(cn("flex items-center justify-between text-xs"))
 								.children(
-									h.span.class("text-muted-foreground").children("Guide progress"),
-									h.span.class("font-medium tabular-nums").children(`${progress}%`),
+									h.span.class(cn("text-muted-foreground")).children("Guide progress"),
+									h.span.class(cn("font-medium tabular-nums")).children(`${progress}%`),
 								),
 							Progress(h, { value: progress, label: "Guide progress" }),
 						),
-					h.div.class("-mx-2.5 mt-4 border-t pt-2").children(
+					h.div.class(cn("-mx-2.5 mt-4 border-t pt-2")).children(
 						Tooltip(h, {
 							key: "toggle",
 							trigger: Button(h, {
 								variant: "ghost",
 								size: "sm",
 								// The ghost variant also fills when expanded, which a header row shouldn't.
-								class:
+								class: cn(
 									"h-auto min-h-8 w-full justify-between py-1.5 aria-expanded:not-hover:bg-transparent hover:dark:bg-input/30",
+								),
 							})
 								.attrs({ "aria-expanded": isExpanded ? "true" : "false", "aria-controls": LIST })
 								.on("click", Message.ToggledList())
 								.children(
-									h.span.class("flex min-w-0 flex-col items-start gap-0.5").children(
-										h.span.class("text-sm font-medium").children("On this page"),
+									h.span.class(cn("flex min-w-0 flex-col items-start gap-0.5")).children(
+										h.span.class(cn("text-sm font-medium")).children("On this page"),
 										// Collapsed, the list can't show where you are, so the header does.
 										!isExpanded &&
 											h.span
-												.class("max-w-full truncate text-xs text-primary")
+												.class(cn("max-w-full truncate text-xs text-primary"))
 												.children(currentTitle),
 									),
-									Icon(h, isExpanded ? ChevronUp : ChevronDown, "size-4"),
+									Icon(h, isExpanded ? ChevronUp : ChevronDown, cn("size-4")),
 								),
 							content: TooltipShortcut(h, {
 								label: isExpanded ? "Collapse" : "Expand",
@@ -295,11 +296,13 @@ export const TableOfContents = Html.component({
 								.attr("aria-label", "Table of contents")
 								// As tall as the screen allows below the sticky header, progress and toggle, leaving room for Scroll to Top.
 								.class(
-									"size-full max-h-[calc(100svh-17rem)] min-h-0 scroll-fade-y overflow-y-auto overscroll-contain",
+									cn(
+										"size-full max-h-[calc(100svh-17rem)] min-h-0 scroll-fade-y overflow-y-auto overscroll-contain",
+									),
 								)
 								.children(
 									h.ul
-										.class("flex flex-col py-4 text-sm")
+										.class(cn("flex flex-col py-4 text-sm"))
 										.children(...entries("block py-1.5", () => h.a)),
 								),
 						),
@@ -331,14 +334,14 @@ export const TableOfContents = Html.component({
 			},
 			view: collapsible =>
 				h.div
-					.class("sticky top-16 z-50 w-full bg-background/90 backdrop-blur-xs xl:hidden")
+					.class(cn("sticky top-16 z-50 w-full bg-background/90 backdrop-blur-xs xl:hidden"))
 					.children(
-						collapsible.trigger(h.button.class("w-full")).children(
-							h.div.class("relative flex w-full flex-col items-center p-3").children(
+						collapsible.trigger(h.button.class(cn("w-full"))).children(
+							h.div.class(cn("relative flex w-full flex-col items-center p-3")).children(
 								h.div
-									.class("flex w-full items-center gap-1 overflow-hidden")
+									.class(cn("flex w-full items-center gap-1 overflow-hidden"))
 									.children(
-										h.span.class("truncate font-bold").children(currentTitle),
+										h.span.class(cn("truncate font-bold")).children(currentTitle),
 										Icon(
 											h,
 											ChevronDown,
@@ -351,25 +354,27 @@ export const TableOfContents = Html.component({
 								Progress(h, {
 									value: progress,
 									label: "Guide progress",
-									class: "absolute right-0 bottom-0 z-50",
+									class: cn("absolute right-0 bottom-0 z-50"),
 								}),
 							),
 						),
 						collapsible
-							.panel(h.div.class("flex min-h-svh flex-col gap-4"))
+							.panel(h.div.class(cn("flex min-h-svh flex-col gap-4")))
 							?.onMount(HoldPage())
 							.children(
 								h.div
 									.id(PANEL)
 									.class(
-										"max-h-[90dvh] overflow-y-auto overscroll-contain border-t bg-background px-4 py-4",
+										cn(
+											"max-h-[90dvh] overflow-y-auto overscroll-contain border-t bg-background px-4 py-4",
+										),
 									)
 									.children(
 										h.nav
-											.class("pb-12")
+											.class(cn("pb-12"))
 											.attr("aria-label", "Table of contents")
 											.children(
-												h.ul.class("flex flex-col text-sm").children(
+												h.ul.class(cn("flex flex-col text-sm")).children(
 													// 44px rows: a comfortable thumb target in a list this long.
 													...entries("flex min-h-11 items-center py-2", () =>
 														h.a.on("click", Message.FollowedLink()),
@@ -381,6 +386,6 @@ export const TableOfContents = Html.component({
 					),
 		})
 
-		return h.div.class("contents").children(column, bar)
+		return h.div.class(cn("contents")).children(column, bar)
 	},
 })

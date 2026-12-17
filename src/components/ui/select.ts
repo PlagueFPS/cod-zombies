@@ -95,7 +95,7 @@ export const Select = <M>(
 		},
 		onEmit: { Picked: ({ value }) => onPick(value) },
 		view: select =>
-			h.div.class("contents").children(
+			h.div.class(cn("contents")).children(
 				select
 					.trigger(
 						h.button.class(
@@ -108,43 +108,49 @@ export const Select = <M>(
 					.attrs({ "data-slot": "select-trigger", "aria-label": label })
 					.children(
 						select
-							.value(h.span.class("line-clamp-1 flex flex-1 items-center gap-1.5 text-left"))
+							.value(h.span.class(cn("line-clamp-1 flex flex-1 items-center gap-1.5 text-left")))
 							.attr("data-slot", "select-value"),
-						Icon(h, ChevronDown, "pointer-events-none size-4 shrink-0 text-muted-foreground"),
+						Icon(h, ChevronDown, cn("pointer-events-none size-4 shrink-0 text-muted-foreground")),
 					),
-				select.positioner(h.div.class("popup-layer isolate z-50")).children(
+				select.positioner(h.div.class(cn("isolate z-50 popup-layer"))).children(
 					select
 						.popup(
 							h.div.class(
-								"relative isolate z-50 max-h-(--available-height) w-(--anchor-width) min-w-36 origin-(--transform-origin) overflow-x-hidden overflow-y-auto rounded-lg bg-popover text-popover-foreground shadow-md ring-1 ring-foreground/10 outline-none",
+								cn(
+									"relative isolate z-50 max-h-(--available-height) w-(--anchor-width) min-w-36 origin-(--transform-origin) overflow-x-hidden overflow-y-auto rounded-lg bg-popover text-popover-foreground shadow-md ring-1 ring-foreground/10 outline-none",
+								),
 							),
 						)
 						.attr("data-slot", "select-content")
 						.children(
 							h.div.class(cn(!flush && "scroll-my-1 p-1")).children(
 								heading !== undefined &&
-									h.div.class("px-1.5 py-1 text-xs text-muted-foreground").children(heading),
+									h.div.class(cn("px-1.5 py-1 text-xs text-muted-foreground")).children(heading),
 								...Arr.map(items, ({ value, label, note }) =>
 									select
 										.item({
 											element: h.div.class(
-												"relative flex w-full cursor-default items-center gap-1.5 rounded-md py-1 pr-8 pl-1.5 text-sm outline-hidden select-none focus:bg-accent focus:text-accent-foreground",
+												cn(
+													"relative flex w-full cursor-default items-center gap-1.5 rounded-md py-1 pr-8 pl-1.5 text-sm outline-hidden select-none focus:bg-accent focus:text-accent-foreground",
+												),
 											),
 											value,
 										})
 										.attr("data-slot", "select-item")
 										.children(
 											select
-												.itemText(h.div.class("flex flex-1 shrink-0 gap-2 whitespace-nowrap"))
+												.itemText(h.div.class(cn("flex flex-1 shrink-0 gap-2 whitespace-nowrap")))
 												.children(label, note),
 											select
 												.itemIndicator({
 													element: h.span.class(
-														"pointer-events-none absolute right-2 flex size-4 items-center justify-center",
+														cn(
+															"pointer-events-none absolute right-2 flex size-4 items-center justify-center",
+														),
 													),
 													value,
 												})
-												?.children(Icon(h, Check, "pointer-events-none size-4 shrink-0")),
+												?.children(Icon(h, Check, cn("pointer-events-none size-4 shrink-0"))),
 										),
 								),
 							),

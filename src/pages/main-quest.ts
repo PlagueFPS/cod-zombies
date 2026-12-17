@@ -1,4 +1,5 @@
 import type { Html } from "effect/ui/html"
+import { cn } from "cn"
 import { Option, Schema } from "effect"
 import { Clock } from "lucide"
 import { PrevOrNextCard } from "@/components/cards/prev-or-next-card"
@@ -37,8 +38,8 @@ const MapCard = <M>(h: Html.H<M>, map: MapEntry, direction: "previous" | "next")
 			Option.getOrNull(
 				Option.map(map.estimatedTimeMins, time =>
 					h.span
-						.class("inline-flex items-center gap-1.5 font-medium tabular-nums")
-						.children(Icon(h, Clock, "size-3.5"), formatEstimatedTimeMidpoint(time)),
+						.class(cn("inline-flex items-center gap-1.5 font-medium tabular-nums"))
+						.children(Icon(h, Clock, cn("size-3.5")), formatEstimatedTimeMidpoint(time)),
 				),
 			),
 		],

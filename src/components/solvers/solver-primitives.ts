@@ -32,19 +32,21 @@ export const SolverHeader = <M>(
 	{ title, description, badge }: SolverHeaderOptions<M>,
 ) =>
 	CardHeader(h, {
-		class: "items-center justify-items-center gap-1.5 px-5 text-center",
+		class: cn("items-center justify-items-center gap-1.5 px-5 text-center"),
 	}).children(
 		badge !== undefined &&
 			h.span
 				.class(
-					"text-[11px] font-semibold tracking-[0.1em] text-brand-700 uppercase dark:text-brand-500",
+					cn(
+						"text-[11px] font-semibold tracking-[0.1em] text-brand-700 uppercase dark:text-brand-500",
+					),
 				)
 				.children(badge),
 		CardTitle(h, {
-			class: "text-lg font-semibold tracking-tight text-balance sm:text-xl",
+			class: cn("text-lg font-semibold tracking-tight text-balance sm:text-xl"),
 		}).children(title),
 		description !== undefined &&
-			CardDescription(h, { class: "max-w-lg text-base text-pretty" }).children(description),
+			CardDescription(h, { class: cn("max-w-lg text-base text-pretty") }).children(description),
 	)
 
 export type SolverResultTone = "idle" | "solved" | "warning" | "error"
@@ -90,7 +92,7 @@ export const SolverResult = <M>(
 		.children(
 			label !== undefined &&
 				h.div
-					.class("mb-2 flex items-center justify-between gap-2")
+					.class(cn("mb-2 flex items-center justify-between gap-2"))
 					.children(
 						h.span
 							.class(
@@ -101,7 +103,7 @@ export const SolverResult = <M>(
 								),
 							)
 							.children(label),
-						hasActions && h.div.class("flex items-center gap-1").children(...actions),
+						hasActions && h.div.class(cn("flex items-center gap-1")).children(...actions),
 					),
 			content,
 		)
@@ -134,7 +136,7 @@ export const CopyCodeButton = Html.component({
 		ChangedStatus: ($, { status }) => $.evolve({ status }),
 	},
 	view: (h, { status }) =>
-		h.div.class("contents").children(
+		h.div.class(cn("contents")).children(
 			Button(h, {
 				variant: "ghost",
 				size: "xs",
@@ -146,11 +148,11 @@ export const CopyCodeButton = Html.component({
 				.attr("aria-label", h.props.label ?? "Copy code")
 				.on("click", CopyCodeMessage.ClickedCopy())
 				.children(
-					CopyStatusIcon(h, { status, icon: Copy, class: "size-3" }),
+					CopyStatusIcon(h, { status, icon: Copy, class: cn("size-3") }),
 					h.span.children({ idle: "Copy", copied: "Copied", failed: "Failed" }[status]),
 				),
 			h.span
-				.class("sr-only")
+				.class(cn("sr-only"))
 				.attr("role", "status")
 				.children({ idle: "", copied: "Copied", failed: "Couldn't copy" }[status]),
 		),
@@ -164,10 +166,10 @@ export const SolverResetButton = <M>(h: Html.H<M>, { class: className }: Styled 
 			"gap-1.5 text-muted-foreground hover:border-destructive/40 hover:bg-destructive/10 hover:text-destructive",
 			className,
 		),
-	}).children(Icon(h, RotateCcw, "size-3.5"), "Reset")
+	}).children(Icon(h, RotateCcw, cn("size-3.5")), "Reset")
 
 export const SolverResultReset = <M>(h: Html.H<M>) =>
-	SolverResetButton(h, { class: "h-6 px-2 text-xs" })
+	SolverResetButton(h, { class: cn("h-6 px-2 text-xs") })
 
 interface SolverNumberInputOptions<M> extends Styled {
 	readonly id: string
@@ -246,7 +248,7 @@ export const SolverNumberInput = <M>(
 			.attrs({ type: "button", tabindex: "-1", "aria-label": `${options.label} ${label}` })
 			.disabled(!options.enabled)
 			.on("click", onUpdate(options.next))
-			.children(Icon(h, icon, "size-3.5"))
+			.children(Icon(h, icon, cn("size-3.5")))
 
 	return h.div
 		.class(
@@ -264,7 +266,9 @@ export const SolverNumberInput = <M>(
 			}),
 			h.input
 				.class(
-					"w-full min-w-0 flex-1 appearance-none bg-transparent px-1 text-center font-mono text-lg font-semibold text-foreground tabular-nums outline-none placeholder:text-muted-foreground/50 sm:text-xl [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none",
+					cn(
+						"w-full min-w-0 flex-1 appearance-none bg-transparent px-1 text-center font-mono text-lg font-semibold text-foreground tabular-nums outline-none placeholder:text-muted-foreground/50 sm:text-xl [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none",
+					),
 				)
 				.attrs({
 					type: "number",
@@ -297,9 +301,9 @@ export const SolverNumberField = <M>(
 	h: Html.H<M>,
 	{ title, ...input }: SolverNumberInputOptions<M> & { readonly title: string },
 ) =>
-	h.div.class("flex flex-col items-center gap-1.5").children(
+	h.div.class(cn("flex flex-col items-center gap-1.5")).children(
 		Label(h, {
-			class: "text-xs font-semibold tracking-wider text-muted-foreground uppercase",
+			class: cn("text-xs font-semibold tracking-wider text-muted-foreground uppercase"),
 		})
 			.attr("for", input.id)
 			.children(title),

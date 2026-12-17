@@ -61,7 +61,7 @@ export const MapControls = <M>(
 			),
 		})
 			.attr("aria-label", label)
-			.children(Icon(h, icon, "size-4"))
+			.children(Icon(h, icon, cn("size-4")))
 
 		return {
 			button,
@@ -98,9 +98,9 @@ export const MapControls = <M>(
 		TooltipShortcut(h, { label: "Map Settings", keys: "?" }),
 	)
 
-	return h.div.class("contents").children(
+	return h.div.class(cn("contents")).children(
 		h.div
-			.class("absolute top-4 right-4 z-10 w-10 rounded-lg bg-background md:w-9")
+			.class(cn("absolute top-4 right-4 z-10 w-10 rounded-lg bg-background md:w-9"))
 			.attrs({ role: "group", "aria-label": "Map controls" })
 			.children(
 				action("zoom-in", "Zoom In", ZoomIn, "first", atMax),
@@ -115,18 +115,20 @@ export const MapControls = <M>(
 			),
 		panButtons &&
 			h.div
-				.class("absolute right-4 bottom-8 z-10 grid grid-cols-3")
+				.class(cn("absolute right-4 bottom-8 z-10 grid grid-cols-3"))
 				.attrs({ role: "group", "aria-label": "Pan the map" })
 				.children(
 					...Arr.map(PAN_BUTTONS, ({ action, label, icon, place }) =>
 						Button(h, {
 							variant: "outline",
 							size: "icon-lg",
-							class: `${place} touch-manipulation bg-background dark:bg-popover dark:hover:bg-background`,
+							class: cn(
+								`${place} touch-manipulation bg-background dark:bg-popover dark:hover:bg-background`,
+							),
 						})
 							.key(action)
 							.attrs({ "aria-label": label, "data-map-action": action })
-							.children(Icon(h, icon, "size-4")),
+							.children(Icon(h, icon, cn("size-4"))),
 					),
 				),
 	)

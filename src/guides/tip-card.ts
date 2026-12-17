@@ -130,10 +130,10 @@ const Heading = <M>(
 	{ eyebrow, title }: { readonly eyebrow: Slot<M>; readonly title: string },
 ) =>
 	h.div
-		.class("flex flex-col gap-1 px-4 pt-3")
+		.class(cn("flex flex-col gap-1 px-4 pt-3"))
 		.children(
 			eyebrow,
-			h.h3.class("text-lg leading-tight font-semibold text-balance").children(title),
+			h.h3.class(cn("text-lg leading-tight font-semibold text-balance")).children(title),
 		)
 
 const Strip = <M>(
@@ -144,25 +144,27 @@ const Strip = <M>(
 		eyebrow,
 	}: { readonly image: ImagePaths; readonly title: string; readonly eyebrow: Slot<M> },
 ) =>
-	h.div.class("flex items-center gap-3 border-b border-brand/25 bg-brand/10 px-4 py-3").children(
-		IconImage(h, {
-			image,
-			alt: `${title} Image`,
-			width: 40,
-			height: 40,
-			sizes: "80px",
-			class: "size-10 shrink-0 object-contain",
-		}),
-		h.div
-			.class("flex min-w-0 flex-col gap-0.5")
-			.children(
-				h.h3.class("text-base leading-tight font-semibold text-balance").children(title),
-				eyebrow,
-			),
-	)
+	h.div
+		.class(cn("flex items-center gap-3 border-b border-brand/25 bg-brand/10 px-4 py-3"))
+		.children(
+			IconImage(h, {
+				image,
+				alt: `${title} Image`,
+				width: 40,
+				height: 40,
+				sizes: "80px",
+				class: cn("size-10 shrink-0 object-contain"),
+			}),
+			h.div
+				.class(cn("flex min-w-0 flex-col gap-0.5"))
+				.children(
+					h.h3.class(cn("text-base leading-tight font-semibold text-balance")).children(title),
+					eyebrow,
+				),
+		)
 
 const Text = <M>(h: Html.H<M>, text: string) =>
-	h.p.class("px-4 pt-3 text-[13px] leading-5 text-foreground/80").children(text)
+	h.p.class(cn("px-4 pt-3 text-[13px] leading-5 text-foreground/80")).children(text)
 
 const Section = <M>(
 	h: Html.H<M>,
@@ -173,7 +175,7 @@ const Section = <M>(
 	}: { readonly label: string; readonly labelClass?: string; readonly content: Slot<M> },
 ) =>
 	h.section
-		.class("mt-3 border-t border-border/60 px-4 pt-3")
+		.class(cn("mt-3 border-t border-border/60 px-4 pt-3"))
 		.children(
 			h.h4
 				.class(cn("mb-2 text-[11px] font-semibold tracking-[0.08em] uppercase", labelClass))
@@ -195,7 +197,7 @@ const GearCard = <M>(h: Html.H<M>, tip: TipOf<"Gear">, drawTip: DrawTip<M>) => {
 			label: `${type} augments`,
 			labelClass: toneClasses[tone].label,
 			content: h.div
-				.class("flex flex-wrap gap-x-4 gap-y-1.5 text-[13px] font-medium")
+				.class(cn("flex flex-wrap gap-x-4 gap-y-1.5 text-[13px] font-medium"))
 				.children(...Arr.map(keys, drawTip)),
 		})
 
@@ -210,7 +212,7 @@ const GearCard = <M>(h: Html.H<M>, tip: TipOf<"Gear">, drawTip: DrawTip<M>) => {
 			Section(h, {
 				label: "Modifier",
 				labelClass: brandText,
-				content: h.p.class("text-[13px] leading-5 text-foreground/80").children(tip.modifier),
+				content: h.p.class(cn("text-[13px] leading-5 text-foreground/80")).children(tip.modifier),
 			}),
 		augments("Major", tip.majorAugments, "major-augment"),
 		augments("Minor", tip.minorAugments, "item"),
@@ -230,11 +232,11 @@ const CollectibleCard = <M>(h: Html.H<M>, tip: TipOf<"Collectible">) => [
 ]
 
 const ZombieCard = <M>(h: Html.H<M>, tip: TipOf<"Zombie">, drawTip: DrawTip<M>) => {
-	const none = h.span.class("font-normal text-muted-foreground").children("None")
+	const none = h.span.class(cn("font-normal text-muted-foreground")).children("None")
 
 	const fact = (label: string, value: Slot<M>) => [
-		h.dt.class("text-muted-foreground").children(label),
-		h.dd.class("font-medium").children(value),
+		h.dt.class(cn("text-muted-foreground")).children(label),
+		h.dd.class(cn("font-medium")).children(value),
 	]
 
 	return [
@@ -248,18 +250,18 @@ const ZombieCard = <M>(h: Html.H<M>, tip: TipOf<"Zombie">, drawTip: DrawTip<M>) 
 		Heading(h, {
 			title: tip.title,
 			eyebrow: h.div
-				.class("flex items-center gap-3")
+				.class(cn("flex items-center gap-3"))
 				.children(ZombieTypeMeter(h, { type: tip.type }), SpeedMeter(h, { speed: tip.speed })),
 		}),
 		h.dl
-			.class("grid grid-cols-[auto_1fr] items-baseline gap-x-4 gap-y-1.5 px-4 pt-3 text-[13px]")
+			.class(cn("grid grid-cols-[auto_1fr] items-baseline gap-x-4 gap-y-1.5 px-4 pt-3 text-[13px]"))
 			.children(
 				...fact(
 					"Weak points",
 					// Red like the bestiary entry; a muted None so it doesn't read as a weak point.
 					tip.weakPoints.length > 0
 						? h.span
-								.class("text-threat-extreme-foreground")
+								.class(cn("text-threat-extreme-foreground"))
 								.children(Arr.join(tip.weakPoints, " · "))
 						: none,
 				),
@@ -267,21 +269,23 @@ const ZombieCard = <M>(h: Html.H<M>, tip: TipOf<"Zombie">, drawTip: DrawTip<M>) 
 					"Weaknesses",
 					tip.weaknesses.length > 0
 						? h.span
-								.class("flex flex-wrap gap-x-3 gap-y-1")
+								.class(cn("flex flex-wrap gap-x-3 gap-y-1"))
 								.children(...Arr.map(tip.weaknesses, drawTip))
 						: none,
 				),
 			),
 		h.div
-			.class("mt-4 flex items-center justify-end border-t border-border/60 px-4 py-2.5")
+			.class(cn("mt-4 flex items-center justify-end border-t border-border/60 px-4 py-2.5"))
 			.attr("data-slot", "tip-footer")
 			.children(
 				h.a
 					.class(
-						"flex items-center gap-1 text-xs font-medium text-brand-700 underline-offset-4 hover:underline dark:text-brand-500",
+						cn(
+							"flex items-center gap-1 text-xs font-medium text-brand-700 underline-offset-4 hover:underline dark:text-brand-500",
+						),
 					)
 					.attr("href", AppRoute.Zombie.href({ params: { zombieId: tip.id } }))
-					.children("View in bestiary", Icon(h, ArrowRight, "size-3.5")),
+					.children("View in bestiary", Icon(h, ArrowRight, cn("size-3.5"))),
 			),
 	]
 }
@@ -297,16 +301,18 @@ const WeaponBuildCard = <M>(h: Html.H<M>, tip: TipOf<"WeaponBuild">) => [
 		Section(h, {
 			label: "Attachments",
 			content: h.ul
-				.class("flex flex-col gap-1.5")
+				.class(cn("flex flex-col gap-1.5"))
 				.children(
 					...Arr.map(tip.attachments, ({ title, type }) =>
 						h.li
-							.class("flex items-baseline justify-between gap-4")
+							.class(cn("flex items-baseline justify-between gap-4"))
 							.children(
-								h.span.class("text-[13px] font-medium").children(title),
+								h.span.class(cn("text-[13px] font-medium")).children(title),
 								h.span
 									.class(
-										"shrink-0 text-[11px] font-semibold tracking-[0.08em] text-muted-foreground uppercase",
+										cn(
+											"shrink-0 text-[11px] font-semibold tracking-[0.08em] text-muted-foreground uppercase",
+										),
 									)
 									.children(type),
 							),
@@ -320,7 +326,7 @@ const WeaponBuildCard = <M>(h: Html.H<M>, tip: TipOf<"WeaponBuild">) => [
 export const TipCard = <M>(h: Html.H<M>, tip: Tip, drawTip: DrawTip<M>) =>
 	h.div
 		// The last block gets the bottom padding, unless the card ends in a footer.
-		.class("flex flex-col pb-4 has-[>[data-slot=tip-footer]]:pb-0")
+		.class(cn("flex flex-col pb-4 has-[>[data-slot=tip-footer]]:pb-0"))
 		.children(
 			...Match.value(tip).pipe(
 				Match.tagsExhaustive({

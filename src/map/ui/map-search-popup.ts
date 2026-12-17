@@ -136,15 +136,17 @@ export const MapSearchPopup = Html.component({
 							Settled: () => undefined,
 						},
 						view: search =>
-							h.div.class("contents").children(
-								h.div.class("flex h-10 items-center gap-2 border-b px-3").children(
-									Icon(h, Search, "size-4 shrink-0 text-muted-foreground"),
+							h.div.class(cn("contents")).children(
+								h.div.class(cn("flex h-10 items-center gap-2 border-b px-3")).children(
+									Icon(h, Search, cn("size-4 shrink-0 text-muted-foreground")),
 									search.input(
 										// Named, as a tap would otherwise focus the box around it.
 										popover.initialFocus(
 											h.input
 												.class(
-													"h-full min-w-0 flex-1 bg-transparent text-base outline-none placeholder:text-muted-foreground sm:text-sm",
+													cn(
+														"h-full min-w-0 flex-1 bg-transparent text-base outline-none placeholder:text-muted-foreground sm:text-sm",
+													),
 												)
 												.attrs({
 													type: "text",
@@ -158,13 +160,17 @@ export const MapSearchPopup = Html.component({
 								),
 								h.div
 									.class(
-										"max-h-[min(20rem,calc(var(--available-height)-3rem))] overflow-y-auto overscroll-contain",
+										cn(
+											"max-h-[min(20rem,calc(var(--available-height)-3rem))] overflow-y-auto overscroll-contain",
+										),
 									)
 									.children(
 										search
-											.empty(h.div.class("p-4 text-center text-sm text-muted-foreground empty:p-0"))
+											.empty(
+												h.div.class(cn("p-4 text-center text-sm text-muted-foreground empty:p-0")),
+											)
 											.children("Nothing on this map matches"),
-										search.list(h.div.class("p-1 data-empty:p-0")).children(
+										search.list(h.div.class(cn("p-1 data-empty:p-0"))).children(
 											...Arr.map(search.items, ({ value, label }) =>
 												search
 													.item({
@@ -185,20 +191,20 @@ export const MapSearchPopup = Html.component({
 										),
 									),
 								search
-									.status(h.div.class("sr-only"))
+									.status(h.div.class(cn("sr-only")))
 									.children(`${found.length} ${found.length === 1 ? "result" : "results"}`),
 							),
 					})
 				}
 
 				return h.div
-					.class("contents")
+					.class(cn("contents"))
 					.children(
 						popover
-							.portal(h.div.class("popup-layer"))
+							.portal(h.div.class(cn("popup-layer")))
 							?.children(
 								popover
-									.positioner(h.div.class("z-50"))
+									.positioner(h.div.class(cn("z-50")))
 									.children(
 										popover
 											.popup(
@@ -211,7 +217,7 @@ export const MapSearchPopup = Html.component({
 												),
 											)
 											.children(
-												popover.title(h.h2.class("sr-only")).children("Search the map"),
+												popover.title(h.h2.class(cn("sr-only"))).children("Search the map"),
 												panel(),
 											),
 									),

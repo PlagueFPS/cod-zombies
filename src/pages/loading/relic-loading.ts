@@ -23,23 +23,27 @@ export const RelicLoading = loadingPage({
 
 		return h.section
 			.attr("aria-busy", "true")
-			.class("mx-auto -mt-10 md:py-12 xl:mt-0")
+			.class(cn("mx-auto -mt-10 md:py-12 xl:mt-0"))
 			.children(
-				h.div.class("flex w-full flex-col xl:flex-row-reverse").children(
+				h.div.class(cn("flex w-full flex-col xl:flex-row-reverse")).children(
 					Contents(h),
-					h.article.class("mx-auto w-full max-w-6xl min-w-0 space-y-8").children(
+					h.article.class(cn("mx-auto w-full max-w-6xl min-w-0 space-y-8")).children(
 						h.header
 							.class(
-								"relative mx-4 mt-16 max-w-4xl space-y-6 border-b pb-8 text-center lg:mx-auto xl:mt-0",
+								cn(
+									"relative mx-4 mt-16 max-w-4xl space-y-6 border-b pb-8 text-center lg:mx-auto xl:mt-0",
+								),
 							)
 							.children(
 								h.div
 									.class(
-										"relative mx-auto size-64 overflow-hidden rounded-lg bg-muted dark:bg-accent/30",
+										cn(
+											"relative mx-auto size-64 overflow-hidden rounded-lg bg-muted dark:bg-accent/30",
+										),
 									)
 									.children(ImageSpinner(h)),
 								h.div
-									.class("absolute -top-10 left-0 flex w-full justify-center pl-4 xl:pl-0")
+									.class(cn("absolute -top-10 left-0 flex w-full justify-center pl-4 xl:pl-0"))
 									.children(
 										Breadcrumbs(h, {
 											links: [
@@ -52,22 +56,24 @@ export const RelicLoading = loadingPage({
 										}),
 									),
 								h.div
-									.class("space-y-4")
+									.class(cn("space-y-4"))
 									.children(
 										h.div
-											.class("flex h-4 items-center justify-center gap-3")
+											.class(cn("flex h-4 items-center justify-center gap-3"))
 											.children(
-												Skeleton(h, { class: "h-3 w-24" }),
+												Skeleton(h, { class: cn("h-3 w-24") }),
 												Dot(h),
-												Skeleton(h, { class: "h-3 w-28" }),
+												Skeleton(h, { class: cn("h-3 w-28") }),
 											),
-										Skeleton(h, { class: "mx-auto h-10 w-3/4 md:h-12 md:w-1/2" }),
+										Skeleton(h, { class: cn("mx-auto h-10 w-3/4 md:h-12 md:w-1/2") }),
 										h.div
 											.class(
-												"flex flex-wrap items-center justify-center gap-x-4 gap-y-2 pt-2 text-sm text-muted-foreground sm:gap-x-3",
+												cn(
+													"flex flex-wrap items-center justify-center gap-x-4 gap-y-2 pt-2 text-sm text-muted-foreground sm:gap-x-3",
+												),
 											)
 											.children(
-												Skeleton(h, { class: "h-4 w-20" }),
+												Skeleton(h, { class: cn("h-4 w-20") }),
 												Dot(h, { class: dotClass }),
 												Fact(h, Hourglass, "w-36"),
 												Dot(h, { class: dotClass }),
@@ -80,11 +86,13 @@ export const RelicLoading = loadingPage({
 									),
 							),
 						h.div
-							.class("relative w-full px-4")
-							.children(Skeleton(h, { class: "h-[50svh] w-full" })),
+							.class(cn("relative w-full px-4"))
+							.children(Skeleton(h, { class: cn("h-[50svh] w-full") })),
 						h.div
 							.class(
-								"mx-auto mt-8 flex w-full max-w-4xl flex-col-reverse items-center justify-center gap-4 px-4 sm:flex-row sm:items-stretch",
+								cn(
+									"mx-auto mt-8 flex w-full max-w-4xl flex-col-reverse items-center justify-center gap-4 px-4 sm:flex-row sm:items-stretch",
+								),
 							)
 							.children(
 								NeighborLoading(h, { noun: "Relic", isNext: false }),

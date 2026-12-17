@@ -21,7 +21,7 @@ export const GridSectionHeader = <M>(
 		readonly mobileTitleSize?: keyof typeof mobileTitleClass | undefined
 	},
 ) =>
-	h.div.class("flex flex-wrap items-center justify-between gap-4").children(
+	h.div.class(cn("flex flex-wrap items-center justify-between gap-4")).children(
 		(viewAllHref === undefined ? h.h1 : h.h2)
 			.class(
 				cn(
@@ -33,7 +33,9 @@ export const GridSectionHeader = <M>(
 		viewAllHref !== undefined &&
 			h.a
 				.class(
-					"group inline-flex items-center gap-1 font-medium text-muted-foreground transition-colors hover:text-primary",
+					cn(
+						"group inline-flex items-center gap-1 font-medium text-muted-foreground transition-colors hover:text-primary",
+					),
 				)
 				.attrs({ href: viewAllHref, "data-press-nav": "" })
 				.children(
@@ -41,7 +43,9 @@ export const GridSectionHeader = <M>(
 					Icon(
 						h,
 						ArrowRight,
-						"size-4 transition-transform duration-150 ease-out motion-safe:group-hover:translate-x-1",
+						cn(
+							"size-4 transition-transform duration-150 ease-out motion-safe:group-hover:translate-x-1",
+						),
 					),
 				),
 	)

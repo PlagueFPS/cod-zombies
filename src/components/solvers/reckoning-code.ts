@@ -46,15 +46,15 @@ export const ReckoningCode = Html.component({
 		const element = matchElement(letters)
 		const available = availableLetters(letters)
 
-		return SolverCard(h, { class: "max-w-xl" }).children(
+		return SolverCard(h, { class: cn("max-w-xl") }).children(
 			SolverHeader(h, {
 				title: "Element Keypad Code",
 				description:
 					"Select 1 or 2 element initials from your game to reveal the 3-digit atomic code.",
 			}),
-			CardContent(h, { class: "space-y-5 px-5" }).children(
+			CardContent(h, { class: cn("space-y-5 px-5") }).children(
 				h.div
-					.class("mx-auto grid w-fit grid-cols-6 gap-2 sm:grid-cols-8")
+					.class(cn("mx-auto grid w-fit grid-cols-6 gap-2 sm:grid-cols-8"))
 					.attrs({ role: "group", "aria-label": "Element initials" })
 					.children(
 						...Arr.map(ELEMENT_LETTERS, letter => {
@@ -93,14 +93,16 @@ export const ReckoningCode = Html.component({
 					content: Option.match(element, {
 						onSome: match =>
 							h.div
-								.class("flex flex-col items-center gap-1 py-0.5 text-center")
+								.class(cn("flex flex-col items-center gap-1 py-0.5 text-center"))
 								.children(
 									h.span
-										.class("text-xs font-medium tracking-wide text-muted-foreground capitalize")
+										.class(cn("text-xs font-medium tracking-wide text-muted-foreground capitalize"))
 										.children(`${match.initials} · ${match.id}`),
 									h.span
 										.class(
-											"font-mono text-3xl font-bold tracking-[0.22em] text-foreground tabular-nums",
+											cn(
+												"font-mono text-3xl font-bold tracking-[0.22em] text-foreground tabular-nums",
+											),
 										)
 										.children(elementCode(match)),
 								),

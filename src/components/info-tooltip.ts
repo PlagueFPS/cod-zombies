@@ -50,7 +50,7 @@ export const InfoTooltip = <M>(
 ) =>
 	SelfOpeningPopover(h, {
 		view: popover =>
-			h.div.class("contents").children(
+			h.div.class(cn("contents")).children(
 				popover
 					.trigger({
 						element: h.button.class(
@@ -63,18 +63,20 @@ export const InfoTooltip = <M>(
 						delay: 300,
 					})
 					.children(trigger),
-				popover.portal(h.div.class("dialog-layer"))?.children(
-					popover.positioner(h.div.class("popup-layer isolate z-50")).children(
+				popover.portal(h.div.class(cn("dialog-layer")))?.children(
+					popover.positioner(h.div.class(cn("isolate z-50 popup-layer"))).children(
 						popover
 							.popup(
 								h.div.class(
-									"z-50 flex max-h-(--available-height) w-max max-w-72 origin-(--transform-origin) flex-col gap-1 overflow-y-auto rounded-xl bg-popover px-4 py-3 text-sm text-popover-foreground shadow-lg ring-1 ring-foreground/10 outline-hidden duration-100 ease-out focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary focus-visible:outline-solid data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-[side=bottom]:slide-in-from-top-2 data-[side=top]:slide-in-from-bottom-2",
+									cn(
+										"z-50 flex max-h-(--available-height) w-max max-w-72 origin-(--transform-origin) flex-col gap-1 overflow-y-auto rounded-xl bg-popover px-4 py-3 text-sm text-popover-foreground shadow-lg ring-1 ring-foreground/10 outline-hidden duration-100 ease-out focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary focus-visible:outline-solid data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-[side=bottom]:slide-in-from-top-2 data-[side=top]:slide-in-from-bottom-2",
+									),
 								),
 							)
 							.attr("aria-label", label)
 							.children(
-								TooltipEyebrow(h, [{ text: label, class: "text-muted-foreground" }]),
-								h.p.class("text-[13px] leading-5 text-pretty").children(content),
+								TooltipEyebrow(h, [{ text: label, class: cn("text-muted-foreground") }]),
+								h.p.class(cn("text-[13px] leading-5 text-pretty")).children(content),
 							),
 					),
 				),

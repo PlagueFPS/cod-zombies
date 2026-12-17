@@ -1,4 +1,5 @@
 import type { Html } from "effect/ui/html"
+import { cn } from "cn"
 import { Array as Arr } from "effect"
 import { Dot } from "@/components/guide-eyebrow"
 
@@ -9,7 +10,9 @@ export const TooltipEyebrow = <M>(
 ) =>
 	h.div
 		.class(
-			"flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[11px] leading-4 font-semibold tracking-[0.08em] uppercase",
+			cn(
+				"flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[11px] leading-4 font-semibold tracking-[0.08em] uppercase",
+			),
 		)
 		.children(
 			...Arr.flatMap(labels, (label, index) => [

@@ -1,3 +1,4 @@
+import { cn } from "cn"
 import { Effect, Schema } from "effect"
 import { Command, Component, UiSchema } from "effect/ui"
 import { Html, HtmlSubscription } from "effect/ui/html"
@@ -53,19 +54,19 @@ export const SearchDialog = Html.component({
 	view: (h, { open, opened }) => {
 		const popupId = h.id("search")
 
-		return h.div.class("flex w-fit animate-fade-in items-center justify-center").children(
+		return h.div.class(cn("flex w-fit animate-fade-in items-center justify-center")).children(
 			DialogTrigger(
 				Button(h, {
 					variant: "outline",
 					size: "sm",
-					class: "relative gap-x-2 rounded-sm text-xs text-muted-foreground",
+					class: cn("relative gap-x-2 rounded-sm text-xs text-muted-foreground"),
 				})
 					.on("pointerenter", SearchMessage.ApproachedButton())
 					.on("focus", SearchMessage.ApproachedButton()),
 				{ open, popupId, onPress: SearchMessage.Toggled({ open: true }) },
 			).children(
-				Icon(h, Search, "size-5"),
-				h.span.class("mr-auto text-sm").children("Search"),
+				Icon(h, Search, cn("size-5")),
+				h.span.class(cn("mr-auto text-sm")).children("Search"),
 				Shortcut(h, { keys: "Mod+K" }),
 			),
 			opened &&

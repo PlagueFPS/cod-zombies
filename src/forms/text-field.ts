@@ -1,5 +1,6 @@
 import type { Validation } from "effect/ui"
 import type { Html } from "effect/ui/html"
+import { cn } from "cn"
 import { Predicate } from "effect"
 import { CircleAlert } from "lucide"
 import { Icon } from "@/components/icons/icon"
@@ -42,7 +43,7 @@ export const TextField = <M>(h: Html.H<M>, options: TextFieldOptions<M>) => {
 	const onInput = ({ value }: { readonly value: string }) => options.onUpdate(value)
 
 	const error = errors !== undefined && [
-		Icon(h, CircleAlert, "size-4 text-destructive"),
+		Icon(h, CircleAlert, cn("size-4 text-destructive")),
 		FieldError(h).children(errors[0]),
 	]
 
@@ -65,7 +66,11 @@ export const TextField = <M>(h: Html.H<M>, options: TextFieldOptions<M>) => {
 		(options.reserveErrorLine || invalid) &&
 			h.div
 				.class(
-					options.reserveErrorLine ? "flex min-h-5 items-center gap-2" : "flex items-center gap-2",
+					cn(
+						options.reserveErrorLine
+							? "flex min-h-5 items-center gap-2"
+							: "flex items-center gap-2",
+					),
 				)
 				.children(error),
 	)

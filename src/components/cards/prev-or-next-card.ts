@@ -60,18 +60,18 @@ export const PrevOrNextCard = <M>(
 	const text = [
 		// Game and map wrap like a sentence instead of truncating, so neither is cut off on a phone.
 		// The dot sits on the game's line, and the tag stays at the top right.
-		h.div.class("flex min-h-5 w-full items-start gap-2 text-xs leading-5 font-medium").children(
+		h.div.class(cn("flex min-h-5 w-full items-start gap-2 text-xs leading-5 font-medium")).children(
 			h.p.class(cn("min-w-0 flex-1", dim)).children(
-				h.span.class("text-brand-700 dark:text-brand-500").children(game),
+				h.span.class(cn("text-brand-700 dark:text-brand-500")).children(game),
 				map !== undefined && [
 					// A text dot after a no-break space, so it stays at the end of the game's line.
-					h.span.class("mx-0.5 text-foreground/35").attr("aria-hidden", "true").children(" •"),
+					h.span.class(cn("mx-0.5 text-foreground/35")).attr("aria-hidden", "true").children(" •"),
 					" ",
-					h.span.class("text-map-label").children(map),
+					h.span.class(cn("text-map-label")).children(map),
 				],
 			),
 			Option.getOrNull(
-				Option.map(state, state => StatusTag(h, { state, class: "ml-auto shrink-0" })),
+				Option.map(state, state => StatusTag(h, { state, class: cn("ml-auto shrink-0") })),
 			),
 		),
 		h.h3
@@ -103,7 +103,7 @@ export const PrevOrNextCard = <M>(
 						class: cn("aspect-auto size-full object-cover", crop),
 					}),
 				),
-			h.div.class("relative z-20 flex flex-1 flex-col gap-2 p-5").children(text),
+			h.div.class(cn("relative z-20 flex flex-1 flex-col gap-2 p-5")).children(text),
 		]),
 		Match.when("portrait", () => [
 			h.div.class(cn("relative z-20 flex flex-1", !isPrevious && "flex-row-reverse")).children(
@@ -122,11 +122,11 @@ export const PrevOrNextCard = <M>(
 							width: 256,
 							height: 256,
 							sizes: "128px",
-							figureClass: "absolute inset-0",
+							figureClass: cn("absolute inset-0"),
 							class: cn("aspect-auto size-full object-cover", crop),
 						}),
 					),
-				h.div.class("flex min-w-0 flex-1 flex-col gap-2 p-4").children(text),
+				h.div.class(cn("flex min-w-0 flex-1 flex-col gap-2 p-4")).children(text),
 			),
 		]),
 		Match.when("tile", () => [
@@ -146,11 +146,12 @@ export const PrevOrNextCard = <M>(
 								width: 272,
 								height: 272,
 								sizes: "80px",
-								class:
+								class: cn(
 									"size-16 object-contain transition-[scale,opacity] duration-200 ease-out motion-safe:pointer-fine:group-hover:scale-105",
+								),
 							}),
 						),
-					h.div.class("flex min-w-0 flex-1 flex-col gap-1.5").children(text),
+					h.div.class(cn("flex min-w-0 flex-1 flex-col gap-1.5")).children(text),
 				),
 		]),
 		Match.exhaustive,
@@ -182,15 +183,17 @@ export const PrevOrNextCard = <M>(
 				.children(
 					h.span
 						.class(
-							"inline-flex items-center gap-0.5 text-sm font-medium whitespace-nowrap text-foreground transition-colors group-hover:text-primary group-focus-visible:text-primary",
+							cn(
+								"inline-flex items-center gap-0.5 text-sm font-medium whitespace-nowrap text-foreground transition-colors group-hover:text-primary group-focus-visible:text-primary",
+							),
 						)
 						.children(
-							isPrevious && Icon(h, ChevronLeft, "size-4"),
+							isPrevious && Icon(h, ChevronLeft, cn("size-4")),
 							`${isPrevious ? "Previous" : "Next"} ${noun}`,
-							!isPrevious && Icon(h, ChevronRight, "size-4"),
+							!isPrevious && Icon(h, ChevronRight, cn("size-4")),
 						),
 					facts.length > 0 &&
-						h.span.class("flex min-w-0 items-center gap-2.5 sm:gap-3").children(...facts),
+						h.span.class(cn("flex min-w-0 items-center gap-2.5 sm:gap-3")).children(...facts),
 				),
 		)
 }

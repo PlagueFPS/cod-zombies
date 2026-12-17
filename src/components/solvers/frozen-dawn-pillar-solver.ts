@@ -1,3 +1,4 @@
+import { cn } from "cn"
 import { Array as Arr, Data, Option, Schema } from "effect"
 import { UiSchema } from "effect/ui"
 import { Html } from "effect/ui/html"
@@ -109,22 +110,24 @@ export const FrozenDawnPillarSolver = Html.component({
 		const { directions, hasInput } = model
 		const status = statusOf(model)
 
-		return SolverCard(h, { class: "max-w-md" }).children(
+		return SolverCard(h, { class: cn("max-w-md") }).children(
 			SolverHeader(h, {
 				title: "Pillar Solver",
 				description:
 					"Label the blocks A–D from left to right. Click each block to match its in-game facing (down = front, up = back).",
 			}),
-			CardContent(h, { class: "space-y-4 px-5" }).children(
+			CardContent(h, { class: cn("space-y-4 px-5") }).children(
 				h.div
 					.class(
-						"rounded-lg border border-border/60 bg-muted/35 px-3 py-2 text-center text-xs text-muted-foreground dark:bg-muted/20",
+						cn(
+							"rounded-lg border border-border/60 bg-muted/35 px-3 py-2 text-center text-xs text-muted-foreground dark:bg-muted/20",
+						),
 					)
 					.children(
 						"Shooting a block turns it 180° and touching blocks 90°. Setting a facing here only changes that block.",
 					),
 				h.div
-					.class("grid grid-cols-4 gap-2")
+					.class(cn("grid grid-cols-4 gap-2"))
 					.attrs({ role: "group", "aria-label": "Pillar blocks" })
 					.children(
 						...Arr.map(PILLAR_IDS, id =>
@@ -152,30 +155,36 @@ export const FrozenDawnPillarSolver = Html.component({
 					content: PillarStatus.$match(status, {
 						Idle: () => SolverPrompt(h).children("Set the blocks to their in-game facings."),
 						Unsolvable: () =>
-							SolverPrompt(h, { class: "text-warning-foreground" }).children(
+							SolverPrompt(h, { class: cn("text-warning-foreground") }).children(
 								"Check each block’s facing.",
 							),
 						Solved: () =>
 							h.div
-								.class("flex items-center justify-center gap-2 text-center text-sm text-foreground")
+								.class(
+									cn("flex items-center justify-center gap-2 text-center text-sm text-foreground"),
+								)
 								.children(
-									Icon(h, CircleCheck, "size-4 shrink-0 text-primary"),
+									Icon(h, CircleCheck, cn("size-4 shrink-0 text-primary")),
 									h.span.children("Already solved. Every block faces front."),
 								),
 						Solvable: ({ shots }) =>
 							h.ul
-								.class("list-none space-y-1.5 pl-0")
+								.class(cn("list-none space-y-1.5 pl-0"))
 								.children(
 									...Arr.map(blocksToShoot(shots), ({ label, count }) =>
 										h.li
 											.class(
-												"flex items-center justify-between gap-2 rounded-lg border border-border/60 bg-background/70 px-3 py-1.5 text-sm dark:bg-background/40",
+												cn(
+													"flex items-center justify-between gap-2 rounded-lg border border-border/60 bg-background/70 px-3 py-1.5 text-sm dark:bg-background/40",
+												),
 											)
 											.children(
-												h.span.class("font-medium text-foreground").children(`Shoot ${label}`),
+												h.span.class(cn("font-medium text-foreground")).children(`Shoot ${label}`),
 												h.span
 													.class(
-														"rounded-md bg-primary/15 px-2 py-0.5 font-mono text-xs font-bold text-primary tabular-nums",
+														cn(
+															"rounded-md bg-primary/15 px-2 py-0.5 font-mono text-xs font-bold text-primary tabular-nums",
+														),
 													)
 													.children(`${count}×`),
 											),

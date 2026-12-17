@@ -1,5 +1,6 @@
 import type { Drawn } from "@/types/ui"
 import type { Html as HtmlTypes } from "effect/ui/html"
+import { cn } from "cn"
 import { Array as Arr, Record as Rec, Schema } from "effect"
 import { Html } from "effect/ui/html"
 import { BestiaryCard } from "@/components/cards/bestiary-card"
@@ -19,23 +20,29 @@ import { HOME_PREVIEW_LIMIT } from "@/utils/constants"
 
 const HeroSection = <M>(h: HtmlTypes.H<M>) =>
 	h.section
-		.class("flex max-w-2xl flex-col items-center justify-center gap-4 text-center")
+		.class(cn("flex max-w-2xl flex-col items-center justify-center gap-4 text-center"))
 		.children(
 			h.h1
 				.class(
-					"flex flex-col text-3xl font-extrabold tracking-tight sm:text-4xl md:text-5xl lg:text-6xl",
+					cn(
+						"flex flex-col text-3xl font-extrabold tracking-tight sm:text-4xl md:text-5xl lg:text-6xl",
+					),
 				)
 				.children(
-					h.span.class("text-gradient dark:dark-text-gradient").children("Unlock the Secrets of"),
 					h.span
-						.class("flex items-center justify-center gap-2")
+						.class(cn("text-gradient dark:dark-text-gradient"))
+						.children("Unlock the Secrets of"),
+					h.span
+						.class(cn("flex items-center justify-center gap-2"))
 						.children(
-							h.span.class("text-gradient pb-2 dark:dark-text-gradient").children("Call of Duty:"),
-							h.span.class("text-primary-gradient pb-2").children("Zombies"),
+							h.span
+								.class(cn("text-gradient pb-2 dark:dark-text-gradient"))
+								.children("Call of Duty:"),
+							h.span.class(cn("text-primary-gradient pb-2")).children("Zombies"),
 						),
 				),
 			h.p
-				.class("text-foreground/75 md:text-lg")
+				.class(cn("text-foreground/75 md:text-lg"))
 				.children(
 					"Explore our comprehensive guides to the most challenging and rewarding Main Quests, Side Quests, Cursed Relics, and more in Call of Duty: Zombies.",
 				),
@@ -53,14 +60,14 @@ const PreviewSection = <M>(
 	h: Html.H<M>,
 	{ title, intro, href, mobileTitleSize, cards }: PreviewSectionOptions<M>,
 ) =>
-	GridSection(h, { class: "gap-6" }).children(
+	GridSection(h, { class: cn("gap-6") }).children(
 		GridSectionHeader(h, { title, viewAllHref: href, mobileTitleSize }),
 		h.div
-			.class("flex flex-col gap-6")
+			.class(cn("flex flex-col gap-6"))
 			.children(
-				h.p.class("-mt-4 text-muted-foreground sm:text-lg").children(intro),
+				h.p.class(cn("-mt-4 text-muted-foreground sm:text-lg")).children(intro),
 				h.div
-					.class("grid grid-cols-1 items-center gap-4 sm:grid-cols-2 lg:grid-cols-3")
+					.class(cn("grid grid-cols-1 items-center gap-4 sm:grid-cols-2 lg:grid-cols-3"))
 					.children(...cards),
 			),
 	)
@@ -76,9 +83,9 @@ export const HomePage = Html.component({
 	update: $ => $.model,
 	head: homeHead,
 	view: h =>
-		h.div.class("container flex flex-col items-center justify-center gap-12").children(
+		h.div.class(cn("container flex flex-col items-center justify-center gap-12")).children(
 			HeroSection(h),
-			h.section.class("my-8 flex w-full max-w-6xl flex-col gap-12").children(
+			h.section.class(cn("my-8 flex w-full max-w-6xl flex-col gap-12")).children(
 				PreviewSection(h, {
 					title: "Main Quests",
 					intro: "Discover the main story told within the mode.",

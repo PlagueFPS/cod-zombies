@@ -12,11 +12,11 @@ export const BreadcrumbList = <M>(h: Html.H<M>, { class: className }: Styled = {
 		cn("flex flex-wrap items-center gap-1.5 text-sm break-words text-muted-foreground", className),
 	)
 
-export const BreadcrumbItem = <M>(h: Html.H<M>) => h.li.class("inline-flex items-center gap-1")
+export const BreadcrumbItem = <M>(h: Html.H<M>) => h.li.class(cn("inline-flex items-center gap-1"))
 
 export const BreadcrumbSeparator = <M>(h: Html.H<M>) =>
 	h.li
-		.class("[&>svg]:size-3.5")
+		.class(cn("[&>svg]:size-3.5"))
 		.attrs({ role: "presentation", "aria-hidden": "true" })
 		.children(Icon(h, Slash))
 
@@ -24,4 +24,4 @@ export const BreadcrumbEllipsis = <M>(h: Html.H<M>, { class: className }: Styled
 	h.span
 		.class(cn("flex size-5 items-center justify-center [&>svg]:size-4", className))
 		.attrs({ role: "presentation", "aria-hidden": "true" })
-		.children(Icon(h, MoreHorizontal), h.span.class("sr-only").children("More"))
+		.children(Icon(h, MoreHorizontal), h.span.class(cn("sr-only")).children("More"))

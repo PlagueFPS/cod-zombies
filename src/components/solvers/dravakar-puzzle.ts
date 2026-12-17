@@ -38,15 +38,15 @@ export const DravakarPuzzle = Html.component({
 			$.evolve({ selected: pressed ? Option.some(id) : Option.none() }),
 	},
 	view: (h, { selected }) =>
-		SolverCard(h, { class: "max-w-2xl" }).children(
+		SolverCard(h, { class: cn("max-w-2xl") }).children(
 			SolverHeader(h, {
 				title: "Dravakar Phrase Solver",
 				description:
 					"Select the phrase you heard to reveal how many times to interact with each switch.",
 			}),
-			CardContent(h, { class: "space-y-4 px-5" }).children(
+			CardContent(h, { class: cn("space-y-4 px-5") }).children(
 				h.div
-					.class("grid gap-2")
+					.class(cn("grid gap-2"))
 					.attrs({ role: "group", "aria-label": "Phrases you can hear" })
 					.children(
 						...Arr.map(DRAVAKAR_PUZZLE_QUOTES, ({ id, quote }) => {
@@ -64,7 +64,7 @@ export const DravakarPuzzle = Html.component({
 									),
 								),
 							}).children(
-								h.span.class("flex-1 text-pretty").children(`“${quote}”`),
+								h.span.class(cn("flex-1 text-pretty")).children(`“${quote}”`),
 								h.span
 									.class(
 										cn(
@@ -75,7 +75,7 @@ export const DravakarPuzzle = Html.component({
 										),
 									)
 									.attr("aria-hidden", "true")
-									.children(picked && Icon(h, Check, "size-3")),
+									.children(picked && Icon(h, Check, cn("size-3"))),
 							)
 						}),
 					),
@@ -100,11 +100,11 @@ export const DravakarPuzzle = Html.component({
 									CopyCodeButton(h, { props: { value: solution, label: "Copy switch order" } }),
 								],
 								content: h.p
-									.class("text-center text-base font-medium text-foreground tabular-nums")
+									.class(cn("text-center text-base font-medium text-foreground tabular-nums"))
 									.children(
-										h.span.class("text-muted-foreground").children("Solution:"),
+										h.span.class(cn("text-muted-foreground")).children("Solution:"),
 										" ",
-										h.span.class("font-semibold").children(solution),
+										h.span.class(cn("font-semibold")).children(solution),
 									),
 							}).key("solution")
 						},

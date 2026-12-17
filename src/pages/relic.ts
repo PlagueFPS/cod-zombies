@@ -51,8 +51,11 @@ const NeighborCard = <M>(h: Html.H<M>, relic: Relic, direction: "previous" | "ne
 		facts: [
 			RelicTypeLabel(h, { type: relic.type }),
 			h.span
-				.class("inline-flex items-center gap-1.5 font-medium whitespace-nowrap tabular-nums")
-				.children(Icon(h, Clock, "size-3.5"), formatEstimatedTimeMidpoint(relic.estimatedTimeMins)),
+				.class(cn("inline-flex items-center gap-1.5 font-medium whitespace-nowrap tabular-nums"))
+				.children(
+					Icon(h, Clock, cn("size-3.5")),
+					formatEstimatedTimeMidpoint(relic.estimatedTimeMins),
+				),
 		],
 		noun: "Relic",
 		direction,
@@ -79,9 +82,11 @@ export const RelicPage = guidePage({
 		const { prev, next } = getAdjacentRelics(relic.id)
 
 		const header = h.header
-			.class("relative mx-4 mt-16 max-w-4xl space-y-6 border-b pb-8 text-center lg:mx-auto xl:mt-0")
+			.class(
+				cn("relative mx-4 mt-16 max-w-4xl space-y-6 border-b pb-8 text-center lg:mx-auto xl:mt-0"),
+			)
 			.children(
-				h.div.class("mx-auto size-64 rounded-lg bg-muted dark:bg-accent/30").children(
+				h.div.class(cn("mx-auto size-64 rounded-lg bg-muted dark:bg-accent/30")).children(
 					FeaturedImage(h, {
 						image: relic.image,
 						alt: relic.title,
@@ -90,10 +95,10 @@ export const RelicPage = guidePage({
 						sizes: "256px",
 						loading: "eager",
 						fetchPriority: "high",
-						class: "object-cover",
+						class: cn("object-cover"),
 					}),
 				),
-				h.div.class("absolute -top-10 left-0 flex w-full justify-center pl-4 xl:pl-0").children(
+				h.div.class(cn("absolute -top-10 left-0 flex w-full justify-center pl-4 xl:pl-0")).children(
 					Breadcrumbs(h, {
 						links: [
 							{ title: "Relics", href: "/relics" },
@@ -101,7 +106,7 @@ export const RelicPage = guidePage({
 						],
 					}),
 				),
-				h.div.class("space-y-4").children(
+				h.div.class(cn("space-y-4")).children(
 					GuideEyebrow(h, {
 						game: game.title,
 						map: map.title,
@@ -110,33 +115,37 @@ export const RelicPage = guidePage({
 					}),
 					h.h1
 						.class(
-							"text-gradient pb-1 text-4xl font-extrabold text-balance md:text-5xl dark:dark-text-gradient",
+							cn(
+								"text-gradient pb-1 text-4xl font-extrabold text-balance md:text-5xl dark:dark-text-gradient",
+							),
 						)
 						.children(relic.title),
 					h.div
 						.class(
-							"flex flex-wrap items-center justify-center gap-x-4 gap-y-2 pt-2 text-sm text-muted-foreground sm:gap-x-3",
+							cn(
+								"flex flex-wrap items-center justify-center gap-x-4 gap-y-2 pt-2 text-sm text-muted-foreground sm:gap-x-3",
+							),
 						)
 						.children(
-							RelicTypeLabel(h, { type: relic.type, class: "text-sm" }),
+							RelicTypeLabel(h, { type: relic.type, class: cn("text-sm") }),
 							Dot(h, { class: dotClass }),
 							CompletionTime(h, relic.estimatedTimeMins),
 							Dot(h, { class: dotClass }),
 							...ReadingFacts(h, guide, dotClass),
 							Dot(h, { class: dotClass }),
-							ShareButton(h, { props: { url: `${SITE_ORIGIN}${path}`, class: "w-fit" } }),
+							ShareButton(h, { props: { url: `${SITE_ORIGIN}${path}`, class: cn("w-fit") } }),
 						),
 				),
 			)
 
-		return h.section.class("mx-auto -mt-10 md:py-12 xl:mt-0").children(
-			h.div.class("flex w-full flex-col xl:flex-row-reverse").children(
-				TableOfContents(h, { props: { headings: guide.headings, class: "m-0 -mt-10" } }),
+		return h.section.class(cn("mx-auto -mt-10 md:py-12 xl:mt-0")).children(
+			h.div.class(cn("flex w-full flex-col xl:flex-row-reverse")).children(
+				TableOfContents(h, { props: { headings: guide.headings, class: cn("m-0 -mt-10") } }),
 				// Wide enough for images to break out of the prose.
-				h.article.class("mx-auto w-full max-w-6xl min-w-0 space-y-8").children(
+				h.article.class(cn("mx-auto w-full max-w-6xl min-w-0 space-y-8")).children(
 					header,
 					GuideBody(h, {
-						props: { guide, class: "max-w-none" },
+						props: { guide, class: cn("max-w-none") },
 						slots: {
 							intro: Callout(h, h.span.children(h.b.children("Effect:"), ` ${relic.description}`)),
 						},
@@ -144,7 +153,9 @@ export const RelicPage = guidePage({
 					// Stacked, Next comes first, as on the guides.
 					h.div
 						.class(
-							"mx-auto mt-8 flex w-full max-w-4xl flex-col-reverse items-center justify-center gap-4 px-4 sm:flex-row sm:items-stretch",
+							cn(
+								"mx-auto mt-8 flex w-full max-w-4xl flex-col-reverse items-center justify-center gap-4 px-4 sm:flex-row sm:items-stretch",
+							),
 						)
 						.children(
 							Option.getOrNull(Option.map(prev, relic => NeighborCard(h, relic, "previous"))),

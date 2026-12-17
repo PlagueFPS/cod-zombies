@@ -1,3 +1,4 @@
+import { cn } from "cn"
 import { Schema, Stream } from "effect"
 import { Subscription, UiSchema } from "effect/ui"
 import { Html } from "effect/ui/html"
@@ -39,13 +40,15 @@ export const LastUpdated = Html.component({
 		return InfoTooltip(h, {
 			label: "Last updated",
 			content: day,
-			trigger: h.span.class("flex items-center justify-center gap-1 whitespace-nowrap").children(
-				"Updated:",
-				h.time
-					.class("tabular-nums")
-					.attr("datetime", date.toISOString())
-					.children(formatRelativeTimeAgo(lastModified, now, locale, day)),
-			),
+			trigger: h.span
+				.class(cn("flex items-center justify-center gap-1 whitespace-nowrap"))
+				.children(
+					"Updated:",
+					h.time
+						.class(cn("tabular-nums"))
+						.attr("datetime", date.toISOString())
+						.children(formatRelativeTimeAgo(lastModified, now, locale, day)),
+				),
 		})
 	},
 })

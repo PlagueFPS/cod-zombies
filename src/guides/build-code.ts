@@ -37,11 +37,13 @@ export const BuildCode = Html.component({
 	view: (h, { status }) =>
 		h.div
 			.class(
-				"mx-4 mt-3 flex items-center gap-2 rounded-lg bg-muted/50 py-1.5 pr-1.5 pl-3 ring-1 ring-foreground/5",
+				cn(
+					"mx-4 mt-3 flex items-center gap-2 rounded-lg bg-muted/50 py-1.5 pr-1.5 pl-3 ring-1 ring-foreground/5",
+				),
 			)
 			.children(
 				h.code
-					.class("min-w-0 flex-1 truncate font-mono text-xs font-semibold text-foreground")
+					.class(cn("min-w-0 flex-1 truncate font-mono text-xs font-semibold text-foreground"))
 					.children(h.props.code),
 				Button(h, {
 					variant: "ghost",
@@ -54,7 +56,7 @@ export const BuildCode = Html.component({
 				})
 					.attr("aria-label", "Copy build code")
 					.on("click", Message.PressedCopy())
-					.children(CopyStatusIcon(h, { status, icon: Copy, class: "size-3.5" })),
-				h.span.class("sr-only").attr("role", "status").children(announcement[status]),
+					.children(CopyStatusIcon(h, { status, icon: Copy, class: cn("size-3.5") })),
+				h.span.class(cn("sr-only")).attr("role", "status").children(announcement[status]),
 			),
 })

@@ -152,7 +152,9 @@ export const MapSidebar = Html.component({
 			h.nav.attr("aria-label", title).children(
 				h.ul
 					.class(
-						"max-h-[calc(3*var(--row))] scroll-fade-y overflow-y-auto overscroll-contain [--row:2rem] pointer-coarse:[--row:2.5rem]",
+						cn(
+							"max-h-[calc(3*var(--row))] scroll-fade-y overflow-y-auto overscroll-contain [--row:2rem] pointer-coarse:[--row:2.5rem]",
+						),
 					)
 					.onMount(CenterCurrentRow({ current }))
 					.children(...rows),
@@ -167,14 +169,14 @@ export const MapSidebar = Html.component({
 			)
 
 		const currentIcon = (isCurrent: boolean) =>
-			isCurrent && Icon(h, Check, "ml-auto size-4 shrink-0 text-primary")
+			isCurrent && Icon(h, Check, cn("ml-auto size-4 shrink-0 text-primary"))
 
 		const listTitle = (title: string) =>
-			h.span.class("px-2 text-xs font-medium text-sidebar-foreground/70").children(title)
+			h.span.class(cn("px-2 text-xs font-medium text-sidebar-foreground/70")).children(title)
 
-		const mapList = h.div.class("flex flex-col gap-1").children(
+		const mapList = h.div.class(cn("flex flex-col gap-1")).children(
 			h.div
-				.class("flex items-center justify-between")
+				.class(cn("flex items-center justify-between"))
 				.children(
 					listTitle("Maps"),
 					Button(h, { variant: "ghost", size: "icon-sm" })
@@ -194,7 +196,7 @@ export const MapSidebar = Html.component({
 							})
 							.class(rowClass(id === mapId))
 							.children(
-								h.span.class("truncate").children(title),
+								h.span.class(cn("truncate")).children(title),
 								Option.getOrNull(Option.map(state, state => StatusTag(h, { state }))),
 								currentIcon(id === mapId),
 							),
@@ -205,7 +207,7 @@ export const MapSidebar = Html.component({
 
 		const layerList =
 			layers.length > 1 &&
-			h.div.class("flex flex-col gap-1").children(
+			h.div.class(cn("flex flex-col gap-1")).children(
 				listTitle("Layers"),
 				list(
 					"Layers",
@@ -216,7 +218,10 @@ export const MapSidebar = Html.component({
 								.attrs({ type: "button", "aria-current": id === layer.id ? "true" : undefined })
 								.on("click", SidebarMessage.PickedLayer({ layerId: id }))
 								.class(rowClass(id === layer.id))
-								.children(h.span.class("truncate").children(title), currentIcon(id === layer.id)),
+								.children(
+									h.span.class(cn("truncate")).children(title),
+									currentIcon(id === layer.id),
+								),
 						),
 					),
 				),
@@ -224,7 +229,7 @@ export const MapSidebar = Html.component({
 
 		const filterIcon = ({ marker }: Filter) =>
 			marker.type === "label"
-				? Icon(h, MapPin, "size-8 shrink-0 p-1 text-info")
+				? Icon(h, MapPin, cn("size-8 shrink-0 p-1 text-info"))
 				: IconImage(h, {
 						image: marker.type === "perk" ? "/perks/juggernog-bo6.webp" : iconOf(marker),
 						alt: "",
@@ -246,7 +251,7 @@ export const MapSidebar = Html.component({
 					),
 				)
 				.children(
-					h.div.class("flex flex-1 items-center gap-1").children(
+					h.div.class(cn("flex flex-1 items-center gap-1")).children(
 						h.span
 							.class(cn("transition-[opacity,filter]", !shown && "opacity-40 grayscale"))
 							.children(filterIcon(filter)),
@@ -268,7 +273,7 @@ export const MapSidebar = Html.component({
 						id,
 						checked: shown,
 						onToggle: () => SidebarMessage.ToggledFilter({ id: filter.id }),
-						class: "ml-auto",
+						class: cn("ml-auto"),
 					}),
 				)
 		}
@@ -283,13 +288,15 @@ export const MapSidebar = Html.component({
 				},
 				view: group =>
 					group
-						.root(h.section.class("relative flex w-full min-w-0 flex-col p-2"))
+						.root(h.section.class(cn("relative flex w-full min-w-0 flex-col p-2")))
 						.children(
 							h.h3.children(
 								group
 									.trigger(
 										h.button.class(
-											"group/category mb-2 flex h-8 w-full shrink-0 cursor-pointer items-center rounded-md px-2 text-xs font-medium text-sidebar-foreground/70 ring-sidebar-ring outline-hidden hover:bg-accent/50 focus-visible:ring-2",
+											cn(
+												"group/category mb-2 flex h-8 w-full shrink-0 cursor-pointer items-center rounded-md px-2 text-xs font-medium text-sidebar-foreground/70 ring-ring outline-hidden hover:bg-accent/50 focus-visible:ring-2",
+											),
 										),
 									)
 									.children(
@@ -297,7 +304,9 @@ export const MapSidebar = Html.component({
 										Icon(
 											h,
 											ChevronDown,
-											"ml-auto size-4 shrink-0 transition-transform duration-200 ease-out group-data-panel-open/category:rotate-180 motion-reduce:transition-none",
+											cn(
+												"ml-auto size-4 shrink-0 transition-transform duration-200 ease-out group-data-panel-open/category:rotate-180 motion-reduce:transition-none",
+											),
 										),
 									),
 							),
@@ -305,7 +314,7 @@ export const MapSidebar = Html.component({
 								.panel(h.div.class(collapsiblePanelClass))
 								?.children(
 									h.ul
-										.class("flex w-full min-w-0 flex-col gap-1 text-sm")
+										.class(cn("flex w-full min-w-0 flex-col gap-1 text-sm"))
 										.children(...Arr.map(filters, filterRow(category))),
 								),
 						),
@@ -314,7 +323,9 @@ export const MapSidebar = Html.component({
 		const bulk = (label: string, name: string, message: typeof SidebarMessage.Type) =>
 			h.button
 				.class(
-					"mx-2 flex h-8 w-full cursor-pointer items-center justify-center rounded-md bg-accent p-2 text-sm font-medium ring-sidebar-ring outline-hidden transition-colors hover:bg-primary hover:text-sidebar-accent-foreground focus-visible:ring-2 dark:bg-accent/50 hover:dark:bg-primary",
+					cn(
+						"mx-2 flex h-8 w-full cursor-pointer items-center justify-center rounded-md bg-accent p-2 text-sm font-medium ring-ring outline-hidden transition-colors hover:bg-primary hover:text-primary-foreground focus-visible:ring-2 dark:bg-accent/50 hover:dark:bg-primary",
+					),
 				)
 				.attrs({ type: "button", "aria-label": name })
 				.on("click", message)
@@ -332,7 +343,7 @@ export const MapSidebar = Html.component({
 			})
 				.attr("aria-label", `Copy URL. Keyboard shortcut: ${shortcutLabel(COPY_SHORTCUT)}`)
 				.on("click", SidebarMessage.PressedCopyLink())
-				.children(CopyStatusIcon(h, { status: model.copy, icon: Link2, class: "size-4" })),
+				.children(CopyStatusIcon(h, { status: model.copy, icon: Link2, class: cn("size-4") })),
 			content: TooltipShortcut(h, { label: "Copy URL", keys: COPY_SHORTCUT }),
 		})
 
@@ -340,17 +351,21 @@ export const MapSidebar = Html.component({
 			h.div
 				// On a phone held sideways the lists would leave the filters no room, so it all scrolls as one.
 				.class(
-					"flex size-full flex-col bg-background text-sidebar-foreground [@media(max-height:30rem)]:overflow-y-auto",
+					cn(
+						"flex size-full flex-col bg-background text-sidebar-foreground [@media(max-height:30rem)]:overflow-y-auto",
+					),
 				)
 				.children(
-					h.div.class("flex flex-col gap-4 border-b p-2").children(mapList, layerList),
+					h.div.class(cn("flex flex-col gap-4 border-b p-2")).children(mapList, layerList),
 					h.div
 						.class(
-							"flex min-h-0 flex-1 flex-col overflow-auto overscroll-contain [@media(max-height:30rem)]:flex-none [@media(max-height:30rem)]:overflow-visible [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-scrollbar [&::-webkit-scrollbar-thumb:hover]:bg-scrollbar-hover [&::-webkit-scrollbar-track]:bg-background",
+							cn(
+								"flex min-h-0 flex-1 flex-col overflow-auto overscroll-contain [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-scrollbar [&::-webkit-scrollbar-thumb:hover]:bg-scrollbar-hover [&::-webkit-scrollbar-track]:bg-background [@media(max-height:30rem)]:flex-none [@media(max-height:30rem)]:overflow-visible",
+							),
 						)
 						.children(
 							h.div
-								.class("mt-4 flex w-full items-center justify-center")
+								.class(cn("mt-4 flex w-full items-center justify-center"))
 								.children(
 									bulk("Show all", "Show All Markers", SidebarMessage.ShowedAll()),
 									bulk("Hide all", "Hide All Markers", SidebarMessage.HidAll()),
@@ -358,16 +373,16 @@ export const MapSidebar = Html.component({
 							...Arr.map(filtersOf(layer), category),
 						),
 					h.div
-						.class("border-t px-2 py-6")
+						.class(cn("border-t px-2 py-6"))
 						.children(
 							h.div
-								.class("flex items-center justify-evenly text-muted-foreground")
+								.class(cn("flex items-center justify-evenly text-muted-foreground"))
 								.children(
-									Socials(h, { class: "contents" }),
-									Separator(h, { orientation: "vertical", class: "min-h-5" }),
+									Socials(h, { class: cn("contents") }),
+									Separator(h, { orientation: "vertical", class: cn("min-h-5") }),
 									share,
 									h.span
-										.class("sr-only")
+										.class(cn("sr-only"))
 										.attr("role", "status")
 										.children(copyAnnouncement[model.copy]),
 								),

@@ -1,4 +1,5 @@
 import type { Guide } from "@/guides/guide"
+import { cn } from "cn"
 import { LastUpdated } from "@/components/last-updated"
 import { GuideBody } from "@/guides/guide-body"
 import { guides } from "@/guides/guide-query"
@@ -21,7 +22,7 @@ const privacyPolicyPage = (guide: Guide) =>
 		view: h =>
 			PrivacyPolicyShell(h, {
 				updated: h.span
-					.class("text-sm text-muted-foreground")
+					.class(cn("text-sm text-muted-foreground"))
 					.children(LastUpdated(h, { props: { lastModified: guide.lastModified } })),
 				body: GuideBody(h, { props: { guide } }),
 			}),

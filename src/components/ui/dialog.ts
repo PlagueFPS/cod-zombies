@@ -63,7 +63,7 @@ export const Dialog = <M>(
 		},
 		view: dialog => {
 			const heading = dialog
-				.title(h.h2.class(hideTitle ? "sr-only" : "text-base leading-none font-medium"))
+				.title(h.h2.class(cn(hideTitle ? "sr-only" : "text-base leading-none font-medium")))
 				.children(title)
 
 			const details =
@@ -71,16 +71,18 @@ export const Dialog = <M>(
 				dialog
 					.description(
 						h.p.class(
-							hideDescription
-								? "sr-only"
-								: "text-sm text-muted-foreground *:[a]:underline *:[a]:underline-offset-3 *:[a]:hover:text-foreground",
+							cn(
+								hideDescription
+									? "sr-only"
+									: "text-sm text-muted-foreground *:[a]:underline *:[a]:underline-offset-3 *:[a]:hover:text-foreground",
+							),
 						),
 					)
 					.children(description)
 
-			return h.div.class("contents").children(
+			return h.div.class(cn("contents")).children(
 				trigger !== undefined && dialog.trigger(trigger),
-				dialog.portal(h.div.class("dialog-layer"))?.children(
+				dialog.portal(h.div.class(cn("dialog-layer")))?.children(
 					dialog.backdrop(
 						h.div.class(
 							cn(
@@ -101,7 +103,7 @@ export const Dialog = <M>(
 						.children(
 							hideTitle && (hideDescription || description === undefined)
 								? [heading, details]
-								: h.div.class("flex flex-col gap-2").children(heading, details),
+								: h.div.class(cn("flex flex-col gap-2")).children(heading, details),
 							content,
 							focused !== undefined && dialog.initialFocus(focused.attr("tabindex", "-1")),
 							!hideClose &&
@@ -110,10 +112,10 @@ export const Dialog = <M>(
 										Button(h, {
 											variant: "ghost",
 											size: "icon-sm",
-											class: "absolute top-2 right-2",
+											class: cn("absolute top-2 right-2"),
 										}),
 									)
-									.children(Icon(h, X), h.span.class("sr-only").children("Close")),
+									.children(Icon(h, X), h.span.class(cn("sr-only")).children("Close")),
 						),
 				),
 			)

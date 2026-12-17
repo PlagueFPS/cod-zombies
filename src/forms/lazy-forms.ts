@@ -64,7 +64,7 @@ const makeFormTrigger = (options: {
 			const popupId = h.id("dialog")
 
 			return h.div
-				.class("flex items-center justify-center")
+				.class(cn("flex items-center justify-center"))
 				.on("pointerenter", FormTriggerMessage.Approached())
 				.on("focusin", FormTriggerMessage.Approached())
 				.children(
@@ -99,9 +99,9 @@ export const FeedbackForm = makeFormTrigger({
 				class: cn("flex gap-2 rounded-sm text-muted-foreground", className),
 			}),
 		).children(
-			Icon(h, MessageCircleHeart, "size-5"),
+			Icon(h, MessageCircleHeart, cn("size-5")),
 			"Feedback",
-			Shortcut(h, { keys: "F", class: "hidden lg:inline-flex" }),
+			Shortcut(h, { keys: "F", class: cn("hidden lg:inline-flex") }),
 		),
 })
 
@@ -118,7 +118,7 @@ export const ContactForm = makeFormTrigger({
 					size: "sm",
 					class: cn("flex gap-2 rounded-sm text-muted-foreground", className),
 				}),
-			).children(Icon(h, Mail, "size-5"), "Contact Us"),
+			).children(Icon(h, Mail, cn("size-5")), "Contact Us"),
 			content: TooltipShortcut(h, { keys: "C" }),
 		}),
 })

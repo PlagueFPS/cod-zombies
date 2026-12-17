@@ -1,3 +1,4 @@
+import { cn } from "cn"
 import { Array as Arr, Data, Effect, Option, Predicate, Schema, String as Str } from "effect"
 import { Command, Router, UiSchema } from "effect/ui"
 import { Html, HtmlSubscription } from "effect/ui/html"
@@ -232,22 +233,27 @@ const SearchResults = Html.component({
 				const groupId = (group: number) => `${h.props.id}-group-${group}`
 
 				const panel = h.div.class(
-					"relative -mx-px h-81.25 min-h-0 rounded-t-xl border border-b-0 bg-popover bg-clip-padding shadow-xs/5 [clip-path:inset(0_1px)] before:pointer-events-none before:absolute before:inset-0 before:rounded-t-[calc(var(--radius-xl)-1px)] pointer-coarse:-mb-px pointer-coarse:rounded-b-2xl pointer-coarse:[clip-path:inset(0_1px_1px_1px_round_0_0_calc(var(--radius-2xl)-1px)_calc(var(--radius-2xl)-1px))]",
+					cn(
+						"relative -mx-px h-81.25 min-h-0 rounded-t-xl border border-b-0 bg-popover bg-clip-padding shadow-xs/5 [clip-path:inset(0_1px)] before:pointer-events-none before:absolute before:inset-0 before:rounded-t-[calc(var(--radius-xl)-1px)] pointer-coarse:-mb-px pointer-coarse:rounded-b-2xl pointer-coarse:[clip-path:inset(0_1px_1px_1px_round_0_0_calc(var(--radius-2xl)-1px)_calc(var(--radius-2xl)-1px))]",
+					),
 				)
 
-				return h.div.class("contents").children(
-					h.div.class("px-2.5 py-1.5").children(
-						h.div.class("relative w-full text-foreground").children(
+				return h.div.class(cn("contents")).children(
+					h.div.class(cn("px-2.5 py-1.5")).children(
+						h.div.class(cn("relative w-full text-foreground")).children(
 							h.div
 								.class(
-									"pointer-events-none absolute inset-y-0 start-px z-10 flex items-center ps-[calc(--spacing(3)-1px)] opacity-80 [&_svg]:-mx-0.5",
+									cn(
+										"pointer-events-none absolute inset-y-0 start-px z-10 flex items-center ps-[calc(--spacing(3)-1px)] opacity-80 [&_svg]:-mx-0.5",
+									),
 								)
 								.attr("aria-hidden", "true")
-								.children(Icon(h, Search, "size-4.5 sm:size-4")),
+								.children(Icon(h, Search, cn("size-4.5 sm:size-4"))),
 							Input(h, {
 								size: "lg",
-								class:
-									"border-transparent! bg-transparent! shadow-none before:hidden has-focus-visible:ring-0 *:ps-[calc(--spacing(8.5)-1px)] sm:*:ps-[calc(--spacing(8)-1px)]",
+								class: cn(
+									"border-transparent! bg-transparent! shadow-none *:ps-[calc(--spacing(8.5)-1px)] before:hidden has-focus-visible:ring-0 sm:*:ps-[calc(--spacing(8)-1px)]",
+								),
 								control: search.input(
 									h.input.attrs({
 										placeholder: "Search quests, relics, zombies, maps",
@@ -262,7 +268,9 @@ const SearchResults = Html.component({
 						search
 							.empty(
 								h.div.class(
-									"text-center text-base text-muted-foreground not-empty:p-2 not-empty:py-6 sm:text-sm",
+									cn(
+										"text-center text-base text-muted-foreground not-empty:p-2 not-empty:py-6 sm:text-sm",
+									),
 								),
 							)
 							.children(emptyMessage(results)),
@@ -291,7 +299,9 @@ const SearchResults = Html.component({
 									.list(
 										virtual.viewport(
 											h.div.class(
-												"size-full min-h-0 scroll-fade-y overflow-y-auto overscroll-contain not-data-empty:p-2",
+												cn(
+													"size-full min-h-0 scroll-fade-y overflow-y-auto overscroll-contain not-data-empty:p-2",
+												),
 											),
 										),
 									)
@@ -307,20 +317,22 @@ const SearchResults = Html.component({
 												return Row.$match(rows[index]!, {
 													Label: ({ group }) =>
 														element
-															.class("px-2 py-1.5 text-xs font-medium text-muted-foreground")
+															.class(cn("px-2 py-1.5 text-xs font-medium text-muted-foreground"))
 															.attr("aria-hidden", "true")
 															.children(group),
 													Line: () =>
 														element
-															.class("px-2 py-2")
+															.class(cn("px-2 py-2"))
 															.attr("aria-hidden", "true")
-															.children(h.div.class("h-px bg-border")),
+															.children(h.div.class(cn("h-px bg-border"))),
 													Result: ({ value, label, group }) =>
 														element.children(
 															search
 																.item({
 																	element: h.div.class(
-																		"flex h-full min-h-8 cursor-default items-center gap-2 rounded-sm px-2 py-1.5 text-base outline-none select-none data-highlighted:bg-accent data-highlighted:text-accent-foreground sm:min-h-7 sm:text-sm",
+																		cn(
+																			"flex h-full min-h-8 cursor-default items-center gap-2 rounded-sm px-2 py-1.5 text-base outline-none select-none data-highlighted:bg-accent data-highlighted:text-accent-foreground sm:min-h-7 sm:text-sm",
+																		),
 																	),
 																	value,
 																})
@@ -331,9 +343,9 @@ const SearchResults = Html.component({
 																	Option.match(iconOf(value), {
 																		onNone: () => null,
 																		onSome: icon =>
-																			Icon(h, icon, "size-4 shrink-0 text-muted-foreground"),
+																			Icon(h, icon, cn("size-4 shrink-0 text-muted-foreground")),
 																	}),
-																	h.span.class("truncate").children(label),
+																	h.span.class(cn("truncate")).children(label),
 																),
 														),
 												})
@@ -411,22 +423,26 @@ export const SearchPopup = Html.component({
 				Settled: ({ open }) => Message.Settled({ open }),
 			},
 			view: dialog =>
-				h.div.class("contents").children(
-					dialog.portal(h.div.class("dialog-layer"))?.children(
-						dialog.backdrop(h.div.class("fixed inset-0 z-50 bg-black/32 backdrop-blur-sm")),
+				h.div.class(cn("contents")).children(
+					dialog.portal(h.div.class(cn("dialog-layer")))?.children(
+						dialog.backdrop(h.div.class(cn("fixed inset-0 z-50 bg-black/32 backdrop-blur-sm"))),
 						h.div
 							.class(
-								"fixed inset-0 z-50 flex flex-col items-center px-4 py-[max(--spacing(4),4vh)] sm:py-[10vh]",
+								cn(
+									"fixed inset-0 z-50 flex flex-col items-center px-4 py-[max(--spacing(4),4vh)] sm:py-[10vh]",
+								),
 							)
 							.children(
 								dialog
 									.popup(
 										h.div.class(
-											"relative flex max-h-105 min-h-0 w-full max-w-xl min-w-0 flex-col rounded-2xl border bg-popover text-popover-foreground shadow-lg/5 outline-none not-dark:bg-clip-padding before:pointer-events-none before:absolute before:inset-0 before:rounded-[calc(var(--radius-2xl)-1px)] before:bg-muted/72 before:shadow-[0_1px_--theme(--color-black/6%)] dark:before:shadow-[0_-1px_--theme(--color-white/6%)]",
+											cn(
+												"relative flex max-h-105 min-h-0 w-full max-w-xl min-w-0 flex-col rounded-2xl border bg-popover text-popover-foreground shadow-lg/5 outline-none not-dark:bg-clip-padding before:pointer-events-none before:absolute before:inset-0 before:rounded-[calc(var(--radius-2xl)-1px)] before:bg-muted/72 before:shadow-[0_1px_--theme(--color-black/6%)] dark:before:shadow-[0_-1px_--theme(--color-white/6%)]",
+											),
 										),
 									)
 									.children(
-										dialog.title(h.h2.class("sr-only")).children("Search"),
+										dialog.title(h.h2.class(cn("sr-only"))).children("Search"),
 										SearchResults(h, {
 											key: String(generation),
 											props: { query, id: `${h.props.id}-results` },
@@ -440,27 +456,29 @@ export const SearchPopup = Html.component({
 										}),
 										h.div
 											.class(
-												"relative z-10 flex items-center justify-between gap-2 rounded-b-[calc(var(--radius-2xl)-1px)] border-t px-5 py-3 text-xs text-muted-foreground pointer-coarse:hidden",
+												cn(
+													"relative z-10 flex items-center justify-between gap-2 rounded-b-[calc(var(--radius-2xl)-1px)] border-t px-5 py-3 text-xs text-muted-foreground pointer-coarse:hidden",
+												),
 											)
 											.children(
 												h.div
-													.class("flex items-center gap-4")
+													.class(cn("flex items-center gap-4"))
 													.children(
 														h.div
-															.class("flex items-center gap-2")
+															.class(cn("flex items-center gap-2"))
 															.children(
 																Shortcut(h, { variant: "outline", keys: [ArrowDown, ArrowUp] }),
 																h.span.children("Navigate"),
 															),
 														h.div
-															.class("flex items-center gap-2")
+															.class(cn("flex items-center gap-2"))
 															.children(
 																Shortcut(h, { variant: "outline", keys: [CornerDownLeft] }),
 																h.span.children("Open"),
 															),
 													),
 												h.div
-													.class("flex items-center gap-2")
+													.class(cn("flex items-center gap-2"))
 													.children(
 														Shortcut(h, { variant: "outline", keys: "Escape" }),
 														h.span.children("Close"),

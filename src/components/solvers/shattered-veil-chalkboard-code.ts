@@ -73,12 +73,12 @@ export const ShatteredVeilCode = Html.component({
 	view: (h, model) => {
 		const status = statusOf(model)
 
-		return SolverCard(h, { class: "max-w-lg" }).children(
+		return SolverCard(h, { class: cn("max-w-lg") }).children(
 			SolverHeader(h, {
 				title: "Keypad Code Generator",
 				description: "Select your code word and top-left chalkboard letter group.",
 			}),
-			CardContent(h, { class: "space-y-5 px-5" }).children(
+			CardContent(h, { class: cn("space-y-5 px-5") }).children(
 				ChoiceGroup(h, {
 					title: "Code Words",
 					choices: codeWords,
@@ -109,11 +109,13 @@ export const ShatteredVeilCode = Html.component({
 						NeedsCodeWord: () => SolverPrompt(h).children("Now select your code word."),
 						Solved: ({ code }) =>
 							h.div
-								.class("flex items-center justify-center py-1")
+								.class(cn("flex items-center justify-center py-1"))
 								.children(
 									h.code
 										.class(
-											"font-mono text-3xl font-bold tracking-[0.22em] text-foreground tabular-nums",
+											cn(
+												"font-mono text-3xl font-bold tracking-[0.22em] text-foreground tabular-nums",
+											),
 										)
 										.children(code),
 								),
@@ -135,11 +137,11 @@ const ChoiceGroup = <M, Choice extends string>(
 	h: HtmlTypes.H<M>,
 	{ title, choices, picked, onToggle }: ChoiceGroupOptions<M, Choice>,
 ) =>
-	h.div.class("space-y-2").children(
+	h.div.class(cn("space-y-2")).children(
 		h.h3
-			.class("text-xs font-semibold tracking-wider text-muted-foreground uppercase")
+			.class(cn("text-xs font-semibold tracking-wider text-muted-foreground uppercase"))
 			.children(title),
-		h.div.class("grid grid-cols-2 gap-2").children(
+		h.div.class(cn("grid grid-cols-2 gap-2")).children(
 			...Arr.map(choices, choice => {
 				const isPicked = Option.contains(picked, choice)
 

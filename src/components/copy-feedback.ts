@@ -61,7 +61,7 @@ export const CopyStatusIcon = <M>(
 		cn(className, COPY_SWAP, { [COPY_SWAP_HIDDEN]: status !== shownWhen })
 
 	return h.span
-		.class("inline-grid *:[grid-area:1/1]")
+		.class(cn("inline-grid *:[grid-area:1/1]"))
 		.children(
 			Icon(h, icon, layer("idle")),
 			Icon(h, Check, layer("copied")),

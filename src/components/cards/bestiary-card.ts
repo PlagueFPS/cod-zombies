@@ -56,10 +56,10 @@ const WeaknessIcons = <M>(
 	)}${varies ? ` in ${gameTitle}; different in other games` : ""}`
 
 	return h.span
-		.class("inline-flex shrink-0 items-center gap-1")
+		.class(cn("inline-flex shrink-0 items-center gap-1"))
 		.attr("title", label)
 		.children(
-			h.span.class("sr-only").children(label),
+			h.span.class(cn("sr-only")).children(label),
 			...Arr.map(shown, mod =>
 				IconImage(h, {
 					image: mod.image,
@@ -67,16 +67,19 @@ const WeaknessIcons = <M>(
 					width: 32,
 					height: 32,
 					sizes: "18px",
-					class: "size-4.5",
+					class: cn("size-4.5"),
 				}).key(mod.id),
 			),
 			mods.length > shown.length &&
 				h.span
-					.class("font-medium tabular-nums")
+					.class(cn("font-medium tabular-nums"))
 					.attr("aria-hidden", "true")
 					.children(`+${mods.length - shown.length}`),
 			varies &&
-				Icon(h, Asterisk, "-mr-0.5 size-3 self-start text-foreground/80").attr("stroke-width", "3"),
+				Icon(h, Asterisk, cn("-mr-0.5 size-3 self-start text-foreground/80")).attr(
+					"stroke-width",
+					"3",
+				),
 		)
 }
 
@@ -120,15 +123,15 @@ export const BestiaryCard = <M>(
 				zombie.imagePosition === "center" ? "object-center" : "object-top",
 			),
 		}),
-		title: CardTitle(h, { class: "text-xl leading-snug" }).children(zombie.title),
-		body: CardDescription(h, { class: "text-foreground/85" }).children(
+		title: CardTitle(h, { class: cn("text-xl leading-snug") }).children(zombie.title),
+		body: CardDescription(h, { class: cn("text-foreground/85") }).children(
 			ScrollingDescription(h, zombie.description),
 		),
 		footer: isComingSoon
 			? [h.span("Entry in progress")]
 			: [
 					h.span
-						.class("flex min-w-0 items-center gap-3")
+						.class(cn("flex min-w-0 items-center gap-3"))
 						.children(
 							ZombieTypeMeter(h, { type: zombie.type }),
 							SpeedMeter(h, { speed: zombie.speed }),

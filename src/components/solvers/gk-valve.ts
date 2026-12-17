@@ -54,20 +54,22 @@ export const GkValve = Html.component({
 		const settings = valveSettings(green, pink)
 		const solved = settings.length > 0
 
-		return SolverCard(h, { class: "max-w-xl" }).children(
+		return SolverCard(h, { class: cn("max-w-xl") }).children(
 			SolverHeader(h, {
 				title: "Valve Pressure Solver",
 				description: "Select the Green Light start location and Pink Cylinder end location.",
 			}),
-			CardContent(h, { class: "space-y-4 px-5" }).children(
-				h.div.class("grid grid-cols-1 gap-3 sm:grid-cols-2").children(
-					h.div.class("space-y-1.5").children(
+			CardContent(h, { class: cn("space-y-4 px-5") }).children(
+				h.div.class(cn("grid grid-cols-1 gap-3 sm:grid-cols-2")).children(
+					h.div.class(cn("space-y-1.5")).children(
 						Label(h, {
-							class: "inline-flex items-center gap-1.5 text-xs font-medium text-muted-foreground",
+							class: cn(
+								"inline-flex items-center gap-1.5 text-xs font-medium text-muted-foreground",
+							),
 						})
 							.attr("for", "gk-green-valve")
 							.children(
-								h.span.class("size-2 rounded-full bg-valve-green").attr("aria-hidden", "true"),
+								h.span.class(cn("size-2 rounded-full bg-valve-green")).attr("aria-hidden", "true"),
 								"Green Light (Start)",
 							),
 						Select(h, {
@@ -76,16 +78,18 @@ export const GkValve = Html.component({
 							options: openLocations(pink),
 							placeholder: "Select Green Light Location",
 							onPick: location => ValveMessage.PickedGreen({ location }),
-							class: "mb-1.5 w-full",
+							class: cn("mb-1.5 w-full"),
 						}),
 					),
-					h.div.class("space-y-1.5").children(
+					h.div.class(cn("space-y-1.5")).children(
 						Label(h, {
-							class: "inline-flex items-center gap-1.5 text-xs font-medium text-muted-foreground",
+							class: cn(
+								"inline-flex items-center gap-1.5 text-xs font-medium text-muted-foreground",
+							),
 						})
 							.attr("for", "gk-pink-valve")
 							.children(
-								h.span.class("size-2 rounded-full bg-valve-pink").attr("aria-hidden", "true"),
+								h.span.class(cn("size-2 rounded-full bg-valve-pink")).attr("aria-hidden", "true"),
 								"Pink Cylinder (End)",
 							),
 						Select(h, {
@@ -94,7 +98,7 @@ export const GkValve = Html.component({
 							options: openLocations(green),
 							placeholder: "Select Pink Cylinder Location",
 							onPick: location => ValveMessage.PickedPink({ location }),
-							class: "mb-1.5 w-full",
+							class: cn("mb-1.5 w-full"),
 						}),
 					),
 				),
@@ -112,7 +116,7 @@ export const GkValve = Html.component({
 								]
 							: [],
 					content: solved
-						? h.ul.class("grid list-none grid-cols-1 gap-2 pl-0 sm:grid-cols-2").children(
+						? h.ul.class(cn("grid list-none grid-cols-1 gap-2 pl-0 sm:grid-cols-2")).children(
 								...Arr.map(settings, ({ name, pressure }) => {
 									const isGreen = name === green
 									const isPink = Option.isNone(pressure)
@@ -128,7 +132,7 @@ export const GkValve = Html.component({
 										)
 										.children(
 											h.span
-												.class("flex items-center gap-2 font-medium text-foreground")
+												.class(cn("flex items-center gap-2 font-medium text-foreground"))
 												.children(
 													(isGreen || isPink) &&
 														h.span
@@ -152,13 +156,17 @@ export const GkValve = Html.component({
 												onNone: () =>
 													h.span
 														.class(
-															"inline-flex items-center rounded-md bg-valve-pink/15 px-2 py-0.5 text-xs font-semibold text-valve-pink-foreground",
+															cn(
+																"inline-flex items-center rounded-md bg-valve-pink/15 px-2 py-0.5 text-xs font-semibold text-valve-pink-foreground",
+															),
 														)
 														.children("Cylinder"),
 												onSome: value =>
 													h.span
 														.class(
-															"inline-flex min-w-7 items-center justify-center rounded-md bg-primary/15 px-2 py-0.5 font-mono text-sm font-bold text-primary tabular-nums",
+															cn(
+																"inline-flex min-w-7 items-center justify-center rounded-md bg-primary/15 px-2 py-0.5 font-mono text-sm font-bold text-primary tabular-nums",
+															),
 														)
 														.children(String(value)),
 											}),

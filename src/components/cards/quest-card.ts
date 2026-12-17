@@ -2,6 +2,7 @@ import type { MapEntry } from "@/data/maps"
 import type { SideQuest } from "@/data/side-quests"
 import type { CardLoading } from "@/types/preview-card"
 import type { Html } from "effect/ui/html"
+import { cn } from "cn"
 import { Option } from "effect"
 import { Clock } from "lucide"
 import { ListingCard } from "@/components/cards/listing-card"
@@ -27,10 +28,10 @@ const questImage = <M>(
 		sizes: "384px",
 		loading,
 		fetchPriority,
-		class: "h-44 rounded-md object-cover",
+		class: cn("h-44 rounded-md object-cover"),
 	})
 
-const inProgress = <M>(h: Html.H<M>) => h.span.class("shrink-0").children("Guide in progress")
+const inProgress = <M>(h: Html.H<M>) => h.span.class(cn("shrink-0")).children("Guide in progress")
 
 export const MainQuestCard = <M>(
 	h: Html.H<M>,
@@ -45,8 +46,8 @@ export const MainQuestCard = <M>(
 		game: game.title,
 		image: quest.image,
 		media: questImage(h, { image: quest.image, alt: `${quest.title} map image`, ...loading }),
-		title: CardTitle(h, { class: "text-xl text-balance" }).children(quest.title),
-		body: CardDescription(h, { class: "text-foreground/85" }).children(
+		title: CardTitle(h, { class: cn("text-xl text-balance") }).children(quest.title),
+		body: CardDescription(h, { class: cn("text-foreground/85") }).children(
 			ScrollingDescription(h, quest.description),
 		),
 		footer: Option.contains(quest.state, "Coming Soon")
@@ -60,9 +61,9 @@ export const MainQuestCard = <M>(
 						}),
 						Option.isSome(estimatedTimeMins) &&
 							h.span
-								.class("inline-flex items-center gap-1.5 font-medium tabular-nums")
+								.class(cn("inline-flex items-center gap-1.5 font-medium tabular-nums"))
 								.children(
-									Icon(h, Clock, "size-3.5"),
+									Icon(h, Clock, cn("size-3.5")),
 									formatEstimatedTimeMidpoint(estimatedTimeMins.value),
 								),
 					],
@@ -75,8 +76,11 @@ export const SideQuestCard = <M>(
 ) => {
 	const map = getMapByKey(quest.map).pipe(Option.getOrThrow)
 	const game = getGameByKey(map.game).pipe(Option.getOrThrow)
+
 	// A side quest keeps its map while its guide is written; a main quest's map is its title.
-	const mapLabel = h.span.class("min-w-0 truncate font-medium text-map-label").children(map.title)
+	const mapLabel = h.span
+		.class(cn("min-w-0 truncate font-medium text-map-label"))
+		.children(map.title)
 
 	return ListingCard(h, {
 		href: AppRoute.SideQuest.href({
@@ -86,8 +90,8 @@ export const SideQuestCard = <M>(
 		game: game.title,
 		image: map.image,
 		media: questImage(h, { image: map.image, alt: `${quest.title} preview image`, ...loading }),
-		title: CardTitle(h, { class: "text-xl text-balance" }).children(quest.title),
-		body: CardDescription(h, { class: "text-foreground/85" }).children(
+		title: CardTitle(h, { class: cn("text-xl text-balance") }).children(quest.title),
+		body: CardDescription(h, { class: cn("text-foreground/85") }).children(
 			ScrollingDescription(h, quest.description),
 		),
 		footer: Option.contains(quest.state, "Coming Soon") ? [mapLabel, inProgress(h)] : [mapLabel],

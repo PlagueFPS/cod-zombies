@@ -24,13 +24,13 @@ const textAlign = { None: undefined, Left: "left", Center: "center", Right: "rig
 /** A note that stands out from the text around it. */
 export const Callout = <M>(h: Html.H<M>, ...content: ReadonlyArray<Slot<M>>) =>
 	h.blockquote
-		.class("mt-6 rounded-lg border border-brand-border bg-brand-surface p-4 shadow-lg")
+		.class(cn("mt-6 rounded-lg border border-brand-border bg-brand-surface p-4 shadow-lg"))
 		.children(
 			h.div
-				.class("flex items-start text-blockquote-foreground")
+				.class(cn("flex items-start text-blockquote-foreground"))
 				.children(
-					Icon(h, Info, "mr-2 h-lh w-5 shrink-0 text-brand"),
-					h.div.class("italic").children(...content),
+					Icon(h, Info, cn("mr-2 h-lh w-5 shrink-0 text-brand")),
+					h.div.class(cn("italic")).children(...content),
 				),
 		)
 
@@ -42,12 +42,14 @@ export const proseViews = <M>(): Partial<Markdown.Views<M, Scope.Scope>> => ({
 			h.a
 				.attr("href", `#${id}`)
 				.class(
-					"group flex w-fit items-center justify-center gap-4 no-underline transition-colors hover:text-primary",
+					cn(
+						"group flex w-fit items-center justify-center gap-4 no-underline transition-colors hover:text-primary",
+					),
 				)
 				.children(
 					h.span.children(content),
 					h.span
-						.class("hidden shrink-0 text-primary group-hover:block")
+						.class(cn("hidden shrink-0 text-primary group-hover:block"))
 						.children(LinkSVG(h, { class: iconClass })),
 				)
 
@@ -61,48 +63,48 @@ export const proseViews = <M>(): Partial<Markdown.Views<M, Scope.Scope>> => ({
 		isInternalHref(url)
 			? h.a
 					.attr("href", url)
-					.class("text-primary underline underline-offset-4 hover:no-underline")
+					.class(cn("text-primary underline underline-offset-4 hover:no-underline"))
 					.children(content)
 			: ExternalLink(h, {
 					href: url,
-					class: "inline-flex w-fit items-center no-underline",
-				}).children(content, Icon(h, ExternalLinkIcon, "ml-1 h-4 w-4")),
+					class: cn("inline-flex w-fit items-center no-underline"),
+				}).children(content, Icon(h, ExternalLinkIcon, cn("ml-1 h-4 w-4"))),
 	List: (h, { isOrdered }, items) =>
 		isOrdered
 			? h.ol.class(cn("list-decimal", listClass)).children(items)
 			: h.ul.class(cn("list-disc", listClass)).children(items),
 	Blockquote: (h, _quote, blocks) => Callout(h, ...blocks),
-	ThematicBreak: h => h.hr.class("my-2"),
+	ThematicBreak: h => h.hr.class(cn("my-2")),
 	Table: (h, _table, headerRow, bodyRows) =>
-		h.div
-			.class("my-8 overflow-hidden rounded-lg border shadow-xl dark:shadow-none")
-			.children(
-				h.div
-					.class("overflow-x-auto scroll-fade-x")
+		h.div.class(cn("my-8 overflow-hidden rounded-lg border shadow-xl dark:shadow-none")).children(
+			h.div.class(cn("scroll-fade-x overflow-x-auto")).children(
+				h.table
+					.class(cn("w-full caption-bottom text-sm"))
+					.attr("data-slot", "table")
 					.children(
-						h.table
-							.class("w-full caption-bottom text-sm")
-							.attr("data-slot", "table")
-							.children(
-								h.thead
-									.class("rounded-t-xl dark:border-brand-700 [&_tr]:border-b")
-									.children(headerRow),
-								h.tbody.class("[&_tr:last-child]:border-0").children(bodyRows),
-							),
+						h.thead
+							.class(cn("rounded-t-xl dark:border-brand-700 [&_tr]:border-b"))
+							.children(headerRow),
+						h.tbody.class(cn("[&_tr:last-child]:border-0")).children(bodyRows),
 					),
 			),
+		),
 	TableRow: (h, _row, cells) =>
 		h.tr
 			.class(
-				"border-b transition-colors hover:bg-muted/50 in-[tbody]:text-brand-foreground in-[tbody]:odd:bg-brand-50 in-[tbody]:hover:bg-brand-100 dark:in-[tbody]:odd:bg-muted/10 dark:in-[tbody]:hover:bg-muted/50",
+				cn(
+					"border-b transition-colors hover:bg-muted/50 in-[tbody]:text-brand-foreground in-[tbody]:odd:bg-brand-50 in-[tbody]:hover:bg-brand-100 dark:in-[tbody]:odd:bg-muted/10 dark:in-[tbody]:hover:bg-muted/50",
+				),
 			)
 			.children(cells),
 	TableCell: (h, _cell, content, alignment, isHeader) =>
 		(isHeader
 			? h.th.class(
-					"h-10 px-2 text-left align-middle font-medium whitespace-nowrap text-brand-foreground",
+					cn(
+						"h-10 px-2 text-left align-middle font-medium whitespace-nowrap text-brand-foreground",
+					),
 				)
-			: h.td.class("p-2 align-middle whitespace-nowrap").attr("data-slot", "table-cell")
+			: h.td.class(cn("p-2 align-middle whitespace-nowrap")).attr("data-slot", "table-cell")
 		)
 			.style({ textAlign: textAlign[alignment] })
 			.children(content),

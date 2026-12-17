@@ -22,4 +22,4 @@ export const DonateButton = <M>(h: Html.H<M>, { class: className }: Styled = {})
 			target: "_blank",
 			rel: "noopener noreferrer",
 		})
-		.children(Icon(h, Heart, "fill-current text-donate-icon"), "Support Us")
+		.children(Icon(h, Heart, cn("fill-current text-donate-icon")), "Support Us")

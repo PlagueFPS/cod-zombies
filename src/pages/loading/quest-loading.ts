@@ -21,59 +21,67 @@ const QuestLoading = <M>(
 
 	return h.div
 		.attr("aria-busy", "true")
-		.class("-mt-10 flex w-full justify-center xl:mt-0")
+		.class(cn("-mt-10 flex w-full justify-center xl:mt-0"))
 		.children(
-			h.div.class("mx-auto flex w-svw flex-col items-center justify-start xl:mx-4").children(
-				h.div.class("flex w-full flex-col xl:flex-row-reverse").children(
+			h.div.class(cn("mx-auto flex w-svw flex-col items-center justify-start xl:mx-4")).children(
+				h.div.class(cn("flex w-full flex-col xl:flex-row-reverse")).children(
 					Contents(h),
-					h.div.class("flex w-full min-w-0 flex-col items-center justify-center").children(
-						h.div.class("relative mt-16 w-full xl:mt-8").children(
+					h.div.class(cn("flex w-full min-w-0 flex-col items-center justify-center")).children(
+						h.div.class(cn("relative mt-16 w-full xl:mt-8")).children(
 							h.div
-								.class("relative z-20 mx-auto aspect-video w-full max-w-7xl")
+								.class(cn("relative z-20 mx-auto aspect-video w-full max-w-7xl"))
 								.children(
 									ImageSpinner(h, "h-full w-full xl:rounded-lg"),
 									h.div
-										.class("absolute -top-10 left-0 z-30 flex w-full justify-center pl-4 xl:pl-0")
+										.class(
+											cn("absolute -top-10 left-0 z-30 flex w-full justify-center pl-4 xl:pl-0"),
+										)
 										.children(Breadcrumbs(h, { links: trail })),
 								),
 							h.div
 								.class(
-									"relative z-20 mx-auto mt-8 mb-10 flex max-w-7xl flex-col justify-center gap-2 border-b-2 px-4 md:mt-16 md:gap-4 md:px-8 md:pb-6",
+									cn(
+										"relative z-20 mx-auto mt-8 mb-10 flex max-w-7xl flex-col justify-center gap-2 border-b-2 px-4 md:mt-16 md:gap-4 md:px-8 md:pb-6",
+									),
 								)
 								.children(
 									h.div
-										.class("flex w-full flex-col gap-2 md:gap-3")
+										.class(cn("flex w-full flex-col gap-2 md:gap-3"))
 										.children(
 											h.div
-												.class("flex h-4 items-center gap-3")
+												.class(cn("flex h-4 items-center gap-3"))
 												.children(
-													Skeleton(h, { class: "h-3 w-24" }),
+													Skeleton(h, { class: cn("h-3 w-24") }),
 													!isMainQuest && Dot(h),
-													!isMainQuest && Skeleton(h, { class: "h-3 w-28" }),
+													!isMainQuest && Skeleton(h, { class: cn("h-3 w-28") }),
 												),
-											Skeleton(h, { class: "mb-2 h-9 w-2/3 md:h-10 lg:h-12 lg:w-1/2" }),
+											Skeleton(h, { class: cn("mb-2 h-9 w-2/3 md:h-10 lg:h-12 lg:w-1/2") }),
 										),
 									h.div
-										.class("-mt-1 flex max-w-2xl flex-col gap-2 md:-mt-2")
+										.class(cn("-mt-1 flex max-w-2xl flex-col gap-2 md:-mt-2"))
 										.children(
-											Skeleton(h, { class: "h-5 w-full" }),
-											Skeleton(h, { class: "h-5 w-2/3" }),
+											Skeleton(h, { class: cn("h-5 w-full") }),
+											Skeleton(h, { class: cn("h-5 w-2/3") }),
 										),
 									h.div
 										.class(
-											"mt-4 flex items-start justify-between gap-4 pb-6 text-sm text-muted-foreground md:mt-0 md:items-center md:pb-0",
+											cn(
+												"mt-4 flex items-start justify-between gap-4 pb-6 text-sm text-muted-foreground md:mt-0 md:items-center md:pb-0",
+											),
 										)
 										.children(
 											h.div
 												.class(
-													"flex flex-col items-start gap-2 md:flex-row md:items-center md:gap-3",
+													cn(
+														"flex flex-col items-start gap-2 md:flex-row md:items-center md:gap-3",
+													),
 												)
 												.children(
 													Fact(h, Calendar, "w-36"),
 													Dot(h, { class: dotClass }),
 													Fact(h, Clock, "w-20"),
 													isMainQuest && Dot(h, { class: dotClass }),
-													isMainQuest && Skeleton(h, { class: "h-4 w-20" }),
+													isMainQuest && Skeleton(h, { class: cn("h-4 w-20") }),
 													isMainQuest && Dot(h, { class: dotClass }),
 													isMainQuest && Fact(h, Hourglass, "w-36"),
 												),
@@ -81,7 +89,7 @@ const QuestLoading = <M>(
 										),
 								),
 							Skeleton(h, {
-								class: "mx-auto h-[150svh] w-full max-w-212 dark:bg-accent/50",
+								class: cn("mx-auto h-[150svh] w-full max-w-212 dark:bg-accent/50"),
 							}),
 						),
 					),

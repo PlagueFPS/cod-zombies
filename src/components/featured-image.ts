@@ -38,7 +38,7 @@ export const FeaturedImage = <M>(
 			sources === undefined
 				? img
 				: h.picture
-						.class("contents")
+						.class(cn("contents"))
 						.children(
 							...Arr.map(sources, ({ media, srcSet }) =>
 								h.source.key(media ?? srcSet).attrs({ media, srcset: srcSet }),
@@ -56,7 +56,9 @@ export const FeaturedImage = <M>(
 				.attr("aria-hidden", "true")
 				.children(
 					h.div.class(
-						"size-16 rounded-full in-data-js:group-not-data-load/figure:animate-spin border-[6px] border-border border-r-transparent",
+						cn(
+							"size-16 rounded-full border-[6px] border-border border-r-transparent in-data-js:group-not-data-load/figure:animate-spin",
+						),
 					),
 				),
 			h.div
@@ -70,7 +72,7 @@ export const FeaturedImage = <M>(
 			caption !== undefined &&
 				h.figcaption
 					.class(
-						"mt-2 mb-4 flex w-auto items-center justify-center px-4 font-medium italic xl:px-8",
+						cn("mt-2 mb-4 flex w-auto items-center justify-center px-4 font-medium italic xl:px-8"),
 					)
 					.children(caption),
 		)

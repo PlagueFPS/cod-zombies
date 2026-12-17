@@ -1,4 +1,5 @@
 import type { Drawn } from "@/types/ui"
+import { cn } from "cn"
 import { Effect, Option, Predicate, Schema } from "effect"
 import { Command, Component, Mount, UiSchema, Validation } from "effect/ui"
 import { Html } from "effect/ui/html"
@@ -143,27 +144,27 @@ export const SubscribeForm = emailForm("Subscribe", (h, { id, control, sending, 
 /** The form of the unsubscribe page, which sends a confirmation link. */
 export const UnsubscribeForm = emailForm("Unsubscribe", (h, { id, control, sending, error }) =>
 	h.form
-		.class("w-full space-y-4")
+		.class(cn("w-full space-y-4"))
 		.on("submit", EmailFormMessage.SubmittedForm())
 		.children(
 			h.div
-				.class("space-y-2")
+				.class(cn("space-y-2"))
 				.children(
 					FieldGroup(h).children(
 						Field(h, { invalid: error !== undefined }).children(
-							FieldLabel(h, { for: id, class: "sr-only" }).children("Email address"),
+							FieldLabel(h, { for: id, class: cn("sr-only") }).children("Email address"),
 							Input(h, { control }),
 							error !== undefined && FieldError(h).children(error),
 						),
 					),
 				),
-			Button(h, { class: "w-fit gap-2" })
+			Button(h, { class: cn("w-fit gap-2") })
 				.attr("type", "submit")
 				.disabled(sending)
 				.children(
 					sending
 						? [Spinner(h), "Sending..."]
-						: [Icon(h, Send, "size-4"), h.span("Send Unsubscribe Link")],
+						: [Icon(h, Send, cn("size-4")), h.span("Send Unsubscribe Link")],
 				),
 		),
 )

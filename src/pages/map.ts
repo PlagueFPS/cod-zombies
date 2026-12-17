@@ -1,4 +1,5 @@
 import type { MapConfig } from "@/data/interactive-map"
+import { cn } from "cn"
 import { Schema } from "effect"
 import { AsyncResult } from "effect/reactivity"
 import { Html, HtmlHead } from "effect/ui/html"
@@ -82,7 +83,7 @@ export const MapPage = Html.component({
 		// A known map has the whole screen, even for a layer it doesn't have. So the footer, which the
 		// app leaves out there, comes with the message.
 		return isMapId(mapId)
-			? h.div.class("absolute inset-0 overflow-y-auto pt-10").children(notFound, Footer(h))
+			? h.div.class(cn("absolute inset-0 overflow-y-auto pt-10")).children(notFound, Footer(h))
 			: notFound
 	},
 })

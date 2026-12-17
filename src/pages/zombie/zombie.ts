@@ -1,3 +1,4 @@
+import { cn } from "cn"
 import { Effect, Option, Predicate, Queue, Schema, Stream } from "effect"
 import { Subscription, UiSchema } from "effect/ui"
 import { Html } from "effect/ui/html"
@@ -71,16 +72,18 @@ const ZombieGuide = Html.component({
 
 		return WithTips(h, guide.tips, ({ Tip, layers }) =>
 			h.article
-				.class("relative mx-auto flex w-full max-w-6xl flex-col gap-12 px-4 pt-10 pb-6")
+				.class(cn("relative mx-auto flex w-full max-w-6xl flex-col gap-12 px-4 pt-10 pb-6"))
 				.children(
-					h.div.class("absolute inset-x-0 -top-5 z-30 flex justify-center px-6 xl:px-5").children(
-						Breadcrumbs(h, {
-							links: [
-								{ title: "Bestiary", href: "/bestiary" },
-								{ title: zombie.title, href: zombiePath(zombie) },
-							],
-						}),
-					),
+					h.div
+						.class(cn("absolute inset-x-0 -top-5 z-30 flex justify-center px-6 xl:px-5"))
+						.children(
+							Breadcrumbs(h, {
+								links: [
+									{ title: "Bestiary", href: "/bestiary" },
+									{ title: zombie.title, href: zombiePath(zombie) },
+								],
+							}),
+						),
 					ZombieHeader(h, {
 						zombie,
 						guide,
@@ -89,22 +92,26 @@ const ZombieGuide = Html.component({
 					}),
 					// Stacked on phones, the facts end the header, so their own bottom rule divides it from the
 					// body. A separate rule would leave an empty band that reads like a missing row.
-					h.div.class("flex flex-col gap-12 border-foreground/10 md:border-t md:pt-10").children(
-						showsAppearances(appearances) &&
-							AppearancesSection(h, {
-								appearances,
-								varies: variesByGame(zombie),
-								isUnfolded,
-								onToggle: open => Message.ToggledAppearances({ isUnfolded: open }),
-								Tip,
-							}),
-						ZombieDetails(h, { zombie, guide, Tip }),
-					),
-					h.section.class("mt-4 flex w-full flex-row items-center justify-center").children(
+					h.div
+						.class(cn("flex flex-col gap-12 border-foreground/10 md:border-t md:pt-10"))
+						.children(
+							showsAppearances(appearances) &&
+								AppearancesSection(h, {
+									appearances,
+									varies: variesByGame(zombie),
+									isUnfolded,
+									onToggle: open => Message.ToggledAppearances({ isUnfolded: open }),
+									Tip,
+								}),
+							ZombieDetails(h, { zombie, guide, Tip }),
+						),
+					h.section.class(cn("mt-4 flex w-full flex-row items-center justify-center")).children(
 						// Stacked, Next comes first, as on the guides.
 						h.div
 							.class(
-								"mx-auto flex w-full flex-col-reverse items-center justify-center gap-4 lg:flex-row lg:items-stretch",
+								cn(
+									"mx-auto flex w-full flex-col-reverse items-center justify-center gap-4 lg:flex-row lg:items-stretch",
+								),
 							)
 							.children(
 								Option.getOrNull(

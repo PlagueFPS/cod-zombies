@@ -22,9 +22,9 @@ interface MapPreviewCardOptions extends CardLoading {
 }
 
 const CategoryBreakdown = <M>(h: Html.H<M>, { categories }: InteractiveMapSummary) =>
-	h.div.class("flex flex-col gap-2").children(
+	h.div.class(cn("flex flex-col gap-2")).children(
 		h.div
-			.class("flex h-1.5 gap-0.5 overflow-hidden rounded-full")
+			.class(cn("flex h-1.5 gap-0.5 overflow-hidden rounded-full"))
 			.attr("aria-hidden", "true")
 			.children(
 				...Arr.map(categories, ({ category, count }) =>
@@ -35,20 +35,20 @@ const CategoryBreakdown = <M>(h: Html.H<M>, { categories }: InteractiveMapSummar
 				),
 			),
 		h.ul
-			.class("flex flex-wrap gap-x-3 gap-y-1 text-xs text-muted-foreground")
+			.class(cn("flex flex-wrap gap-x-3 gap-y-1 text-xs text-muted-foreground"))
 			.attr("aria-label", "Markers by category")
 			.children(
 				...Arr.map(categories, ({ category, count }) =>
 					h.li
 						.key(category)
-						.class("inline-flex items-center gap-1.5 tabular-nums")
+						.class(cn("inline-flex items-center gap-1.5 tabular-nums"))
 						.children(
 							h.span
 								.class(cn("size-1.5 rounded-[2px]", markerSwatchColor[category]))
 								.attr("aria-hidden", "true"),
 							capitalize(category),
 							" ",
-							h.span.class("text-foreground/80").children(String(count)),
+							h.span.class(cn("text-foreground/80")).children(String(count)),
 						),
 				),
 			),
@@ -57,14 +57,16 @@ const CategoryBreakdown = <M>(h: Html.H<M>, { categories }: InteractiveMapSummar
 /** Stands in for the category bar while a map's markers are unknown: a striped "in progress" bar. */
 const PendingBreakdown = <M>(h: Html.H<M>) =>
 	h.div
-		.class("flex flex-col gap-2")
+		.class(cn("flex flex-col gap-2"))
 		.children(
 			h.div
 				.class(
-					"h-1.5 rounded-full bg-[repeating-linear-gradient(-45deg,color-mix(in_oklab,var(--color-foreground)_22%,transparent)_0_4px,transparent_4px_8px)] ring-1 ring-foreground/10 ring-inset",
+					cn(
+						"h-1.5 rounded-full bg-[repeating-linear-gradient(-45deg,color-mix(in_oklab,var(--color-foreground)_22%,transparent)_0_4px,transparent_4px_8px)] ring-1 ring-foreground/10 ring-inset",
+					),
 				)
 				.attr("aria-hidden", "true"),
-			h.span.class("text-xs text-muted-foreground").children("Markers revealed at launch"),
+			h.span.class(cn("text-xs text-muted-foreground")).children("Markers revealed at launch"),
 		)
 
 export const MapPreviewCard = <M>(
@@ -92,31 +94,35 @@ export const MapPreviewCard = <M>(
 				onNone: () => h.span(),
 				onSome: ({ layers, markers }) =>
 					h.span
-						.class("inline-flex flex-wrap items-center gap-x-3 gap-y-1 tabular-nums")
+						.class(cn("inline-flex flex-wrap items-center gap-x-3 gap-y-1 tabular-nums"))
 						.children(
 							h.span
-								.class("inline-flex items-center gap-1.5 whitespace-nowrap")
+								.class(cn("inline-flex items-center gap-1.5 whitespace-nowrap"))
 								.children(
-									Icon(h, Layers, "size-3.5"),
+									Icon(h, Layers, cn("size-3.5")),
 									String(layers),
 									" ",
 									layers === 1 ? "layer" : "layers",
 								),
 							h.span
-								.class("inline-flex items-center gap-1.5 whitespace-nowrap")
-								.children(Icon(h, MapPin, "size-3.5"), `${markers} markers`),
+								.class(cn("inline-flex items-center gap-1.5 whitespace-nowrap"))
+								.children(Icon(h, MapPin, cn("size-3.5")), `${markers} markers`),
 						),
 			}),
 			h.span
 				.class(
-					"inline-flex shrink-0 items-center gap-1 font-medium whitespace-nowrap text-brand-700 dark:text-brand-500",
+					cn(
+						"inline-flex shrink-0 items-center gap-1 font-medium whitespace-nowrap text-brand-700 dark:text-brand-500",
+					),
 				)
 				.children(
 					"Open map",
 					Icon(
 						h,
 						ArrowRight,
-						"size-3.5 transition-transform duration-200 ease-out motion-safe:group-focus-visible:translate-x-0.5 motion-reduce:transition-none motion-safe:pointer-fine:group-hover:translate-x-0.5",
+						cn(
+							"size-3.5 transition-transform duration-200 ease-out motion-safe:group-focus-visible:translate-x-0.5 motion-reduce:transition-none motion-safe:pointer-fine:group-hover:translate-x-0.5",
+						),
 					),
 				),
 		]
@@ -134,10 +140,10 @@ export const MapPreviewCard = <M>(
 			width: 418,
 			height: 300,
 			loading,
-			class: "aspect-[418/240] rounded-md object-cover",
+			class: cn("aspect-[418/240] rounded-md object-cover"),
 		}),
 		title: (level === 2 ? h.h2 : h.h3)
-			.class("text-xl leading-snug font-medium")
+			.class(cn("text-xl leading-snug font-medium"))
 			.children(map.title, " Map"),
 		body: renderBody(),
 		footer: renderFooter(),

@@ -137,10 +137,10 @@ export const AotrtChemicalTool = Html.component({
 		const idPrefix = `aotrt-${slugify(chemical)}`
 		const asksONumber = Option.isNone(model.savedONumber)
 
-		return SolverCard(h, { class: "max-w-md" }).children(
+		return SolverCard(h, { class: cn("max-w-md") }).children(
 			SolverHeader(h, { title: "Chemical station numbers", badge: chemical }),
-			CardContent(h, { class: "space-y-4 px-5" }).children(
-				h.div.class(asksONumber ? "grid grid-cols-3 gap-3" : "grid grid-cols-2 gap-3").children(
+			CardContent(h, { class: cn("space-y-4 px-5") }).children(
+				h.div.class(cn(asksONumber ? "grid grid-cols-3 gap-3" : "grid grid-cols-2 gap-3")).children(
 					asksONumber &&
 						SolverNumberField(h, {
 							id: `${idPrefix}-o`,
@@ -206,7 +206,7 @@ const statusContent = <M>(h: HtmlTypes.H<M>, status: ChemicalStatus) =>
 			),
 		InvalidDiamond: () => SolverPrompt(h).children("Enter positive whole numbers"),
 		WrongTvColor: () =>
-			SolverPrompt(h, { class: "text-warning-foreground" }).children(
+			SolverPrompt(h, { class: cn("text-warning-foreground") }).children(
 				"Those numbers are not on the Acetaldehyde diamond. View the board in your TV color.",
 			),
 		MissingONumber: () => SolverPrompt(h).children("Enter your O number."),
@@ -223,17 +223,21 @@ const statusContent = <M>(h: HtmlTypes.H<M>, status: ChemicalStatus) =>
 					...Arr.map(steps, (step, index) =>
 						h.div
 							.class(
-								"rounded-lg border border-border/60 bg-background/70 px-2 py-2 dark:bg-background/40",
+								cn(
+									"rounded-lg border border-border/60 bg-background/70 px-2 py-2 dark:bg-background/40",
+								),
 							)
 							.children(
 								h.p
-									.class("text-xs font-medium text-muted-foreground")
+									.class(cn("text-xs font-medium text-muted-foreground"))
 									.children(
 										`Step ${index + 1}`,
-										h.span.class("sr-only").children(" = "),
+										h.span.class(cn("sr-only")).children(" = "),
 										h.span
 											.class(
-												"mt-0.5 block font-mono text-2xl font-bold text-foreground tabular-nums",
+												cn(
+													"mt-0.5 block font-mono text-2xl font-bold text-foreground tabular-nums",
+												),
 											)
 											.children(String(step)),
 									),

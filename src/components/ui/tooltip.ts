@@ -49,11 +49,11 @@ export const Tooltip = <M>(
 		props: { delay: 300, side, sideOffset: 6 },
 		view: tooltip =>
 			h.div
-				.class("contents")
+				.class(cn("contents"))
 				.children(
 					tooltip.trigger(trigger),
 					tooltip
-						.positioner(h.div.class("popup-layer isolate z-50"))
+						.positioner(h.div.class(cn("isolate z-50 popup-layer")))
 						.children(
 							tooltip
 								.popup(h.div.class(popupClass))

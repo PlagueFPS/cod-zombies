@@ -1,5 +1,6 @@
 import type { Html } from "effect/ui/html"
 import type { IconNode } from "lucide"
+import { cn } from "cn"
 import { Array as Arr } from "effect"
 import { ArrowLeft, ArrowRight } from "lucide"
 import { Icon } from "@/components/icons/icon"
@@ -64,18 +65,22 @@ export const GridPagination = <M>(
 		)
 	}
 
-	return ButtonGroup(h, { class: "mx-auto" }).children(
+	return ButtonGroup(h, { class: cn("mx-auto") }).children(
 		step("Previous", ArrowLeft, page - 1, "ArrowLeft"),
 		ButtonGroup(h).children(
 			...Arr.map(pageNumbers(page, totalPages), (entry, index) =>
 				entry === null
 					? h.span
 							.key(`gap ${index}`)
-							.class(buttonClass({ ...style, class: "pointer-events-none text-muted-foreground" }))
+							.class(
+								buttonClass({ ...style, class: cn("pointer-events-none text-muted-foreground") }),
+							)
 							.attrs({ "aria-hidden": "true", "data-slot": "button" })
 							.children("…")
 					: pageLink(entry)
-							.class(buttonClass({ ...style, class: entry === page ? "text-primary" : undefined }))
+							.class(
+								buttonClass({ ...style, class: cn(entry === page ? "text-primary" : undefined) }),
+							)
 							.attr("aria-current", entry === page ? "page" : undefined)
 							.children(String(entry)),
 			),

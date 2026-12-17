@@ -46,7 +46,7 @@ export const ListingCard = <M>(
 
 	return h.article.class(cn("h-full", className, { "pointer-events-none": disabled })).children(
 		h.a
-			.class("group block h-full outline-none")
+			.class(cn("group block h-full outline-none"))
 			.attrs(
 				disabled
 					? { role: "link", "aria-disabled": "true", tabindex: "-1" }
@@ -60,13 +60,13 @@ export const ListingCard = <M>(
 					),
 				}).children(
 					CardImageGlow(h, { src: image, class: cn("scale-150", dim) }),
-					CardHeader(h, { class: "flex flex-col gap-3" }).children(
+					CardHeader(h, { class: cn("flex flex-col gap-3") }).children(
 						h.div.class(cn("w-full", dim)).children(media),
 						h.div
-							.class("flex w-full flex-col gap-1")
+							.class(cn("flex w-full flex-col gap-1"))
 							.children(
 								h.div
-									.class("flex min-h-5 w-full min-w-0 items-center gap-2 text-xs font-medium")
+									.class(cn("flex min-h-5 w-full min-w-0 items-center gap-2 text-xs font-medium"))
 									.children(
 										h.span
 											.class(cn("shrink-0 text-brand-700 dark:text-brand-500", dim))
@@ -75,7 +75,7 @@ export const ListingCard = <M>(
 										map !== undefined &&
 											h.span.class(cn("min-w-0 truncate text-map-label", dim)).children(map),
 										Option.isSome(state) &&
-											StatusTag(h, { state: state.value, class: "ml-auto shrink-0" }),
+											StatusTag(h, { state: state.value, class: cn("ml-auto shrink-0") }),
 									),
 								h.div.class(cn(dim)).children(title),
 							),

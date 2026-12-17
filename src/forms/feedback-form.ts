@@ -1,3 +1,4 @@
+import { cn } from "cn"
 import { makeFormDialog } from "@/forms/form-dialog"
 import { optionalEmail } from "@/forms/rules"
 import { FormSubmission } from "@/forms/send-form"
@@ -26,7 +27,7 @@ export const FeedbackDialog = makeFormDialog({
 			description: "Please provide as much detail as possible.",
 			placeholder: "What can we improve?",
 			type: "message",
-			messageClass: "min-h-24",
+			messageClass: cn("min-h-24"),
 			reserveErrorLine: true,
 			requiredError: "Feedback is required.",
 		},

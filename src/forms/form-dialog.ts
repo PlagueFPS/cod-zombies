@@ -1,4 +1,5 @@
 import type { FormSubmission } from "@/forms/send-form"
+import { cn } from "cn"
 import { Array as Arr, Option, Record as Rec, Schema } from "effect"
 import { Command, Component, UiSchema, Validation } from "effect/ui"
 import { Html, HtmlSubscription } from "effect/ui/html"
@@ -128,12 +129,12 @@ export const makeFormDialog = <const Name extends string>(options: FormDialogOpt
 					title: options.title,
 					description: options.description,
 					hideDescription: options.hideDescription ?? false,
-					class: "rounded-lg",
+					class: cn("rounded-lg"),
 					content: h.form
-						.class("flex w-full flex-col")
+						.class(cn("flex w-full flex-col"))
 						.on("submit", FormDialogMessage.SubmittedForm())
 						.children(
-							h.div.class("space-y-6 pb-4").children(
+							h.div.class(cn("space-y-6 pb-4")).children(
 								FieldGroup(h).children(
 									...Arr.map(Rec.toEntries(fields), ([name, field]) => {
 										const state = validated.fields[name]
@@ -152,7 +153,7 @@ export const makeFormDialog = <const Name extends string>(options: FormDialogOpt
 									}),
 								),
 							),
-							h.div.class("mt-4 flex items-center justify-between").children(
+							h.div.class(cn("mt-4 flex items-center justify-between")).children(
 								Button(h, { variant: "destructive" })
 									.on("click", FormDialogMessage.Toggled({ open: false }))
 									.children("Cancel"),
@@ -165,9 +166,9 @@ export const makeFormDialog = <const Name extends string>(options: FormDialogOpt
 											sending
 												? [Spinner(h), options.pendingLabel]
 												: h.span
-														.class("flex items-center justify-center gap-2 font-medium")
+														.class(cn("flex items-center justify-center gap-2 font-medium"))
 														.children(
-															Icon(h, Send, "size-4"),
+															Icon(h, Send, cn("size-4")),
 															h.span.children(options.submitLabel),
 														),
 										),

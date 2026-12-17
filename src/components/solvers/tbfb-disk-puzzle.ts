@@ -55,21 +55,23 @@ export const TbfbDiskPuzzle = Html.component({
 		PressedReset: () => [],
 	},
 	view: (h, selected) =>
-		SolverCard(h, { class: "max-w-xl" }).children(
+		SolverCard(h, { class: cn("max-w-xl") }).children(
 			SolverHeader(h, {
 				title: "Floppy Disk Order",
 				description:
 					"Select the four symbols on your disks. Matching paths are listed in left-to-right insertion order.",
 				badge: h.span
-					.class("tabular-nums")
+					.class(cn("tabular-nums"))
 					.children(`${selected.length} / ${DISK_SELECTION_SIZE} selected`),
 			}),
-			CardContent(h, { class: "space-y-4 px-5" }).children(
+			CardContent(h, { class: cn("space-y-4 px-5") }).children(
 				h.div
-					.class("mx-auto w-fit rounded-2xl border border-border/80 bg-disk/90 p-3 shadow-inner")
+					.class(
+						cn("mx-auto w-fit rounded-2xl border border-border/80 bg-disk/90 p-3 shadow-inner"),
+					)
 					.children(
 						h.div
-							.class("grid grid-cols-4 gap-2")
+							.class(cn("grid grid-cols-4 gap-2"))
 							.attrs({ role: "group", "aria-label": "Disk symbols" })
 							.children(
 								...Arr.map(TBFB_DISK_SYMBOLS, symbol => {
@@ -93,19 +95,21 @@ export const TbfbDiskPuzzle = Html.component({
 										})
 										.on("click", DiskMessage.ToggledSymbol({ symbolId: symbol.id }))
 										.children(
-											FloppySymbol(h, symbol, { class: "size-11 sm:size-13" }),
+											FloppySymbol(h, symbol, { class: cn("size-11 sm:size-13") }),
 											picked &&
 												h.span
 													.class(
-														"absolute top-1.5 right-1.5 flex size-4 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-xs",
+														cn(
+															"absolute top-1.5 right-1.5 flex size-4 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-xs",
+														),
 													)
 													.attr("aria-hidden", "true")
-													.children(Icon(h, Check, "size-2.5 stroke-[3]")),
+													.children(Icon(h, Check, cn("size-2.5 stroke-[3]"))),
 										)
 								}),
 							),
 					),
-				h.div.class("flex justify-center").children(
+				h.div.class(cn("flex justify-center")).children(
 					SolverResetButton(h)
 						.on("click", DiskMessage.PressedReset())
 						.disabled(selected.length === 0),
@@ -123,7 +127,7 @@ const InsertionOrders = <M>(
 		return SolverResult(h, {
 			tone: "warning",
 			label: "No Match",
-			content: SolverPrompt(h, { class: "text-warning-foreground" }).children(
+			content: SolverPrompt(h, { class: cn("text-warning-foreground") }).children(
 				"Double-check the symbols on your disks. No path contains all four of them.",
 			),
 		})
@@ -132,37 +136,41 @@ const InsertionOrders = <M>(
 	return SolverResult(h, {
 		tone: "solved",
 		label: orders.length === 1 ? "Insertion Order" : "Matching Orders",
-		content: h.div.class("space-y-3").children(
-			SolverPrompt(h, { class: "text-foreground/90" }).children(
+		content: h.div.class(cn("space-y-3")).children(
+			SolverPrompt(h, { class: cn("text-foreground/90") }).children(
 				orders.length === 1
 					? "Insert the disks from left to right."
 					: "These symbols match more than one order. A symbol may have been misread.",
 			),
-			h.ul.class("list-none space-y-2.5 pl-0").children(
+			h.ul.class(cn("list-none space-y-2.5 pl-0")).children(
 				...Arr.map(orders, order =>
 					h.li.children(
-						h.div.class("flex flex-wrap items-center justify-center gap-1.5 sm:gap-2").children(
+						h.div.class(cn("flex flex-wrap items-center justify-center gap-1.5 sm:gap-2")).children(
 							...Arr.flatMap(order, (id, step) => {
 								const symbol = getTbfbDiskSymbol(id)
 
 								return [
 									h.div
 										.class(
-											"relative flex size-12 items-center justify-center rounded-lg bg-disk-face text-disk shadow-xs ring-1 ring-foreground/10",
+											cn(
+												"relative flex size-12 items-center justify-center rounded-lg bg-disk-face text-disk shadow-xs ring-1 ring-foreground/10",
+											),
 										)
 										.attr("title", symbol.label)
 										.children(
 											h.span
 												.class(
-													"absolute -top-1.5 -left-1.5 flex size-4 items-center justify-center rounded-full bg-primary text-[10px] font-bold text-primary-foreground tabular-nums shadow-xs",
+													cn(
+														"absolute -top-1.5 -left-1.5 flex size-4 items-center justify-center rounded-full bg-primary text-[10px] font-bold text-primary-foreground tabular-nums shadow-xs",
+													),
 												)
 												.attr("aria-hidden", "true")
 												.children(String(step + 1)),
-											FloppySymbol(h, symbol, { class: "size-8" }),
-											h.span.class("sr-only").children(symbol.label),
+											FloppySymbol(h, symbol, { class: cn("size-8") }),
+											h.span.class(cn("sr-only")).children(symbol.label),
 										),
 									step < order.length - 1 &&
-										Icon(h, ChevronRight, "size-4 shrink-0 text-muted-foreground/70"),
+										Icon(h, ChevronRight, cn("size-4 shrink-0 text-muted-foreground/70")),
 								]
 							}),
 						),

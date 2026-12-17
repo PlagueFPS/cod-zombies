@@ -1,5 +1,6 @@
 import type { View } from "effect/ui"
 import type { Html as HtmlTypes } from "effect/ui/html"
+import { cn } from "cn"
 import { Record as Rec, Schema } from "effect"
 import { Component, Head, Router } from "effect/ui"
 import { Html, HtmlHead } from "effect/ui/html"
@@ -282,15 +283,17 @@ export const App = Html.component({
 					props: {},
 					view: () =>
 						h.div
-							.class("contents")
+							.class(cn("contents"))
 							.onMount(WatchImages())
 							.children(
 								Header(h, { path }),
 								h.main
 									.class(
-										isCanvas
-											? "relative h-[calc(100dvh-(--spacing(16)+1px))] shrink-0"
-											: "mt-10 mb-4 grow",
+										cn(
+											isCanvas
+												? "relative h-[calc(100dvh-(--spacing(16)+1px))] shrink-0"
+												: "mt-10 mb-4 grow",
+										),
 									)
 									.children(page),
 								!isCanvas && Footer(h),

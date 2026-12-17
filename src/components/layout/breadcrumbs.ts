@@ -77,10 +77,10 @@ export const Breadcrumbs = <M>(
 							LinkMenu(h, {
 								links,
 								trigger: h.button
-									.class("flex items-center gap-1")
+									.class(cn("flex items-center gap-1"))
 									.children(
-										BreadcrumbEllipsis(h, { class: "size-4" }),
-										h.span.class("sr-only").children("Toggle menu"),
+										BreadcrumbEllipsis(h, { class: cn("size-4") }),
+										h.span.class(cn("sr-only")).children("Toggle menu"),
 									),
 							}),
 					}),

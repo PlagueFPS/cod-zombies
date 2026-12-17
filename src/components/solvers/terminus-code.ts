@@ -1,3 +1,4 @@
+import { cn } from "cn"
 import { Array as Arr, Data, Exit, Record as Rec, Schema, String as Str } from "effect"
 import { UiSchema } from "effect/ui"
 import { Html } from "effect/ui/html"
@@ -89,13 +90,13 @@ export const TerminusCode = Html.component({
 	view: (h, values) => {
 		const status = statusOf(values)
 
-		return SolverCard(h, { class: "max-w-md" }).children(
+		return SolverCard(h, { class: cn("max-w-md") }).children(
 			SolverHeader(h, {
 				title: "Terminus Terminal Code",
 				description: "Enter the X, Y, and Z values from the sticky notes and chalkboard.",
 			}),
-			CardContent(h, { class: "space-y-4 px-5" }).children(
-				h.div.class("grid grid-cols-3 gap-3").children(
+			CardContent(h, { class: cn("space-y-4 px-5") }).children(
+				h.div.class(cn("grid grid-cols-3 gap-3")).children(
 					...Arr.map(FIELDS, field =>
 						SolverNumberField(h, {
 							id: field,
@@ -129,24 +130,26 @@ export const TerminusCode = Html.component({
 					content: TerminusStatus.$match(status, {
 						Incomplete: () => SolverPrompt(h).children("Enter your X, Y, and Z values above."),
 						Invalid: () =>
-							SolverPrompt(h, { class: "text-destructive" }).children(
+							SolverPrompt(h, { class: cn("text-destructive") }).children(
 								"Enter positive 1 or 2 digit whole numbers (0–99).",
 							),
 						Solved: ({ answers }) =>
 							h.div
-								.class("grid grid-cols-3 gap-2")
+								.class(cn("grid grid-cols-3 gap-2"))
 								.children(
 									...Arr.map(answers, ({ formula, value }) =>
 										h.div
 											.class(
-												"flex flex-col items-center rounded-lg border border-border/60 bg-background/70 px-2 py-2 dark:bg-background/40",
+												cn(
+													"flex flex-col items-center rounded-lg border border-border/60 bg-background/70 px-2 py-2 dark:bg-background/40",
+												),
 											)
 											.children(
 												h.span
-													.class("font-mono text-[10px] text-muted-foreground")
+													.class(cn("font-mono text-[10px] text-muted-foreground"))
 													.children(formula),
 												h.span
-													.class("font-mono text-2xl font-bold text-foreground tabular-nums")
+													.class(cn("font-mono text-2xl font-bold text-foreground tabular-nums"))
 													.children(String(value)),
 											),
 									),

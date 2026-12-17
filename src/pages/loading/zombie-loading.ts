@@ -17,7 +17,7 @@ import { capitalize } from "@/utils/format"
 
 const Lines = <M>(h: Html.H<M>, count: number) =>
 	h.div
-		.class("flex flex-col gap-2")
+		.class(cn("flex flex-col gap-2"))
 		.children(
 			...Arr.makeBy(count, index =>
 				Skeleton(h, { class: cn("h-4", index === count - 1 ? "w-1/2" : "w-full") }),
@@ -26,8 +26,8 @@ const Lines = <M>(h: Html.H<M>, count: number) =>
 
 const Section = <M>(h: Html.H<M>, title: string, ...content: ReadonlyArray<Slot<M>>) =>
 	h.section
-		.class("flex flex-col gap-3")
-		.children(h.h2.class("text-xl font-bold tracking-tight").children(title), ...content)
+		.class(cn("flex flex-col gap-3"))
+		.children(h.h2.class(cn("text-xl font-bold tracking-tight")).children(title), ...content)
 
 export const ZombieLoading = loadingPage({
 	name: "ZombieLoading",
@@ -44,9 +44,9 @@ export const ZombieLoading = loadingPage({
 
 		return h.article
 			.attr("aria-busy", "true")
-			.class("relative mx-auto flex w-full max-w-6xl flex-col gap-12 px-4 pt-10 pb-6")
+			.class(cn("relative mx-auto flex w-full max-w-6xl flex-col gap-12 px-4 pt-10 pb-6"))
 			.children(
-				h.div.class("absolute inset-x-0 -top-5 z-30 flex justify-center px-6 xl:px-5").children(
+				h.div.class(cn("absolute inset-x-0 -top-5 z-30 flex justify-center px-6 xl:px-5")).children(
 					Breadcrumbs(h, {
 						links: [
 							{ title: "Bestiary", href: "/bestiary" },
@@ -55,90 +55,94 @@ export const ZombieLoading = loadingPage({
 					}),
 				),
 				h.header
-					.class("grid gap-8 md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] md:items-start")
+					.class(cn("grid gap-8 md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] md:items-start"))
 					.children(
 						ImageSpinner(h, "static aspect-square h-auto w-full rounded-lg border"),
 						h.div
-							.class("flex flex-col gap-3")
+							.class(cn("flex flex-col gap-3"))
 							.children(
-								Skeleton(h, { class: "h-4 w-48" }),
-								Skeleton(h, { class: "h-10 w-2/3 md:h-12" }),
+								Skeleton(h, { class: cn("h-4 w-48") }),
+								Skeleton(h, { class: cn("h-10 w-2/3 md:h-12") }),
 								h.div
-									.class("flex flex-col gap-2")
+									.class(cn("flex flex-col gap-2"))
 									.children(
-										Skeleton(h, { class: "h-5 w-full" }),
-										Skeleton(h, { class: "h-5 w-1/2" }),
+										Skeleton(h, { class: cn("h-5 w-full") }),
+										Skeleton(h, { class: cn("h-5 w-1/2") }),
 									),
-								Skeleton(h, { class: "mt-1 h-5 w-56" }),
+								Skeleton(h, { class: cn("mt-1 h-5 w-56") }),
 								h.div
 									.class(
-										"mt-4 divide-y divide-foreground/10 border-y border-foreground/10 md:border-b-0",
+										cn(
+											"mt-4 divide-y divide-foreground/10 border-y border-foreground/10 md:border-b-0",
+										),
 									)
 									.children(
 										...Arr.map(["Type", "Speed", "Weak points", "Weaknesses"], label =>
 											h.div
 												.class(
-													"grid grid-cols-[6.5rem_minmax(0,1fr)] items-center gap-4 py-3 text-sm sm:grid-cols-[9.5rem_minmax(0,1fr)]",
+													cn(
+														"grid grid-cols-[6.5rem_minmax(0,1fr)] items-center gap-4 py-3 text-sm sm:grid-cols-[9.5rem_minmax(0,1fr)]",
+													),
 												)
 												.children(
-													h.span.class("text-muted-foreground").children(label),
-													Skeleton(h, { class: "h-4 w-24" }),
+													h.span.class(cn("text-muted-foreground")).children(label),
+													Skeleton(h, { class: cn("h-4 w-24") }),
 												),
 										),
 									),
 							),
 					),
 				h.div
-					.class("flex flex-col gap-12 border-foreground/10 md:border-t md:pt-10")
+					.class(cn("flex flex-col gap-12 border-foreground/10 md:border-t md:pt-10"))
 					.children(
 						Arr.isReadonlyArrayNonEmpty(appearances) &&
 							Section(
 								h,
 								"Appearances",
 								h.div
-									.class("flex flex-col pt-1")
+									.class(cn("flex flex-col pt-1"))
 									.children(
 										...Arr.map(
 											Arr.take(appearances, folds ? VISIBLE_APPEARANCES : appearances.length),
 											() =>
 												h.div
-													.class("grid grid-cols-[2.75rem_0.75rem_minmax(0,1fr)] gap-x-3 pb-4")
+													.class(cn("grid grid-cols-[2.75rem_0.75rem_minmax(0,1fr)] gap-x-3 pb-4"))
 													.children(
-														Skeleton(h, { class: "mt-0.5 h-3 w-8" }),
-														Skeleton(h, { class: "mt-1 size-3 rounded-full" }),
+														Skeleton(h, { class: cn("mt-0.5 h-3 w-8") }),
+														Skeleton(h, { class: cn("mt-1 size-3 rounded-full") }),
 														h.div
-															.class("flex flex-col gap-2 md:flex-row md:gap-6")
+															.class(cn("flex flex-col gap-2 md:flex-row md:gap-6"))
 															.children(
-																Skeleton(h, { class: "h-4 w-32 md:w-44" }),
-																Skeleton(h, { class: "h-4 w-56" }),
+																Skeleton(h, { class: cn("h-4 w-32 md:w-44") }),
+																Skeleton(h, { class: cn("h-4 w-56") }),
 															),
 													),
 										),
 										folds &&
 											h.div
-												.class("flex justify-center border-t border-foreground/10 pt-3")
-												.children(Skeleton(h, { class: "h-4 w-36" })),
+												.class(cn("flex justify-center border-t border-foreground/10 pt-3"))
+												.children(Skeleton(h, { class: cn("h-4 w-36") })),
 									),
 							),
 						h.div
-							.class("grid gap-12 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]")
+							.class(cn("grid gap-12 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]"))
 							.children(
 								h.div
-									.class("flex flex-col gap-10")
+									.class(cn("flex flex-col gap-10"))
 									.children(
 										Section(h, "Spawn behavior", Lines(h, 3)),
 										Section(
 											h,
 											"Attacks",
 											h.div
-												.class("flex flex-col gap-4")
+												.class(cn("flex flex-col gap-4"))
 												.children(
 													...Arr.makeBy(3, () =>
 														h.div
-															.class("flex flex-col gap-2 border-l-2 pl-4")
+															.class(cn("flex flex-col gap-2 border-l-2 pl-4"))
 															.children(
-																Skeleton(h, { class: "h-5 w-36" }),
-																Skeleton(h, { class: "h-4 w-full" }),
+																Skeleton(h, { class: cn("h-5 w-36") }),
+																Skeleton(h, { class: cn("h-4 w-full") }),
 															),
 													),
 												),
@@ -149,7 +153,9 @@ export const ZombieLoading = loadingPage({
 					),
 				h.section
 					.class(
-						"mx-auto mt-4 flex w-full flex-col-reverse items-center justify-center gap-4 lg:flex-row lg:items-stretch",
+						cn(
+							"mx-auto mt-4 flex w-full flex-col-reverse items-center justify-center gap-4 lg:flex-row lg:items-stretch",
+						),
 					)
 					.children(
 						NeighborLoading(h, { noun: "Zombie", isNext: false }),

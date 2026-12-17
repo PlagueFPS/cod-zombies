@@ -1,6 +1,7 @@
 import type { TipViews } from "@/guides/tips"
 import type { Scope } from "effect"
 import type { Html } from "effect/ui/html"
+import { cn } from "cn"
 import { Markdown } from "effect/ui/html"
 import { tipKey } from "@/guides/guide"
 import { GuideInlineIslands, type TipName } from "@/guides/vocabulary"
@@ -30,7 +31,7 @@ export const inlineIslands = <M>(
 		WeaponBuild: tip("WeaponBuild"),
 		Zombie: tip("Zombie"),
 		PerkList: (_, _attributes, content: Markdown.InlineContent<M>) =>
-			h.div.class("flex flex-col items-start gap-1").children(content),
+			h.div.class(cn("flex flex-col items-start gap-1")).children(content),
 		Sub: (_, _attributes, content: Markdown.InlineContent<M>) => h.sub.children(content),
 	})
 }

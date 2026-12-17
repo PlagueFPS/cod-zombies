@@ -30,13 +30,16 @@ export const ThemeToggle = Html.component({
 	view: h =>
 		h.div.class(cn("flex w-fit p-0.5", h.props.class)).children(
 			Tooltip(h, {
-				trigger: Button(h, { variant: "outline", size: "icon", class: "cursor-pointer" })
+				trigger: Button(h, { variant: "outline", size: "icon", class: cn("cursor-pointer") })
 					.attr(
 						"aria-label",
 						h.props.hotkey ? "Toggle Theme; keyboard shortcut is T" : "Toggle Theme",
 					)
 					.on("click", ThemeToggleMessage.Toggled())
-					.children(Icon(h, Sun, "hidden size-4 dark:block"), Icon(h, Moon, "size-4 dark:hidden")),
+					.children(
+						Icon(h, Sun, cn("hidden size-4 dark:block")),
+						Icon(h, Moon, cn("size-4 dark:hidden")),
+					),
 				content: h.props.hotkey
 					? TooltipShortcut(h, { label: "Toggle Theme", keys: "T" })
 					: "Toggle Theme",

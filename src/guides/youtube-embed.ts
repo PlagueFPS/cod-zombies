@@ -1,4 +1,5 @@
 import type { Html as HtmlTypes } from "effect/ui/html"
+import { cn } from "cn"
 import { Schema } from "effect"
 import { Component, UiSchema, View } from "effect/ui"
 import { Html, HtmlCommand, HtmlHead } from "effect/ui/html"
@@ -14,7 +15,9 @@ const Message = UiSchema.TaggedEnum({ PointedAt: {}, PressedPlay: {} })
 const PlayButton = <M>(h: HtmlTypes.H<M>) =>
 	h.svg
 		.class(
-			"absolute top-1/2 left-1/2 h-12 w-17 -translate-1/2 opacity-80 grayscale transition-[filter,opacity] duration-100 group-hover/video:opacity-100 group-hover/video:grayscale-0 group-focus-visible/video:opacity-100 group-focus-visible/video:grayscale-0 motion-reduce:transition-none",
+			cn(
+				"absolute top-1/2 left-1/2 h-12 w-17 -translate-1/2 opacity-80 grayscale transition-[filter,opacity] duration-100 group-hover/video:opacity-100 group-hover/video:grayscale-0 group-focus-visible/video:opacity-100 group-focus-visible/video:grayscale-0 motion-reduce:transition-none",
+			),
 		)
 		.attrs({ viewBox: "0 0 68 48", "aria-hidden": "true" })
 		.children(
@@ -61,14 +64,14 @@ export const YouTubeEmbed = Html.component({
 
 		return h.div
 			.class(
-				"not-typeset relative aspect-video overflow-hidden rounded-lg bg-black contain-content",
+				cn("not-typeset relative aspect-video overflow-hidden rounded-lg bg-black contain-content"),
 			)
 			.on("pointerenter", Message.PointedAt())
 			.children(
 				stage === "playing"
 					? h.iframe
 							.ref(Player)
-							.class("absolute inset-0 size-full")
+							.class(cn("absolute inset-0 size-full"))
 							.attrs({
 								src: `${PLAYER}/embed/${id}?autoplay=1${start}`,
 								title: label,
@@ -79,13 +82,15 @@ export const YouTubeEmbed = Html.component({
 							})
 					: h.button
 							.class(
-								"group/video absolute inset-0 size-full cursor-pointer rounded-lg outline-none focus-visible:ring-[3px] focus-visible:ring-ring focus-visible:ring-inset",
+								cn(
+									"group/video absolute inset-0 size-full cursor-pointer rounded-lg outline-none focus-visible:ring-[3px] focus-visible:ring-ring focus-visible:ring-inset",
+								),
 							)
 							.attrs({ type: "button", "aria-label": `Play ${label}` })
 							.on("focus", Message.PointedAt())
 							.on("click", Message.PressedPlay())
 							.children(
-								h.img.class("absolute inset-0 size-full object-cover").attrs({
+								h.img.class(cn("absolute inset-0 size-full object-cover")).attrs({
 									loading: "lazy",
 									decoding: "async",
 									src: `https://i.ytimg.com/vi/${id}/hqdefault.jpg`,

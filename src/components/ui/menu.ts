@@ -54,9 +54,9 @@ export const LinkMenu = <M>(
 			sideOffset: 4,
 		},
 		view: menu =>
-			h.div.class("contents").children(
+			h.div.class(cn("contents")).children(
 				menu.trigger({ element: trigger }),
-				menu.positioner(h.div.class("popup-layer isolate z-50 outline-none")).children(
+				menu.positioner(h.div.class(cn("isolate z-50 popup-layer outline-none"))).children(
 					menu
 						.popup(
 							h.div.class(
@@ -75,7 +75,9 @@ export const LinkMenu = <M>(
 											.key(href)
 											.attr("href", href)
 											.class(
-												"relative flex cursor-default items-center gap-1.5 rounded-md px-1.5 py-1 text-sm outline-hidden select-none focus:bg-accent focus:text-accent-foreground data-highlighted:bg-accent data-highlighted:text-accent-foreground",
+												cn(
+													"relative flex cursor-default items-center gap-1.5 rounded-md px-1.5 py-1 text-sm outline-hidden select-none focus:bg-accent focus:text-accent-foreground data-highlighted:bg-accent data-highlighted:text-accent-foreground",
+												),
 											),
 										value: href,
 										closeOnClick: true,

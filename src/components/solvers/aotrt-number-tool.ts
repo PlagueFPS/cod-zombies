@@ -1,3 +1,4 @@
+import { cn } from "cn"
 import { Data, Option, Schema } from "effect"
 import { Command, UiSchema } from "effect/ui"
 import { Html } from "effect/ui/html"
@@ -91,13 +92,13 @@ export const AotrtNumberTool = Html.component({
 	view: (h, values) => {
 		const status = statusOf(values)
 
-		return SolverCard(h, { class: "max-w-md" }).children(
+		return SolverCard(h, { class: cn("max-w-md") }).children(
 			SolverHeader(h, {
 				title: "Get your O Number and TV Color",
 				description: "Enter the M number from the lab and the top number on Elvira’s TV.",
 			}),
-			CardContent(h, { class: "space-y-4 px-5" }).children(
-				h.div.class("grid grid-cols-2 gap-3").children(
+			CardContent(h, { class: cn("space-y-4 px-5") }).children(
+				h.div.class(cn("grid grid-cols-2 gap-3")).children(
 					SolverNumberField(h, {
 						id: "aotrt-m",
 						name: "m",
@@ -131,37 +132,43 @@ export const AotrtNumberTool = Html.component({
 						Invalid: () => SolverPrompt(h).children("Enter positive whole numbers"),
 						Solved: ({ result }) =>
 							h.div
-								.class("grid grid-cols-2 gap-2.5 text-center")
+								.class(cn("grid grid-cols-2 gap-2.5 text-center"))
 								.children(
 									h.div
 										.class(
-											"rounded-lg border border-border/60 bg-background/70 px-3 py-2.5 dark:bg-background/40",
+											cn(
+												"rounded-lg border border-border/60 bg-background/70 px-3 py-2.5 dark:bg-background/40",
+											),
 										)
 										.children(
 											h.p
-												.class("text-xs font-medium text-muted-foreground")
+												.class(cn("text-xs font-medium text-muted-foreground"))
 												.children(
 													"O number",
-													h.span.class("sr-only").children(" = "),
+													h.span.class(cn("sr-only")).children(" = "),
 													h.span
 														.class(
-															"mt-0.5 block font-mono text-2xl font-bold text-foreground tabular-nums",
+															cn(
+																"mt-0.5 block font-mono text-2xl font-bold text-foreground tabular-nums",
+															),
 														)
 														.children(String(result.oNumber)),
 												),
 										),
 									h.div
 										.class(
-											"rounded-lg border border-border/60 bg-background/70 px-3 py-2.5 dark:bg-background/40",
+											cn(
+												"rounded-lg border border-border/60 bg-background/70 px-3 py-2.5 dark:bg-background/40",
+											),
 										)
 										.children(
 											h.p
-												.class("text-xs font-medium text-muted-foreground")
+												.class(cn("text-xs font-medium text-muted-foreground"))
 												.children(
 													"TV Color",
-													h.span.class("sr-only").children(" = "),
+													h.span.class(cn("sr-only")).children(" = "),
 													h.span
-														.class("mt-0.5 block text-2xl font-bold text-foreground")
+														.class(cn("mt-0.5 block text-2xl font-bold text-foreground"))
 														.children(tvColorLabels[result.tvColor.row]),
 												),
 										),

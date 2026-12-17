@@ -35,12 +35,12 @@ export const SubscribeView = <M>(
 	{ id, control, sending, error, submit }: SubscribeViewOptions<M>,
 ) =>
 	h.form
-		.class("w-full")
+		.class(cn("w-full"))
 		.on("submit", submit)
 		.children(
 			FieldGroup(h).children(
 				Field(h, { invalid: error !== undefined }).children(
-					FieldLabel(h, { for: id, class: "sr-only" }).children("Email Address"),
+					FieldLabel(h, { for: id, class: cn("sr-only") }).children("Email Address"),
 					InputGroup(h).children(
 						InputGroupInput(h, { control }),
 						InputGroupAddon(h).children(
@@ -50,10 +50,10 @@ export const SubscribeView = <M>(
 									.disabled(sending)
 									.children(
 										h.span
-											.class("relative inline-flex items-center justify-center")
+											.class(cn("relative inline-flex items-center justify-center"))
 											.children(
 												h.span.class(cn({ invisible: sending })).children("Subscribe"),
-												sending && Spinner(h, { class: "absolute" }),
+												sending && Spinner(h, { class: cn("absolute") }),
 											),
 									),
 								content: TooltipShortcut(h, { keys: "Mod+Enter" }),

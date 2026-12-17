@@ -1,4 +1,5 @@
 import type { DialogInteraction } from "effect/ui/kit"
+import { cn } from "cn"
 import { Effect, Schema } from "effect"
 import { Command, Component, UiSchema } from "effect/ui"
 import { Html, HtmlSubscription } from "effect/ui/html"
@@ -79,7 +80,7 @@ export const MapSearch = Html.component({
 		const popupId = h.id("search")
 		const triggerId = h.id("search-button")
 
-		return h.div.class("contents").children(
+		return h.div.class(cn("contents")).children(
 			Tooltip(h, {
 				key: "search",
 				side: "right",
@@ -94,7 +95,7 @@ export const MapSearch = Html.component({
 						onPress: ({ pointerType }) =>
 							Message.PressedButton({ method: pointerType === "" ? "keyboard" : pointerType }),
 					},
-				).children(Icon(h, Search, "size-4")),
+				).children(Icon(h, Search, cn("size-4"))),
 				content: TooltipShortcut(h, { label: "Search the map", keys: "/" }),
 			}),
 			opened &&

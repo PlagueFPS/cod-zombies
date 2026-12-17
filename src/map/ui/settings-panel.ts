@@ -1,4 +1,5 @@
 import type { Drawn } from "@/types/ui"
+import { cn } from "cn"
 import { Array as Arr, Option, Schema } from "effect"
 import { UiSchema } from "effect/ui"
 import { Html } from "effect/ui/html"
@@ -52,8 +53,8 @@ export const SettingsPanel = Html.component({
 		const onCancel = SettingsPanelEvents.Canceled()
 
 		const name = (id: string, field: keyof MapSettings, label: string) =>
-			h.div.class("relative flex items-center gap-2").children(
-				Label(h, { class: "text-base after:absolute after:inset-0" })
+			h.div.class(cn("relative flex items-center gap-2")).children(
+				Label(h, { class: cn("text-base after:absolute after:inset-0") })
 					.attr("for", id)
 					.children(label),
 				draft[field] !== DEFAULT_SETTINGS[field] &&
@@ -62,11 +63,13 @@ export const SettingsPanel = Html.component({
 						side: "right",
 						trigger: h.button
 							.class(
-								"relative cursor-pointer rounded-sm text-foreground/60 transition-colors outline-none hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50",
+								cn(
+									"relative cursor-pointer rounded-sm text-foreground/60 transition-colors outline-none hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50",
+								),
 							)
 							.attrs({ type: "button", "aria-label": `Reset ${label} to Default` })
 							.on("click", change({ [field]: DEFAULT_SETTINGS[field] }))
-							.children(Icon(h, CornerUpLeft, "size-4")),
+							.children(Icon(h, CornerUpLeft, cn("size-4"))),
 						content: "Reset to default",
 					}),
 			)
@@ -78,12 +81,12 @@ export const SettingsPanel = Html.component({
 			shown: string,
 			range: { readonly min: number; readonly max: number; readonly step: number },
 		) =>
-			h.div.class("space-y-2").children(
+			h.div.class(cn("space-y-2")).children(
 				h.div
-					.class("flex items-center justify-between")
+					.class(cn("flex items-center justify-between"))
 					.children(
 						name(id, field, label),
-						h.span.class("text-sm text-muted-foreground tabular-nums").children(shown),
+						h.span.class(cn("text-sm text-muted-foreground tabular-nums")).children(shown),
 					),
 				Slider(h, {
 					id,
@@ -94,12 +97,12 @@ export const SettingsPanel = Html.component({
 			)
 
 		const toggle = (id: string, field: Toggle, label: string, description: string) =>
-			h.div.class("flex items-center justify-between gap-4").children(
+			h.div.class(cn("flex items-center justify-between gap-4")).children(
 				h.div
-					.class("flex flex-col justify-center")
+					.class(cn("flex flex-col justify-center"))
 					.children(
 						name(id, field, label),
-						h.p.class("text-sm text-muted-foreground").children(description),
+						h.p.class(cn("text-sm text-muted-foreground")).children(description),
 					),
 				Switch(h, {
 					id,
@@ -158,9 +161,9 @@ export const SettingsPanel = Html.component({
 						index > 0 && Separator(h).key(`before ${title}`),
 						h.section
 							.key(title)
-							.class("space-y-4")
+							.class(cn("space-y-4"))
 							.children(
-								h.h3.class("text-xs font-medium text-muted-foreground").children(title),
+								h.h3.class(cn("text-xs font-medium text-muted-foreground")).children(title),
 								...rows[title],
 							),
 					])
@@ -173,9 +176,9 @@ export const SettingsPanel = Html.component({
 								Option.map(tab => SettingsPanelEvents.SelectedTab({ tab })),
 								Option.getOrUndefined,
 							),
-						class: "gap-4",
-						listClass: "grid w-full grid-cols-3",
-						panelClass: "min-h-48 space-y-4",
+						class: cn("gap-4"),
+						listClass: cn("grid w-full grid-cols-3"),
+						panelClass: cn("min-h-48 space-y-4"),
 						panel: rows[tab],
 					})
 
@@ -185,17 +188,21 @@ export const SettingsPanel = Html.component({
 			onToggle: open => (open ? SettingsPanelEvents.RequestedOpen() : onCancel),
 			title: "Interactive Map Settings",
 			description: "Marker changes show on the map as you make them. The rest applies on save.",
-			backdropClass: "supports-backdrop-filter:backdrop-blur-none",
-			class: "max-h-[calc(100svh-2rem)] overflow-y-auto",
-			content: h.div.class("contents").children(
+			backdropClass: cn("supports-backdrop-filter:backdrop-blur-none"),
+			class: cn("max-h-[calc(100svh-2rem)] overflow-y-auto"),
+			content: h.div.class(cn("contents")).children(
 				settings,
 				h.div
 					.class(
-						"-mx-4 -mb-4 flex items-center justify-between gap-2 rounded-b-xl border-t bg-muted/50 p-4",
+						cn(
+							"-mx-4 -mb-4 flex items-center justify-between gap-2 rounded-b-xl border-t bg-muted/50 p-4",
+						),
 					)
 					.children(
 						h.div
-							.class("mr-auto flex items-center gap-1 text-sm text-muted-foreground max-xl:hidden")
+							.class(
+								cn("mr-auto flex items-center gap-1 text-sm text-muted-foreground max-xl:hidden"),
+							)
 							.children("Keyboard Shortcut:", Shortcut(h, { keys: "?" })),
 						...Arr.map(
 							[

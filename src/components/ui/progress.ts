@@ -16,4 +16,4 @@ export const Progress = <M>(
 			"aria-valuemax": "100",
 			"aria-valuenow": String(value),
 		})
-		.children(h.div.class("h-full bg-primary").style({ width: `${value}%` }))
+		.children(h.div.class(cn("h-full bg-primary")).style({ width: `${value}%` }))

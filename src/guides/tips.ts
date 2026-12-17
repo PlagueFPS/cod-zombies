@@ -135,7 +135,9 @@ export const WithTips = <M>(
 						// Every kind of item reads the same in a sentence: one icon size, one gap, a dotted
 						// underline in the item's own color that turns solid on hover. Its icon isn't a guide image.
 						.class(
-							"not-typeset group relative inline-flex cursor-default items-baseline gap-1 align-baseline focus-visible:rounded-xs focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
+							cn(
+								"not-typeset group relative inline-flex cursor-default items-baseline gap-1 align-baseline focus-visible:rounded-xs focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
+							),
 						),
 					props: { open: open[depth] === id, popupId: popupId(depth), openOnHover: true, delay },
 				}).children(
@@ -169,13 +171,15 @@ export const WithTips = <M>(
 				const tip = popover.triggerId === null ? undefined : table[keyOf(popover.triggerId)]
 
 				return (
-					popover.portal(h.div.class("dialog-layer"))?.children(
-						popover.positioner(h.div.class("popup-layer isolate z-50")).children(
+					popover.portal(h.div.class(cn("dialog-layer")))?.children(
+						popover.positioner(h.div.class(cn("isolate z-50 popup-layer"))).children(
 							popover
 								.popup(h.div)
 								.class(
 									// With nothing focusable inside, Enter focuses the card itself, so it needs its own focus outline.
-									"z-50 flex max-h-(--available-height) w-80 max-w-(--available-width) origin-(--transform-origin) flex-col overflow-y-auto rounded-xl bg-popover text-sm text-popover-foreground shadow-lg ring-1 ring-foreground/10 duration-100 ease-out focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary focus-visible:outline-solid data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-[side=bottom]:slide-in-from-top-2 data-[side=top]:slide-in-from-bottom-2",
+									cn(
+										"z-50 flex max-h-(--available-height) w-80 max-w-(--available-width) origin-(--transform-origin) flex-col overflow-y-auto rounded-xl bg-popover text-sm text-popover-foreground shadow-lg ring-1 ring-foreground/10 duration-100 ease-out focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary focus-visible:outline-solid data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-[side=bottom]:slide-in-from-top-2 data-[side=top]:slide-in-from-bottom-2",
+									),
 								)
 								.attr("aria-label", tip?.title)
 								.children(

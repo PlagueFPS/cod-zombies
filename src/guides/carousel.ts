@@ -88,9 +88,11 @@ export const Carousel = Html.component({
 							...Arr.map(slides, (slide, index) =>
 								h.div
 									.class(
-										inViewer
-											? cn(pictureAndCaption, "min-w-0")
-											: "min-w-0 shrink-0 grow-0 basis-full pl-4",
+										cn(
+											inViewer
+												? cn(pictureAndCaption, "min-w-0")
+												: "min-w-0 shrink-0 grow-0 basis-full pl-4",
+										),
 									)
 									.attrs({
 										role: "group",
@@ -118,7 +120,7 @@ export const Carousel = Html.component({
 					.on("click", isPrevious ? Message.PressedPrevious() : Message.PressedNext())
 					.children(
 						Icon(h, isPrevious ? ChevronLeft : ChevronRight),
-						h.span.class("sr-only").children(isPrevious ? "Previous slide" : "Next slide"),
+						h.span.class(cn("sr-only")).children(isPrevious ? "Previous slide" : "Next slide"),
 					)
 			)
 		}
@@ -150,7 +152,7 @@ export const Carousel = Html.component({
 				)
 
 		return h.div
-			.class("relative w-full min-w-0")
+			.class(cn("relative w-full min-w-0"))
 			.attrs({
 				role: "region",
 				"aria-roledescription": "carousel",
@@ -165,9 +167,9 @@ export const Carousel = Html.component({
 					// The viewer moved it, behind the backdrop.
 					instant: isExpanded,
 					content: ({ src, caption, alt, width }, index) =>
-						h.div.class("relative mt-8 w-full").children(
+						h.div.class(cn("relative mt-8 w-full")).children(
 							DialogTrigger(h, {
-								element: h.button.id(triggerId(index)).class("relative z-20 w-full"),
+								element: h.button.id(triggerId(index)).class(cn("relative z-20 w-full")),
 								props: { open: isExpanded && index === current, popupId },
 								onPress: Message.PressedSlide({ index }),
 							}).children(
@@ -179,7 +181,7 @@ export const Carousel = Html.component({
 									caption,
 									alt: alt ?? caption ?? "",
 									sizes: "(max-width: 828px) 100vw, 1200px",
-									class: "cursor-zoom-in rounded-lg",
+									class: cn("cursor-zoom-in rounded-lg"),
 								}),
 							),
 						),
@@ -189,9 +191,11 @@ export const Carousel = Html.component({
 					// the dots at its bottom edge. An empty box as wide as the picture gives the overlay its
 					// height.
 					h.div
-						.class("pointer-events-none absolute inset-x-0 top-8 grid *:col-start-1 *:row-start-1")
+						.class(
+							cn("pointer-events-none absolute inset-x-0 top-8 grid *:col-start-1 *:row-start-1"),
+						)
 						.children(
-							h.div.class("aspect-video w-[calc(min(100%+1rem,90vw)-1rem)]"),
+							h.div.class(cn("aspect-video w-[calc(min(100%+1rem,90vw)-1rem)]")),
 							arrow("previous", "ml-2 justify-self-start md:ml-4"),
 							arrow(
 								"next",
@@ -212,14 +216,14 @@ export const Carousel = Html.component({
 						"Swipe or use the arrow keys and navigation buttons to browse the images. Click the image or outside the viewer to close it.",
 					hideDescription: true,
 					hideClose: true,
-					class: "cursor-zoom-out border-none bg-transparent p-0 ring-0 sm:max-w-[90vw]",
+					class: cn("cursor-zoom-out border-none bg-transparent p-0 ring-0 sm:max-w-[90vw]"),
 					// The first button in it is the previous arrow, which does nothing on the first slide.
 					focused: h.div
-						.class("relative grid w-full min-w-0 grid-cols-[minmax(0,1fr)] outline-none")
+						.class(cn("relative grid w-full min-w-0 grid-cols-[minmax(0,1fr)] outline-none"))
 						.on("keydown", keyboard, { preventDefault: true })
 						.children(
 							h.div
-								.class("contents")
+								.class(cn("contents"))
 								.on("click", Message.Toggled({ isExpanded: false }))
 								.children(
 									row({
@@ -238,8 +242,9 @@ export const Carousel = Html.component({
 													pictureAndCaption,
 													"justify-items-center rounded-lg bg-background text-foreground shadow-lg [&>figcaption]:m-0 [&>figcaption]:w-full [&>figcaption]:px-4 [&>figcaption]:py-3 [&>figcaption]:text-center [&>figcaption]:text-base [&>figcaption]:leading-relaxed",
 												),
-												class:
+												class: cn(
 													"aspect-auto h-auto max-h-[calc(100dvh-12rem)] rounded-lg object-contain",
+												),
 											}),
 									}),
 								),

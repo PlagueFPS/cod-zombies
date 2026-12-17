@@ -165,6 +165,7 @@ export default defineConfig(({ command }) => ({
 			"project/prefer-at-alias": "error",
 			"project/no-alias-in-vite-dynamic-import": "error",
 			"project/use-cn-package": "error",
+			"project/require-cn-classes": "error",
 			"effecttsgo/unstable-api-usage": "off",
 			"effecttsgo/experimental-api-usage": "off",
 			// Lazy page loaders, Vite hooks and Vitest/Playwright must return Promises.
