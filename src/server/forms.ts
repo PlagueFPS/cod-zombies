@@ -1,9 +1,8 @@
-import type { FormResult } from "@/forms/api"
 import type { ContactFormSchema, TFeedbackForm } from "@/forms/schemas"
 import { Config, Effect, Layer, Option, Predicate, Schedule } from "effect"
 import { HttpRouter, HttpServerRequest, HttpServerResponse } from "effect/http"
-import { HttpApiBuilder } from "effect/http-api"
-import { FormsApi } from "@/forms/api"
+import { RpcSerialization, RpcServer } from "effect/rpc"
+import { FORMS_RPC_PATH, type FormResult, FormsRpcs } from "@/forms/rpc"
 import { newsletterAcknowledgements, newsletterRequest, sendContactEmail } from "@/server/email"
 import { requestOrigin } from "@/server/public-origin"
 import { emailLayer } from "@/server/services/emails"
@@ -96,17 +95,6 @@ export const newsletter = Effect.fnUntraced(function* (
 	)
 })
 
-const FormsHandlers = HttpApiBuilder.group(FormsApi, "forms", handlers =>
-	handlers.handleAll({
-		feedback: ({ payload }) => feedback(payload),
-		contact: ({ payload }) => contact(payload),
-		subscribe: ({ payload, request }) =>
-			newsletter("subscribe", payload.email, requestOrigin(request)),
-		unsubscribe: ({ payload, request }) =>
-			newsletter("unsubscribe", payload.email, requestOrigin(request)),
-	}),
-)
-
 /**
  * Whether a request came from a page of this site. Browsers send `Sec-Fetch-Site`, the older ones
  * `Origin` or at least `Referer`, and a page can't change any of them. Without all three it's refused.
@@ -121,18 +109,29 @@ const isFromThisSite = ({ headers, originalUrl }: HttpServerRequest.HttpServerRe
 	return URL.parse(sender)?.origin === new URL(originalUrl).origin
 }
 
-const refuseOtherSites = HttpRouter.middleware(app =>
+/** Each request gets its own RPC server, since the Workers runtime refuses I/O that outlives the request that started it. */
+export const FormRoutes = HttpRouter.add(
+	"POST",
+	FORMS_RPC_PATH,
 	Effect.gen(function* () {
 		const request = yield* HttpServerRequest.HttpServerRequest
 
-		return isFromThisSite(request)
-			? yield* app
-			: HttpServerResponse.text("Forbidden", { status: 403 })
-	}),
-).layer
+		if (!isFromThisSite(request)) return HttpServerResponse.text("Forbidden", { status: 403 })
 
-/** The endpoints behind the site's forms, for pages of this site only. */
-export const FormRoutes = HttpApiBuilder.layer(FormsApi).pipe(
-	Layer.provide(FormsHandlers),
-	Layer.provide(refuseOtherSites),
+		const origin = requestOrigin(request)
+
+		const handlers = yield* FormsRpcs.toHandlers({
+			feedback,
+			contact,
+			subscribe: ({ email }) => newsletter("subscribe", email, origin),
+			unsubscribe: ({ email }) => newsletter("unsubscribe", email, origin),
+		})
+
+		return yield* RpcServer.toHttpEffect(FormsRpcs).pipe(
+			Effect.flatten,
+			Effect.scoped,
+			Effect.provideContext(handlers),
+			Effect.provideService(RpcSerialization.RpcSerialization, RpcSerialization.json),
+		)
+	}),
 )

@@ -1,4 +1,4 @@
-import type { FormResult } from "@/forms/api"
+import type { FormResult } from "@/forms/rpc"
 import type { ToastRequest } from "effect/ui/kit"
 import { Data } from "effect"
 
