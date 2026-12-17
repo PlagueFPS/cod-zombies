@@ -4,6 +4,8 @@
 
 - Run linting and full checks via `vpr check`, `vpr lint`, and `vpr lint:fix` — **never** bare `vp check` or `vp lint`, which skip the `effect-tsgo --tsrs-lint` wrapper and fail on `effecttsgo/*` rules.
 - Run TypeScript scripts with `vpx <file>` instead of adding `tsx` or `ts-node`.
+- Run `vpr check` before any Playwright production build so lint or type fixes don't trigger redundant rebuilds.
+- Iterate on E2E tests against a running dev or preview server via `PLAYWRIGHT_BASE_URL` (or keep `vp preview` running on `:4173`, which `playwright.config.ts` reuses) and run `--project=chromium` while debugging, saving the full 3-browser production pass for final verification.
 
 ## Effect UI
 
