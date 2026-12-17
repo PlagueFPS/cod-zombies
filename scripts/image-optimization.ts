@@ -148,7 +148,7 @@ const ensureDirectory = Effect.fnUntraced(function* (dir: string) {
  *
  * @param dir - Output directory from `--output-dir`
  */
-export const ensureOutputDirectory = Effect.fn("ensureOutputDirectory")(function* (dir: string) {
+const ensureOutputDirectory = Effect.fn("ensureOutputDirectory")(function* (dir: string) {
 	const fs = yield* FileSystem.FileSystem
 
 	if (yield* fs.exists(dir)) return

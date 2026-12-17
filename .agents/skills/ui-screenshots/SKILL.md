@@ -13,6 +13,8 @@ Run `.agents/skills/ui-screenshots/scripts/ui-shots --help` for flags and defaul
   --page "/main-quests/black-ops-7/kowakujo@article table"
 ```
 
+For quick visual checks of the current checkout without diffing a base worktree, pass `--current`. Pass `--pad <px>` to include surrounding context around `@selector` crops (useful for spacing and outer edges).
+
 ## Page selection
 
 - Include every surface the diff touches plus one untouched control page (an identical pair confirms no unintended bleed).

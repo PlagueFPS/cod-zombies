@@ -24,11 +24,53 @@ jobs:
       - name: Check
         run: vp run check
 
-      - name: Install Playwright Browsers
-        run: vp exec playwright install --with-deps chromium
-
       - name: Unit Tests
         run: vp test
 
+  build:
+    name: Build, Bundle Check
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: Setup Vite+
+        uses: voidzero-dev/setup-vp@v1.22.0
+        with:
+          node-version: "24"
+          cache: true
+
+      # vite.config.ts fails the build on any Rolldown warning, such as INEFFECTIVE_DYNAMIC_IMPORT.
+      - name: Build
+        run: vp build
+
+      - name: Bundle Check
+        run: vp run check:bundle
+
+  e2e:
+    name: E2E (${{ matrix.browser }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, webkit, firefox]
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: Setup Vite+
+        uses: voidzero-dev/setup-vp@v1.22.0
+        with:
+          node-version: "24"
+          cache: true
+
+      - name: Install Playwright Browser
+        run: vp exec playwright install --with-deps ${{ matrix.browser }}
+
+      # Playwright builds the site and tests it on `vp preview`, as deployed. Building here takes about
+      # 20s, less than moving the 841 MB `.cloudflare/output` between jobs.
+      # Without `--`: `vp run` passes one on, and Playwright then ignores `--project` and runs every browser.
       - name: E2E Tests
-        run: vp run test:e2e
+        run: vp run test:e2e --project=${{ matrix.browser }}

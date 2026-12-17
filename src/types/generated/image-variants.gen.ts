@@ -3,7 +3,7 @@
  * Run 'generate:image:paths' to regenerate.
  */
 
-import type { ImageVariantMetadata } from "@/lib/image-variant-paths"
+import type { ImageVariantMetadata } from "@/utils/images/image-variant-paths"
 
 /** Base image widths and available variants. Absent key = no variants (use base src only). */
 

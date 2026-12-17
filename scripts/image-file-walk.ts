@@ -1,6 +1,7 @@
 import { Effect, FileSystem, HashSet, Path, String as Str, Array as Arr } from "effect"
-import { isVariantImagePath, toWebImagePath } from "@/lib/image-variant-paths"
-import { SUPPORTED_IMAGE_FORMATS } from "@/scripts/utils"
+import { isVariantImagePath, toWebImagePath } from "@/utils/images/image-variant-paths"
+
+export const SUPPORTED_IMAGE_FORMATS = HashSet.make(".jpg", ".jpeg", ".png", ".webp", ".avif")
 
 export type ImagePathFormat = "relative" | "web"
 

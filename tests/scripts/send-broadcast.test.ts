@@ -4,7 +4,6 @@ import { Command } from "effect/cli"
 import { Digest } from "effect/crypto"
 import { describe, expect, test } from "vite-plus/test"
 import { policyUpdateSubject } from "@/emails/policy-update-email"
-import { Email } from "@/lib/services/emails"
 import {
 	broadcastCli,
 	BroadcastInputError,
@@ -12,6 +11,7 @@ import {
 	resolvePolicyBroadcast,
 	sendBroadcast,
 } from "@/scripts/send-broadcast"
+import { Email } from "@/server/services/emails"
 import { expectCauseTaggedError, expectExitFailure, expectExitSuccess } from "@/tests/helpers"
 
 const emailLayerTest = Layer.mock(Email, {

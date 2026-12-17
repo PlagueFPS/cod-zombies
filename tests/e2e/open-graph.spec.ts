@@ -1,6 +1,6 @@
-import { expect, test } from "@playwright/test"
 import { dynamicRoutes, indexRoutes } from "./fixtures/routes"
 import { expectImageUrlResponds, getMetaContent } from "./helpers/metadata"
+import { expect, test } from "./test"
 
 const routesWithMetadata = [...indexRoutes, ...dynamicRoutes]
 
@@ -12,7 +12,7 @@ test.describe("Open Graph metadata", () => {
 
 			const html = await page.content()
 			const ogImage = getMetaContent(html, { property: "og:image" })
-			const twitterTitle = getMetaContent(html, { property: "twitter:title" })
+			const twitterTitle = getMetaContent(html, { name: "twitter:title" })
 
 			expect(ogImage, `${route} should include og:image`).toBeTruthy()
 			expect(twitterTitle, `${route} should include twitter:title`).toBeTruthy()
@@ -29,7 +29,9 @@ test.describe("canonical URLs", () => {
 			request,
 		}) => {
 			const sitemap = await (await request.get("/sitemap.xml")).text()
-			const html = await (await page.goto(route))!.text()
+			// WebKit drops a navigation's body once the page has loaded, so ask the server again.
+			const html = await (await request.get(route)).text()
+			await page.goto(route)
 			const canonicals = await page.locator('link[rel="canonical"]').all()
 
 			expect(canonicals).toHaveLength(1)

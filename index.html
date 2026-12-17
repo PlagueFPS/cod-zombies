@@ -1,0 +1,62 @@
+<!doctype html>
+<html>
+	<head>
+		<meta charset="utf-8" />
+		<meta
+			name="viewport"
+			content="width=device-width, initial-scale=1.0, interactive-widget=resizes-content"
+		/>
+		<meta name="color-scheme" content="light dark" />
+		<meta name="creator" content="Angel Pichardo" />
+		<meta name="verification" content="wgrEcrtUWVglsvPl05UfwC8pqkk8KfP-uQellDbz-gs" />
+		<meta name="category" content="gaming" />
+		<meta name="theme-color" content="%THEME_COLOR_LIGHT%" media="(prefers-color-scheme: light)" />
+		<meta name="theme-color" content="%THEME_COLOR_DARK%" media="(prefers-color-scheme: dark)" />
+		<link rel="icon" href="/logo.png" />
+		<link rel="preload" href="%FONT_URL%" as="font" type="font/woff2" crossorigin="anonymous" />
+		<!-- Before the first paint, so a chosen theme never flashes. `src/theme.ts` keeps it in step. `data-mac` picks the labels of keyboard shortcuts. `tools/vite/html-meta.ts` fills in the `%…%` and adds AdSense to built pages. -->
+		<script>
+			document.documentElement.setAttribute("data-js", "")
+			try {
+				const theme = localStorage.getItem("theme") || "system"
+				const isDark =
+					theme === "dark" ||
+					(theme === "system" && matchMedia("(prefers-color-scheme: dark)").matches)
+
+				document.documentElement.classList.toggle("dark", isDark)
+				document.documentElement.toggleAttribute("data-mac", navigator.platform.startsWith("Mac"))
+				if (theme !== "system") {
+					const meta = document.createElement("meta")
+
+					meta.id = "%THEME_COLOR_OVERRIDE_ID%"
+					meta.name = "theme-color"
+					meta.content = isDark ? "%THEME_COLOR_DARK%" : "%THEME_COLOR_LIGHT%"
+					document.head.prepend(meta)
+				}
+			} catch {}
+
+			// Says which images have loaded, for `styles/globals.css` to fade them in, and tells the figure around
+			// one too, for its spinner and placeholder. The page is drawn before its code runs, and so are
+			// its images. `src/components/layout/load-state.ts` knows the other half.
+			for (const [event, state] of [
+				["load", "loaded"],
+				["error", "failed"],
+			])
+				document.addEventListener(
+					event,
+					({ target }) => {
+						if (target instanceof HTMLImageElement && target.hasAttribute("data-fade")) {
+							target.dataset.load = state
+							target.closest("figure")?.setAttribute("data-load", state)
+						}
+					},
+					true,
+				)
+		</script>
+		<link rel="stylesheet" href="/src/styles/globals.css" />
+		<script type="module" src="/src/entry.client.ts"></script>
+	</head>
+	<body class="flex min-h-svh flex-col data-canvas:overflow-hidden">
+		<div id="app" class="contents"><!--app-html--></div>
+	</body>
+</html>

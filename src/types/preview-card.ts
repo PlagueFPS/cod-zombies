@@ -1,6 +1,6 @@
-export interface PreviewCard {
-	/** Whether the card is a priority item to load eagerly */
-	priority?: boolean | undefined
-	/** Hint for the browser's resource priority (use sparingly for LCP images) */
-	fetchPriority?: "high" | "low" | "auto" | undefined
+/** How a listing card loads its image. Cards on the first screen load eagerly. */
+export interface CardLoading {
+	readonly loading?: "lazy" | "eager" | undefined
+	/** Only for the one image that is likely the largest on the first screen. */
+	readonly fetchPriority?: "high" | undefined
 }

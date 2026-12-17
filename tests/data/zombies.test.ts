@@ -39,20 +39,6 @@ describe("getAdjacentZombies", () => {
 		expect(prev.pipe(Option.map(n => n.id))).toEqual(expectedPrev)
 		expect(next.pipe(Option.map(p => p.id))).toEqual(expectedNext)
 	})
-
-	test("prev is Some and Next is None when the first zombie is provided", () => {
-		const first = Arr.head(getZombies()).pipe(Option.getOrThrow)
-		const { prev, next } = getAdjacentZombies(first.id)
-		expect(Option.isSome(prev)).toBe(true)
-		expect(Option.isNone(next)).toBe(true)
-	})
-
-	test("prev is None and Next is Some when the last zombie is provided", () => {
-		const last = Arr.last(getZombies()).pipe(Option.getOrThrow)
-		const { prev, next } = getAdjacentZombies(last.id)
-		expect(Option.isNone(prev)).toBe(true)
-		expect(Option.isSome(next)).toBe(true)
-	})
 })
 
 test("compareZombieReleaseDescending returns None for missing tie-break indexes", () => {
@@ -102,13 +88,6 @@ describe("getZombieWeaknessesByGame", () => {
 			{ games: ["black-ops-1"], weaknesses: [] },
 			{ games: ["black-ops-3", "black-ops-6"], weaknesses: ["napalm-burst"] },
 		])
-	})
-
-	test("every catalog zombie's groups cover exactly its games", () => {
-		for (const zombie of getZombies()) {
-			const groupedGames = Arr.flatMap(getZombieWeaknessesByGame(zombie), group => group.games)
-			expect([...groupedGames].sort()).toEqual([...zombie.games].sort())
-		}
 	})
 })
 

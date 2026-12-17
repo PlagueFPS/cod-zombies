@@ -1,6 +1,6 @@
-import { Option, Array as Arr } from "effect"
+import { Array as Arr } from "effect"
 import { describe, expect, test } from "vite-plus/test"
-import { getGameByKey, getGames, getGameTitle } from "@/data/games"
+import { getGames, getGameTitle } from "@/data/games"
 import { assertSortedDescByDate } from "@/tests/helpers"
 
 describe("getGames", () => {
@@ -8,19 +8,6 @@ describe("getGames", () => {
 		const dates = Arr.map(getGames(), g => g.releaseDate)
 		expect(dates.length).toBeGreaterThan(1)
 		assertSortedDescByDate(dates)
-	})
-})
-
-describe("getGameByKey", () => {
-	test("returns the game by its key when it exists", () => {
-		const game = getGameByKey("world-at-war").pipe(Option.getOrThrow)
-		expect(game._tag).toBe("Game")
-		expect(game.id).toBe("world-at-war")
-	})
-
-	test("returns None when the game does not exist", () => {
-		const game = getGameByKey("invalid-game")
-		expect(Option.isNone(game)).toBe(true)
 	})
 })
 

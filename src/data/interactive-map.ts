@@ -1,29 +1,16 @@
 import type { GameKey } from "@/data/games"
-import type { MapMarker, MarkerCategory } from "@/map-configs/markers"
+import type { MapMarker, MarkerCategory } from "@/data/map-configs/markers"
+import type { LayerTiles } from "@/map/tiles"
 import type { ContentState } from "@/types/data"
-import type { LayersImagePath, PreviewsImagePath } from "@/types/generated/image-paths.gen"
+import type { PreviewsImagePath } from "@/types/generated/image-paths.gen"
 import { Data, Effect, Option, Record as Rec, Schema, Array as Arr } from "effect"
+import { MAP_CONFIGS, type MapConfigLoader } from "@/data/map-configs"
 import { compareMapReleaseDescending, getMapByKey } from "@/data/maps"
 import { type RegistryKeyInput, registryGet, uniqueMap } from "@/data/registry-helpers"
-import { resolveNewContentState } from "@/utils/content-state"
+import { findLayer } from "@/map/markers"
+import { Lookup } from "@/routing/lookup"
+import { isComingSoon, resolveNewContentState } from "@/utils/content-state"
 import { nowMillis } from "@/utils/system-time"
-
-const mapConfigModules = new Map<string, () => Promise<{ config: MapConfig }>>(
-	Rec.toEntries({
-		"ashes-of-the-damned": () => import("../map-configs/ashes-of-the-damned"),
-		"astra-malorum": () => import("../map-configs/astra-malorum"),
-		"citadelle-des-morts": () => import("../map-configs/citadelle-des-morts"),
-		kowakujo: () => import("../map-configs/kowakujo"),
-		"liberty-falls": () => import("../map-configs/liberty-falls"),
-		"paradox-junction": () => import("../map-configs/paradox-junction"),
-		reckoning: () => import("../map-configs/reckoning"),
-		"rex-infernus": () => import("../map-configs/rex-infernus"),
-		"shattered-veil": () => import("../map-configs/shattered-veil"),
-		terminus: () => import("../map-configs/terminus"),
-		"the-tomb": () => import("../map-configs/the-tomb"),
-		totenreich: () => import("../map-configs/totenreich"),
-	} satisfies Record<InteractiveMapKey, () => Promise<{ config: MapConfig }>>),
-)
 
 class ConfigNotFoundError extends Schema.TaggedError<
 	ConfigNotFoundError,
@@ -59,17 +46,19 @@ export interface InteractiveMap {
 export interface MapConfigLayer {
 	/** The unique identifier of the map config layer */
 	readonly id: string
+	/** Ids it had in links shared before it was renamed */
+	readonly formerIds?: ReadonlyArray<string>
 	/** The title of the map config layer */
 	readonly title: string
-	/** The image of the map config layer */
-	readonly image: LayersImagePath
+	/** The tiles its image is drawn from */
+	readonly tiles: LayerTiles
 	/** The markers of the map config layer */
 	readonly markers: MapMarker[]
 }
 
 export interface MapConfig {
 	/** The layers of the map config */
-	readonly layers: MapConfigLayer[]
+	readonly layers: readonly [MapConfigLayer, ...MapConfigLayer[]]
 }
 
 /**
@@ -78,7 +67,7 @@ export interface MapConfig {
 export const getInteractiveMapConfig = Effect.fn("getInteractiveMapConfig")(function* (
 	key: RegistryKeyInput<InteractiveMapKey>,
 ) {
-	const load = Option.fromUndefinedOr(mapConfigModules.get(key))
+	const load = Rec.get<string, MapConfigLoader>(MAP_CONFIGS, key)
 
 	if (Option.isNone(load)) {
 		return yield* ConfigNotFoundError.make({ cause: `Missing map config: ${key}` })
@@ -160,6 +149,35 @@ function withResolvedInteractiveMapState(map: InteractiveMap): InteractiveMap {
  */
 export const getInteractiveMapByKey = (key: RegistryKeyInput<InteractiveMapKey>) =>
 	registryGet(INTERACTIVE_MAPS, key).pipe(Option.map(withResolvedInteractiveMapState))
+
+/** Finds the interactive map behind an address. */
+export const findInteractiveMap = ({ mapId }: { readonly mapId: string }): Lookup<InteractiveMap> =>
+	getInteractiveMapByKey(mapId).pipe(
+		Option.filter(map => !isComingSoon(map.state)),
+		Option.match({
+			onNone: () => Lookup.Missing(),
+			onSome: value => Lookup.Found({ value }),
+		}),
+	)
+
+/** A map's page, showing one of its layers. */
+export interface InteractiveMapLayer {
+	readonly map: InteractiveMap
+	readonly layer: MapConfigLayer
+}
+
+/** Finds the interactive map behind an address that may name one of its layers. */
+export const findInteractiveMapLayer = (
+	{ layers }: MapConfig,
+	{ mapId, layerId }: { readonly mapId: string; readonly layerId: string | undefined },
+): Lookup<InteractiveMapLayer> => {
+	const map = findInteractiveMap({ mapId })
+	const layer = findLayer(layers, layerId)
+
+	return Lookup.$is("Found")(map) && Option.isSome(layer)
+		? Lookup.Found({ value: { map: map.value, layer: layer.value } })
+		: Lookup.Missing()
+}
 
 /**
  * Gets a list of all interactive maps in the registry sorted by release date descending

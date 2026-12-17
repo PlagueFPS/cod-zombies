@@ -1,21 +1,24 @@
-import { expect, test } from "@playwright/test"
+import { expect, test } from "./test"
 
 test.describe("routing and error surfaces", () => {
-	test("shows the global not-found UI for unknown routes", async ({ page }) => {
-		await page.goto("/definitely-not-a-real-route")
+	for (const path of [
+		"/nothing-here",
+		"/bestiary/nobody",
+		"/maps/nowhere",
+		"/maps/terminus?layer=attic",
+	])
+		test(`keeps ${path} out of search engines`, async ({ request }) => {
+			// A server that has just started draws a placeholder while it compiles the page.
+			await expect(async () => {
+				const response = await request.get(path)
+				const html = await response.text()
 
-		await expect(page.getByRole("heading", { name: "Page could not be found" })).toBeVisible()
-		await expect(page.getByText("Back to Home")).toBeVisible()
-	})
-
-	test("shows route-specific not-found UI for missing dynamic content", async ({ page }) => {
-		await page.goto("/bestiary/not-a-zombie")
-
-		await expect(page).toHaveURL(/\/bestiary\/not-a-zombie$/)
-		await expect(page.getByRole("heading", { name: "Zombie could not be found" })).toBeVisible()
-		await expect(page.getByText("Not A Zombie").last()).toBeVisible()
-		await expect(page.getByText("View Bestiary")).toBeVisible()
-	})
+				expect(response.status()).toBe(404)
+				expect(html).toContain('content="noindex"')
+				expect(html).toMatch(/<title[^>]*>Page not found/)
+				expect(html).toContain("<footer")
+			}).toPass()
+		})
 
 	for (const { name, wrongPath, canonicalPath, heading } of [
 		{
@@ -68,12 +71,4 @@ test.describe("routing and error surfaces", () => {
 			await expect(page.getByRole("heading", { name: heading })).toBeVisible()
 		})
 	}
-
-	test("shows the subscription error route message", async ({ page }) => {
-		await page.goto("/newsletter/subscribe/error?message=Test%20failure")
-
-		await expect(page.getByRole("heading", { name: "Subscribe Failed" })).toBeVisible()
-		await expect(page.getByText("Test failure")).toBeVisible()
-		await expect(page.getByText("Return to Homepage")).toBeVisible()
-	})
 })

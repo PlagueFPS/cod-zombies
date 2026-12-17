@@ -15,15 +15,15 @@ import {
 	Record as Rec,
 } from "effect"
 import sharp from "sharp"
+import { walkImageFiles } from "@/scripts/image-file-walk"
+import { EXCLUDED_FROM_IMAGE_PATH_TYPES } from "@/scripts/image-variant-policy"
+import { toPascalCase } from "@/utils/format"
 import {
 	isVariantImagePath,
 	VARIANT_WIDTHS_LIST,
 	variantWebPath,
 	type ImageVariantMetadata,
-} from "@/lib/image-variant-paths"
-import { walkImageFiles } from "@/scripts/image-file-walk"
-import { EXCLUDED_FROM_IMAGE_PATH_TYPES } from "@/scripts/image-variant-policy"
-import { toPascalCase } from "@/utils/shared-functions"
+} from "@/utils/images/image-variant-paths"
 
 export class ImageMetadataError extends Schema.TaggedError<
 	ImageMetadataError,
@@ -108,7 +108,7 @@ function generateTypeForDir(typeName: string, imagePaths: string[]) {
 	return `export type ${typeName} =\n  ${Arr.join(literals, " |\n  ")};\n`
 }
 
-/** Content images take their widths from the MDX build, which needs only the source width. */
+/** Content images take their widths from the guide compiler, which needs only the source width. */
 function generateContentImageWidthsObject(variantMap: Record<string, ImageVariantMetadata>) {
 	const entries = Rec.toEntries(variantMap).sort(([a], [b]) => Str.localeCompare(b)(a))
 
@@ -233,7 +233,9 @@ export const generateImagePaths = Effect.fn("generateImagePaths")(function* (
  * THIS FILE IS AUTO-GENERATED.
  * Run 'generate:image:paths' to regenerate.
  */\n`)
-	variantLines.push("import type { ImageVariantMetadata } from '@/lib/image-variant-paths'\n")
+	variantLines.push(
+		"import type { ImageVariantMetadata } from '@/utils/images/image-variant-paths'\n",
+	)
 	variantLines.push(
 		"/** Base image widths and available variants. Absent key = no variants (use base src only). */\n",
 	)

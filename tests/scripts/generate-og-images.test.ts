@@ -8,7 +8,7 @@ import sharp from "sharp"
 import { afterEach, beforeEach, describe, expect, test } from "vite-plus/test"
 import { generateOgCommand, OG_IMAGE_SIZE, writeOgFile } from "@/scripts/generate-og-images"
 import { expectCauseTaggedError, expectExitFailure, expectExitSuccess } from "@/tests/helpers"
-import { decodeOpengraphManifest } from "@/utils/validation-schemas"
+import { decodeOpengraphManifest } from "@/utils/manifest-schemas"
 
 const testLayer = BunServicesLayer
 
