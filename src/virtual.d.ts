@@ -14,3 +14,9 @@ declare module "*.md" {
 	const guide: Guide
 	export default guide
 }
+
+/** The built files each module that loads on demand needs, from `tools/vite/code-files.ts`. */
+declare module "virtual:code-files" {
+	const files: Readonly<Record<string, ReadonlyArray<string>>>
+	export default files
+}

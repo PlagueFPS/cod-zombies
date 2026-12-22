@@ -6,6 +6,7 @@ import { plugin as htmlServer } from "effect/ui/html/HtmlServerVite"
 import { defineConfig, lazyPlugins, type Plugin } from "vite-plus"
 import { SITE_ORIGIN } from "./src/utils/constants"
 import { buildTimeData } from "./tools/vite/build-time-data"
+import { codeFiles } from "./tools/vite/code-files"
 import { guides } from "./tools/vite/guides"
 import { htmlMeta } from "./tools/vite/html-meta"
 
@@ -313,6 +314,7 @@ export default defineConfig(({ command }) => ({
 						buildTimeData(),
 						guides(),
 						htmlMeta(),
+						codeFiles(),
 						// Before `cloudflare`, so the template is recorded before it imports the Worker entry.
 						renderInWorkerd(
 							htmlServer({
