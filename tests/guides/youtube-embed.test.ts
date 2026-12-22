@@ -63,22 +63,13 @@ layer(TestHost.layer(), { buildPerTest: true })("YouTubeEmbed", it => {
 
 				const iframe = Locator.tag("iframe")
 
-				yield* play
-					.expect(iframe)
-					.toHaveAttribute(
-						"src",
-						"https://www.youtube-nocookie.com/embed/aLL3jmoiKhE?autoplay=1&start=20",
-					)
-				yield* play.expect(iframe).toHaveAttribute("title", "Solo Guide by Joltz")
-				yield* play
-					.expect(iframe)
-					.toHaveAttribute("referrerpolicy", "strict-origin-when-cross-origin")
-				yield* play
-					.expect(iframe)
-					.toHaveAttribute(
-						"allow",
+				yield* play.expect(iframe).toHaveAttributes({
+					src: "https://www.youtube-nocookie.com/embed/aLL3jmoiKhE?autoplay=1&start=20",
+					title: "Solo Guide by Joltz",
+					referrerpolicy: "strict-origin-when-cross-origin",
+					allow:
 						"accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share",
-					)
+				})
 				yield* play.expect(iframe).toBeFocused()
 			}),
 	)

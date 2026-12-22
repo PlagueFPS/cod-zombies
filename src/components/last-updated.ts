@@ -1,5 +1,5 @@
 import { cn } from "cn"
-import { Schema, Stream } from "effect"
+import { Clock, Schema, Stream } from "effect"
 import { Subscription, UiSchema } from "effect/ui"
 import { Html } from "effect/ui/html"
 import { InfoTooltip } from "@/components/info-tooltip"
@@ -13,7 +13,8 @@ const Message = UiSchema.TaggedEnum({ Ticked: { now: Schema.Finite, locale: Sche
 const everyMinute = Subscription.make(
 	"everyMinute",
 	Stream.tick("1 minute").pipe(
-		Stream.map(() => Message.Ticked({ now: nowMillis(), locale: navigator.language })),
+		Stream.mapEffect(() => Clock.currentTimeMillis),
+		Stream.map(now => Message.Ticked({ now, locale: navigator.language })),
 	),
 )
 

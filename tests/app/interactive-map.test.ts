@@ -5,7 +5,8 @@ import { Effect } from "effect"
 import { HtmlLocator } from "effect/ui/html/testing"
 import { Locator } from "effect/ui/testing"
 import { describe, expect } from "vite-plus/test"
-import { button, heading, openApp, toggle } from "./open-app"
+import { button } from "../locators"
+import { heading, openApp, toggle } from "./open-app"
 
 /** The row a list in the sidebar is on. */
 const currentIn = (list: "Maps" | "Layers") =>

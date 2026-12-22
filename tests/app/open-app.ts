@@ -61,8 +61,6 @@ export const openApp = Effect.fnUntraced(function* (url: string) {
 	}
 })
 
-export const button = (name: string | RegExp) => HtmlLocator.role("button", { name })
-
 export const heading = (name: string) => HtmlLocator.role("heading", { name })
 
 export const option = (name: string | RegExp) => HtmlLocator.role("option", { name })

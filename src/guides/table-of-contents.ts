@@ -97,7 +97,7 @@ const LIST = "guide-contents"
 const PANEL = "guide-contents-panel"
 
 /** Keeps the current entry of the list in view once the list has been drawn. */
-const ShowCurrent = Command.make(
+export const ShowCurrent = Command.make(
 	"ShowCurrent",
 	{ args: { where: Schema.Literals(["list", "panel"]) } },
 	({ where }) =>
@@ -122,7 +122,7 @@ const ShowCurrent = Command.make(
 
 const SCROLL_MS = 200
 
-const ScrollToTop = Command.make("ScrollToTop", {}, () =>
+export const ScrollToTop = Command.make("ScrollToTop", {}, () =>
 	Effect.callback<void>(resume => {
 		const from = window.scrollY
 		const start = performance.now()

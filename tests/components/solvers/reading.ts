@@ -1,7 +1,8 @@
 import { Array as Arr, Effect } from "effect"
-import { HtmlLocator } from "effect/ui/html/testing"
 import { Locator } from "effect/ui/testing"
-import { expect, vi } from "vite-plus/test"
+import { expect } from "vite-plus/test"
+import { useWorkingClipboard } from "../../clipboard"
+import { button } from "../../locators"
 
 /** What a test reads: a Play's mounted tree, or a Scene's view. */
 interface Shown {
@@ -9,8 +10,6 @@ interface Shown {
 }
 
 const nodeOf = ({ root }: Shown) => ("container" in root ? root.container : root)
-
-export const button = (name: string) => HtmlLocator.role("button", { name })
 
 export const field = (name: string) => Locator.attr("name", name)
 
@@ -34,17 +33,8 @@ interface Clickable<E> {
 
 /** Presses a copy button and checks what it put on the clipboard. */
 export const expectCopied = <E>(play: Clickable<E>, name: string, text: string) =>
-	Effect.acquireUseRelease(
-		Effect.sync(() => {
-			const writeText = vi.fn<(text: string) => Promise<void>>().mockResolvedValue(undefined)
-			Object.defineProperty(navigator, "clipboard", { value: { writeText }, configurable: true })
-
-			return writeText
-		}),
-		writeText =>
-			Effect.gen(function* () {
-				yield* play.click(button(name))
-				expect(writeText).toHaveBeenCalledWith(text)
-			}),
-		() => Effect.sync(() => Reflect.deleteProperty(navigator, "clipboard")),
-	)
+	Effect.gen(function* () {
+		const writeText = yield* useWorkingClipboard
+		yield* play.click(button(name))
+		expect(writeText).toHaveBeenCalledWith(text)
+	}).pipe(Effect.scoped)

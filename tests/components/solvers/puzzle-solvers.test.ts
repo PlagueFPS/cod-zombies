@@ -11,7 +11,8 @@ import { ReckoningCode } from "@/components/solvers/reckoning-code"
 import { ShadowedThroneStatueSolver } from "@/components/solvers/shadowed-throne-statue-solver"
 import { ShatteredVeilCode } from "@/components/solvers/shattered-veil-chalkboard-code"
 import { TerminusCode } from "@/components/solvers/terminus-code"
-import { button, expectCopied, countOf, field, textOf, textsOf } from "./reading"
+import { button } from "../../locators"
+import { expectCopied, countOf, field, textOf, textsOf } from "./reading"
 
 const itemsIn = (list: "ul" | "ol") => Locator.tag("li").pipe(Locator.inside(Locator.tag(list)))
 
