@@ -281,6 +281,8 @@ export default defineConfig(({ command }) => ({
 	build: {
 		// Split, a guide's styles would arrive with its lazy code, after the guide is drawn, and move it.
 		cssCodeSplit: false,
+		// Effect shares the entry chunk, about 650 kB. `check:bundle` holds the real budget, in gzip.
+		chunkSizeWarningLimit: 700,
 		// A warning such as INEFFECTIVE_DYNAMIC_IMPORT means a lazy split broke, so the build stops.
 		// Plugin timings vary from run to run and say nothing about the output.
 		rolldownOptions: {
