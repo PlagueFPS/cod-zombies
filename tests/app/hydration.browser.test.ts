@@ -1,22 +1,7 @@
-/** @vitest-environment happy-dom */
-
 import { it } from "@effect/vitest"
 import { Effect } from "effect"
-import { afterAll, beforeAll, describe, expect } from "vite-plus/test"
+import { describe, expect } from "vite-plus/test"
 import { hydrateApp } from "./open-app"
-
-// happy-dom has no `document.fonts`, which the share button waits for. Without it the button fails to
-// mount, and that reads as a page that didn't hydrate.
-beforeAll(() => {
-	Object.defineProperty(document, "fonts", {
-		configurable: true,
-		value: { ready: Promise.resolve() },
-	})
-})
-
-afterAll(() => {
-	Reflect.deleteProperty(document, "fonts")
-})
 
 describe("keeps what the server drew", () => {
 	it.effect.each([

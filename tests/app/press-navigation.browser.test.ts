@@ -1,5 +1,3 @@
-/** @vitest-environment happy-dom */
-
 import { it } from "@effect/vitest"
 import { Effect, Record as Rec } from "effect"
 import { Locator } from "effect/ui/testing"

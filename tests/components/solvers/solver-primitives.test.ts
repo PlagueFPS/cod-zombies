@@ -1,5 +1,3 @@
-/** @vitest-environment happy-dom */
-
 import { it, layer } from "@effect/vitest"
 import { Effect, Schema } from "effect"
 import { TestClock } from "effect/testing"
