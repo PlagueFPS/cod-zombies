@@ -7,10 +7,8 @@ Object.assign(process.env, {
 	LINEAR_TEAM_ID: "test-linear-team-id",
 })
 
-// `isolate: false` reuses the worker, so timers, globals, and the DOM survive the file.
+// `isolate: false` reuses the worker, so timers and globals survive the file.
 afterEach(() => {
 	vi.useRealTimers()
 	vi.unstubAllGlobals()
-
-	if (typeof document !== "undefined") document.body.replaceChildren()
 })

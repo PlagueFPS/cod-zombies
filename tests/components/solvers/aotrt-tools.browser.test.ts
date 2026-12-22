@@ -1,5 +1,3 @@
-/** @vitest-environment happy-dom */
-
 import type { AotrtChemical } from "@/data/solvers/aotrt-chemical"
 import { it, layer } from "@effect/vitest"
 import { Effect, Layer, Schema } from "effect"

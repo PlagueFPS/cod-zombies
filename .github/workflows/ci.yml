@@ -24,6 +24,10 @@ jobs:
       - name: Check
         run: vp run check
 
+      # For the `.browser.test.ts` files.
+      - name: Install Chromium
+        run: vp exec playwright install --with-deps --only-shell chromium
+
       - name: Unit Tests
         run: vp test
 

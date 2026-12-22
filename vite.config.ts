@@ -4,11 +4,14 @@ import { DevToolsVite } from "@effect/ui-devtools/node"
 import tailwindcss from "@tailwindcss/vite"
 import { plugin as htmlServer } from "effect/ui/html/HtmlServerVite"
 import { defineConfig, lazyPlugins, type Plugin } from "vite-plus"
+import { playwright } from "vite-plus/test/browser-playwright"
 import { SITE_ORIGIN } from "./src/utils/constants"
 import { buildTimeData } from "./tools/vite/build-time-data"
 import { codeFiles } from "./tools/vite/code-files"
 import { guides } from "./tools/vite/guides"
 import { htmlMeta } from "./tools/vite/html-meta"
+
+const BROWSER_TESTS = "tests/**/*.browser.test.ts"
 
 /** The packages the Worker uses. Found one by one, they reload it mid-startup in dev. */
 const workerPackages = [
@@ -263,11 +266,37 @@ export default defineConfig(({ command }) => ({
 		],
 	},
 	test: {
-		exclude: ["tests/e2e/**"],
 		globals: true,
 		isolate: false,
-		include: ["tests/**/*.{test,spec}.{js,mjs,cjs,ts,mts,cts,jsx,tsx}"],
-		setupFiles: ["./vitest.setup.ts"],
+		projects: [
+			{
+				extends: true,
+				test: {
+					name: "node",
+					include: ["tests/**/*.test.{ts,tsx}"],
+					exclude: [BROWSER_TESTS],
+					setupFiles: ["./vitest.setup.ts"],
+				},
+			},
+			{
+				// Tests that need a real DOM. The rest drive components in memory, which is faster.
+				extends: true,
+				// Bundled up front from a scan of the tests. One by one, Effect's files take four times as long.
+				optimizeDeps: { noDiscovery: false },
+				test: {
+					name: "browser",
+					include: [BROWSER_TESTS],
+					setupFiles: ["./vitest.browser.setup.ts"],
+					browser: {
+						enabled: true,
+						headless: true,
+						screenshotFailures: false,
+						provider: playwright(),
+						instances: [{ browser: "chromium" }],
+					},
+				},
+			},
+		],
 	},
 	server: {
 		port: 3000,

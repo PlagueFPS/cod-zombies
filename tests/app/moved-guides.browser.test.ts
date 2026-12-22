@@ -1,5 +1,3 @@
-/** @vitest-environment happy-dom */
-
 import { it } from "@effect/vitest"
 import { Effect } from "effect"
 import { expect } from "vite-plus/test"
