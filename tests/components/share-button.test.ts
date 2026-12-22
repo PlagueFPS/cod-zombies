@@ -32,6 +32,9 @@ layer(TestHost.layer(), { buildPerTest: true })("ShareButton", it => {
 			const play = yield* HtmlPlay.make(ShareButton, { url })
 			yield* play.press("c", { ctrl: true })
 			yield* play.expectIgnored()
+			// With Caps Lock on.
+			yield* play.press("C", { ctrl: true })
+			yield* play.expectIgnored()
 			expect(writeText).not.toHaveBeenCalled()
 		}),
 	)
