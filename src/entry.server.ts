@@ -1,4 +1,5 @@
 import { Array as Arr, Effect, Layer, Scheduler } from "effect"
+import codeFiles from "virtual:code-files"
 import { document } from "virtual:effect/ui/document"
 import { AppRoute } from "@/routes"
 import { CrawlerRoutes } from "@/server/crawlers"
@@ -11,7 +12,7 @@ import { pagesIn } from "@/server/pages"
 const SyncScheduler = Layer.succeed(Scheduler.Scheduler, new Scheduler.MixedScheduler("sync"))
 
 export default Layer.mergeAll(
-	pagesIn(document),
+	pagesIn(document, codeFiles),
 	FormRoutes,
 	NewsletterLinkRoutes,
 	CrawlerRoutes,

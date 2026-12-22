@@ -1,3 +1,5 @@
+import type { MapConfig } from "@/data/interactive-map"
+import type { Guide } from "@/guides/guide"
 import type { AppRoute } from "@/routes"
 import { Match } from "effect"
 import { guides } from "@/guides/guide-query"
@@ -5,11 +7,16 @@ import { mapConfigs } from "@/map/map-config-query"
 import { Lookup, mapLookup } from "@/routing/lookup"
 
 /** What a page shows besides its record: the guide, or the map's markers. */
-interface Content {
-	readonly load: () => Promise<object>
+export interface Content {
+	/** The module that holds it, by its path from the project root. */
+	readonly module: string
+	readonly load: () => Promise<Guide | MapConfig>
 }
 
-const guideAt = (path: string): Content => ({ load: () => guides.load(path) })
+const guideAt = (path: string): Content => ({
+	module: `src/${path}.md`,
+	load: () => guides.load(path),
+})
 
 /**
  * Finds what is behind a detail page's address, as the page itself does, and null for any other page.
@@ -46,6 +53,7 @@ export const findContent = Match.type<AppRoute>().pipe(
 			const config = await mapConfigs.load(mapId)
 
 			return mapLookup(findInteractiveMapLayer(config, { mapId, layerId: search.layer }), () => ({
+				module: `src/data/map-configs/${mapId}.ts`,
 				load: () => Promise.resolve(config),
 			}))
 		},

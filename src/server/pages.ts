@@ -8,6 +8,7 @@ import { SIDEBAR_COOKIE, SidebarOpen } from "@/map/sidebar-state"
 import { AppRoute } from "@/routes"
 import { findContent } from "@/routing/find-content"
 import { Lookup } from "@/routing/lookup"
+import { type CodeFiles, preloadPageCode } from "@/server/page-code"
 import { LIST_PAGE_CACHE_HEADERS } from "@/utils/constants"
 
 /** Writes a rendered page into `index.html`, as `virtual:effect/ui/document` does. */
@@ -62,6 +63,7 @@ const inOwnRequest = <A, E, R>(draw: Effect.Effect<A, E, R>) =>
 const answer = Effect.fnUntraced(function* (
 	request: HttpServerRequest.HttpServerRequest,
 	document: Document,
+	codeFiles: CodeFiles,
 ) {
 	const { url } = request
 	const resolved = AppRoute.resolve(url)
@@ -97,7 +99,12 @@ const answer = Effect.fnUntraced(function* (
 		),
 	)
 
-	const page = HttpServerResponse.text(document(rendered), {
+	const shown =
+		content !== null && Lookup.$is("Found")(content) ? Option.some(content.value) : Option.none()
+
+	const preload = yield* Effect.promise(() => preloadPageCode(codeFiles, route, shown))
+
+	const page = HttpServerResponse.text(document({ ...rendered, head: rendered.head + preload }), {
 		contentType: "text/html; charset=utf-8",
 	})
 
@@ -121,5 +128,5 @@ export const cacheHeadersOf = (route: AppRoute): Readonly<Record<string, string>
 }
 
 /** Every page of the site, each written into the whole HTML document. */
-export const pagesIn = (document: Document) =>
-	HttpRouter.add("GET", "*", request => answer(request, document))
+export const pagesIn = (document: Document, codeFiles: CodeFiles = {}) =>
+	HttpRouter.add("GET", "*", request => answer(request, document, codeFiles))
