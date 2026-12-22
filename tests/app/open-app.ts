@@ -1,7 +1,13 @@
 import { Context, Effect, Layer, Option } from "effect"
 import { AtomRegistry } from "effect/reactivity"
 import { Router } from "effect/ui"
-import { HtmlLocator, HtmlPlay, TestGlobalEvents, TestMediaQueries } from "effect/ui/html/testing"
+import {
+	HtmlLocator,
+	HtmlPlay,
+	ssr,
+	TestGlobalEvents,
+	TestMediaQueries,
+} from "effect/ui/html/testing"
 import { TestHost } from "effect/ui/testing"
 import { App, loadPage } from "@/App"
 import { WIDE } from "@/map/ui/map-screen"
@@ -14,18 +20,29 @@ const load = (href: string) =>
 		onSome: ({ route }) => Effect.promise(() => loadPage(route)),
 	})
 
+const siteLayer = (url: string) =>
+	Layer.mergeAll(
+		Router.memory({ routes: AppRoute, url }),
+		AtomRegistry.layer,
+		TestGlobalEvents.layer,
+		TestMediaQueries.layer,
+	).pipe(Layer.provideMerge(TestHost.layer()))
+
+/**
+ * Draws the whole site at an address on the server, then hydrates it. Fails if the browser threw away
+ * any of the server's elements, state, or head. An attribute that differs is patched and goes unnoticed.
+ */
+export const hydrateApp = Effect.fnUntraced(function* (url: string) {
+	yield* load(url)
+
+	return yield* ssr(App, Router.props(AppRoute)).pipe(Effect.provide(siteLayer(url)))
+})
+
 /** Opens the whole site at an address, in memory, on a screen wide enough for the map's sidebar. */
 export const openApp = Effect.fnUntraced(function* (url: string) {
 	yield* load(url)
 
-	const context = yield* Layer.build(
-		Layer.mergeAll(
-			Router.memory({ routes: AppRoute, url }),
-			AtomRegistry.layer,
-			TestGlobalEvents.layer,
-			TestMediaQueries.layer,
-		).pipe(Layer.provideMerge(TestHost.layer())),
-	)
+	const context = yield* Layer.build(siteLayer(url))
 
 	Context.get(context, TestMediaQueries.TestMediaQueries).set(WIDE, true)
 
