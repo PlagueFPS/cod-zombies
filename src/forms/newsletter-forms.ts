@@ -30,7 +30,7 @@ const TakeFocus = Mount.make("TakeFocus", {}, (input: HTMLInputElement) =>
 
 const EmailFormModel = Schema.Struct({ sending: Schema.Boolean, form: EmailValidation.State })
 
-const EmailFormMessage = UiSchema.TaggedEnum({
+export const EmailFormMessage = UiSchema.TaggedEnum({
 	ChangedEmail: { value: Schema.String },
 	LeftEmail: {},
 	SubmittedForm: {},
