@@ -49,6 +49,8 @@ export default defineConfig({
 			// WebKit plays the carousel's transitions slowly. Its longest test takes about 28s with four
 			// workers on four cores, against 7s in Chromium.
 			timeout: 60_000,
+			// With every core busy it draws a frame or two a second, so a glide outlasts the default 5s.
+			expect: { timeout: 20_000 },
 		},
 		{
 			name: "firefox",

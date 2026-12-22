@@ -123,7 +123,8 @@ test.describe("map on a desktop", () => {
 			return scales.evaluate(({ count }) => count())
 		}
 
-		expect(await turnWheel()).toBeGreaterThan(5)
+		// A jump shows two scales, before and after. A busy WebKit draws only a few between them.
+		expect(await turnWheel()).toBeGreaterThan(2)
 
 		await page.keyboard.press("?")
 		await page.getByRole("switch", { name: "Disable Zoom Animation", exact: true }).click()
