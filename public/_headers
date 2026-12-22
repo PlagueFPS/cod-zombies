@@ -1,3 +1,7 @@
 # A map tile's address holds its original's hash, so a new picture gets a new address.
 /map-tiles/*
   Cache-Control: public, max-age=31536000, immutable
+
+# A built file's name holds its content's hash, so a new build gets new addresses.
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
