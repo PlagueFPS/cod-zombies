@@ -1,7 +1,7 @@
 import type { View } from "effect/ui"
 import type { Html as HtmlTypes } from "effect/ui/html"
 import { cn } from "cn"
-import { Record as Rec, Schema } from "effect"
+import { Array as Arr, Match, Record as Rec, Schema } from "effect"
 import { Component, Head, Router } from "effect/ui"
 import { Html, HtmlHead } from "effect/ui/html"
 import { TooltipProvider } from "effect/ui/kit"
@@ -18,6 +18,7 @@ import { AppRoute } from "@/routes"
 import { loadContent } from "@/routing/find-content"
 import { pressNavigation } from "@/routing/press-navigation"
 import { RouteOutlet } from "@/routing/route-outlet"
+import { warmPageCode } from "@/routing/warm-page-code"
 import { notFoundHead, siteHead } from "@/seo"
 import { SITE_TITLE } from "@/utils/constants"
 
@@ -223,6 +224,32 @@ export const loadPage = (route: AppRoute) => {
 	])
 }
 
+const loadGuideCode = async () => {
+	await import("./guides/load-guide")
+}
+
+const loadCarousel = () => import("./guides/lazy-islands").then(m => m.Carousel.preload())
+
+/** What every item of a list needs, whichever one the reader opens. */
+const itemCode = Match.type<AppRoute>().pipe(
+	Match.withReturnType<ReadonlyArray<() => Promise<void>>>(),
+	Match.tags({
+		// Nearly every main quest has a carousel, and few other guides do.
+		MainQuests: () => [MainQuestPage.preload, loadGuideCode, loadCarousel],
+		SideQuests: () => [SideQuestPage.preload, loadGuideCode],
+		Relics: () => [RelicPage.preload, loadGuideCode],
+		Bestiary: () => [ZombiePage.preload, loadGuideCode],
+		Maps: () => [MapPage.preload],
+	}),
+	Match.orElse(() => []),
+)
+
+const warmItemCode = (route: AppRoute) => {
+	const loads = itemCode(route)
+
+	return Arr.isReadonlyArrayEmpty(loads) ? [] : [warmPageCode(route._tag, loads)]
+}
+
 const NotFoundPage = Html.component({
 	name: "NotFoundPage",
 	props: Schema.Struct({ path: Schema.String }),
@@ -249,6 +276,7 @@ export const App = Html.component({
 			...RouteOutlet.subscriptions(model),
 			Router.prefetch(AppRoute, pages),
 			pressNavigation,
+			...warmItemCode(model.route),
 		],
 		head: ({ model }) => {
 			const screen = screenOf(model.route)
