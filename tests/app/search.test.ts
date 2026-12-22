@@ -6,7 +6,8 @@ import { HtmlLocator } from "effect/ui/html/testing"
 import { describe, expect } from "vite-plus/test"
 // The dialog and its results load with the first open, which the test host doesn't wait for.
 import "@/search/search-items"
-import { button, openApp, option } from "./open-app"
+import { button } from "../locators"
+import { openApp, option } from "./open-app"
 
 const dialog = HtmlLocator.role("dialog")
 
@@ -35,7 +36,7 @@ describe("map search", () => {
 			const { play } = yield* openApp("/maps/terminus?exclude=label")
 			yield* play.click(button("Search the map"))
 			yield* play.type(box, "Juggernog")
-			expect(play.root.all(option(/Juggernog/)).length).toBeGreaterThan(0)
+			yield* play.expect(option(/Juggernog/)).toExist()
 		}),
 	)
 })

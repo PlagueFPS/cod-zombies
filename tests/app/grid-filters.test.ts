@@ -4,7 +4,8 @@ import { it } from "@effect/vitest"
 import { Effect } from "effect"
 import { HtmlLocator } from "effect/ui/html/testing"
 import { expect } from "vite-plus/test"
-import { button, openApp } from "./open-app"
+import { button } from "../locators"
+import { openApp } from "./open-app"
 
 it.effect("names each filter chip's remove button and removes only that filter", () =>
 	Effect.gen(function* () {

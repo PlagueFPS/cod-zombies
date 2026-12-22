@@ -4,7 +4,8 @@ import { HtmlScene } from "effect/ui/html/testing"
 import { Locator } from "effect/ui/testing"
 import { describe, expect } from "vite-plus/test"
 import { TbfbDiskPuzzle } from "@/components/solvers/tbfb-disk-puzzle"
-import { button, labelsOf, textOf, textsOf } from "./reading"
+import { button } from "../../locators"
+import { labelsOf, textOf, textsOf } from "./reading"
 
 const pressed = Locator.attr("aria-pressed", "true")
 

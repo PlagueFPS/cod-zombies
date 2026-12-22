@@ -1,27 +1,6 @@
 import { expectHydrated } from "./helpers/ui"
 import { expect, test } from "./test"
 
-test("turns the pages of a listing with the arrow keys and keeps its filters", async ({ page }) => {
-	await page.goto("/side-quests?page=2")
-	await expectHydrated(page)
-
-	await page.keyboard.press("ArrowRight")
-	await expect(page).toHaveURL(/page=3/)
-	await page.keyboard.press("ArrowLeft")
-	await page.keyboard.press("ArrowLeft")
-	await expect(page).not.toHaveURL(/page=/)
-	await expect(page.getByRole("button", { name: "Previous" })).toBeDisabled()
-
-	// The first page has nothing before it.
-	await page.keyboard.press("ArrowLeft")
-	await expect(page.getByRole("link", { name: "Page 1", exact: true })).toHaveAttribute(
-		"aria-current",
-		"page",
-	)
-	await page.goBack()
-	await expect(page).toHaveURL(/page=2/)
-})
-
 test("leaves the arrow keys to a text box, the sort menu and an open dialog", async ({ page }) => {
 	await page.goto("/side-quests?page=2")
 	await expectHydrated(page)

@@ -13,7 +13,8 @@ import {
 	AOTRT_O_NUMBER_STORAGE_KEY,
 	SaveAotrtONumber,
 } from "@/components/solvers/aotrt-o-number-storage"
-import { button, expectCopied, field, textOf } from "./reading"
+import { button } from "../../locators"
+import { expectCopied, field, textOf } from "./reading"
 
 const saveONumber = (oNumber: string) => sessionStorage.setItem(AOTRT_O_NUMBER_STORAGE_KEY, oNumber)
 
