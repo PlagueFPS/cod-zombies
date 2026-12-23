@@ -1,4 +1,4 @@
-import { Array as Arr, Data, Effect, Number as Num, Option, Queue, Schema, Stream } from "effect"
+import { Array as Arr, Effect, Number as Num, Option, Queue, Schema, Stream } from "effect"
 import { Mount } from "effect/ui"
 import { HtmlSubscription } from "effect/ui/html"
 import {
@@ -49,17 +49,12 @@ import {
 /** The marker popup, which the page draws after the map. */
 export const POPUP_ID = "map-marker-popup"
 
-/**
- * What the map tells the page. `LeftPopup` is keyboard focus leaving the open popup, which
- * closes it.
- */
-export type MapEvent = Data.TaggedEnum<{
-	/** `minZoom` fits the whole map on the screen, so it changes with the screen's size. */
-	Settled: { readonly view: View; readonly minZoom: number }
-	LeftPopup: {}
-}>
-
-export const MapEvent = Data.taggedEnum<MapEvent>()
+/** Where the map came to rest. */
+export interface Settled {
+	readonly view: View
+	/** Fits the whole map on the screen, so it changes with the screen's size. */
+	readonly minZoom: number
+}
 
 /**
  * A search result for the map to show. An area fits its box. A marker, at `at` in image
@@ -92,7 +87,7 @@ export const DriveMap = Mount.makeStream(
 		},
 	},
 	(node: HTMLElement, initial, changes) =>
-		Stream.callback<MapEvent>(
+		Stream.callback<Settled>(
 			Effect.fnUntraced(function* (queue) {
 				const media = yield* HtmlSubscription.MediaQueries
 				const frames = yield* HtmlSubscription.AnimationFrames
@@ -117,8 +112,6 @@ export const DriveMap = Mount.makeStream(
 				let cancelFrames: (() => void) | null = null
 				// Where the wheel is zooming to, and the point that stays put. Null when it isn't.
 				let wheel: { readonly zoom: number; readonly anchor: OffsetFromCenter } | null = null
-				// True while `focusPressedButton` focuses a pressed marker, which is already in view.
-				let pointerFocus = false
 				let openPlace = initial.openPlace
 				let animate = { zoom: initial.animateZoom, flyTo: initial.animateFlyTo }
 				// The marker to focus once an expanded cluster has split, or null.
@@ -246,7 +239,7 @@ export const DriveMap = Mount.makeStream(
 					if (reported !== null && sameView(view, reported.view) && minZoom === reported.minZoom)
 						return
 					reported = { view, minZoom }
-					Queue.offerUnsafe(queue, MapEvent.Settled({ view, minZoom }))
+					Queue.offerUnsafe(queue, { view, minZoom })
 				}
 
 				// Gives the page the zoom range, and a view in numbers for the server's fitted one.
@@ -559,12 +552,14 @@ export const DriveMap = Mount.makeStream(
 				}
 
 				// Keeps a marker reached with the keyboard in view and on top of whatever covers the
-				// map, such as the controls or the popup. Moving to another marker leaves the popup.
+				// map, such as the controls or the popup. A pressed one is in view already.
 				const revealFocused = (event: FocusEvent) => {
-					if (pointerFocus || !(event.target instanceof Element) || event.target === node) return
-
-					if (openPlace !== null && event.target.id !== openPlace)
-						Queue.offerUnsafe(queue, MapEvent.LeftPopup())
+					if (
+						!(event.target instanceof Element) ||
+						event.target === node ||
+						!event.target.matches(":focus-visible")
+					)
+						return
 					const box = node.getBoundingClientRect()
 					const rect = event.target.getBoundingClientRect()
 
@@ -637,39 +632,10 @@ export const DriveMap = Mount.makeStream(
 					next?.focus({ preventScroll: true })
 				})
 
-				// The popup comes last in the page, so Tab out of it would skip to the end and
-				// Shift+Tab to the last marker. Either closes it, which returns focus to its marker.
-				const leavePopupByTab = (event: KeyboardEvent) => {
-					const popup = node.ownerDocument.getElementById(POPUP_ID)
-
-					if (
-						event.key !== "Tab" ||
-						openPlace === null ||
-						!(event.target instanceof Node) ||
-						popup?.contains(event.target) !== true
-					)
-						return
-					event.preventDefault()
-					Queue.offerUnsafe(queue, MapEvent.LeftPopup())
-				}
-
-				// WebKit doesn't focus a tapped button. It focuses the viewport, which
-				// a popover opened from a marker counts as focus leaving it.
-				const focusPressedButton = (event: MouseEvent) => {
-					const button = event.target instanceof Element ? event.target.closest("button") : null
-
-					if (button === null || !node.contains(button)) return
-					event.preventDefault()
-					pointerFocus = true
-					button.focus({ preventScroll: true })
-					pointerFocus = false
-				}
-
 				// Aborted when the mount's scope closes, which removes every listener.
 				const signal = yield* Effect.abortSignal
 				resizes.observe(node)
 				splits.observe(markers, { childList: true })
-				node.addEventListener("mousedown", focusPressedButton, { signal })
 				node.addEventListener("pointerdown", onPointerDown, { signal })
 				node.addEventListener("pointermove", onPointerMove, { signal })
 				// A release can land outside the map, such as on a control.
@@ -680,7 +646,6 @@ export const DriveMap = Mount.makeStream(
 				node.addEventListener("dblclick", onDoubleClick, { signal })
 				node.addEventListener("keydown", onKeyDown, { signal })
 				node.addEventListener("focusin", revealFocused, { signal })
-				node.ownerDocument.addEventListener("keydown", leavePopupByTab, { signal })
 
 				;(node.parentElement ?? node).addEventListener("click", onControl, { signal })
 

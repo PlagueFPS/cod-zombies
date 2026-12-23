@@ -13,6 +13,7 @@ import {
 	Option,
 	Predicate,
 	Record as Rec,
+	Result,
 	Schema,
 	String as Str,
 	pipe,
@@ -432,10 +433,12 @@ const weaknessesFor = (name: string): ReadonlyArray<ItemRef> =>
 
 /** Compiles a guide, named as in the last-modified manifest (`main-quests/the-end`). */
 export const compileGuide = (source: string, name: string): Guide => {
-	const document = MarkdownParser.parseMarkdown(source, {
-		islands: GuideIslands,
-		inlineIslands: GuideInlineIslands,
-	})
+	const document = Result.getOrThrow(
+		MarkdownParser.parseMarkdown(source, {
+			islands: GuideIslands,
+			inlineIslands: GuideInlineIslands,
+		}),
+	)
 
 	const { document: converted, carousels } = withImages(document)
 

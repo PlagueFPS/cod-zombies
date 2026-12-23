@@ -158,6 +158,50 @@ test.describe("map on a desktop", () => {
 		await expect(popup(page)).toBeHidden()
 	})
 
+	for (const { key, lands } of [
+		{ key: "Tab", lands: "the control after the map" },
+		{ key: "Shift+Tab", lands: "the map" },
+	] as const) {
+		test(`${key} leaves a marker's popup for ${lands}, and closes it`, async ({ page }) => {
+			await openMap(page, "/maps/the-tomb")
+			await page.getByRole("button", { name: /^Exfil/ }).click()
+			await expect(popup(page).getByRole("button", { name: "Close" })).toBeFocused()
+			await page.keyboard.press(key)
+			await expect(popup(page)).toBeHidden()
+
+			await expect(
+				key === "Tab"
+					? page.locator('[data-slot="map-viewport"] ~ * :focus')
+					: page.locator('[data-slot="map-viewport"]:focus'),
+			).toHaveCount(1)
+		})
+	}
+
+	test("a press on another marker moves the open popup to it", async ({ page }) => {
+		await openMap(page, "/maps/the-tomb")
+		await page.getByRole("button", { name: /^Exfil/ }).click()
+		await expect(popup(page)).toBeVisible()
+		const first = await popup(page).getByRole("heading").textContent()
+
+		// The popup and the map's edge can cover a marker, so the press goes to one that is clear.
+		const other = await mapView(page).then(() =>
+			markers(page).evaluateAll(all => {
+				const clear = all.find(marker => {
+					const { x, y, width, height } = marker.getBoundingClientRect()
+					const top = document.elementFromPoint(x + width / 2, y + height / 2)
+
+					return marker.getAttribute("aria-expanded") !== "true" && marker.contains(top)
+				})
+
+				return clear?.id ?? ""
+			}),
+		)
+
+		await page.locator(`[id="${other}"]`).click()
+		await expect(popup(page).getByRole("heading")).not.toHaveText(first ?? "")
+		await expect(popup(page)).toBeVisible()
+	})
+
 	test("pans and zooms with the keys", async ({ page }) => {
 		await openMap(page, "/maps/terminus")
 		const start = await mapView(page)

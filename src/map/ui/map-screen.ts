@@ -8,7 +8,7 @@ import { Icon } from "@/components/icons/icon"
 import { TooltipShortcut } from "@/components/tooltip-shortcut"
 import { Button } from "@/components/ui/button"
 import { Tooltip } from "@/components/ui/tooltip"
-import { DriveMap, MapEvent, Reveal } from "@/map/drive-map"
+import { DriveMap, Reveal } from "@/map/drive-map"
 import { isShown } from "@/map/filters"
 import { mapConfigs } from "@/map/map-config-query"
 import { shownLayer } from "@/map/markers"
@@ -370,14 +370,7 @@ export const MapScreen = Html.component({
 						reveal,
 						animateZoom: !settings.disableZoomAnimation,
 						animateFlyTo: !settings.disableFlyToAnimation,
-					}).pipe(
-						Mount.map(
-							MapEvent.$match({
-								Settled: ({ view, minZoom }) => MapMessage.SettledView({ view, minZoom }),
-								LeftPopup: () => MapMessage.ClosedPlace(),
-							}),
-						),
-					),
+					}).pipe(Mount.map(({ view, minZoom }) => MapMessage.SettledView({ view, minZoom }))),
 				)
 				.children(
 					Stage(h, layer),
