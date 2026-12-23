@@ -33,7 +33,7 @@
 	},
 	"dependencies": {
 		"cn": "0.4.0",
-		"effect": "4.2.1",
+		"effect": "4.2.2",
 		"embla-carousel": "8.6.0",
 		"lucide": "1.49.0",
 		"resend": "6.31.0"
@@ -41,8 +41,8 @@
 	"devDependencies": {
 		"@cloudflare/vite-plugin": "2.0.0",
 		"@effect/language-service": "0.87.5",
-		"@effect/platform-bun": "4.2.1",
-		"@effect/platform-node": "4.2.1",
+		"@effect/platform-bun": "4.2.2",
+		"@effect/platform-node": "4.2.2",
 		"@effect/tsgo": "0.79.0",
 		"@effect/ui-devtools": "4.2.1",
 		"@effect/vitest": "4.2.1",

@@ -3,6 +3,10 @@
 minimumReleaseAge = 28800
 # Exempt these trusted packages from the age gate
 minimumReleaseAgeExcludes = [
+	"effect",
+	"@effect/platform-bun",
+	"@effect/platform-node",
+	"@effect/platform-node-shared",
 	"@effect/tsgo",
 	"@effect/tsgo-darwin-arm64",
 	"@effect/tsgo-darwin-x64",

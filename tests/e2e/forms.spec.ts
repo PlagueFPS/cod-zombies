@@ -54,7 +54,8 @@ test.describe("forms", () => {
 	test("gives focus back to the button that opened a form", async ({ page }) => {
 		await page.goto("/")
 		await expectHydrated(page)
-		const button = page.getByRole("button", { name: "Contact Us" })
+		// An open dialog hides the page behind it from assistive technology, and so from role lookups.
+		const button = page.getByRole("button", { name: "Contact Us", includeHidden: true })
 		await button.click()
 		await expect(page.getByRole("dialog", { name: /contact/i })).toBeVisible()
 		await expect(button).toHaveAttribute("aria-expanded", "true")

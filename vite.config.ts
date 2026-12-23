@@ -3,7 +3,7 @@ import { effectNative, recommended, style } from "@effect/tsgo/oxlint-presets"
 import { DevToolsVite } from "@effect/ui-devtools/node"
 import tailwindcss from "@tailwindcss/vite"
 import { plugin as htmlServer } from "effect/ui/html/HtmlServerVite"
-import { defineConfig, lazyPlugins, type Plugin } from "vite-plus"
+import { defineConfig, lazyPlugins } from "vite-plus"
 import { playwright } from "vite-plus/test/browser-playwright"
 import { SITE_ORIGIN } from "./src/utils/constants"
 import { buildTimeData } from "./tools/vite/build-time-data"
@@ -33,19 +33,6 @@ const workerPackages = [
 	"effect/ui/kit",
 	"resend",
 ]
-
-/**
- * Pages render in workerd through the Cloudflare plugin, in dev as in production.
- * HtmlServerVite's `configureServer` records the page template, then returns a hook that adds a
- * Node render middleware, which would answer before the Worker. This keeps only the first part.
- * Effect 4.3 makes this unnecessary, so remove it with that upgrade (Effect-TS/effect#11679).
- */
-const renderInWorkerd = (plugin: ReturnType<typeof htmlServer>): Plugin => ({
-	...plugin,
-	configureServer(server) {
-		plugin.configureServer(server)
-	},
-})
 
 /**
  * Playwright sets this, so the Worker answers forms without sending email. `vp preview` gives the
@@ -345,13 +332,11 @@ export default defineConfig(({ command }) => ({
 						htmlMeta(),
 						codeFiles(),
 						// Before `cloudflare`, so the template is recorded before it imports the Worker entry.
-						renderInWorkerd(
-							htmlServer({
-								entry: "/src/entry.server.ts",
-								origin: SITE_ORIGIN,
-								serverOutDir: ".cloudflare/output/v1/workers/default/bundle",
-							}),
-						),
+						htmlServer({
+							entry: "/src/entry.server.ts",
+							origin: SITE_ORIGIN,
+							serverOutDir: ".cloudflare/output/v1/workers/default/bundle",
+						}),
 						cloudflare({
 							viteEnvironment: { name: "ssr" },
 							config: loaded => ({
