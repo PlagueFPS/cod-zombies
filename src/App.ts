@@ -289,7 +289,7 @@ export const App = Html.component({
 				...(screen?.isCanvas === true ? [HtmlHead.bodyData("data-canvas", "")] : []),
 			]
 		},
-		view: (h, { route, attempt }) => {
+		view: (h, { route }) => {
 			const path = AppRoute.printPath(route)
 			const screen = screenOf(route)
 			// A map fills the screen: no footer, no margins, and the window doesn't scroll. Its height
@@ -301,7 +301,7 @@ export const App = Html.component({
 				screen?.draw(h, {
 					// Each guide and map starts afresh. A listing's address stays the same as its filters
 					// change, so its filter box stays open.
-					key: `${path} ${attempt}`,
+					key: path,
 					failed: () => PageError(h, { path, onRetry: RouteOutlet.Message.RetriedPage() }),
 				}) ?? NotFoundPage(h, { props: { path } })
 

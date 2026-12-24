@@ -4,11 +4,14 @@ import { Router } from "effect/ui"
 import { BrowserRouter, HtmlHydrate } from "effect/ui/html"
 import { App, loadPage } from "@/App"
 import { AppRoute } from "@/routes"
+import { watchForMissingCode } from "@/routing/missing-code"
 
 // The server writes the render state as JSON into `#state`.
 const decodeState = Schema.decodeUnknownEffect(
 	Schema.fromJsonString(Schema.Record(Schema.String, Schema.Unknown)),
 )
+
+watchForMissingCode()
 
 const yieldToBrowser = Effect.sleep("1 millis")
 
