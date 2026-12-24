@@ -122,6 +122,27 @@ test("browses expanded slides and returns to the selected slide", async ({ page 
 		"true",
 	)
 	await expect(carousel.getByRole("button", { name: captions[2] })).toBeFocused()
+})
+
+test("reopens on the last expanded slide, jumps to another and closes from its image", async ({
+	page,
+}) => {
+	const carousel = page.locator('[data-slot="carousel"]').first()
+	await carousel.getByRole("button", { name: "Next slide" }).click()
+	await expect(carousel.getByRole("button", { name: "Slide 2 of 4" })).toHaveAttribute(
+		"aria-current",
+		"true",
+	)
+	await carousel.getByRole("button", { name: captions[1] }).click()
+
+	const dialog = page.getByRole("dialog", { name: "Image carousel" })
+	await dialog.getByRole("button", { name: "Next slide" }).click()
+	await expect(dialog.getByRole("button", { name: "Slide 3 of 4" })).toHaveAttribute(
+		"aria-current",
+		"true",
+	)
+	await page.keyboard.press("Escape")
+	await expect(dialog).not.toBeVisible()
 
 	await carousel.getByRole("button", { name: captions[2] }).click()
 	await expect(dialog.getByRole("button", { name: "Slide 3 of 4" })).toHaveAttribute(
