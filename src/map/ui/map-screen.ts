@@ -40,6 +40,13 @@ const SettingsPanel = Component.lazy("SettingsPanel", () =>
 	import("./settings-panel").then(module => module.SettingsPanel),
 )
 
+/** Not in the built site, which has no code for it. */
+const ClickedLocation = import.meta.env.DEV
+	? Component.lazy("ClickedLocation", () =>
+			import("./clicked-location").then(module => module.ClickedLocation),
+		)
+	: null
+
 const PreloadDrawer = Command.make("PreloadMapDrawer", {}, () =>
 	Effect.tryPromise(() => MapDrawer.preload()).pipe(Effect.ignore),
 )
@@ -412,6 +419,9 @@ export const MapScreen = Html.component({
 							onOpen: key => MapMessage.OpenedPlace({ key }),
 							onClose: MapMessage.ClosedPlace(),
 						}),
+						ClickedLocation !== null &&
+							model.wide !== null &&
+							ClickedLocation(h, { key: "clicked", props: {} }),
 						model.settingsOpened &&
 							SettingsPanel(h, {
 								key: "settings",

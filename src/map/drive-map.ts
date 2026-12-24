@@ -1,6 +1,7 @@
 import { Array as Arr, Effect, Number as Num, Option, Queue, Schema, Stream } from "effect"
 import { Mount } from "effect/ui"
 import { HtmlSubscription } from "effect/ui/html"
+import { CLICKED_MAP, type ClickedPoint } from "@/map/clicked-location"
 import {
 	ANIMATION_MS,
 	EXACT,
@@ -650,14 +651,23 @@ export const DriveMap = Mount.makeStream(
 
 				;(node.parentElement ?? node).addEventListener("click", onControl, { signal })
 
-				// For placing new markers: the console says where a click landed, as `locations` writes it.
+				// For placing new markers: `ClickedLocation` shows where a click landed. A marker's popup
+				// says where the marker is itself.
 				if (import.meta.env.DEV)
 					node.addEventListener(
 						"click",
-						({ clientX, clientY }) => {
-							const { x, y } = locationAt(view, offsetOf(clientX, clientY), frame)
-							// oxlint-disable-next-line effecttsgo/global-console -- For a developer at the browser console.
-							console.log(`Clicked coordinates: x: ${x.toFixed(3)}, y: ${y.toFixed(3)}`)
+						({ clientX, clientY, target }) => {
+							if (target instanceof Element && target.closest("[data-slot=map-marker]") !== null)
+								return
+
+							const detail = locationAt(view, offsetOf(clientX, clientY), frame)
+
+							// Beside the picture, where no marker can be.
+							if (Math.min(detail.x, detail.y) < 0 || Math.max(detail.x, detail.y) > 1) return
+
+							node.dispatchEvent(
+								new CustomEvent<ClickedPoint>(CLICKED_MAP, { bubbles: true, detail }),
+							)
 						},
 						{ signal },
 					)
