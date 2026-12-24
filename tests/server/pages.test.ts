@@ -38,6 +38,9 @@ describe("how the server answers an address", () => {
 	test.each([
 		["/main-quests/foo/terminus?ref=share", 308, "/main-quests/black-ops-6/terminus?ref=share"],
 		["/relics/", 301, "/relics"],
+		["/Bestiary?type=boss&ref=Share", 308, "/bestiary?type=boss&ref=Share"],
+		["/Maps/Terminus", 308, "/maps/terminus"],
+		["//Example.com/nothing", 301, "/Example.com/nothing"],
 		["/relics?page=0&map=x&ref=share", 302, "/relics?map=x&ref=share"],
 	])("%s is a %i to %s", async (path, status, location) => {
 		const response = await get(path)
@@ -48,6 +51,8 @@ describe("how the server answers an address", () => {
 
 	test.each([
 		["/nothing-here", 404],
+		["/Nothing-Here", 404],
+		["/bestiary/%C5%8D", 404],
 		["/bestiary/nobody", 404],
 		["/maps/nowhere", 404],
 		["/maps/terminus?layer=attic", 404],

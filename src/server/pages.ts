@@ -1,4 +1,4 @@
-import { Effect, Fiber, Option, Predicate } from "effect"
+import { Effect, Fiber, Option, Predicate, String as Str } from "effect"
 import { HttpRouter, HttpServerRequest, HttpServerResponse } from "effect/http"
 import { AtomRegistry } from "effect/reactivity"
 import { Router } from "effect/ui"
@@ -36,6 +36,20 @@ const withoutInvalid = (route: AppRoute, url: string, invalid: ReadonlyArray<str
 	return `${AppRoute.printPath(route)}${query === "" ? "" : `?${query}`}`
 }
 
+/** The page at an address typed with capitals, as in `/Bestiary`. Every address of the site is lowercase. */
+const lowercaseRoute = (url: string) => {
+	const { pathname } = new URL(url, "http://localhost")
+
+	// Not the escapes, such as `%C5`, which mean the same either way.
+	const lowercase = pathname.replace(/%[\dA-F]{2}|[A-Z]+/gi, part =>
+		Str.startsWith("%")(part) ? part : Str.toLowerCase(part),
+	)
+
+	return lowercase === pathname
+		? Option.none()
+		: Option.filter(AppRoute.resolve(lowercase), ({ notFound }) => !notFound)
+}
+
 const render = HtmlServer.renderToHtml(App, Router.props(AppRoute), {
 	// The first page a Worker draws may take longer to load its code than the default half a second,
 	// and giving up would answer with a placeholder.
@@ -66,6 +80,14 @@ const answer = Effect.fnUntraced(function* (
 	codeFiles: CodeFiles,
 ) {
 	const { url } = request
+	const lowercase = lowercaseRoute(url)
+
+	if (Option.isSome(lowercase))
+		return HttpServerResponse.redirect(
+			`${AppRoute.printPath(lowercase.value.route)}${queryOf(url)}`,
+			{ status: 308 },
+		)
+
 	const resolved = AppRoute.resolve(url)
 
 	if (Option.isNone(resolved)) return HttpServerResponse.text("Not found", { status: 404 })
