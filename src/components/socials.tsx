@@ -52,7 +52,7 @@ export function Socials({
 			</ExternalLink>
 			<Separator orientation="vertical" className="min-h-5" />
 			<ExternalLink
-				href="https://github.com/PlagueFPS/cod-zombies"
+				href="https://github.com/plagueoss/codzombiesguides"
 				title="GitHub"
 				aria-label="Checkout our GitHub repository"
 				className="text-muted-foreground hover:text-primary"
