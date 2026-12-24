@@ -31,7 +31,7 @@ const socials = [
 	{
 		title: "GitHub",
 		label: "Checkout our GitHub repository",
-		href: "https://github.com/PlagueFPS/cod-zombies",
+		href: "https://github.com/plagueoss/codzombiesguides",
 		logo: GitHubSVG,
 	},
 ]
