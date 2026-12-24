@@ -100,6 +100,16 @@ export const dragBy = (view: MapView, { dx, dy }: OffsetFromCenter, frame: Frame
 	)
 }
 
+/** The point of the image at an offset from the middle of the screen, from 0 to 1, as marker locations are. */
+export const locationAt = (view: MapView, { dx, dy }: OffsetFromCenter, image: ImageSize) => {
+	const scale = scaleOf(view.zoom)
+
+	return {
+		x: (view.centerX + dx / scale) / image.width,
+		y: (view.centerY + dy / scale) / image.height,
+	}
+}
+
 export const zoomAround = (
 	view: MapView,
 	zoom: number,

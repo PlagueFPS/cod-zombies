@@ -37,6 +37,7 @@ import {
 	frameOf,
 	interpolate,
 	layerTranslate,
+	locationAt,
 	markerScaleAt,
 	sameView,
 	scaleOf,
@@ -648,6 +649,18 @@ export const DriveMap = Mount.makeStream(
 				node.addEventListener("focusin", revealFocused, { signal })
 
 				;(node.parentElement ?? node).addEventListener("click", onControl, { signal })
+
+				// For placing new markers: the console says where a click landed, as `locations` writes it.
+				if (import.meta.env.DEV)
+					node.addEventListener(
+						"click",
+						({ clientX, clientY }) => {
+							const { x, y } = locationAt(view, offsetOf(clientX, clientY), frame)
+							// oxlint-disable-next-line effecttsgo/global-console -- For a developer at the browser console.
+							console.log(`Clicked coordinates: x: ${x.toFixed(3)}, y: ${y.toFixed(3)}`)
+						},
+						{ signal },
+					)
 
 				yield* Effect.addFinalizer(() =>
 					Effect.sync(() => {

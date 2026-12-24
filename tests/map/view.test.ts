@@ -7,6 +7,7 @@ import {
 	fitBox,
 	fitted,
 	frameOf,
+	locationAt,
 	markerScaleAt,
 	scaleOf,
 	zoomAround,
@@ -33,6 +34,14 @@ const viewArb = Arbitrary.all({
 const pointAt = (view: MapView, dx: number, dy: number) => ({
 	x: view.centerX + dx / scaleOf(view.zoom),
 	y: view.centerY + dy / scaleOf(view.zoom),
+})
+
+test("a point on the screen has the location a marker there would have", () => {
+	expect(locationAt(fitted(frame), { dx: 0, dy: 0 }, frame)).toEqual({ x: 0.5, y: 0.5 })
+	// At zoom 1, 512 screen pixels cover 256 image pixels, a quarter of the image.
+	expect(locationAt({ centerX: 256, centerY: 512, zoom: 1 }, { dx: 512, dy: -512 }, frame)).toEqual(
+		{ x: 0.5, y: 0.25 },
+	)
 })
 
 test("the fitted view shows the whole map and can't zoom out further", () => {
