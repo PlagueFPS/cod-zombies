@@ -6,8 +6,10 @@ import {
 	getAllContentFiles,
 	parseGitBatchOutput,
 	populateFilePaths,
+	writeLastModified,
 } from "@/scripts/generate-last-modified"
 import { expectCauseTaggedError, expectExitFailure, expectExitSuccess } from "@/tests/helpers"
+import { encodeLastModifiedData, type LastModifiedData } from "@/utils/manifest-schemas"
 import { dateFrom } from "@/utils/system-time"
 
 const testLayer = Layer.mergeAll(BunFileSystemLayer, BunPathLayer)
@@ -161,5 +163,42 @@ describe("getAllContentFiles", () => {
 		const exit = await Effect.runPromiseExit(program)
 		const cause = expectExitFailure(exit)
 		expectCauseTaggedError(cause, "DuplicateFilenameError")
+	})
+})
+
+describe("writeLastModified", () => {
+	const foo = { lastModified: 1600000000000, lastModifiedFormatted: "September 13, 2020" }
+	const bar = { lastModified: 1650000000000, lastModifiedFormatted: "April 15, 2022" }
+	const current = { version: "1.0", generated: "old", files: { "maps/foo": foo, "maps/bar": bar } }
+
+	const encode = (data: LastModifiedData) => Effect.runSync(encodeLastModifiedData(data))
+
+	const written = async (existing: string, files: Record<string, typeof foo>) => {
+		const writes: string[] = []
+
+		const mockFs = FileSystem.layerNoop({
+			readFileString: () => Effect.succeed(existing),
+			writeFileString: (_, content) => Effect.sync(() => void writes.push(content)),
+		})
+
+		const data = { version: "1.0", generated: "new", files }
+		const program = writeLastModified("/out.json", data).pipe(Effect.provide(mockFs))
+		expectExitSuccess(await Effect.runPromiseExit(program))
+
+		return writes
+	}
+
+	test("leaves the file alone when only the time and the order differ", async () => {
+		const writes = await written(encode(current), { "maps/bar": bar, "maps/foo": foo })
+		expect(writes).toEqual([])
+	})
+
+	test.each([
+		["a date changed", encode(current), { "maps/foo": bar, "maps/bar": bar }],
+		["a guide was removed", encode(current), { "maps/foo": foo }],
+		["the file can't be read as dates", "{", { "maps/foo": foo }],
+	])("writes the file when %s", async (_, existing, files) => {
+		const writes = await written(existing, files)
+		expect(writes).toEqual([encode({ version: "1.0", generated: "new", files })])
 	})
 })

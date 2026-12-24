@@ -36,3 +36,7 @@ export const encodeOpengraphManifest = Schema.encodeEffect(Schema.fromJsonString
 export const encodeLastModifiedData = Schema.encodeEffect(
 	Schema.fromJsonString(LastModifiedDataSchema),
 )
+
+export const decodeLastModifiedData = Schema.decodeEffect(
+	Schema.fromJsonString(LastModifiedDataSchema),
+)

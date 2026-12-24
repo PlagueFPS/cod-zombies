@@ -4,6 +4,7 @@ import { layer as BunServicesLayer } from "@effect/platform-bun/BunServices"
 import {
 	DateTime,
 	Effect,
+	Equal,
 	FileSystem,
 	MutableHashMap,
 	MutableHashSet,
@@ -18,6 +19,7 @@ import {
 } from "effect"
 import { DATE_OPTIONS } from "@/utils/constants"
 import {
+	decodeLastModifiedData,
 	encodeLastModifiedData,
 	type FileMetadata,
 	type LastModifiedData,
@@ -223,11 +225,37 @@ export const getAllContentFiles = Effect.fn("getAllContentFiles")(function* (dir
 	return files
 })
 
+/**
+ * Leaves the file alone when no guide's date changed. A new `generated` time alone would make the
+ * workflow push a commit, and CI doesn't run on the workflow's commits.
+ */
+export const writeLastModified = Effect.fn("writeLastModified")(function* (
+	outputPath: string,
+	data: LastModifiedData,
+) {
+	const fs = yield* FileSystem.FileSystem
+
+	const current = yield* fs
+		.readFileString(outputPath)
+		.pipe(Effect.flatMap(decodeLastModifiedData), Effect.option)
+
+	if (
+		Option.isSome(current) &&
+		current.value.version === data.version &&
+		Equal.equals(current.value.files, data.files)
+	) {
+		return yield* Effect.log("No dates changed, so the file was left alone")
+	}
+
+	const encodedData = yield* encodeLastModifiedData(data)
+	yield* fs.writeFileString(outputPath, encodedData)
+	yield* Effect.log(`Data written to: ${outputPath}`)
+})
+
 /** @param cwd - Workspace root (must contain `src/content/` and `src/data/` when run). */
 export const generateLastModified = (cwd: string = process.cwd()) =>
 	Effect.gen(function* () {
 		const path = yield* Path.Path
-		const fs = yield* FileSystem.FileSystem
 		const contentDir = path.join(cwd, "src/content")
 		const outputPath = path.join(cwd, `src/data/last-modified.json`)
 
@@ -260,9 +288,7 @@ export const generateLastModified = (cwd: string = process.cwd()) =>
 		}
 
 		yield* Effect.log(`Generated last modified dates for ${Rec.keys(fileMetadata).length} files`)
-		const encodedData = yield* encodeLastModifiedData(lastModifiedData)
-		yield* fs.writeFileString(outputPath, encodedData)
-		yield* Effect.log(`Data written to: ${outputPath}`)
+		yield* writeLastModified(outputPath, lastModifiedData)
 	}).pipe(Effect.withLogSpan("generate_last_modified"), Effect.provide(BunServicesLayer))
 
 if (import.meta.main) {
