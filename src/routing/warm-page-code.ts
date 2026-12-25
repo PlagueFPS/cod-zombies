@@ -1,9 +1,10 @@
 import { Array as Arr, Effect, Predicate, Stream } from "effect"
 import { Subscription } from "effect/ui"
+import { HtmlSubscription } from "effect/ui/html"
 
 /** Whether links here get no hover, and the reader hasn't asked to save data. */
-const isWorthwhile = () =>
-	window.matchMedia("(hover: none)").matches &&
+const isWorthwhile = (media: HtmlSubscription.MediaQueries) =>
+	media.matches("(hover: none)") === true &&
 	!(
 		Predicate.hasProperty(navigator, "connection") &&
 		Predicate.hasProperty(navigator.connection, "saveData") &&
@@ -29,7 +30,9 @@ export const warmPageCode = (list: string, loads: ReadonlyArray<() => Promise<vo
 		`warmPageCode/${list}`,
 		Stream.fromEffectDrain(
 			Effect.gen(function* () {
-				if (!isWorthwhile()) return
+				const media = yield* HtmlSubscription.MediaQueries
+
+				if (!isWorthwhile(media)) return
 				yield* pageLoaded
 				// Safari has no `requestIdleCallback`. The list's own work is over by now.
 				yield* Effect.sleep("300 millis")

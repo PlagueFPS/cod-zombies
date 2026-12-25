@@ -55,10 +55,12 @@ const CenterCurrentRow = Mount.make(
 	{ args: { current: Schema.String } },
 	(list: HTMLElement, _, changes) =>
 		Stream.runForEach(Stream.zipWithIndex(changes), ([, change]) =>
-			Effect.sync(() => {
+			Effect.suspend(() => {
 				const row = list.querySelector<HTMLElement>("[aria-current]")
 
-				if (row !== null) scrollListToItem(row, list.closest("nav"), { smooth: change > 0 })
+				return row === null
+					? Effect.void
+					: scrollListToItem(row, list.closest("nav"), { smooth: change > 0 })
 			}),
 		).pipe(Effect.andThen(Effect.never)),
 )

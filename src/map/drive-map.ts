@@ -13,7 +13,6 @@ import {
 	MAX_STRETCH,
 	MIN_GLIDE_PX_PER_MS,
 	MOUSE_DRAG_THRESHOLD_PX,
-	REDUCED_MOTION,
 	REST,
 	TOUCH_DRAG_THRESHOLD_PX,
 	WHEEL_GLIDE_MS,
@@ -47,6 +46,8 @@ import {
 	type MapView as View,
 	type OffsetFromCenter,
 } from "@/map/view"
+import { REDUCED_MOTION } from "@/utils/constants"
+import { onNextFrame } from "@/utils/frames"
 
 /** The marker popup, which the page draws after the map. */
 export const POPUP_ID = "map-marker-popup"
@@ -712,7 +713,7 @@ export const DriveMap = Mount.makeStream(
 						// there too lets a screen reader read the new marker.
 						refocus = openPlace !== null
 
-						if (switched) node.ownerDocument.defaultView?.requestAnimationFrame(focusPopup)
+						if (switched) onNextFrame(frames, focusPopup)
 					}),
 				).pipe(Effect.forkScoped)
 			}),
