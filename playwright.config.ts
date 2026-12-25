@@ -9,7 +9,7 @@ const baseURL = process.env.PLAYWRIGHT_BASE_URL ?? `http://${host}:${port}`
 
 const ci = Predicate.isNotNullish(process.env.CI) && Predicate.isTruthy(process.env.CI)
 
-/** CI builds while it installs the browser, so by now the site is built. */
+/** CI builds in a step of its own, so by now the site is built. */
 const isBuilt = process.env.PLAYWRIGHT_PREBUILT === "true"
 
 const preview = `bun run preview -- --host ${host} --port ${port} --strictPort`
