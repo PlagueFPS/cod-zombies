@@ -1,29 +1,23 @@
-import { Array as Arr, Effect, Number as Num, Option, Queue, Schema, Stream } from "effect"
+import { Effect, Number as Num, Queue, Schema, Stream } from "effect"
 import { Mount } from "effect/ui"
 import { HtmlSubscription } from "effect/ui/html"
 import { CLICKED_MAP, type ClickedPoint } from "@/map/clicked-location"
+import { GestureCommand, GestureEvent, noGesture, stepGesture } from "@/map/gesture-state"
 import {
 	ANIMATION_MS,
 	EXACT,
-	FLING_SAMPLE_MS,
 	GLIDE_DECAY_PER_MS,
 	MAP_ACTIONS,
 	MAP_KEYS,
 	MAX_FRAME_MS,
 	MAX_STRETCH,
-	MIN_GLIDE_PX_PER_MS,
-	MOUSE_DRAG_THRESHOLD_PX,
 	REST,
-	TOUCH_DRAG_THRESHOLD_PX,
 	WHEEL_GLIDE_MS,
 	WHEEL_REST,
 	easeOut,
-	flingVelocity,
-	isWithinDoubleTap,
 	liftForPopup,
 	parseBoxAttribute,
 	wheelDeltaZoom,
-	type PointerSample,
 } from "@/map/motion"
 import { sharpenerFor } from "@/map/sharpen"
 import { LayerTiles, tileSetOf } from "@/map/tiles"
@@ -126,7 +120,7 @@ export const DriveMap = Mount.makeStream(
 				// What `map.css` places the markers for.
 				let restScale = Number.NaN
 				let restStep = Number.NaN
-				const pointers = new Map<number, { x: number; y: number }>()
+				let gesture = noGesture
 				const sharpen = yield* sharpenerFor(tiles, initial.tiles)
 				// One item per write. Debounced, it marks the map at rest.
 				const moves = yield* Queue.sliding<void>(1)
@@ -141,7 +135,7 @@ export const DriveMap = Mount.makeStream(
 					if (sameView(next, view)) sharpen(view, viewport, false)
 					else place(next)
 
-					if (cancelFrames === null && pointers.size === 0) settle()
+					if (cancelFrames === null && gesture.pointers.length === 0) settle()
 				})
 
 				// Each marker by itself, as a variable they inherit restyles all of them and their icons.
@@ -264,7 +258,7 @@ export const DriveMap = Mount.makeStream(
 					sharpen(view, viewport, false)
 					land()
 
-					if (pointers.size === 0 && cancelFrames === null) settle()
+					if (gesture.pointers.length === 0 && cancelFrames === null) settle()
 					const fell = node.ownerDocument.activeElement === node.ownerDocument.body
 
 					if (refocus && fell) focusPopup()
@@ -339,96 +333,9 @@ export const DriveMap = Mount.makeStream(
 					dy: clientY - (box.top + box.height / 2),
 				})
 
-				let travelled = 0
-				let touched = false
 				// Where the map was at the last press. Measuring on each move would restyle the markers twice
 				// a frame in a pinch.
 				let touchedBox = node.getBoundingClientRect()
-				let dragThreshold = MOUSE_DRAG_THRESHOLD_PX
-				let samples: Array<PointerSample> = []
-				// The click that ends a drag, which must not reach the marker under the pointer.
-				let swallowClick = false
-
-				/** The speed to glide at after a release, or null when the release was a stop. */
-				const flingOf = (event: PointerEvent) =>
-					event.type !== "pointerup" || reducedMotion()
-						? null
-						: flingVelocity(samples, event.timeStamp)
-
-				const onPointerDown = (event: PointerEvent) => {
-					if (event.pointerType === "mouse" && event.button !== 0) return
-					stop()
-					swallowClick = false
-					touched = event.pointerType === "touch"
-					touchedBox = node.getBoundingClientRect()
-					pointers.set(event.pointerId, { x: event.clientX, y: event.clientY })
-
-					if (pointers.size === 1) {
-						travelled = 0
-						dragThreshold =
-							event.pointerType === "mouse" ? MOUSE_DRAG_THRESHOLD_PX : TOUCH_DRAG_THRESHOLD_PX
-						samples = [{ x: event.clientX, y: event.clientY, t: event.timeStamp }]
-					}
-				}
-
-				const onPointerMove = (event: PointerEvent) => {
-					const previous = pointers.get(event.pointerId)
-
-					if (previous === undefined) return
-
-					// A mouse released where the map can't see it, such as outside the window.
-					if (event.pointerType === "mouse" && event.buttons === 0) return onPointerUp(event)
-					const current = { x: event.clientX, y: event.clientY }
-
-					if (pointers.size === 1) {
-						const dx = current.x - previous.x
-						const dy = current.y - previous.y
-						travelled += Math.hypot(dx, dy)
-
-						if (travelled > dragThreshold) {
-							// Capture only once it's a drag, so a tap still clicks the marker under it.
-							if (!node.hasPointerCapture(event.pointerId)) {
-								node.setPointerCapture(event.pointerId)
-								node.dataset.dragging = ""
-							}
-
-							write(dragBy(view, { dx, dy }, frame))
-						}
-
-						samples = [
-							...Arr.filter(samples, sample => event.timeStamp - sample.t <= FLING_SAMPLE_MS),
-							{ ...current, t: event.timeStamp },
-						]
-					} else if (pointers.size === 2) {
-						const other = Option.getOrUndefined(
-							Arr.findFirst(pointers, ([id]) => id !== event.pointerId),
-						)?.[1]
-
-						if (other === undefined) return
-
-						const before = Math.hypot(previous.x - other.x, previous.y - other.y)
-						const after = Math.hypot(current.x - other.x, current.y - other.y)
-						const mid = { x: (current.x + other.x) / 2, y: (current.y + other.y) / 2 }
-						const previousMid = { x: (previous.x + other.x) / 2, y: (previous.y + other.y) / 2 }
-						travelled = Number.POSITIVE_INFINITY
-
-						const zoomed =
-							before > 0
-								? zoomAround(
-										view,
-										view.zoom + Math.log2(after / before),
-										offsetOf(mid.x, mid.y, touchedBox),
-										frame,
-									)
-								: view
-
-						write(dragBy(zoomed, { dx: mid.x - previousMid.x, dy: mid.y - previousMid.y }, frame))
-					}
-
-					pointers.set(event.pointerId, current)
-				}
-
-				let lastTap: PointerSample | null = null
 
 				const zoomIn = (clientX: number, clientY: number, direction: 1 | -1) =>
 					animateTo(
@@ -439,45 +346,73 @@ export const DriveMap = Mount.makeStream(
 				const isOnButton = (event: Event) =>
 					event.target instanceof Element && event.target.closest("button") !== null
 
-				/** True when the tap that just ended is the second of a double tap, which zooms in. */
-				const doubleTapped = (event: PointerEvent) => {
-					if (event.type !== "pointerup" || event.pointerType !== "touch") return false
-					const tap = { x: event.clientX, y: event.clientY, t: event.timeStamp }
-					const first = travelled > dragThreshold || isOnButton(event) ? null : lastTap
+				const send = (event: GestureEvent) => {
+					const [next, command] = stepGesture(gesture, event)
+					gesture = next
 
-					lastTap = travelled > dragThreshold || isOnButton(event) ? null : tap
+					if (gesture.pointers.length === 0) delete node.dataset.dragging
 
-					if (first === null || !isWithinDoubleTap(first, tap)) return false
-					lastTap = null
-					zoomIn(tap.x, tap.y, 1)
+					GestureCommand.$match(command, {
+						None: () => {},
+						Stop: () => {
+							stop()
+							touchedBox = node.getBoundingClientRect()
+						},
+						Drag: ({ id, dx, dy }) => {
+							// Capture only once it's a drag, so a tap still clicks the marker under it.
+							if (!node.hasPointerCapture(id)) {
+								node.setPointerCapture(id)
+								node.dataset.dragging = ""
+							}
 
-					return true
+							write(dragBy(view, { dx, dy }, frame))
+						},
+						Pinch: ({ levels, from, to }) => {
+							const anchor = offsetOf(from.x, from.y, touchedBox)
+							const zoomed = zoomAround(view, view.zoom + levels, anchor, frame)
+
+							write(dragBy(zoomed, { dx: to.x - from.x, dy: to.y - from.y }, frame))
+						},
+						DoubleTap: ({ x, y }) => zoomIn(x, y, 1),
+						Fling: ({ vx, vy }) => (reducedMotion() ? settle() : glide(vx, vy)),
+						Settle: settle,
+						BlockClick: () => {},
+					})
+
+					return command
 				}
 
-				const onPointerUp = (event: PointerEvent) => {
-					if (!pointers.delete(event.pointerId)) return
+				const pointerAt = ({ pointerId, clientX, clientY, timeStamp }: PointerEvent) => ({
+					id: pointerId,
+					x: clientX,
+					y: clientY,
+					t: timeStamp,
+				})
 
-					if (pointers.size > 0) {
-						samples = []
-
-						return
-					}
-
-					delete node.dataset.dragging
-					swallowClick = travelled > dragThreshold
-
-					if (doubleTapped(event)) return
-					const fling = swallowClick ? flingOf(event) : null
-
-					if (fling !== null && Math.hypot(fling.vx, fling.vy) > MIN_GLIDE_PX_PER_MS)
-						glide(fling.vx, fling.vy)
-					else settle()
+				const onPointerDown = (event: PointerEvent) => {
+					if (event.pointerType === "mouse" && event.button !== 0) return
+					send(GestureEvent.Pressed({ ...pointerAt(event), type: event.pointerType }))
 				}
+
+				const onPointerMove = (event: PointerEvent) =>
+					send(
+						// A mouse released where the map can't see it, such as outside the window.
+						event.pointerType === "mouse" && event.buttons === 0
+							? GestureEvent.Canceled({ id: event.pointerId })
+							: GestureEvent.Moved(pointerAt(event)),
+					)
+
+				const onPointerUp = (event: PointerEvent) =>
+					send(GestureEvent.Lifted({ ...pointerAt(event), onButton: isOnButton(event) }))
+
+				const onPointerCancel = ({ pointerId }: PointerEvent) =>
+					send(GestureEvent.Canceled({ id: pointerId }))
 
 				const swallowClickAfterDrag = (event: MouseEvent) => {
 					// A click from Enter or Space has no pointer behind it.
-					if (!swallowClick || event.detail === 0) return
-					swallowClick = false
+					if (event.detail === 0) return
+
+					if (!GestureCommand.$is("BlockClick")(send(GestureEvent.Clicked()))) return
 					event.stopPropagation()
 					event.preventDefault()
 				}
@@ -517,7 +452,7 @@ export const DriveMap = Mount.makeStream(
 
 				const onDoubleClick = (event: MouseEvent) => {
 					// Some browsers also send one for a double tap, which has zoomed already.
-					if (isOnButton(event) || touched) return
+					if (isOnButton(event) || gesture.touched) return
 					zoomIn(event.clientX, event.clientY, event.shiftKey ? -1 : 1)
 				}
 
@@ -643,7 +578,7 @@ export const DriveMap = Mount.makeStream(
 				node.addEventListener("pointermove", onPointerMove, { signal })
 				// A release can land outside the map, such as on a control.
 				node.ownerDocument.addEventListener("pointerup", onPointerUp, { signal })
-				node.ownerDocument.addEventListener("pointercancel", onPointerUp, { signal })
+				node.ownerDocument.addEventListener("pointercancel", onPointerCancel, { signal })
 				node.addEventListener("click", swallowClickAfterDrag, { capture: true, signal })
 				node.addEventListener("wheel", onWheel, { passive: false, signal })
 				node.addEventListener("dblclick", onDoubleClick, { signal })
