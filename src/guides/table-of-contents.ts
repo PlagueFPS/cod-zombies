@@ -123,21 +123,24 @@ export const ShowCurrent = Command.make(
 const SCROLL_MS = 200
 
 export const ScrollToTop = Command.make("ScrollToTop", {}, () =>
-	Effect.callback<void>(resume => {
-		const from = window.scrollY
-		const start = performance.now()
+	HtmlSubscription.AnimationFrames.use(frames =>
+		Effect.callback<void>(resume => {
+			const from = window.scrollY
+			const start = frames.now()
 
-		const step = (now: number) => {
-			const progress = Math.min((now - start) / SCROLL_MS, 1)
+			const stop = frames.listen(now => {
+				const progress = Math.min(Math.max(now - start, 0) / SCROLL_MS, 1)
 
-			window.scrollTo(0, from * 0.5 * (1 + Math.cos(Math.PI * progress)))
+				window.scrollTo(0, from * 0.5 * (1 + Math.cos(Math.PI * progress)))
 
-			if (progress < 1) requestAnimationFrame(step)
-			else resume(Effect.void)
-		}
+				if (progress < 1) return
+				stop()
+				resume(Effect.void)
+			})
 
-		requestAnimationFrame(step)
-	}),
+			return Effect.sync(stop)
+		}),
+	),
 )
 
 /** Holds the page still behind the open panel. */
