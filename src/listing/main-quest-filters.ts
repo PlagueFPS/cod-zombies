@@ -1,5 +1,5 @@
 import type { MainQuestDifficulty } from "@/data/maps"
-import { Array as Arr, HashSet, Option, Predicate } from "effect"
+import { Array as Arr, HashSet, Option, Predicate, Number as Num } from "effect"
 import { filterSearchParam } from "@/listing/filter-helpers"
 import { MAIN_QUEST_DIFFICULTIES } from "@/utils/constants"
 import { slugify } from "@/utils/format"
@@ -45,7 +45,7 @@ export function mainQuestMidpointMatchesTimeRange(
 	range: Pick<MainQuestTimeRangeFilter, "slug" | "minMins" | "maxMins">,
 ): boolean {
 	if (range.slug === MAIN_QUEST_TIME_RANGE_OPEN_END_SLUG) {
-		return midpoint >= range.minMins && midpoint <= range.maxMins
+		return Num.between(midpoint, { minimum: range.minMins, maximum: range.maxMins })
 	}
 
 	return midpoint >= range.minMins && midpoint < range.maxMins

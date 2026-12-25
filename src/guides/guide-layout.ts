@@ -100,13 +100,15 @@ export const GuideLayout = <M>(
 	const facts = h.div
 		.class(cn("flex flex-col items-start gap-2 md:flex-row md:items-center md:gap-3"))
 		.children(
-			Option.getOrNull(
-				Option.map(difficulty, difficulty =>
-					DifficultyMeter(h, { difficulty, class: cn("text-sm") }),
-				),
+			difficulty.pipe(
+				Option.map(difficulty => DifficultyMeter(h, { difficulty, class: cn("text-sm") })),
+				Option.getOrNull,
 			),
 			Option.isSome(difficulty) && Dot(h, { class: dotClass }),
-			Option.getOrNull(Option.map(time, time => CompletionTime(h, time))),
+			time.pipe(
+				Option.map(time => CompletionTime(h, time)),
+				Option.getOrNull,
+			),
 			Option.isSome(time) && Dot(h, { class: dotClass }),
 			...ReadingFacts(h, guide, dotClass),
 		)

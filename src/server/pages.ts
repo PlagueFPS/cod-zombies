@@ -1,4 +1,4 @@
-import { Effect, Fiber, Option, Predicate, String as Str } from "effect"
+import { Effect, Fiber, Option, Predicate, String as Str, Array as Arr } from "effect"
 import { HttpRouter, HttpServerRequest, HttpServerResponse } from "effect/http"
 import { AtomRegistry } from "effect/reactivity"
 import { Router } from "effect/ui"
@@ -41,8 +41,12 @@ const lowercaseRoute = (url: string) => {
 	const { pathname } = new URL(url, "http://localhost")
 
 	// Not the escapes, such as `%C5`, which mean the same either way.
-	const lowercase = pathname.replace(/%[\dA-F]{2}|[A-Z]+/gi, part =>
-		Str.startsWith("%")(part) ? part : Str.toLowerCase(part),
+	const lowercase = Arr.join(
+		// Splitting on a group keeps what it matched, so every second part is an escape.
+		Arr.map(Str.split(pathname, /(%[\dA-F]{2})/i), (part, index) =>
+			index % 2 === 1 ? part : Str.toLowerCase(part),
+		),
+		"",
 	)
 
 	return lowercase === pathname

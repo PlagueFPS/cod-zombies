@@ -1,3 +1,4 @@
+import { Array as Arr, Order, String as Str } from "effect"
 import { expectHydrated } from "./helpers/ui"
 import { expect, test } from "./test"
 
@@ -27,20 +28,35 @@ for (const path of pages) {
 		test.skip(entry === undefined, "Dev bundles nothing, so it has nothing to preload.")
 		await expectHydrated(page)
 
-		const listed = /of "(assets\/[^"]+)"\.split/.exec(html)?.[1]?.split(",") ?? []
+		const listed = /of "(assets\/[^"]+)"\.split/.exec(html)?.[1] ?? ""
 
-		const loaded = await page.evaluate(() => {
-			const hydrated = performance.getEntriesByName("hydrated")[0]?.startTime ?? 0
+		const { hydrated, resources } = await page.evaluate(() => {
+			const resources = []
 
-			return performance
-				.getEntriesByType("resource")
-				.flatMap(({ name, startTime }) =>
-					/\/assets\/.*\.js$/.test(name) && startTime < hydrated ? [new URL(name).pathname] : [],
-				)
+			for (const { name, startTime } of performance.getEntriesByType("resource"))
+				resources.push({ name, startTime })
+
+			return {
+				hydrated: performance.getEntriesByName("hydrated")[0]?.startTime ?? 0,
+				resources,
+			}
 		})
 
-		const preloaded = listed.map(file => `/${file}`)
+		const loaded = Arr.filter(
+			resources,
+			({ name, startTime }) => /\/assets\/.*\.js$/.test(name) && startTime < hydrated,
+		)
 
-		expect([...new Set(loaded)].filter(file => file !== entry).sort()).toEqual(preloaded.sort())
+		const others = Arr.filter(
+			Arr.map(loaded, ({ name }) => new URL(name).pathname),
+			path => path !== entry,
+		)
+
+		const preloaded = Arr.map(
+			Arr.filter(Str.split(listed, ","), Str.isNonEmpty),
+			file => `/${file}`,
+		)
+
+		expect(Arr.sort(Arr.dedupe(others), Order.String)).toEqual(Arr.sort(preloaded, Order.String))
 	})
 }

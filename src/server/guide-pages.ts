@@ -34,7 +34,7 @@ const mapOf = ({ map }: Relic | SideQuest) => getMapByKey(map).pipe(Option.getOr
 
 const mainQuestEntry = (map: MapEntry): Entry => ({
 	path: AppRoute.MainQuest.href({ params: { gameId: map.game, mapId: map.id } }),
-	lastModified: modifiedAt(Option.getOrThrow(map.mainQuest)),
+	lastModified: map.mainQuest.pipe(Option.getOrThrow, modifiedAt),
 })
 
 const sideQuestEntry = (quest: SideQuest): Entry => {

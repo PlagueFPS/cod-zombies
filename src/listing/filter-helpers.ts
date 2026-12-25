@@ -1,4 +1,4 @@
-import { Array as Arr, Option, Predicate, HashSet, Boolean as Bool } from "effect"
+import { Array as Arr, Option, Predicate, HashSet, Boolean as Bool, Number as Num } from "effect"
 
 export type FilterSpec<T> = {
 	values: readonly string[] | undefined
@@ -67,7 +67,7 @@ export function paginate<T>(
 ): PaginationResult<T> {
 	const totalCount = items.length
 	const totalPages = Math.max(1, Math.ceil(totalCount / pageSize))
-	const safePage = Math.min(Math.max(page, 1), totalPages)
+	const safePage = Num.clamp(page, { minimum: 1, maximum: totalPages })
 	const skip = safePage <= 1 ? 0 : pageSize * safePage - pageSize
 
 	return {

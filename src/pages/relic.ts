@@ -158,8 +158,14 @@ export const RelicPage = guidePage({
 							),
 						)
 						.children(
-							Option.getOrNull(Option.map(prev, relic => NeighborCard(h, relic, "previous"))),
-							Option.getOrNull(Option.map(next, relic => NeighborCard(h, relic, "next"))),
+							prev.pipe(
+								Option.map(relic => NeighborCard(h, relic, "previous")),
+								Option.getOrNull,
+							),
+							next.pipe(
+								Option.map(relic => NeighborCard(h, relic, "next")),
+								Option.getOrNull,
+							),
 						),
 				),
 			),

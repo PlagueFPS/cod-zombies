@@ -13,14 +13,14 @@ export type MapRoute = typeof MapRoute.Type
  */
 export class ToggleFilter extends Command.Service<ToggleFilter>()("map/ToggleFilter", {
 	args: { route: MapRoute, ids: Schema.Array(Schema.String), id: Schema.String },
-}) {
-	static readonly layer = this.toLayer(
-		Effect.map(Router.Router, router => ({ route, ids, id }) => {
-			const current = router.location().route
+}) {}
 
-			return Schema.is(MapRoute)(current)
-				? Effect.asVoid(router.patchSearch(route, { ...toggle(current.search, ids, id) }))
-				: Effect.void
-		}),
-	)
-}
+export const toggleFilterLayer = ToggleFilter.toLayer(
+	Effect.map(Router.Router, router => ({ route, ids, id }) => {
+		const current = router.location().route
+
+		return Schema.is(MapRoute)(current)
+			? Effect.asVoid(router.patchSearch(route, { ...toggle(current.search, ids, id) }))
+			: Effect.void
+	}),
+)

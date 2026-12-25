@@ -1,6 +1,6 @@
 import type { MapMarker } from "@/data/map-configs/markers"
 import { existsSync } from "node:fs"
-import { Effect, Option, Array as Arr } from "effect"
+import { Effect, Option, Array as Arr, Number as Num } from "effect"
 import { describe, expect, test } from "vite-plus/test"
 import {
 	findInteractiveMapLayer,
@@ -13,6 +13,8 @@ import { getMapByKey } from "@/data/maps"
 import { iconOf, placesOf } from "@/map/places"
 import { placeholderUrl, tileSetOf, tilesIn, tileUrl } from "@/map/tiles"
 import { assertSortedDescByDate } from "@/tests/helpers"
+
+const isOnMap = Num.between({ minimum: 0, maximum: 1 })
 
 describe("getInteractiveMaps", () => {
 	test("sorted by release date descending", () => {
@@ -69,7 +71,7 @@ describe("map files", () => {
 				expect(new Set(Arr.map(places, place => place.key)).size).toBe(places.length)
 
 				for (const { key, x, y } of places) {
-					expect({ key, onMap: x >= 0 && x <= 1 && y >= 0 && y <= 1 }).toEqual({ key, onMap: true })
+					expect({ key, onMap: isOnMap(x) && isOnMap(y) }).toEqual({ key, onMap: true })
 				}
 			}
 		}

@@ -9,6 +9,7 @@ import {
 	Record as Rec,
 	Schema,
 	String as Str,
+	Number as Num,
 } from "effect"
 import sharp from "sharp"
 import { levelSize, placeholderUrl, tilesIn, tileUrl, type TileSet } from "@/map/tiles"
@@ -130,9 +131,7 @@ export const generateMapTiles = Effect.fn("generateMapTiles")(function* (
 			{ concurrency: 1 },
 		)
 
-		const kilobytes = Arr.map(sizes, level =>
-			Math.round(Arr.reduce(level, 0, (sum, size) => sum + size) / 1000),
-		)
+		const kilobytes = Arr.map(sizes, level => Math.round(Num.sumAll(level) / 1000))
 
 		yield* Effect.log(`${layer}: ${Arr.join(Arr.map(kilobytes, String), " + ")} KB`)
 

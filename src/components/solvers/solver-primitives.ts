@@ -1,7 +1,7 @@
 import type { Styled } from "@/types/ui"
 import type { Slot } from "@/types/ui"
 import { cn } from "cn"
-import { Schema, String as Str } from "effect"
+import { Schema, String as Str, Number as Num } from "effect"
 import { Command, UiSchema } from "effect/ui"
 import { Html } from "effect/ui/html"
 import { type IconNode, Copy, Minus, Plus, RotateCcw } from "lucide"
@@ -198,7 +198,7 @@ const numberStepper = (
 	const hasNumber = Number.isFinite(parsed)
 	// Stepping up from an empty input lands on the minimum.
 	const base = hasNumber ? parsed : min - step
-	const clamp = (next: number) => String(Math.min(max, Math.max(min, next)))
+	const clamp = (next: number) => String(Num.clamp(next, { minimum: min, maximum: max }))
 
 	return {
 		canDecrement: hasNumber && parsed > min,

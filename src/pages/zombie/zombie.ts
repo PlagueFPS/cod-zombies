@@ -114,10 +114,14 @@ const ZombieGuide = Html.component({
 								),
 							)
 							.children(
-								Option.getOrNull(
-									Option.map(prev, entry => ZombieNeighborCard(h, entry, "previous")),
+								prev.pipe(
+									Option.map(entry => ZombieNeighborCard(h, entry, "previous")),
+									Option.getOrNull,
 								),
-								Option.getOrNull(Option.map(next, entry => ZombieNeighborCard(h, entry, "next"))),
+								next.pipe(
+									Option.map(entry => ZombieNeighborCard(h, entry, "next")),
+									Option.getOrNull,
+								),
 							),
 					),
 					layers,

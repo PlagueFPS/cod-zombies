@@ -1,4 +1,4 @@
-import { Array as Arr, Record as Rec, Schema } from "effect"
+import { Array as Arr, Record as Rec, Schema, Number as Num } from "effect"
 import manifest from "@/data/map-tiles.gen.json"
 
 /** A layer's name in `public/map-tiles`, such as `terminus/terminus-layer`. */
@@ -71,7 +71,7 @@ export const tilesIn = (
 		const last = Math.ceil(size / TILE_SIZE) - 1
 
 		const at = (position: number) =>
-			Math.min(last, Math.max(0, Math.floor((position * 2 ** level) / TILE_SIZE)))
+			Num.clamp(Math.floor((position * 2 ** level) / TILE_SIZE), { minimum: 0, maximum: last })
 
 		return Arr.range(at(min), at(max))
 	}

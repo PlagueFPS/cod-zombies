@@ -11,8 +11,8 @@ import { WatchImages } from "@/components/layout/load-state"
 import { NotFound } from "@/components/layout/not-found"
 import { PageError } from "@/components/layout/page-error"
 import { ToastLayer } from "@/components/layout/toast-layer"
-import { GuideQuery } from "@/guides/guide-query"
-import { MapConfigQuery, isMapId } from "@/map/map-config-query"
+import { GuideQuery, guideQueryLayer } from "@/guides/guide-query"
+import { isMapId, MapConfigQuery, mapConfigQueryLayer } from "@/map/map-config-query"
 import { MapLoading } from "@/pages/loading/map-loading"
 import { AppRoute } from "@/routes"
 import { loadContent } from "@/routing/find-content"
@@ -331,4 +331,4 @@ export const App = Html.component({
 			)
 		},
 	})
-	.pipe(Component.provide([GuideQuery.layer, MapConfigQuery.layer]))
+	.pipe(Component.provide([guideQueryLayer, mapConfigQueryLayer]))

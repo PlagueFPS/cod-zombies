@@ -301,7 +301,10 @@ export const ZombieNeighborCard = <M>(
 		imageAlt: `${zombie.title} image`,
 		state: zombie.state,
 		game: Option.match(game, { onNone: () => "", onSome: ({ title }) => title }),
-		map: Option.getOrUndefined(Option.map(map, ({ title }) => title)),
+		map: map.pipe(
+			Option.map(({ title }) => title),
+			Option.getOrUndefined,
+		),
 		facts: [ZombieTypeMeter(h, { type: zombie.type }), SpeedMeter(h, { speed: zombie.speed })],
 		noun: "Zombie",
 		direction,
@@ -383,7 +386,10 @@ export const ZombieHeader = <M>(
 			h.div.class(cn("flex flex-col gap-3")).children(
 				GuideEyebrow(h, {
 					game: Option.match(first.game, { onNone: () => "", onSome: ({ title }) => title }),
-					map: Option.getOrUndefined(Option.map(first.map, ({ title }) => title)),
+					map: first.map.pipe(
+						Option.map(({ title }) => title),
+						Option.getOrUndefined,
+					),
 					state: zombie.state,
 				}),
 				h.h1

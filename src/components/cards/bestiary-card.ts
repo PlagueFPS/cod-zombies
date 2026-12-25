@@ -108,7 +108,10 @@ export const BestiaryCard = <M>(
 		href: AppRoute.Zombie.href({ params: { zombieId: zombie.id } }),
 		state: zombie.state,
 		game: Option.match(firstAppearance.game, { onNone: () => "", onSome: game => game.title }),
-		map: Option.getOrUndefined(Option.map(firstAppearance.map, map => map.title)),
+		map: firstAppearance.map.pipe(
+			Option.map(map => map.title),
+			Option.getOrUndefined,
+		),
 		image: zombie.image,
 		media: FeaturedImage(h, {
 			image: zombie.image,

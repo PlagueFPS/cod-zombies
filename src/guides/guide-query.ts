@@ -13,6 +13,8 @@ export class GuideQuery extends Query.Service<GuideQuery>()("guides/GuideQuery",
 	args: { path: Schema.String },
 	success: guides.schema,
 	staleTime: "Infinity",
-}) {
-	static readonly layer = this.toLayer(({ path }) => Effect.promise(() => guides.load(path)))
-}
+}) {}
+
+export const guideQueryLayer = GuideQuery.toLayer(({ path }) =>
+	Effect.promise(() => guides.load(path)),
+)

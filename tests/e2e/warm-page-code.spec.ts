@@ -1,3 +1,4 @@
+import { Array as Arr } from "effect"
 import { expectHydrated } from "./helpers/ui"
 import { devices, expect, type Page, test } from "./test"
 
@@ -10,16 +11,19 @@ const lists = [
 ]
 
 /** Whether the code of a page has loaded, in a build as in dev. The icon `map` isn't a page. */
-const hasLoaded = (page: Page, name: string) =>
-	page.evaluate(
-		name =>
-			performance
-				.getEntriesByType("resource")
-				.some(entry =>
-					new RegExp(`/(assets|pages(/zombie)?)/${name}(-[\\w-]{8})?\\.(js|ts)`).test(entry.name),
-				),
-		name,
-	)
+const hasLoaded = async (page: Page, name: string) => {
+	const file = new RegExp(`/(assets|pages(/zombie)?)/${name}(-[\\w-]{8})?\\.(js|ts)`)
+
+	const urls = await page.evaluate(() => {
+		const urls = []
+
+		for (const { name } of performance.getEntriesByType("resource")) urls.push(name)
+
+		return urls
+	})
+
+	return Arr.some(urls, url => file.test(url))
+}
 
 test.describe("on a phone", () => {
 	const { viewport, hasTouch } = devices["iPhone 12 Pro"]

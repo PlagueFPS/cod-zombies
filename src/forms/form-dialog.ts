@@ -14,7 +14,7 @@ import { Spinner } from "@/components/ui/spinner"
 import { Tooltip } from "@/components/ui/tooltip"
 import { FormResult } from "@/forms/api"
 import { formToast } from "@/forms/form-toast"
-import { SendForm } from "@/forms/send-form"
+import { SendForm, sendFormLayer } from "@/forms/send-form"
 import { TextField, type TextFieldOptions } from "@/forms/text-field"
 
 interface FormField
@@ -179,5 +179,5 @@ export const makeFormDialog = <const Name extends string>(options: FormDialogOpt
 				})
 			},
 		})
-		.pipe(Component.provide(SendForm.layer))
+		.pipe(Component.provide(sendFormLayer))
 }

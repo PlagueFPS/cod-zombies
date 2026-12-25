@@ -1,6 +1,6 @@
 // oxlint-disable-next-line effecttsgo/node-builtin-import -- Vite reads plugins outside an Effect runtime.
 import { relative } from "node:path"
-import { Array as Arr } from "effect"
+import { Array as Arr, Record as Rec } from "effect"
 import { normalizePath, type Plugin } from "vite-plus"
 
 const virtualId = "virtual:code-files"
@@ -24,7 +24,7 @@ export const codeFiles = (): Plugin => {
 		generateBundle(_, bundle) {
 			if (this.environment.name !== "client") return
 
-			const chunks = Arr.flatMap(Object.values(bundle), output =>
+			const chunks = Arr.flatMap(Rec.values(bundle), output =>
 				output.type === "chunk" ? [output] : [],
 			)
 

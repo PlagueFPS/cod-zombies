@@ -22,7 +22,7 @@ import {
 } from "@/map/settings"
 import { SidebarOpen } from "@/map/sidebar-state"
 import { placeholderUrl, tileKey, tileSetOf, tilesIn, tileStyle, tileUrl } from "@/map/tiles"
-import { MapRoute, ToggleFilter } from "@/map/toggle-filter"
+import { MapRoute, toggleFilterLayer } from "@/map/toggle-filter"
 import { MapControls } from "@/map/ui/map-controls"
 import { areaBoxOf, MapMarkers } from "@/map/ui/map-markers"
 import { MapSearch } from "@/map/ui/map-search"
@@ -442,4 +442,4 @@ export const MapScreen = Html.component({
 				)
 		},
 	})
-	.pipe(Component.provide(ToggleFilter.layer))
+	.pipe(Component.provide(toggleFilterLayer))

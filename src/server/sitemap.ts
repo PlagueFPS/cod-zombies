@@ -1,4 +1,4 @@
-import { Array as Arr, Option } from "effect"
+import { Array as Arr, Option, Number as Num } from "effect"
 import { AppRoute } from "@/routes"
 import { type Entry, guidePages } from "@/server/guide-pages"
 import { SITE_ORIGIN } from "@/utils/constants"
@@ -42,7 +42,10 @@ export const makeSitemap = () => {
 		[
 			`<?xml version="1.0" encoding="UTF-8"?>`,
 			`<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">`,
-			url(SITE_ORIGIN, modified(Math.max(...newest))),
+			Arr.match(newest, {
+				onEmpty: () => url(SITE_ORIGIN),
+				onNonEmpty: times => url(SITE_ORIGIN, modified(Arr.max(times, Num.Order))),
+			}),
 			...section(AppRoute.MainQuests.href(), mainQuests),
 			...section(AppRoute.SideQuests.href(), sideQuests),
 			...section(AppRoute.Bestiary.href(), zombies),

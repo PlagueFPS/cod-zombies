@@ -40,13 +40,7 @@ export const IssueCreateMutation = GraphQL.mutation("IssueCreate", {
 		issueCreate: Schema.NullOr(
 			Schema.Struct({
 				success: Schema.Boolean,
-				issue: Schema.optionalKey(
-					Schema.NullOr(
-						Schema.Struct({
-							id: Schema.String,
-						}),
-					),
-				),
+				issue: Schema.Struct({ id: Schema.String }).pipe(Schema.NullOr, Schema.optionalKey),
 			}),
 		),
 	}),

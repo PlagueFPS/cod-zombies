@@ -1,5 +1,5 @@
 import type { Box, ImageSize } from "@/map/view"
-import { Array as Arr, Option } from "effect"
+import { Array as Arr, Option, Number as Num } from "effect"
 
 /** A point on the image, from the top left at 0 to the bottom right at 1. */
 export interface MarkerPoint {
@@ -35,8 +35,7 @@ export const clusterMarkers = <M extends MarkerPoint>(
 	)
 }
 
-const mean = (values: ReadonlyArray<number>): number =>
-	Arr.reduce(values, 0, (sum, value) => sum + value) / values.length
+const mean = (values: ReadonlyArray<number>): number => Num.sumAll(values) / values.length
 
 /** The middle of a group's markers, where its button sits. */
 export const centerOf = (markers: ReadonlyArray<MarkerPoint>): MarkerPoint => ({
@@ -45,14 +44,17 @@ export const centerOf = (markers: ReadonlyArray<MarkerPoint>): MarkerPoint => ({
 })
 
 /** The box around a group's markers, in image pixels. */
-export const boundsOf = (markers: ReadonlyArray<MarkerPoint>, image: ImageSize): Box => {
+export const boundsOf = (
+	markers: Arr.NonEmptyReadonlyArray<MarkerPoint>,
+	image: ImageSize,
+): Box => {
 	const xs = Arr.map(markers, marker => marker.x * image.width)
 	const ys = Arr.map(markers, marker => marker.y * image.height)
 
 	return {
-		minX: Math.min(...xs),
-		minY: Math.min(...ys),
-		maxX: Math.max(...xs),
-		maxY: Math.max(...ys),
+		minX: Arr.min(xs, Num.Order),
+		minY: Arr.min(ys, Num.Order),
+		maxX: Arr.max(xs, Num.Order),
+		maxY: Arr.max(ys, Num.Order),
 	}
 }

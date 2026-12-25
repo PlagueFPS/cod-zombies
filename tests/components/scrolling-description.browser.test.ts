@@ -1,5 +1,5 @@
 import { it } from "@effect/vitest"
-import { Effect, Layer, Schema } from "effect"
+import { Effect, Layer, Schema, Array as Arr, Option, String as Str } from "effect"
 import { TestClock } from "effect/testing"
 import { Component } from "effect/ui"
 import { Html, HtmlSubscription } from "effect/ui/html"
@@ -9,7 +9,7 @@ import { describe, expect } from "vite-plus/test"
 import { ScrollingDescription } from "@/components/cards/scrolling-description"
 import { REDUCED_MOTION } from "@/utils/constants"
 
-const LONG = "The dead walk. ".repeat(60)
+const LONG = Str.repeat(60)("The dead walk. ")
 
 const Card = Html.component({
 	name: "Card",
@@ -29,10 +29,9 @@ const must = (element: Element | null | undefined): HTMLElement => {
 	return element
 }
 
-const runDueCallbacks = Effect.promise(async () => {
-	for (let frame = 0; frame < 3; frame++)
-		await new Promise(resolve => requestAnimationFrame(resolve))
-})
+const runDueCallbacks = Effect.callback<void>(resume => {
+	requestAnimationFrame(() => resume(Effect.void))
+}).pipe(Effect.repeat({ times: 2 }))
 
 const openCard = Effect.fnUntraced(function* ({ height = 60 }: { readonly height?: number } = {}) {
 	const frames = TestAnimationFrames.make()
@@ -85,14 +84,13 @@ const openCard = Effect.fnUntraced(function* ({ height = 60 }: { readonly height
 const startUnfinishedLift = (element: HTMLElement) => {
 	element.style.translate = "0 0"
 	element.style.transition = "translate 60s"
-	void getComputedStyle(element).translate
+	getComputedStyle(element).getPropertyValue("translate")
 	element.style.translate = "0 -4px"
 
-	const lift = element.getAnimations().find(a => a instanceof CSSTransition)
-
-	if (lift === undefined) throw new Error("The lift did not start")
-
-	return lift
+	return Option.getOrThrowWith(
+		Arr.findFirst(element.getAnimations(), a => a instanceof CSSTransition),
+		() => new Error("The lift did not start"),
+	)
 }
 
 describe("ScrollingDescription", () => {

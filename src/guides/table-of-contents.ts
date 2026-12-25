@@ -1,5 +1,5 @@
 import { cn } from "cn"
-import { Array as Arr, Effect, Option, Queue, Schema, Stream } from "effect"
+import { Array as Arr, Effect, Option, Queue, Schema, Stream, Number as Num } from "effect"
 import { Command, Mount, Subscription, UiSchema } from "effect/ui"
 import { Html, HtmlCommand, HtmlSubscription } from "effect/ui/html"
 import { Collapsible } from "effect/ui/kit"
@@ -50,9 +50,14 @@ const readPosition = (headings: ReadonlyArray<GuideHeading>): typeof Position.Ty
 	const distance = (document.getElementById("body")?.scrollHeight ?? 0) - window.innerHeight
 
 	return {
-		current: Option.getOrNull(Option.map(current, ({ id }) => id)),
+		current: current.pipe(
+			Option.map(({ id }) => id),
+			Option.getOrNull,
+		),
 		progress:
-			distance > 0 ? Math.min(Math.max(Math.round((window.scrollY / distance) * 100), 0), 100) : 0,
+			distance > 0
+				? Num.clamp(Math.round((window.scrollY / distance) * 100), { minimum: 0, maximum: 100 })
+				: 0,
 	}
 }
 

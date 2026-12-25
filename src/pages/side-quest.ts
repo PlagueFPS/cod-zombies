@@ -79,8 +79,14 @@ export const SideQuestPage = guidePage({
 			guide,
 			body: GuideBody(h, { props: { guide } }),
 			neighbors: [
-				Option.getOrNull(Option.map(prev, quest => QuestCard(h, quest, "previous"))),
-				Option.getOrNull(Option.map(next, quest => QuestCard(h, quest, "next"))),
+				prev.pipe(
+					Option.map(quest => QuestCard(h, quest, "previous")),
+					Option.getOrNull,
+				),
+				next.pipe(
+					Option.map(quest => QuestCard(h, quest, "next")),
+					Option.getOrNull,
+				),
 			],
 		})
 	},
