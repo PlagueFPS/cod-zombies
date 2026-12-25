@@ -99,7 +99,7 @@ summary {
 	}
 }
 
-/* Registered so the scrolling card description can animate its edge fade instead of flipping it on and off. */
+/* Registered so the text inside a scrolling card description does not inherit its edge fade, which changes every frame. */
 @property --edge-fade {
 	syntax: "<length>";
 	inherits: false;

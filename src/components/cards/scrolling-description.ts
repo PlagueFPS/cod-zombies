@@ -1,34 +1,25 @@
 import type { Styled } from "@/types/ui"
 import type { Html } from "effect/ui/html"
 import { cn } from "cn"
-import { Array as Arr, Effect } from "effect"
+import { Array as Arr, Effect, FiberHandle } from "effect"
 import { Mount } from "effect/ui"
+import { HtmlSubscription } from "effect/ui/html"
+import {
+	loopPose,
+	type Pose,
+	restingAt,
+	RETURN_MS,
+	returnPose,
+} from "@/components/cards/scroll-motion"
 import { atRest, ScrollEvent, step } from "@/components/cards/scroll-state"
 import { classTable } from "@/utils/class-table"
 
 /** Wait before scrolling, so a cursor passing over the card doesn't set the text moving. */
-const START_DELAY_MS = 900
+const START_DELAY = "900 millis"
 
-/** About reading pace for `text-sm`: one 20px line every ~1.4s. */
-const SCROLL_PX_PER_SECOND = 14
+const REDUCED_MOTION = "(prefers-reduced-motion: reduce)"
 
-const MIN_SCROLL_MS = 1200
-
-const END_HOLD_MS = 1800
-
-const START_HOLD_MS = 1400
-
-const FADE_MS = 220
-
-const RETURN_MS = 240
-
-/** How far the top and bottom edges fade while the text moves, so lines slide in and out instead of being cut. */
-const EDGE_FADE = "6px"
-
-/** Time for the edge fades to come in as the scroll starts and go out before it stops. */
-const EDGE_RAMP_MS = 250
-
-const EASE_OUT = "cubic-bezier(0.23, 1, 0.32, 1)"
+const MOUSE = "(hover: hover) and (pointer: fine)"
 
 /** Each clamp pairs the viewport height with the text's line clamp, spelled out so Tailwind sees them. */
 const CLAMP = classTable({
@@ -36,36 +27,44 @@ const CLAMP = classTable({
 	3: { viewport: "max-h-[3lh]", text: "line-clamp-3" },
 } as const)
 
-const scrollWhileActive = (viewport: HTMLElement, text: HTMLElement, trigger: HTMLElement) => {
+const scrollWhileActive = Effect.fnUntraced(function* (
+	viewport: HTMLElement,
+	text: HTMLElement,
+	trigger: HTMLElement,
+) {
+	const media = yield* HtmlSubscription.MediaQueries
+	const frames = yield* HtmlSubscription.AnimationFrames
+	const restartWait = yield* FiberHandle.makeRuntime<never>()
+	const listeners = new AbortController()
 	let state = atRest
-	let startTimer: number | undefined
-	let loop: Animation | undefined
-	let edges: Animation | undefined
-	let settle: Animation | undefined
-	let settleEdges: Animation | undefined
 	let resizes: ResizeObserver | undefined
-	/** Where the loop starts and ends: the resting position, nudged onto whole device pixels. */
-	let home = "none"
+	let stopFrames = () => {}
 
-	const reset = () => {
+	let restX = 0
+	let restY = 0
+	let pose = restingAt(restY)
+
+	const reducedMotion = () => media.matches(REDUCED_MOTION) === true
+
+	const everyFrame = (draw: (elapsed: number) => void) => {
+		stopFrames()
+		const started = frames.now()
+		stopFrames = frames.listen(now => draw(Math.max(0, now - started)))
+	}
+
+	const show = (next: Pose) => {
+		pose = next
+		text.style.transform = `translate(${restX}px, ${pose.y}px)`
+		text.style.opacity = String(pose.opacity)
+		viewport.style.setProperty("--edge-fade", `${pose.edgeFade}px`)
+	}
+
+	const clamp = () => {
+		stopFrames()
 		text.removeAttribute("data-scrolling")
-	}
-
-	const reducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches
-
-	const clearSettle = () => {
-		// `cancel`, not `finish`: `finish` runs `onfinish` later, where it could clear a newer settle.
-		settle?.cancel()
-		settleEdges?.cancel()
-		settle = undefined
-		settleEdges = undefined
-	}
-
-	const clearLoop = () => {
-		loop?.cancel()
-		edges?.cancel()
-		loop = undefined
-		edges = undefined
+		text.style.removeProperty("transform")
+		text.style.removeProperty("opacity")
+		viewport.style.removeProperty("--edge-fade")
 	}
 
 	const unwatchSize = () => {
@@ -95,67 +94,43 @@ const scrollWhileActive = (viewport: HTMLElement, text: HTMLElement, trigger: HT
 	}
 
 	const restartScroll = () => {
-		window.clearTimeout(startTimer)
-		clearLoop()
-		clearSettle()
+		clamp()
 		watchSize()
 
 		// Reduced motion can be switched on during the delay.
-		if (reducedMotion()) {
-			reset()
-			send(ScrollEvent.CannotScroll())
-
-			return
-		}
+		if (reducedMotion()) return send(ScrollEvent.CannotScroll())
 
 		// Unclamp first, so the full text height can be measured against the clamped viewport.
 		text.setAttribute("data-scrolling", "")
 		const distance = text.offsetHeight - viewport.clientHeight
 
 		if (distance <= 1) {
-			reset()
-			send(ScrollEvent.CannotScroll())
+			clamp()
 
-			return
+			return send(ScrollEvent.CannotScroll())
 		}
 
-		const scrollMs = Math.max(MIN_SCROLL_MS, (distance / SCROLL_PX_PER_SECOND) * 1000)
-		const total = scrollMs + END_HOLD_MS + FADE_MS * 2 + START_HOLD_MS
-		const at = (ms: number) => ms / total
-		const afterScroll = scrollMs + END_HOLD_MS
 		// The GPU draws moving text as an image, which blurs off the pixel grid. Both holds snap to whole
 		// device pixels, each on its own, as display scaling can end a whole CSS distance mid-pixel.
 		const { x, y } = text.getBoundingClientRect()
-		const snapX = snap(x, x)
-		const top = `translate(${snapX}px, ${snap(y, y)}px)`
-		const bottom = `translate(${snapX}px, ${snap(y - distance, y)}px)`
-		home = top
+		const bottom = snap(y - distance, y)
+		restX = snap(x, x)
+		restY = snap(y, y)
 
-		// Scroll down, rest on the last lines, fade out, jump to the top, fade in, rest, repeat.
-		loop = text.animate(
-			[
-				{ offset: 0, transform: top, opacity: 1, easing: "linear" },
-				{ offset: at(scrollMs), transform: bottom, opacity: 1 },
-				{ offset: at(afterScroll), transform: bottom, opacity: 1, easing: "ease" },
-				{ offset: at(afterScroll + FADE_MS), transform: bottom, opacity: 0 },
-				{ offset: at(afterScroll + FADE_MS), transform: top, opacity: 0, easing: "ease" },
-				{ offset: at(afterScroll + FADE_MS * 2), transform: top, opacity: 1 },
-				{ offset: 1, transform: top, opacity: 1 },
-			],
-			{ duration: total, iterations: Infinity },
-		)
+		show(restingAt(restY))
+		everyFrame(elapsed => show(loopPose(elapsed, restY, bottom)))
+	}
 
-		const ramp = Math.min(EDGE_RAMP_MS, scrollMs / 4)
-		edges = viewport.animate(
-			[
-				{ offset: 0, "--edge-fade": "0px" },
-				{ offset: at(ramp), "--edge-fade": EDGE_FADE },
-				{ offset: at(scrollMs - ramp), "--edge-fade": EDGE_FADE },
-				{ offset: at(scrollMs), "--edge-fade": "0px" },
-				{ offset: 1, "--edge-fade": "0px" },
-			],
-			{ duration: total, iterations: Infinity },
-		)
+	const returnToTop = () => {
+		unwatchSize()
+
+		if (pose.y === restY && pose.opacity === 1) return clamp()
+		const from = pose
+
+		everyFrame(elapsed => {
+			if (elapsed < RETURN_MS) show(returnPose(elapsed, from, restY))
+			else clamp()
+		})
 	}
 
 	/** The card's hover lift, if it's still moving. Measuring mid-lift would snap to the wrong pixels. */
@@ -166,83 +141,22 @@ const scrollWhileActive = (viewport: HTMLElement, text: HTMLElement, trigger: HT
 			a => a instanceof CSSTransition && a.transitionProperty === "translate",
 		)
 
-	const awaitLift = () => {
-		const lift = cardLift()
-		const ended = ScrollEvent.LiftEnded({ lift: state.latestLift })
-
-		if (lift.length === 0) send(ended)
-		else void Promise.allSettled(Arr.map(lift, a => a.finished)).then(() => send(ended))
-	}
-
-	/** True when the loop is resting at the top, so there's nothing to ease back from. */
-	const atHome = () => {
-		const now = new DOMMatrix(getComputedStyle(text).transform)
-		const rest = new DOMMatrix(home)
-
-		return (
-			getComputedStyle(text).opacity === "1" &&
-			Math.abs(now.m41 - rest.m41) < 0.01 &&
-			Math.abs(now.m42 - rest.m42) < 0.01
-		)
-	}
-
-	const stop = () => {
-		window.clearTimeout(startTimer)
-		unwatchSize()
-
-		if (loop === undefined) {
-			// A settle still running resets when it finishes; resetting now would re-clamp mid-animation.
-			if (settle === undefined) reset()
-
-			return
-		}
-
-		if (atHome()) {
-			clearLoop()
-			reset()
-
-			return
-		}
-
-		const { transform, opacity } = getComputedStyle(text)
-		const edgeFade = getComputedStyle(viewport).getPropertyValue("--edge-fade")
-		clearLoop()
-		settleEdges = viewport.animate([{ "--edge-fade": edgeFade }, { "--edge-fade": "0px" }], {
-			duration: RETURN_MS,
-			easing: EASE_OUT,
-		})
-
-		const animation = text.animate(
-			[
-				{ transform, opacity },
-				// End on the same snapped position the loop started from, so removing the animation is seamless.
-				{ transform: home, opacity: 1 },
-			],
-			{ duration: RETURN_MS, easing: EASE_OUT },
-		)
-
-		settle = animation
-		animation.onfinish = () => {
-			if (settle !== animation) return
-
-			settle = undefined
-			settleEdges = undefined
-
-			if (loop === undefined) reset()
-		}
-	}
-
-	const delay = () => {
-		if (reducedMotion()) send(ScrollEvent.CannotScroll())
-		else startTimer = window.setTimeout(() => send(ScrollEvent.DelayEnded()), START_DELAY_MS)
-	}
+	const wait = Effect.sleep(START_DELAY).pipe(
+		Effect.andThen(
+			Effect.promise(() => Promise.allSettled(Arr.map(cardLift(), lift => lift.finished))),
+		),
+		Effect.andThen(Effect.sync(() => send(ScrollEvent.WaitEnded()))),
+	)
 
 	const run = {
 		None: () => {},
-		Delay: delay,
-		AwaitLift: awaitLift,
+		RestartWait: () => {
+			if (reducedMotion()) send(ScrollEvent.CannotScroll())
+			else restartWait(wait)
+		},
+		Rest: unwatchSize,
 		RestartScroll: restartScroll,
-		Stop: stop,
+		ReturnToTop: returnToTop,
 	}
 
 	const send = (event: ScrollEvent) => {
@@ -251,50 +165,34 @@ const scrollWhileActive = (viewport: HTMLElement, text: HTMLElement, trigger: HT
 		run[command]()
 	}
 
-	const onEnter = () => {
-		// A tap on a touch screen fires mouseenter too; only a real hover should scroll.
-		if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches) return
+	const listen = (type: "mouseenter" | "mouseleave" | "focus" | "blur", event: () => ScrollEvent) =>
+		trigger.addEventListener(type, () => send(event()), { signal: listeners.signal })
 
-		send(ScrollEvent.Hovered({ on: true }))
-	}
+	// A tap on a touch screen fires mouseenter too; only a real hover should scroll.
+	listen("mouseenter", () => ScrollEvent.Hovered({ on: media.matches(MOUSE) === true }))
+	listen("mouseleave", () => ScrollEvent.Hovered({ on: false }))
+	listen("focus", () => ScrollEvent.Focused({ on: trigger.matches(":focus-visible") }))
+	listen("blur", () => ScrollEvent.Focused({ on: false }))
 
-	const onLeave = () => send(ScrollEvent.Hovered({ on: false }))
-
-	const onFocus = () => send(ScrollEvent.Focused({ on: trigger.matches(":focus-visible") }))
-
-	const onBlur = () => send(ScrollEvent.Focused({ on: false }))
-
-	trigger.addEventListener("mouseenter", onEnter)
-	trigger.addEventListener("mouseleave", onLeave)
-	trigger.addEventListener("focus", onFocus)
-	trigger.addEventListener("blur", onBlur)
-
-	return () => {
-		trigger.removeEventListener("mouseenter", onEnter)
-		trigger.removeEventListener("mouseleave", onLeave)
-		trigger.removeEventListener("focus", onFocus)
-		trigger.removeEventListener("blur", onBlur)
-		window.clearTimeout(startTimer)
-		state = atRest
-		unwatchSize()
-		clearLoop()
-		clearSettle()
-	}
-}
-
-const ScrollOnHover = Mount.make("ScrollOnHover", {}, (viewport: HTMLElement) =>
-	Effect.acquireRelease(
+	yield* Effect.addFinalizer(() =>
 		Effect.sync(() => {
-			const text = viewport.firstElementChild
-			const trigger = viewport.closest("a")
-
-			return text instanceof HTMLElement && trigger !== null
-				? scrollWhileActive(viewport, text, trigger)
-				: () => {}
+			listeners.abort()
+			unwatchSize()
+			clamp()
 		}),
-		stop => Effect.sync(stop),
-	).pipe(Effect.andThen(Effect.never)),
-)
+	)
+
+	return yield* Effect.never
+})
+
+const ScrollOnHover = Mount.make("ScrollOnHover", {}, (viewport: HTMLElement) => {
+	const text = viewport.firstElementChild
+	const trigger = viewport.closest("a")
+
+	return text instanceof HTMLElement && trigger !== null
+		? Effect.scoped(scrollWhileActive(viewport, text, trigger))
+		: Effect.never
+})
 
 /**
  * A description clamped to three lines (or `lines`) that, while its card link is hovered or keyboard-focused,
@@ -315,4 +213,13 @@ export const ScrollingDescription = <M>(
 			),
 		)
 		.onMount(ScrollOnHover())
-		.children(h.span.class(cn(CLAMP[lines].text, "data-scrolling:line-clamp-none")).children(text))
+		.children(
+			h.span
+				.class(
+					cn(
+						CLAMP[lines].text,
+						"data-scrolling:line-clamp-none data-scrolling:will-change-transform",
+					),
+				)
+				.children(text),
+		)
