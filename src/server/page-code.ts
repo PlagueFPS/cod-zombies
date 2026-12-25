@@ -8,8 +8,8 @@ export type CodeFiles = Readonly<Record<string, ReadonlyArray<string>>>
 
 const guidePage = (page: string, records: string) => [page, records, "src/guides/load-guide.ts"]
 
-/** The modules `App.ts` and `find-content.ts` load for each page, besides its guide or map. */
-const modulesOf = AppRoute.match({
+/** The modules `App.ts` and `find-content.ts` load for each page, besides its guide or map. The page is first. */
+export const modulesOf = AppRoute.match({
 	Home: () => ["src/pages/home.ts"],
 	MainQuests: () => ["src/pages/main-quests.ts"],
 	MainQuest: () => guidePage("src/pages/main-quest.ts", "src/data/maps.ts"),

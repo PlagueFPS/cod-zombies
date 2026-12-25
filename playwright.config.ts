@@ -9,6 +9,11 @@ const baseURL = process.env.PLAYWRIGHT_BASE_URL ?? `http://${host}:${port}`
 
 const ci = Predicate.isNotNullish(process.env.CI) && Predicate.isTruthy(process.env.CI)
 
+/** CI builds in a step of its own, so by now the site is built. */
+const isBuilt = process.env.PLAYWRIGHT_PREBUILT === "true"
+
+const preview = `bun run preview -- --host ${host} --port ${port} --strictPort`
+
 const testEnv = {
 	NEWSLETTER_TOKEN_SECRET: Str.repeat(32)("01"),
 	LINEAR_API_KEY: "playwright-linear-api-key",
@@ -32,7 +37,7 @@ export default defineConfig({
 	},
 	webServer: {
 		// The production build, as deployed. It carries `E2E_MOCK_EMAIL`, which `vp preview` reads only from there.
-		command: `bun run build && bun run preview -- --host ${host} --port ${port} --strictPort`,
+		command: isBuilt ? preview : `bun run build && ${preview}`,
 		env: testEnv,
 		reuseExistingServer: !ci,
 		timeout: 180_000,

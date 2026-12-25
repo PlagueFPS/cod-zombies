@@ -7,6 +7,8 @@
 - Run `vpr check` before any Playwright production build so lint or type fixes don't trigger redundant rebuilds.
 - Name a unit test `*.browser.test.ts` only when it needs a real DOM; it runs in Chromium (`vp exec playwright install chromium`). Everything else runs in Node, with Effect UI's in-memory test host.
 - Iterate on E2E tests against a running dev or preview server via `PLAYWRIGHT_BASE_URL` (or keep `vp preview` running on `:4173`, which `playwright.config.ts` reuses) and run `--project=chromium` while debugging, saving the full 3-browser production pass for final verification.
+- A pull request's CI runs only the tests its changes can affect, and a push to master runs them all. `bun scripts/changed-tests.ts <base>` shows what a branch would run. It reads each spec's pages from the addresses written in it, so write them out in full.
+- CI may take 5 minutes at most, full suite included. Make a slower one faster instead of raising `timeout-minutes`, and keep a run at 10 jobs, as many PRs run at once.
 
 ## Effect UI
 
