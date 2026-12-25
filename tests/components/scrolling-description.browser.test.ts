@@ -1,9 +1,11 @@
 import { it } from "@effect/vitest"
-import { Array as Arr, Effect, Schema } from "effect"
-import { Html } from "effect/ui/html"
-import { BrowserCase } from "effect/ui/html/testing"
+import { Effect, Layer, Schema } from "effect"
+import { TestClock } from "effect/testing"
+import { Component } from "effect/ui"
+import { Html, HtmlSubscription } from "effect/ui/html"
+import { BrowserCase, TestAnimationFrames, TestMediaQueries } from "effect/ui/html/testing"
 import { Case } from "effect/ui/testing"
-import { describe, expect, vi } from "vite-plus/test"
+import { describe, expect } from "vite-plus/test"
 import { ScrollingDescription } from "@/components/cards/scrolling-description"
 
 const LONG = "The dead walk. ".repeat(60)
@@ -18,7 +20,9 @@ const Card = Html.component({
 	view: h => h.a.attrs({ href: "#card" }).children(ScrollingDescription(h, LONG)),
 })
 
-const Cases = Case.make(Card, { long: { props: {} } })
+const REDUCED_MOTION = "(prefers-reduced-motion: reduce)"
+
+const MOUSE = "(hover: hover) and (pointer: fine)"
 
 const must = (element: Element | null | undefined): HTMLElement => {
 	if (!(element instanceof HTMLElement)) throw new Error("The card is missing an element")
@@ -32,9 +36,23 @@ const runDueCallbacks = Effect.promise(async () => {
 })
 
 const openCard = Effect.fnUntraced(function* ({ height = 60 }: { readonly height?: number } = {}) {
+	const frames = TestAnimationFrames.make()
+	const media = TestMediaQueries.make()
+	media.set(MOUSE, true)
+
+	// Provided around the mount instead, the fakes would lose to the browser's own.
+	const FakedCard = Card.pipe(
+		Component.provide(
+			Layer.mergeAll(
+				Layer.succeed(HtmlSubscription.AnimationFrames, frames),
+				Layer.succeed(HtmlSubscription.MediaQueries, media),
+			),
+		),
+	)
+
 	const container = document.createElement("div")
 	document.body.append(container)
-	yield* BrowserCase.mount(Cases.long, container)
+	yield* BrowserCase.mount(Case.make(FakedCard, { long: { props: {} } }).long, container)
 
 	const link = must(container.querySelector("a"))
 	const viewport = must(link.firstElementChild)
@@ -44,25 +62,23 @@ const openCard = Effect.fnUntraced(function* ({ height = 60 }: { readonly height
 	viewport.style.cssText = `height: ${height}px; overflow: hidden`
 	text.style.display = "block"
 
-	vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] })
-
-	const loops = () =>
-		Arr.filter(text.getAnimations(), a => a.effect?.getTiming().iterations === Infinity)
+	const y = () => new DOMMatrix(getComputedStyle(text).transform).m42
 
 	return {
 		link,
 		viewport,
+		media,
 		enter: () => link.dispatchEvent(new MouseEvent("mouseenter")),
 		leave: () => link.dispatchEvent(new MouseEvent("mouseleave")),
-		wait: (ms: number) => vi.advanceTimersByTime(ms),
-		scrollTo: (ms: number) => {
-			for (const loop of loops()) loop.currentTime = ms
+		wait: (ms: number) => Effect.andThen(TestClock.adjust(ms), runDueCallbacks),
+		frame: frames.fire,
+		y,
+		isScrolling: () => {
+			const before = y()
+			frames.fire(100)
+
+			return y() < before
 		},
-		finishReturn: () => {
-			for (const animation of text.getAnimations()) animation.finish()
-		},
-		loops,
-		isScrolling: () => loops().length > 0,
 		isUnclamped: () => text.hasAttribute("data-scrolling"),
 	}
 })
@@ -86,10 +102,10 @@ describe("ScrollingDescription", () => {
 			const card = yield* openCard()
 
 			card.enter()
-			card.wait(899)
+			yield* card.wait(899)
 			expect(card.isScrolling()).toBe(false)
 
-			card.wait(1)
+			yield* card.wait(1)
 			expect(card.isScrolling()).toBe(true)
 			expect(card.isUnclamped()).toBe(true)
 		}),
@@ -100,9 +116,9 @@ describe("ScrollingDescription", () => {
 			const card = yield* openCard()
 
 			card.enter()
-			card.wait(500)
+			yield* card.wait(500)
 			card.leave()
-			card.wait(5000)
+			yield* card.wait(5000)
 			expect(card.isScrolling()).toBe(false)
 			expect(card.isUnclamped()).toBe(false)
 		}),
@@ -113,7 +129,7 @@ describe("ScrollingDescription", () => {
 			const card = yield* openCard({ height: 2000 })
 
 			card.enter()
-			card.wait(900)
+			yield* card.wait(900)
 			expect(card.isScrolling()).toBe(false)
 			expect(card.isUnclamped()).toBe(false)
 
@@ -129,14 +145,14 @@ describe("ScrollingDescription", () => {
 			const card = yield* openCard()
 
 			card.enter()
-			card.wait(900)
-			yield* runDueCallbacks
-			const [before] = card.loops()
+			yield* card.wait(900)
+			card.frame(4000)
+			expect(card.y()).toBeLessThan(-50)
 
 			card.link.style.width = "200px"
 			yield* runDueCallbacks
-			expect(before?.playState).toBe("idle")
-			expect(card.loops()).toHaveLength(1)
+			expect(card.y()).toBeCloseTo(0, 0)
+			expect(card.isScrolling()).toBe(true)
 		}),
 	)
 
@@ -145,31 +161,82 @@ describe("ScrollingDescription", () => {
 			const card = yield* openCard()
 
 			card.enter()
-			card.wait(900)
-			card.scrollTo(2000)
+			yield* card.wait(900)
+			card.frame(2000)
+			const left = card.y()
 			card.leave()
-			expect(card.isScrolling()).toBe(false)
+			expect(card.y()).toBe(left)
+
+			card.frame(100)
+			expect(card.y()).toBeGreaterThan(left)
+			expect(card.y()).toBeLessThan(0)
 			expect(card.isUnclamped()).toBe(true)
 
-			card.finishReturn()
-			yield* runDueCallbacks
+			card.frame(140)
 			expect(card.isUnclamped()).toBe(false)
+			expect(card.y()).toBe(0)
 		}),
 	)
 
-	it.effect("scrolls again when the pointer comes back during the ease to the top", () =>
+	it.effect("finishes easing back when the pointer returns, then scrolls again", () =>
 		Effect.gen(function* () {
 			const card = yield* openCard()
 
 			card.enter()
-			card.wait(900)
-			card.scrollTo(2000)
+			yield* card.wait(900)
+			card.frame(2000)
+			card.leave()
+			card.frame(100)
+			card.enter()
 			card.leave()
 			card.enter()
-			card.wait(900)
-			yield* runDueCallbacks
-			expect(card.loops()).toHaveLength(1)
 			expect(card.isUnclamped()).toBe(true)
+
+			card.frame(140)
+			expect(card.isUnclamped()).toBe(false)
+
+			yield* card.wait(900)
+			expect(card.isScrolling()).toBe(true)
+		}),
+	)
+
+	it.effect("stays still for a reader who prefers reduced motion", () =>
+		Effect.gen(function* () {
+			const card = yield* openCard()
+
+			card.media.set(REDUCED_MOTION, true)
+			card.enter()
+			yield* card.wait(5000)
+			expect(card.isScrolling()).toBe(false)
+			expect(card.isUnclamped()).toBe(false)
+		}),
+	)
+
+	it.effect("stays still when reduced motion is switched on during the wait", () =>
+		Effect.gen(function* () {
+			const card = yield* openCard()
+
+			card.enter()
+			yield* card.wait(500)
+			card.media.set(REDUCED_MOTION, true)
+			yield* card.wait(400)
+			expect(card.isScrolling()).toBe(false)
+			expect(card.isUnclamped()).toBe(false)
+		}),
+	)
+
+	it.effect("ignores the mouseenter of a tap, but not the keyboard, on a touch screen", () =>
+		Effect.gen(function* () {
+			const card = yield* openCard()
+
+			card.media.set(MOUSE, false)
+			card.enter()
+			yield* card.wait(5000)
+			expect(card.isScrolling()).toBe(false)
+
+			card.link.focus({ focusVisible: true })
+			yield* card.wait(900)
+			expect(card.isScrolling()).toBe(true)
 		}),
 	)
 
@@ -179,7 +246,7 @@ describe("ScrollingDescription", () => {
 			const lift = startUnfinishedLift(card.link)
 
 			card.enter()
-			card.wait(900)
+			yield* card.wait(900)
 			yield* runDueCallbacks
 			expect(card.isScrolling()).toBe(false)
 
@@ -195,7 +262,7 @@ describe("ScrollingDescription", () => {
 			const lift = startUnfinishedLift(card.link)
 
 			card.enter()
-			card.wait(900)
+			yield* card.wait(900)
 			card.leave()
 			lift.finish()
 			yield* runDueCallbacks
@@ -209,12 +276,12 @@ describe("ScrollingDescription", () => {
 			const first = startUnfinishedLift(card.link)
 
 			card.enter()
-			card.wait(900)
+			yield* card.wait(900)
 			card.leave()
 
 			const second = startUnfinishedLift(card.viewport)
 			card.enter()
-			card.wait(900)
+			yield* card.wait(900)
 			first.finish()
 			yield* runDueCallbacks
 			expect(card.isScrolling()).toBe(false)
@@ -232,7 +299,7 @@ describe("ScrollingDescription", () => {
 					const opened = yield* openCard()
 
 					opened.enter()
-					opened.wait(900)
+					yield* opened.wait(900)
 					expect(opened.isScrolling()).toBe(true)
 
 					return opened
@@ -240,7 +307,7 @@ describe("ScrollingDescription", () => {
 			)
 
 			card.enter()
-			card.wait(5000)
+			yield* card.wait(5000)
 			expect(card.isScrolling()).toBe(false)
 		}),
 	)
@@ -253,7 +320,7 @@ describe("ScrollingDescription", () => {
 					const started = startUnfinishedLift(opened.link)
 
 					opened.enter()
-					opened.wait(900)
+					yield* opened.wait(900)
 
 					return { card: opened, lift: started }
 				}),
@@ -270,7 +337,7 @@ describe("ScrollingDescription", () => {
 			const card = yield* openCard()
 
 			card.enter()
-			card.wait(900)
+			yield* card.wait(900)
 			card.link.focus({ focusVisible: true })
 			card.leave()
 			expect(card.isScrolling()).toBe(true)
