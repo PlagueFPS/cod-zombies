@@ -40,10 +40,9 @@ const scrollWhileActive = Effect.fnUntraced(function* (
 	let resizes: ResizeObserver | undefined
 	let stopFrames = () => {}
 
-	/** The resting position, nudged onto whole device pixels. */
-	let left = 0
-	let top = 0
-	let pose = restingAt(top)
+	let restX = 0
+	let restY = 0
+	let pose = restingAt(restY)
 
 	const reducedMotion = () => media.matches(REDUCED_MOTION) === true
 
@@ -55,7 +54,7 @@ const scrollWhileActive = Effect.fnUntraced(function* (
 
 	const show = (next: Pose) => {
 		pose = next
-		text.style.transform = `translate(${left}px, ${pose.y}px)`
+		text.style.transform = `translate(${restX}px, ${pose.y}px)`
 		text.style.opacity = String(pose.opacity)
 		viewport.style.setProperty("--edge-fade", `${pose.edgeFade}px`)
 	}
@@ -115,21 +114,21 @@ const scrollWhileActive = Effect.fnUntraced(function* (
 		// device pixels, each on its own, as display scaling can end a whole CSS distance mid-pixel.
 		const { x, y } = text.getBoundingClientRect()
 		const bottom = snap(y - distance, y)
-		left = snap(x, x)
-		top = snap(y, y)
+		restX = snap(x, x)
+		restY = snap(y, y)
 
-		show(restingAt(top))
-		everyFrame(elapsed => show(loopPose(elapsed, top, bottom)))
+		show(restingAt(restY))
+		everyFrame(elapsed => show(loopPose(elapsed, restY, bottom)))
 	}
 
 	const returnToTop = () => {
 		unwatchSize()
 
-		if (pose.y === top && pose.opacity === 1) return clamp()
+		if (pose.y === restY && pose.opacity === 1) return clamp()
 		const from = pose
 
 		everyFrame(elapsed => {
-			if (elapsed < RETURN_MS) show(returnPose(elapsed, from, top))
+			if (elapsed < RETURN_MS) show(returnPose(elapsed, from, restY))
 			else clamp()
 		})
 	}
