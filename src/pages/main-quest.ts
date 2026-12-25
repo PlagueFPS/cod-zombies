@@ -32,15 +32,17 @@ const MapCard = <M>(h: Html.H<M>, map: MapEntry, direction: "previous" | "next")
 		state: map.state,
 		game: gameOf(map).title,
 		facts: [
-			Option.getOrNull(
-				Option.map(map.difficulty, difficulty => DifficultyMeter(h, { difficulty })),
+			map.difficulty.pipe(
+				Option.map(difficulty => DifficultyMeter(h, { difficulty })),
+				Option.getOrNull,
 			),
-			Option.getOrNull(
-				Option.map(map.estimatedTimeMins, time =>
+			map.estimatedTimeMins.pipe(
+				Option.map(time =>
 					h.span
 						.class(cn("inline-flex items-center gap-1.5 font-medium tabular-nums"))
 						.children(Icon(h, Clock, cn("size-3.5")), formatEstimatedTimeMidpoint(time)),
 				),
+				Option.getOrNull,
 			),
 		],
 		noun: "Map",
@@ -82,8 +84,14 @@ export const MainQuestPage = guidePage({
 			guide,
 			body: GuideBody(h, { props: { guide } }),
 			neighbors: [
-				Option.getOrNull(Option.map(prev, map => MapCard(h, map, "previous"))),
-				Option.getOrNull(Option.map(next, map => MapCard(h, map, "next"))),
+				prev.pipe(
+					Option.map(map => MapCard(h, map, "previous")),
+					Option.getOrNull,
+				),
+				next.pipe(
+					Option.map(map => MapCard(h, map, "next")),
+					Option.getOrNull,
+				),
 			],
 		})
 	},

@@ -231,7 +231,11 @@ const resolve = ({ name, id, game }: ItemRef): Option.Option<Resolved> =>
 			const base = getZombieByKey(id)
 
 			const inGame =
-				game ?? Option.getOrUndefined(Option.flatMap(base, ({ games }) => Arr.head(games)))
+				game ??
+				base.pipe(
+					Option.flatMap(({ games }) => Arr.head(games)),
+					Option.getOrUndefined,
+				)
 
 			return Option.map(resolveGameVariantOption(base, inGame), zombie => {
 				const weaknesses: ReadonlyArray<ItemRef> = Arr.map(zombie.elementalWeakness, id => ({

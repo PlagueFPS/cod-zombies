@@ -34,7 +34,7 @@ const scrollWhileActive = Effect.fnUntraced(function* (
 	const media = yield* HtmlSubscription.MediaQueries
 	const frames = yield* HtmlSubscription.AnimationFrames
 	const restartWait = yield* FiberHandle.makeRuntime<never>()
-	const listeners = new AbortController()
+	const signal = yield* Effect.abortSignal
 	let state = atRest
 	let resizes: ResizeObserver | undefined
 	let stopFrames = () => {}
@@ -142,7 +142,12 @@ const scrollWhileActive = Effect.fnUntraced(function* (
 
 	const wait = Effect.sleep(START_DELAY).pipe(
 		Effect.andThen(
-			Effect.promise(() => Promise.allSettled(Arr.map(cardLift(), lift => lift.finished))),
+			Effect.suspend(() =>
+				Effect.forEach(cardLift(), lift => Effect.exit(Effect.tryPromise(() => lift.finished)), {
+					concurrency: "unbounded",
+					discard: true,
+				}),
+			),
 		),
 		Effect.andThen(Effect.sync(() => send(ScrollEvent.WaitEnded()))),
 	)
@@ -165,7 +170,7 @@ const scrollWhileActive = Effect.fnUntraced(function* (
 	}
 
 	const listen = (type: "mouseenter" | "mouseleave" | "focus" | "blur", event: () => ScrollEvent) =>
-		trigger.addEventListener(type, () => send(event()), { signal: listeners.signal })
+		trigger.addEventListener(type, () => send(event()), { signal })
 
 	// A tap on a touch screen fires mouseenter too; only a real hover should scroll.
 	listen("mouseenter", () => ScrollEvent.Hovered({ on: media.matches(MOUSE) === true }))
@@ -175,7 +180,6 @@ const scrollWhileActive = Effect.fnUntraced(function* (
 
 	yield* Effect.addFinalizer(() =>
 		Effect.sync(() => {
-			listeners.abort()
 			unwatchSize()
 			clamp()
 		}),

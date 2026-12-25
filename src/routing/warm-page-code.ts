@@ -1,4 +1,4 @@
-import { Array as Arr, Effect, Predicate, Stream } from "effect"
+import { Effect, Predicate, Stream } from "effect"
 import { Subscription } from "effect/ui"
 import { HtmlSubscription } from "effect/ui/html"
 
@@ -36,7 +36,10 @@ export const warmPageCode = (list: string, loads: ReadonlyArray<() => Promise<vo
 				yield* pageLoaded
 				// Safari has no `requestIdleCallback`. The list's own work is over by now.
 				yield* Effect.sleep("300 millis")
-				yield* Effect.promise(() => Promise.allSettled(Arr.map(loads, load => load())))
+				yield* Effect.forEach(loads, load => Effect.exit(Effect.tryPromise(load)), {
+					concurrency: "unbounded",
+					discard: true,
+				})
 			}),
 		),
 	)

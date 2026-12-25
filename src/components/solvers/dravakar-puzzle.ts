@@ -79,11 +79,9 @@ export const DravakarPuzzle = Html.component({
 							)
 						}),
 					),
-				Option.match(
-					Option.flatMap(selected, id =>
-						Arr.findFirst(DRAVAKAR_PUZZLE_QUOTES, quote => quote.id === id),
-					),
-					{
+				selected.pipe(
+					Option.flatMap(id => Arr.findFirst(DRAVAKAR_PUZZLE_QUOTES, quote => quote.id === id)),
+					Option.match({
 						onNone: () =>
 							SolverResult(h, {
 								content: SolverPrompt(h).children(
@@ -108,7 +106,7 @@ export const DravakarPuzzle = Html.component({
 									),
 							}).key("solution")
 						},
-					},
+					}),
 				),
 			),
 		),

@@ -17,18 +17,18 @@ import { capitalize } from "@/utils/format"
 /** Corrects the address in place. `Router.replace` would drop its `#heading`. */
 class CorrectAddress extends Command.Service<CorrectAddress>()("pages/CorrectAddress", {
 	args: { route: AppRoute },
-}) {
-	static readonly layer = this.toLayer(
-		Effect.map(
-			Router.Router,
-			router =>
-				({ route }) =>
-					Effect.asVoid(
-						router.navigate(`${AppRoute.print(route)}${router.location().hash}`, { replace: true }),
-					),
-		),
-	)
-}
+}) {}
+
+const correctAddressLayer = CorrectAddress.toLayer(
+	Effect.map(
+		Router.Router,
+		router =>
+			({ route }) =>
+				Effect.asVoid(
+					router.navigate(`${AppRoute.print(route)}${router.location().hash}`, { replace: true }),
+				),
+	),
+)
 
 interface GuidePage<Params, Found> {
 	readonly name: string
@@ -120,4 +120,4 @@ export const guidePage = <Params, Found>({
 				})
 			},
 		})
-		.pipe(Component.provide(CorrectAddress.layer))
+		.pipe(Component.provide(correctAddressLayer))

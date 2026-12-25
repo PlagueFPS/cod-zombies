@@ -1,5 +1,5 @@
 import { it } from "@effect/vitest"
-import { Arbitrary, Schema, Option, Match, Array as Arr } from "effect"
+import { Arbitrary, Schema, Option, Match, Array as Arr, Number as Num } from "effect"
 import { describe, expect, test } from "vite-plus/test"
 import {
 	classifyAotrtTvColor,
@@ -75,7 +75,7 @@ describe("solveAotrtONumber", () => {
 				candidate => Math.abs(candidate - result.rounded) === distance,
 			)
 
-			expect(result.oNumber).toBe(Math.min(...tied))
+			expect(Arr.head(Arr.sort(tied, Num.Order))).toEqual(Option.some(result.oNumber))
 
 			const product = result.oNumber * m
 

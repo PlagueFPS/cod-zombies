@@ -120,7 +120,7 @@ export const MapMarkers = <M>(
 	}
 
 	// The map zooms to the box around the group's markers, then focuses its first one.
-	const groupOf = (group: ReadonlyArray<Place>, first: Place, name: string) =>
+	const groupOf = (group: Arr.NonEmptyReadonlyArray<Place>, first: Place, name: string) =>
 		markerButton("group", centerOf(group))
 			.key(`cluster-${first.key}`)
 			.id(`cluster-${first.key}`)
@@ -170,8 +170,11 @@ export const MapMarkers = <M>(
 	// which would take the focus off it.
 	const order = new Map(Arr.map(markers, (place, index) => [place.key, index]))
 
-	const markerOrder = Order.mapInput(Order.Number, (group: ReadonlyArray<Place>) =>
-		Math.min(...Arr.map(group, place => order.get(place.key) ?? 0)),
+	const markerOrder = Order.mapInput(Order.Number, (group: Arr.NonEmptyReadonlyArray<Place>) =>
+		Arr.min(
+			Arr.map(group, place => order.get(place.key) ?? 0),
+			Order.Number,
+		),
 	)
 
 	const crowded = Arr.filter(groups, group => group.length > 1)

@@ -6,7 +6,7 @@ import { hideAll, isShown, shareable, showAll, toggle, type MapFilters } from "@
 const ids = ["a", "b", "c", "d"] as const
 
 // "z" stands for an id of another layer.
-const idsArb = Arbitrary.schema(Schema.UniqueArray(Schema.Literals([...ids, "z"])))
+const idsArb = Schema.Literals([...ids, "z"]).pipe(Schema.UniqueArray, Arbitrary.schema)
 
 const filtersArb = Arbitrary.all({ include: idsArb, exclude: idsArb })
 

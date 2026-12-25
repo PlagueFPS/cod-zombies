@@ -1,4 +1,4 @@
-import { Array as Arr } from "effect"
+import { Array as Arr, Order } from "effect"
 import { expectHydrated } from "./helpers/ui"
 import { expect, type Locator, type Page, test } from "./test"
 
@@ -42,7 +42,7 @@ const pressEscape = (page: Page) => () => page.keyboard.press("Escape")
 const expectOnlyFades = (frames: ReadonlyArray<DrawnFrame>) => {
 	const opacities = Arr.map(frames, frame => frame.opacity)
 
-	expect(opacities).toEqual([...opacities].sort((a, b) => b - a))
+	expect(opacities).toEqual(Arr.sort(opacities, Order.flip(Order.Number)))
 }
 
 test.describe("closing a popup never shows it again", () => {

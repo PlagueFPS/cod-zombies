@@ -57,5 +57,5 @@ const watchPresses = Effect.gen(function* () {
  */
 export const pressNavigation = Subscription.make(
 	"pressNavigation",
-	Stream.fromEffect(Effect.scoped(watchPresses)),
+	watchPresses.pipe(Effect.scoped, Stream.fromEffect),
 )

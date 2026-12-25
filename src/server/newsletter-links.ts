@@ -62,10 +62,13 @@ const linkRoute = (action: keyof typeof links) =>
 		Effect.fnUntraced(function* ({ originalUrl }: HttpServerRequest.HttpServerRequest) {
 			const token = Option.fromNullOr(new URL(originalUrl).searchParams.get("token"))
 
-			const page = yield* Option.match(Option.filter(token, Str.isNonEmpty), {
-				onNone: () => Effect.succeed(links[action].error("Missing Token")),
-				onSome: token => follow(action, token),
-			})
+			const page = yield* token.pipe(
+				Option.filter(Str.isNonEmpty),
+				Option.match({
+					onNone: () => Effect.succeed(links[action].error("Missing Token")),
+					onSome: token => follow(action, token),
+				}),
+			)
 
 			return HttpServerResponse.redirect(page)
 		}),

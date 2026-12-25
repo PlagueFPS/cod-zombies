@@ -8,7 +8,7 @@ const applyTheme = (theme: "light" | "dark") => {
 	root.classList.add("theme-switching")
 	root.classList.toggle("dark", theme === "dark")
 	// Flush styles while transitions are off, then turn them back on.
-	void window.getComputedStyle(root).color
+	window.getComputedStyle(root).getPropertyValue("color")
 	requestAnimationFrame(() => root.classList.remove("theme-switching"))
 
 	const override = document.getElementById(THEME_COLOR_OVERRIDE_ID)

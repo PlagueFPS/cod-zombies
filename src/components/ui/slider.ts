@@ -1,7 +1,7 @@
 import type { Styled } from "@/types/ui"
 import type { Html } from "effect/ui/html"
 import { cn } from "cn"
-import { Array as Arr, Option } from "effect"
+import { Array as Arr, Option, pipe } from "effect"
 import { Slider as SliderPrimitive } from "effect/ui/kit"
 
 interface SliderOptions<M> extends Styled {
@@ -23,7 +23,8 @@ export const Slider = <M>(
 		key: id,
 		props: { value, min, max, step },
 		onEmit: {
-			Moved: moved => Option.getOrUndefined(Option.map(Arr.head(Arr.ensure(moved.value)), onMove)),
+			Moved: moved =>
+				pipe(moved.value, Arr.ensure, Arr.head, Option.map(onMove), Option.getOrUndefined),
 			Committed: () => undefined,
 		},
 		view: slider =>

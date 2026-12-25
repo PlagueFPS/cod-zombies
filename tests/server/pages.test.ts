@@ -40,6 +40,7 @@ describe("how the server answers an address", () => {
 		["/relics/", 301, "/relics"],
 		["/Bestiary?type=boss&ref=Share", 308, "/bestiary?type=boss&ref=Share"],
 		["/Maps/Terminus", 308, "/maps/terminus"],
+		["/Bestiary/NOBODY%C5%8D", 308, "/bestiary/nobody%C5%8D"],
 		["//Example.com/nothing", 301, "/Example.com/nothing"],
 		["/relics?page=0&map=x&ref=share", 302, "/relics?map=x&ref=share"],
 	])("%s is a %i to %s", async (path, status, location) => {

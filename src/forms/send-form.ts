@@ -18,25 +18,25 @@ export type FormSubmission = typeof FormSubmission.Type
 export class SendForm extends Command.Service<SendForm>()("forms/SendForm", {
 	args: { submission: FormSubmission },
 	success: FormResult,
-}) {
-	static readonly layer = this.toLayer(
-		Effect.gen(function* () {
-			const api = yield* HttpApiClient.make(FormsApi)
+}) {}
 
-			return ({ submission }) =>
-				FormSubmission.match(submission, {
-					Feedback: ({ _tag, ...payload }) => api.feedback({ payload }).pipe(Effect.orDie),
-					Contact: ({ _tag, ...payload }) => api.contact({ payload }).pipe(Effect.orDie),
-					Subscribe: ({ _tag, ...payload }) => api.subscribe({ payload }).pipe(Effect.orDie),
-					Unsubscribe: ({ _tag, ...payload }) => api.unsubscribe({ payload }).pipe(Effect.orDie),
-				}).pipe(
-					Effect.catchDefect(() =>
-						Effect.succeed({
-							success: false,
-							message: "We couldn't reach the site. Check your connection and try again.",
-						}),
-					),
-				)
-		}),
-	).pipe(Layer.provide(FetchHttpClient.layer))
-}
+export const sendFormLayer = SendForm.toLayer(
+	Effect.gen(function* () {
+		const api = yield* HttpApiClient.make(FormsApi)
+
+		return ({ submission }) =>
+			FormSubmission.match(submission, {
+				Feedback: ({ _tag, ...payload }) => api.feedback({ payload }).pipe(Effect.orDie),
+				Contact: ({ _tag, ...payload }) => api.contact({ payload }).pipe(Effect.orDie),
+				Subscribe: ({ _tag, ...payload }) => api.subscribe({ payload }).pipe(Effect.orDie),
+				Unsubscribe: ({ _tag, ...payload }) => api.unsubscribe({ payload }).pipe(Effect.orDie),
+			}).pipe(
+				Effect.catchDefect(() =>
+					Effect.succeed({
+						success: false,
+						message: "We couldn't reach the site. Check your connection and try again.",
+					}),
+				),
+			)
+	}),
+).pipe(Layer.provide(FetchHttpClient.layer))

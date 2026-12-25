@@ -21,6 +21,8 @@ export class MapConfigQuery extends Query.Service<MapConfigQuery>()("map/MapConf
 	args: { mapId: Schema.String },
 	success: mapConfigs.schema,
 	staleTime: "Infinity",
-}) {
-	static readonly layer = this.toLayer(({ mapId }) => Effect.promise(() => mapConfigs.load(mapId)))
-}
+}) {}
+
+export const mapConfigQueryLayer = MapConfigQuery.toLayer(({ mapId }) =>
+	Effect.promise(() => mapConfigs.load(mapId)),
+)

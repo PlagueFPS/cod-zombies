@@ -217,12 +217,12 @@ export const generateOgCommand = Command.make(
 					return
 				}
 
-				const relics = Arr.filter(
-					Option.match(mapFlag, {
+				const relics = mapFlag.pipe(
+					Option.match({
 						onNone: () => getRelics(),
 						onSome: mapKey => Arr.filter(getRelics(), r => r.map === mapKey),
 					}),
-					r => Option.getOrUndefined(r.state) !== "Coming Soon",
+					Arr.filter(r => Option.getOrUndefined(r.state) !== "Coming Soon"),
 				)
 
 				if (!(Predicate.isNotNullish(relics.length) && Predicate.isTruthy(relics.length))) {

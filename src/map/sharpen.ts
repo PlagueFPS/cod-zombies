@@ -1,4 +1,4 @@
-import { Array as Arr, Effect, FiberMap, FiberSet, type Scope } from "effect"
+import { Array as Arr, Effect, FiberMap, FiberSet, type Scope, Number as Num } from "effect"
 import { tileKey, tileSetOf, tilesIn, tileStyle, tileUrl, type LayerTiles } from "@/map/tiles"
 import { scaleOf, type ImageSize, type MapView } from "@/map/view"
 import { drawOverFrames } from "@/utils/frames"
@@ -26,7 +26,10 @@ const LEVEL_SLACK = 0.25
 
 /** The level whose pixels match the screen's at a zoom. */
 export const levelFor = (zoom: number, pixelRatio: number, maxLevel: number): number =>
-	Math.min(maxLevel, Math.max(0, Math.ceil(Math.log2(scaleOf(zoom) * pixelRatio) - LEVEL_SLACK)))
+	Num.clamp(Math.ceil(Math.log2(scaleOf(zoom) * pixelRatio) - LEVEL_SLACK), {
+		minimum: 0,
+		maximum: maxLevel,
+	})
 
 /**
  * The drawn tiles to take away. Those of another level stay until every wanted tile has loaded, so
@@ -66,7 +69,7 @@ export const sharpenerFor = Effect.fnUntraced(function* (
 		for (const key of staleTiles(tiles, wanted, level)) {
 			tiles.get(key)?.img.remove()
 			tiles.delete(key)
-			run(FiberMap.remove(loading, key))
+			loading.pipe(FiberMap.remove(key), run)
 		}
 	}
 

@@ -59,7 +59,9 @@ const decode = Effect.fnUntraced(function* (encoded: string) {
 const make = Effect.gen(function* () {
 	const secret = yield* Config.Redacted("NEWSLETTER_TOKEN_SECRET")
 
-	const hex = yield* Schema.decodeEffect(Secret)(Redacted.value(secret)).pipe(
+	const hex = yield* secret.pipe(
+		Redacted.value,
+		Schema.decodeEffect(Secret),
 		Effect.mapError(() =>
 			TokenGenerationError.make({ message: "NEWSLETTER_TOKEN_SECRET must be 64 hex characters" }),
 		),

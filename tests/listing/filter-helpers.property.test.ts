@@ -1,5 +1,5 @@
 import { it } from "@effect/vitest"
-import { Arbitrary, Schema, Match } from "effect"
+import { Arbitrary, Schema, Match, Number as Num } from "effect"
 import { describe, expect } from "vite-plus/test"
 import { paginate } from "@/listing/filter-helpers"
 
@@ -52,7 +52,7 @@ describe("paginate properties", () => {
 				Match.orElse(() => clamped),
 			)
 
-			expect(clamped.page).toBe(Math.min(Math.max(rawPage, 1), totalPages))
+			expect(clamped.page).toBe(Num.clamp(rawPage, { minimum: 1, maximum: totalPages }))
 			expect(clamped.items).toEqual(endpoint.items)
 			expect(clamped.totalCount).toBe(totalCount)
 		},

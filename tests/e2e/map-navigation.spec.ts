@@ -150,14 +150,15 @@ test.describe("map on a desktop", () => {
 		// The popup and the map's edge can cover a marker, so the press goes to one that is clear.
 		const other = await mapView(page).then(() =>
 			markers(page).evaluateAll(all => {
-				const clear = all.find(marker => {
+				for (const marker of all) {
 					const { x, y, width, height } = marker.getBoundingClientRect()
 					const top = document.elementFromPoint(x + width / 2, y + height / 2)
 
-					return marker.getAttribute("aria-expanded") !== "true" && marker.contains(top)
-				})
+					if (marker.getAttribute("aria-expanded") !== "true" && marker.contains(top))
+						return marker.id
+				}
 
-				return clear?.id ?? ""
+				return ""
 			}),
 		)
 

@@ -13,7 +13,7 @@ import { Spinner } from "@/components/ui/spinner"
 import { FormResult } from "@/forms/api"
 import { formToast } from "@/forms/form-toast"
 import { requiredEmail } from "@/forms/rules"
-import { FormSubmission, SendForm } from "@/forms/send-form"
+import { FormSubmission, SendForm, sendFormLayer } from "@/forms/send-form"
 import { emailAttrs, SubscribeView } from "@/forms/subscribe-view"
 
 const EmailValidation = Validation.make({ email: requiredEmail }, { mode: "onBlur" })
@@ -134,7 +134,7 @@ const emailForm = (
 				})
 			},
 		})
-		.pipe(Component.provide(SendForm.layer))
+		.pipe(Component.provide(sendFormLayer))
 
 /** The newsletter sign-up in the footer. */
 export const SubscribeForm = emailForm("Subscribe", (h, { id, control, sending, error }) =>

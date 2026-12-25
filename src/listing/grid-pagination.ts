@@ -1,7 +1,7 @@
 import type { Html } from "effect/ui/html"
 import type { IconNode } from "lucide"
 import { cn } from "cn"
-import { Array as Arr } from "effect"
+import { Array as Arr, Number as Num } from "effect"
 import { ArrowLeft, ArrowRight } from "lucide"
 import { Icon } from "@/components/icons/icon"
 import { TooltipShortcut } from "@/components/tooltip-shortcut"
@@ -19,7 +19,7 @@ interface GridPaginationOptions {
 export const pageNumbers = (page: number, totalPages: number): ReadonlyArray<number | null> => {
 	if (totalPages <= 5) return Arr.range(1, totalPages)
 
-	const middle = Math.min(Math.max(page, 3), totalPages - 2)
+	const middle = Num.clamp(page, { minimum: 3, maximum: totalPages - 2 })
 
 	return [
 		1,
@@ -51,7 +51,7 @@ export const GridPagination = <M>(
 		const arrow = buttonClass({ variant: "outline", size: "icon-sm" })
 
 		return ButtonGroup(h).children(
-			to < 1 || to > totalPages
+			!Num.between(to, { minimum: 1, maximum: totalPages })
 				? h.button
 						.class(arrow)
 						.attrs({ type: "button", "data-slot": "button", "aria-label": label })

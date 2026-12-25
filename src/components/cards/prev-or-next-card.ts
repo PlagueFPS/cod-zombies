@@ -70,8 +70,9 @@ export const PrevOrNextCard = <M>(
 					h.span.class(cn("text-map-label")).children(map),
 				],
 			),
-			Option.getOrNull(
-				Option.map(state, state => StatusTag(h, { state, class: cn("ml-auto shrink-0") })),
+			state.pipe(
+				Option.map(state => StatusTag(h, { state, class: cn("ml-auto shrink-0") })),
+				Option.getOrNull,
 			),
 		),
 		h.h3

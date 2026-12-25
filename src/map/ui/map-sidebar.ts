@@ -54,15 +54,19 @@ const CenterCurrentRow = Mount.make(
 	"CenterCurrentRow",
 	{ args: { current: Schema.String } },
 	(list: HTMLElement, _, changes) =>
-		Stream.runForEach(Stream.zipWithIndex(changes), ([, change]) =>
-			Effect.suspend(() => {
-				const row = list.querySelector<HTMLElement>("[aria-current]")
+		changes.pipe(
+			Stream.zipWithIndex,
+			Stream.runForEach(([, change]) =>
+				Effect.suspend(() => {
+					const row = list.querySelector<HTMLElement>("[aria-current]")
 
-				return row === null
-					? Effect.void
-					: scrollListToItem(row, list.closest("nav"), { smooth: change > 0 })
-			}),
-		).pipe(Effect.andThen(Effect.never)),
+					return row === null
+						? Effect.void
+						: scrollListToItem(row, list.closest("nav"), { smooth: change > 0 })
+				}),
+			),
+			Effect.andThen(Effect.never),
+		),
 )
 
 const copyAnnouncement = {
@@ -199,7 +203,10 @@ export const MapSidebar = Html.component({
 							.class(rowClass(id === mapId))
 							.children(
 								h.span.class(cn("truncate")).children(title),
-								Option.getOrNull(Option.map(state, state => StatusTag(h, { state }))),
+								state.pipe(
+									Option.map(state => StatusTag(h, { state })),
+									Option.getOrNull,
+								),
 								currentIcon(id === mapId),
 							),
 					),
