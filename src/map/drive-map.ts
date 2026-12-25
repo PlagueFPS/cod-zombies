@@ -368,7 +368,7 @@ export const DriveMap = Mount.makeStream(
 							write(dragBy(view, { dx, dy }, frame))
 						},
 						Pinch: ({ levels, from, to }) => {
-							const anchor = offsetOf(to.x, to.y, touchedBox)
+							const anchor = offsetOf(from.x, from.y, touchedBox)
 							const zoomed = zoomAround(view, view.zoom + levels, anchor, frame)
 
 							write(dragBy(zoomed, { dx: to.x - from.x, dy: to.y - from.y }, frame))

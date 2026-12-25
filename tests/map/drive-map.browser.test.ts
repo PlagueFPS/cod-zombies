@@ -355,6 +355,21 @@ describe("pinching", () => {
 		}),
 	)
 
+	it.effect("keeps the same spot of the map between the fingers", () =>
+		Effect.gen(function* () {
+			const { touch, scale, moved } = yield* openMap
+
+			touch("pointerdown", 350, 300, { pointerId: 1 })
+			touch("pointerdown", 450, 300, { pointerId: 2 })
+			touch("pointermove", 300, 300, { pointerId: 1 })
+			touch("pointermove", 500, 300, { pointerId: 2 })
+			expect(scale()).toBe(2)
+			// The middle of the picture was between them, 512 pixels in. It's now twice as far in.
+			expect(moved().x).toBeCloseTo(-512, 0)
+			expect(moved().y).toBeCloseTo(-512, 0)
+		}),
+	)
+
 	it.effect("goes on as a drag with the finger that stays, then blocks the click", () =>
 		Effect.gen(function* () {
 			const { touch, moved, clicks, frame } = yield* openMap
