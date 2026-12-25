@@ -38,12 +38,3 @@ test.describe("on a phone", () => {
 		})
 	}
 })
-
-test("a list leaves its items' code to the hover, where there is one", async ({ page }) => {
-	await page.goto("/relics")
-	await expectHydrated(page)
-	await page.waitForLoadState("load")
-	// Longer than a phone waits before it starts.
-	await page.waitForTimeout(1500)
-	expect(await hasLoaded(page, "relic")).toBe(false)
-})

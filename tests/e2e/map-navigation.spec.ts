@@ -88,7 +88,6 @@ test.describe("map on a desktop", () => {
 
 		await page.mouse.down()
 		await page.mouse.move(700, 450, { steps: 5 })
-		await page.waitForTimeout(120)
 		await page.mouse.up()
 		await expect.poll(async () => (await mapView(page)).x).toBeGreaterThan(zoomed.x + 20)
 
@@ -96,41 +95,6 @@ test.describe("map on a desktop", () => {
 		await expect.poll(() => scale(page)).toBeCloseTo(start.scale, 4)
 		await page.mouse.dblclick(420, 690)
 		await expect.poll(() => scale(page)).toBeGreaterThan(start.scale * 1.1)
-	})
-
-	test("glides to a wheel's zoom, or jumps there with the animation off", async ({ page }) => {
-		await openMap(page, "/maps/terminus")
-
-		/** The scales the map shows, frame by frame, after one turn of the wheel. */
-		const turnWheel = async () => {
-			const scales = await page.locator('[data-slot="map-stage"]').evaluateHandle(stage => {
-				const seen = new Set<number>()
-
-				const record = () => {
-					seen.add(new DOMMatrix(getComputedStyle(stage).transform).a)
-					requestAnimationFrame(record)
-				}
-
-				record()
-
-				return { count: () => seen.size }
-			})
-
-			await page.mouse.move(800, 500)
-			await page.mouse.wheel(0, -200)
-			await page.waitForTimeout(600)
-
-			return scales.evaluate(({ count }) => count())
-		}
-
-		// A jump shows two scales, before and after. A busy WebKit draws only a few between them.
-		expect(await turnWheel()).toBeGreaterThan(2)
-
-		await page.keyboard.press("?")
-		await page.getByRole("switch", { name: "Disable Zoom Animation", exact: true }).click()
-		await page.getByRole("button", { name: "Save" }).click()
-		await expect(page.getByRole("dialog")).toBeHidden()
-		expect(await turnWheel()).toBe(2)
 	})
 
 	test("loads sharper tiles as it zooms in", async ({ page }) => {
@@ -524,7 +488,6 @@ test.describe("map on a phone", () => {
 		await send("touchStart", [300, 500])
 
 		for (let step = 1; step <= 6; step++) await send("touchMove", [300 - step * 20, 500])
-		await page.waitForTimeout(120)
 		await send("touchEnd")
 		await expect.poll(async () => (await mapView(page)).x).toBeGreaterThan(pinched.x + 10)
 

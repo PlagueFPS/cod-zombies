@@ -1,5 +1,5 @@
 import { it } from "@effect/vitest"
-import { Effect, Layer, Number as Num, Schema } from "effect"
+import { Array as Arr, Effect, Layer, Number as Num, Order, Schema } from "effect"
 import { Component, Mount, UiSchema } from "effect/ui"
 import { Html, HtmlSubscription } from "effect/ui/html"
 import { BrowserCase, TestAnimationFrames, TestMediaQueries } from "effect/ui/html/testing"
@@ -12,6 +12,7 @@ const Message = UiSchema.TaggedEnum({ Settled: {} })
 
 const Map = Html.component({
 	name: "Map",
+	props: Schema.Struct({ animateZoom: Schema.Boolean }),
 	model: Schema.Null,
 	message: Message,
 }).make({
@@ -26,7 +27,7 @@ const Map = Html.component({
 					tiles: "astra-malorum/astra-malorum-layer",
 					openPlace: null,
 					reveal: null,
-					animateZoom: true,
+					animateZoom: h.props.animateZoom,
 					animateFlyTo: true,
 				}).pipe(Mount.map(() => Message.Settled())),
 			)
@@ -52,7 +53,7 @@ interface PointerOptions extends PointerEventInit {
 	readonly on?: HTMLElement
 }
 
-const openMap = Effect.gen(function* () {
+const openMapWith = Effect.fn(function* (animateZoom: boolean) {
 	const frames = TestAnimationFrames.make()
 	const media = TestMediaQueries.make()
 
@@ -67,7 +68,7 @@ const openMap = Effect.gen(function* () {
 
 	const container = document.createElement("div")
 	document.body.append(container)
-	yield* BrowserCase.mount(Case.make(FakedMap, { map: { props: {} } }).map, container)
+	yield* BrowserCase.mount(Case.make(FakedMap, { map: { props: { animateZoom } } }).map, container)
 
 	const node = must(container.firstElementChild)
 	const markers = must(node.querySelector("[data-slot=map-markers]"))
@@ -120,6 +121,18 @@ const openMap = Effect.gen(function* () {
 			fire(type, x, y, { pointerType: "touch", ...options }),
 		/** How far the map has moved on screen. */
 		moved: () => ({ x: position().x - start.x, y: position().y - start.y }),
+		/** Turns the wheel by one notch, which zooms in. */
+		turnWheel: (init: WheelEventInit = {}) =>
+			node.dispatchEvent(
+				new WheelEvent("wheel", {
+					bubbles: true,
+					cancelable: true,
+					clientX: 400,
+					clientY: 300,
+					deltaY: -200,
+					...init,
+				}),
+			),
 		scale: () => Num.round(stage.getBoundingClientRect().width / 1024, 2),
 		/** Whether a click on the marker reaches it. */
 		clicks: (detail = 1) => {
@@ -131,6 +144,8 @@ const openMap = Effect.gen(function* () {
 		},
 	}
 })
+
+const openMap = openMapWith(true)
 
 type OpenMap = Effect.Success<typeof openMap>
 
@@ -406,6 +421,71 @@ describe("pinching", () => {
 			touch("pointerup", 400, 400, { pointerId: 3 })
 			touch("pointermove", 750, 300, { pointerId: 2 })
 			expect(scale()).toBe(2)
+		}),
+	)
+})
+
+describe("turning the wheel", () => {
+	/** Every scale the map shows until it stops. */
+	const scalesOf = (map: OpenMap) => {
+		const seen = [map.scale()]
+
+		for (let frame = 0; frame < 60; frame++) {
+			map.frame(16)
+			const scale = map.scale()
+
+			if (scale !== seen.at(-1)) seen.push(scale)
+		}
+
+		return seen
+	}
+
+	it.effect("glides to the zoom it asks for", () =>
+		Effect.gen(function* () {
+			const jumped = yield* openMapWith(false)
+			jumped.turnWheel()
+
+			const map = yield* openMap
+			map.turnWheel()
+			expect(map.scale()).toBe(1)
+			const scales = scalesOf(map)
+			expect(scales.length).toBeGreaterThan(5)
+			expect(scales).toEqual(Arr.sort(scales, Order.Number))
+			expect(scales.at(-1)).toBe(jumped.scale())
+		}),
+	)
+
+	it.effect("adds a turn mid-glide to the one before", () =>
+		Effect.gen(function* () {
+			const jumped = yield* openMapWith(false)
+			jumped.turnWheel()
+			jumped.turnWheel()
+
+			const map = yield* openMap
+			map.turnWheel()
+			map.frame(16)
+			map.turnWheel()
+			expect(scalesOf(map).at(-1)).toBe(jumped.scale())
+		}),
+	)
+
+	it.effect("jumps there with the animation off, with reduced motion, or in a pinch", () =>
+		Effect.gen(function* () {
+			const off = yield* openMapWith(false)
+			off.turnWheel()
+
+			const reduced = yield* openMap
+			reduced.media.set(REDUCED_MOTION, true)
+			reduced.turnWheel()
+
+			// A trackpad's pinch arrives as a wheel with the control key.
+			const pinched = yield* openMap
+			pinched.turnWheel({ ctrlKey: true, deltaY: -20 })
+
+			for (const map of [off, reduced, pinched]) {
+				expect(map.scale()).toBeGreaterThan(1)
+				expect(scalesOf(map)).toHaveLength(1)
+			}
 		}),
 	)
 })

@@ -47,7 +47,7 @@ const ClickedLocation = import.meta.env.DEV
 		)
 	: null
 
-const PreloadDrawer = Command.make("PreloadMapDrawer", {}, () =>
+export const PreloadDrawer = Command.make("PreloadMapDrawer", {}, () =>
 	Effect.tryPromise(() => MapDrawer.preload()).pipe(Effect.ignore),
 )
 
@@ -81,7 +81,7 @@ const canvasFor = (layer: MapConfigLayer, canvas: typeof Canvas.Type): typeof Ca
 		? canvas
 		: { layerId: layer.id, view: null, minZoom: null, openPlace: null, reveal: null }
 
-const MapMessage = UiSchema.TaggedEnum({
+export const MapMessage = UiSchema.TaggedEnum({
 	SettledView: { view: MapView, minZoom: Schema.Finite },
 	OpenedPlace: { key: Schema.NullOr(Schema.String) },
 	ClosedPlace: {},

@@ -24,7 +24,6 @@ import {
 	type FileMetadata,
 	type LastModifiedData,
 } from "@/utils/manifest-schemas"
-import { nowDate } from "@/utils/system-time"
 
 export class DuplicateFilenameError extends Schema.TaggedError<
 	DuplicateFilenameError,
@@ -113,7 +112,7 @@ export const parseGitBatchOutput = Effect.fn("parseGitBatchOutput")(function* (
 	repoRoot: string,
 ) {
 	const lines = pipe(output, Str.trim, Str.split("\n"))
-	const currentDate = yield* DateTime.make(nowDate()).pipe(Effect.fromOption)
+	const currentDate = yield* DateTime.now
 	const currentTimestamp = yield* Ref.make(Option.none<DateTime.Utc>())
 	const skipsDates = yield* Ref.make(false)
 	const gitHistory = MutableHashSet.empty<string>()
@@ -281,9 +280,11 @@ export const generateLastModified = (cwd: string = process.cwd()) =>
 
 		const fileMetadata = yield* parseGitBatchOutput(gitOutput, allFiles, cwd)
 
+		const now = yield* DateTime.now
+
 		const lastModifiedData: LastModifiedData = {
 			version: "1.0",
-			generated: nowDate().toISOString(),
+			generated: DateTime.formatIso(now),
 			files: fileMetadata,
 		}
 

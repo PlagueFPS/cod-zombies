@@ -1,7 +1,9 @@
 import { layer as BunFileSystemLayer } from "@effect/platform-bun/BunFileSystem"
 import { layer as BunPathLayer } from "@effect/platform-bun/BunPath"
-import { Effect, FileSystem, Layer, MutableHashSet, String as Str } from "effect"
-import { afterEach, describe, expect, test, vi } from "vite-plus/test"
+import { it } from "@effect/vitest"
+import { DateTime, Effect, FileSystem, Layer, MutableHashSet, String as Str } from "effect"
+import { TestClock } from "effect/testing"
+import { describe, expect, test } from "vite-plus/test"
 import {
 	getAllContentFiles,
 	parseGitBatchOutput,
@@ -10,7 +12,6 @@ import {
 } from "@/scripts/generate-last-modified"
 import { expectCauseTaggedError, expectExitFailure, expectExitSuccess } from "@/tests/helpers"
 import { encodeLastModifiedData, type LastModifiedData } from "@/utils/manifest-schemas"
-import { dateFrom } from "@/utils/system-time"
 
 const testLayer = Layer.mergeAll(BunFileSystemLayer, BunPathLayer)
 
@@ -24,10 +25,6 @@ describe("populateFilePaths", () => {
 })
 
 describe("parseGitBatchOutput", () => {
-	afterEach(() => {
-		vi.useRealTimers()
-	})
-
 	test("parses timestamp and A line and assigns metadata", async () => {
 		const all = MutableHashSet.empty<string>()
 		MutableHashSet.add(all, "/repo/src/content/maps/foo.md")
@@ -112,34 +109,31 @@ R100\tsrc/content/maps/old.mdx\tsrc/content/maps/new.mdx
 		expect(result["maps/new"]?.lastModified).toBe(1700000000000)
 	})
 
-	test("uses current date for files missing from git history", async () => {
-		vi.useFakeTimers()
-		const fixed = dateFrom("2025-03-15T10:00:00.000Z")
-		vi.setSystemTime(fixed)
-		const all = MutableHashSet.empty<string>()
-		MutableHashSet.add(all, "/repo/src/content/maps/orphan.md")
-		const program = parseGitBatchOutput("", all, "/repo").pipe(Effect.provide(testLayer))
-		const exit = await Effect.runPromiseExit(program)
-		const result = expectExitSuccess(exit)
-		expect(result["maps/orphan"]?.lastModified).toBe(fixed.getTime())
-	})
+	it.effect("uses current date for files missing from git history", () =>
+		Effect.gen(function* () {
+			const now = DateTime.toEpochMillis(DateTime.makeUnsafe("2025-03-15T10:00:00.000Z"))
+			yield* TestClock.setTime(now)
+			const all = MutableHashSet.make("/repo/src/content/maps/orphan.md")
 
-	test("skips R lines with fewer than three tab parts; missing files use current date", async () => {
-		vi.useFakeTimers()
-		const fixed = dateFrom("2024-06-01T12:00:00.000Z")
-		vi.setSystemTime(fixed)
-		const all = MutableHashSet.empty<string>()
-		MutableHashSet.add(all, "/repo/src/content/x.md")
+			const result = yield* parseGitBatchOutput("", all, "/repo")
+			expect(result["maps/orphan"]?.lastModified).toBe(now)
+		}),
+	)
 
-		const git = `1700000000
+	it.effect("skips R lines with fewer than three tab parts; missing files use current date", () =>
+		Effect.gen(function* () {
+			const now = DateTime.toEpochMillis(DateTime.makeUnsafe("2024-06-01T12:00:00.000Z"))
+			yield* TestClock.setTime(now)
+			const all = MutableHashSet.make("/repo/src/content/x.md")
+
+			const git = `1700000000
 R100\tshort
 `
 
-		const program = parseGitBatchOutput(git, all, "/repo").pipe(Effect.provide(testLayer))
-		const exit = await Effect.runPromiseExit(program)
-		const result = expectExitSuccess(exit)
-		expect(result["x"]?.lastModified).toBe(fixed.getTime())
-	})
+			const result = yield* parseGitBatchOutput(git, all, "/repo")
+			expect(result["x"]?.lastModified).toBe(now)
+		}),
+	)
 })
 
 describe("getAllContentFiles", () => {
