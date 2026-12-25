@@ -7,6 +7,7 @@ import { BrowserCase, TestAnimationFrames, TestMediaQueries } from "effect/ui/ht
 import { Case } from "effect/ui/testing"
 import { describe, expect } from "vite-plus/test"
 import { ScrollingDescription } from "@/components/cards/scrolling-description"
+import { REDUCED_MOTION } from "@/utils/constants"
 
 const LONG = "The dead walk. ".repeat(60)
 
@@ -19,8 +20,6 @@ const Card = Html.component({
 	update: $ => $.model,
 	view: h => h.a.attrs({ href: "#card" }).children(ScrollingDescription(h, LONG)),
 })
-
-const REDUCED_MOTION = "(prefers-reduced-motion: reduce)"
 
 const MOUSE = "(hover: hover) and (pointer: fine)"
 

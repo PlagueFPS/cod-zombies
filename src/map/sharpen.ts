@@ -1,6 +1,7 @@
 import { Array as Arr, Effect, FiberMap, FiberSet, type Scope } from "effect"
 import { tileKey, tileSetOf, tilesIn, tileStyle, tileUrl, type LayerTiles } from "@/map/tiles"
 import { scaleOf, type ImageSize, type MapView } from "@/map/view"
+import { drawOverFrames } from "@/utils/frames"
 
 /** `zooming` is true while the zoom changes from frame to frame, during a zoom animation or a pinch. */
 export type Sharpener = (view: MapView, viewport: ImageSize, zooming: boolean) => void
@@ -28,6 +29,23 @@ export const levelFor = (zoom: number, pixelRatio: number, maxLevel: number): nu
 	Math.min(maxLevel, Math.max(0, Math.ceil(Math.log2(scaleOf(zoom) * pixelRatio) - LEVEL_SLACK)))
 
 /**
+ * The drawn tiles to take away. Those of another level stay until every wanted tile has loaded, so
+ * a level change never falls back to the blurry base image.
+ */
+export const staleTiles = (
+	drawn: ReadonlyMap<string, Pick<DrawnTile, "level" | "loaded">>,
+	wanted: ReadonlySet<string>,
+	level: number,
+): ReadonlyArray<string> => {
+	const isCovered = Arr.every([...wanted], key => drawn.get(key)?.loaded === true)
+
+	return Arr.filter(
+		[...drawn.keys()],
+		key => !wanted.has(key) && (isCovered || drawn.get(key)?.level === level),
+	)
+}
+
+/**
  * Draws the tiles on screen at the level the zoom needs. The page already holds level 0, which
  * stays under them. A tile pruned or still loading when the scope closes stops loading.
  */
@@ -44,34 +62,33 @@ export const sharpenerFor = Effect.fnUntraced(function* (
 	let level = 0
 	let wanted = new Set<string>()
 
-	// Tiles of an old level stay until the current level's tiles have all loaded,
-	// so a level change never falls back to the blurry base image.
 	const prune = () => {
-		const complete = Arr.every([...wanted], key => tiles.get(key)?.loaded === true)
-
-		for (const [key, tile] of tiles) {
-			if (wanted.has(key) || (tile.level !== level && !complete)) continue
-			tile.img.remove()
+		for (const key of staleTiles(tiles, wanted, level)) {
+			tiles.get(key)?.img.remove()
 			tiles.delete(key)
 			run(FiberMap.remove(loading, key))
 		}
 	}
 
 	/** Draws a decoded tile over the blurrier picture, which shows through until the fade is over. */
-	const reveal = async ({ img }: DrawnTile) => {
-		container.append(img)
+	const reveal = ({ img }: DrawnTile) =>
+		Effect.suspend(() => {
+			container.append(img)
 
-		if (shown.has(img.src)) return
-		shown.add(img.src)
-		await img.animate({ opacity: [0, 1] }, { duration: FADE_MS, easing: "ease-out" }).finished
-	}
+			if (shown.has(img.src)) return Effect.void
+			shown.add(img.src)
+
+			return drawOverFrames(FADE_MS, progress => {
+				img.style.opacity = String(1 - (1 - progress) ** 2)
+			})
+		})
 
 	// Ready once it has faded in, so pruning the old level never shows a blank frame. A tile that
 	// fails counts as ready too, without its image, so it can't hold the old level forever.
 	// The base image shows through where it was.
 	const load = (tile: DrawnTile) =>
 		Effect.tryPromise(() => tile.img.decode()).pipe(
-			Effect.andThen(Effect.tryPromise(() => reveal(tile))),
+			Effect.andThen(reveal(tile)),
 			Effect.catch(() => Effect.sync(() => tile.img.remove())),
 			Effect.andThen(
 				Effect.sync(() => {

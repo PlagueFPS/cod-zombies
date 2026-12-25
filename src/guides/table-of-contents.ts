@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button"
 import { Progress } from "@/components/ui/progress"
 import { Tooltip } from "@/components/ui/tooltip"
 import { lockDocumentScroll, unlockDocumentScroll } from "@/utils/document-lock"
+import { drawOverFrames, onNextFrame } from "@/utils/frames"
 import { scrollListToItem } from "@/utils/scroll-list-to-item"
 
 const GuideHeading = Schema.Struct({
@@ -59,33 +60,35 @@ const readPosition = (headings: ReadonlyArray<GuideHeading>): typeof Position.Ty
 const readingPosition = (headings: ReadonlyArray<GuideHeading>) =>
 	Subscription.make(
 		"readingPosition",
-		Stream.callback<typeof Position.Type>(queue =>
-			Effect.acquireRelease(
-				Effect.sync(() => {
-					const controller = new AbortController()
-					let frame = 0
+		Stream.callback<typeof Position.Type>(
+			Effect.fnUntraced(function* (queue) {
+				const frames = yield* HtmlSubscription.AnimationFrames
+				const events = yield* HtmlSubscription.GlobalEvents
+				let callOff: (() => void) | undefined
 
-					const update = () => {
-						frame = 0
-						Queue.offerUnsafe(queue, readPosition(headings))
-					}
+				const update = () => {
+					callOff = undefined
+					Queue.offerUnsafe(queue, readPosition(headings))
+				}
 
-					const schedule = () => {
-						if (frame === 0) frame = requestAnimationFrame(update)
-					}
+				const schedule = () => {
+					callOff ??= onNextFrame(frames, update)
+				}
 
-					controller.signal.addEventListener("abort", () => cancelAnimationFrame(frame))
-					window.addEventListener("scroll", schedule, {
-						passive: true,
-						signal: controller.signal,
-					})
-					window.addEventListener("resize", schedule, { signal: controller.signal })
-					update()
-
-					return controller
-				}),
-				controller => Effect.sync(() => controller.abort()),
-			),
+				yield* Effect.acquireRelease(
+					Effect.sync(() =>
+						Arr.map(["scroll", "resize"], event =>
+							events.listen("window", event, { capture: false }, schedule),
+						),
+					),
+					unlisten =>
+						Effect.sync(() => {
+							for (const stop of unlisten) stop()
+							callOff?.()
+						}),
+				)
+				update()
+			}),
 		).pipe(
 			Stream.changesWith((a, b) => a.current === b.current && a.progress === b.progress),
 			Stream.map(position => Message.Scrolled({ position })),
@@ -103,18 +106,19 @@ export const ShowCurrent = Command.make(
 	({ where }) =>
 		HtmlCommand.WaitForPaint.make({}).effect.pipe(
 			Effect.andThen(
-				Effect.sync(() => {
+				Effect.suspend(() => {
 					const list = document.getElementById(where === "list" ? LIST : PANEL)
 					const current = list?.querySelector<HTMLElement>("[aria-current]")
 
-					if (list === null || current == null) return
+					if (list === null || current == null) return Effect.void
 
 					// The panel opens on the current section, deep in a long guide.
 					if (where === "panel") return scrollListToItem(current, list.parentElement)
 
 					// Not under the pointer, so it never fights someone scrolling it.
-					if (!list.matches(":hover"))
-						scrollListToItem(current, list, { onlyIfHidden: true, smooth: true })
+					return list.matches(":hover")
+						? Effect.void
+						: scrollListToItem(current, list, { onlyIfHidden: true, smooth: true })
 				}),
 			),
 		),
@@ -123,24 +127,13 @@ export const ShowCurrent = Command.make(
 const SCROLL_MS = 200
 
 export const ScrollToTop = Command.make("ScrollToTop", {}, () =>
-	HtmlSubscription.AnimationFrames.use(frames =>
-		Effect.callback<void>(resume => {
-			const from = window.scrollY
-			const start = frames.now()
+	Effect.suspend(() => {
+		const from = window.scrollY
 
-			const stop = frames.listen(now => {
-				const progress = Math.min(Math.max(now - start, 0) / SCROLL_MS, 1)
-
-				window.scrollTo(0, from * 0.5 * (1 + Math.cos(Math.PI * progress)))
-
-				if (progress < 1) return
-				stop()
-				resume(Effect.void)
-			})
-
-			return Effect.sync(stop)
-		}),
-	),
+		return drawOverFrames(SCROLL_MS, progress =>
+			window.scrollTo(0, from * 0.5 * (1 + Math.cos(Math.PI * progress))),
+		)
+	}),
 )
 
 /** Holds the page still behind the open panel. */

@@ -13,11 +13,10 @@ import {
 } from "@/components/cards/scroll-motion"
 import { atRest, ScrollEvent, step } from "@/components/cards/scroll-state"
 import { classTable } from "@/utils/class-table"
+import { REDUCED_MOTION } from "@/utils/constants"
 
 /** Wait before scrolling, so a cursor passing over the card doesn't set the text moving. */
 const START_DELAY = "900 millis"
-
-const REDUCED_MOTION = "(prefers-reduced-motion: reduce)"
 
 const MOUSE = "(hover: hover) and (pointer: fine)"
 

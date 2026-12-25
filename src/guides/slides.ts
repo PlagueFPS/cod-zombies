@@ -1,6 +1,7 @@
 import type { EmblaCarouselType } from "embla-carousel"
-import { Array as Arr, Effect, Queue, Schema, Stream } from "effect"
+import { Effect, Queue, Schema, Stream } from "effect"
 import { Mount } from "effect/ui"
+import { HtmlMount } from "effect/ui/html"
 import EmblaCarousel from "embla-carousel"
 
 const NEAR = "400px 0px"
@@ -21,12 +22,8 @@ export const Slides = Mount.makeStream(
 			Effect.fnUntraced(function* (queue) {
 				let latest = index
 				let embla: EmblaCarouselType | undefined
-				let observer: IntersectionObserver | undefined
 
 				const start = () => {
-					observer?.disconnect()
-					observer = undefined
-
 					if (embla !== undefined) return embla
 
 					const started = EmblaCarousel(viewport, { startIndex: latest })
@@ -37,28 +34,16 @@ export const Slides = Mount.makeStream(
 					return started
 				}
 
-				yield* Effect.acquireRelease(
-					Effect.sync(() => {
-						if (latest !== 0 || !("IntersectionObserver" in globalThis)) {
-							start()
+				yield* Effect.addFinalizer(() => Effect.sync(() => embla?.destroy()))
 
-							return
-						}
-
-						observer = new IntersectionObserver(
-							entries => {
-								if (Arr.some(entries, ({ isIntersecting }) => isIntersecting)) start()
-							},
-							{ rootMargin: NEAR },
-						)
-						observer.observe(viewport)
-					}),
-					() =>
-						Effect.sync(() => {
-							observer?.disconnect()
-							embla?.destroy()
-						}),
-				)
+				if (latest === 0)
+					yield* HtmlMount.onScreen(viewport, { rootMargin: NEAR }).pipe(
+						Stream.filter(isNear => isNear),
+						Stream.take(1),
+						Stream.runForEach(() => Effect.sync(start)),
+						Effect.forkScoped,
+					)
+				else start()
 
 				yield* Stream.runForEach(changes, ({ index, instant }) =>
 					Effect.sync(() => {

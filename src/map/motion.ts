@@ -55,8 +55,6 @@ export const DOUBLE_TAP_MS = 300
 
 export const DOUBLE_TAP_PX = 40
 
-export const REDUCED_MOTION = "(prefers-reduced-motion: reduce)"
-
 const CENTER = { dx: 0, dy: 0 }
 
 // Pixels per wheel delta, by `deltaMode`: pixels, lines, pages.

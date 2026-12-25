@@ -27,6 +27,8 @@ export const LIST_PAGE_CACHE_HEADERS = {
 /** From address for newsletter confirmation mail and content broadcasts. */
 export const NEWSLETTER_FROM_ADDRESS = "COD Zombies Guides <support@codzombiesguides.com>"
 
+export const REDUCED_MOTION = "(prefers-reduced-motion: reduce)"
+
 export const DATE_OPTIONS: Intl.DateTimeFormatOptions = {
 	year: "numeric",
 	month: "long",
