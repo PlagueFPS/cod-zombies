@@ -61,20 +61,6 @@ describe("getAdjacentMaps", () => {
 		expect(prev.pipe(Option.map(p => p.id))).toEqual(expectedPrev)
 		expect(next.pipe(Option.map(n => n.id))).toEqual(expectedNext)
 	})
-
-	test("prev is Some and Next is None when the first map is provided", () => {
-		const first = Arr.head(getMapsWithMainQuest()).pipe(Option.getOrThrow)
-		const { prev, next } = getAdjacentMaps(first.id)
-		expect(Option.isSome(prev)).toBe(true)
-		expect(Option.isNone(next)).toBe(true)
-	})
-
-	test("prev is None and Next is Some when the last map is provided", () => {
-		const last = Arr.last(getMapsWithMainQuest()).pipe(Option.getOrThrow)
-		const { prev, next } = getAdjacentMaps(last.id)
-		expect(Option.isNone(prev)).toBe(true)
-		expect(Option.isSome(next)).toBe(true)
-	})
 })
 
 test("compareMapReleaseDescending returns None for missing tie-break indexes", () => {

@@ -3,7 +3,7 @@ name: Update Last Modified Dates
 on:
   pull_request:
     paths:
-      - "src/content/**/*.mdx"
+      - "src/content/**/*.md"
     types: [reopened, opened, synchronize]
 
 jobs:

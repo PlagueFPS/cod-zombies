@@ -1,0 +1,188 @@
+{
+	"ashes-of-the-damned/ashes-of-the-damned-layer": {
+		"version": "cda43ce648",
+		"width": 1024,
+		"height": 1024,
+		"maxLevel": 3
+	},
+	"astra-malorum/astra-malorum-layer": {
+		"version": "674163eddf",
+		"width": 1024,
+		"height": 1024,
+		"maxLevel": 2
+	},
+	"astra-malorum/astra-malorum-mars-layer": {
+		"version": "75130e1751",
+		"width": 1024,
+		"height": 1024,
+		"maxLevel": 2
+	},
+	"citadelle-des-morts/citadelle-des-morts-layer": {
+		"version": "ff03f9599e",
+		"width": 1024,
+		"height": 1024,
+		"maxLevel": 1
+	},
+	"citadelle-des-morts/citadelle-des-morts-underground-layer": {
+		"version": "4c82d6bcb3",
+		"width": 1024,
+		"height": 1024,
+		"maxLevel": 1
+	},
+	"kowakujo/kowakujo-main-map": {
+		"version": "d92a8069bc",
+		"width": 1024,
+		"height": 1024,
+		"maxLevel": 2
+	},
+	"liberty-falls/liberty-falls-layer": {
+		"version": "369f0ebb91",
+		"width": 1024,
+		"height": 1024,
+		"maxLevel": 1
+	},
+	"paradox-junction/paradox-junction-boss-arena-layer": {
+		"version": "8c14b27a70",
+		"width": 1024,
+		"height": 1024,
+		"maxLevel": 2
+	},
+	"paradox-junction/paradox-junction-destroyed-layer": {
+		"version": "32e66c64fb",
+		"width": 1024,
+		"height": 1024,
+		"maxLevel": 2
+	},
+	"paradox-junction/paradox-junction-normal-layer": {
+		"version": "4afaa881d3",
+		"width": 1024,
+		"height": 1024,
+		"maxLevel": 2
+	},
+	"reckoning/t1-executive-suites": {
+		"version": "7488f675b0",
+		"width": 1024,
+		"height": 1024,
+		"maxLevel": 1
+	},
+	"reckoning/t1-mutant-research-lab": {
+		"version": "1043e46bea",
+		"width": 1024,
+		"height": 1024,
+		"maxLevel": 1
+	},
+	"reckoning/t1-project-janus-reception": {
+		"version": "68d4b33333",
+		"width": 1024,
+		"height": 1024,
+		"maxLevel": 1
+	},
+	"reckoning/t1-quantum-computing-core": {
+		"version": "f4b765499e",
+		"width": 1024,
+		"height": 1024,
+		"maxLevel": 1
+	},
+	"reckoning/t2-android-assembly": {
+		"version": "082650fdfc",
+		"width": 1024,
+		"height": 1024,
+		"maxLevel": 1
+	},
+	"reckoning/t2-dark-entity-containment": {
+		"version": "edc556db2f",
+		"width": 1024,
+		"height": 1024,
+		"maxLevel": 1
+	},
+	"reckoning/t2-sublevel-10": {
+		"version": "a6b0cd63cb",
+		"width": 1024,
+		"height": 1024,
+		"maxLevel": 1
+	},
+	"reckoning/t2-teleportation-lab": {
+		"version": "8cf173eb49",
+		"width": 1024,
+		"height": 1024,
+		"maxLevel": 1
+	},
+	"reckoning/t3-dark-aether-elements-vault-1": {
+		"version": "f23f05e33f",
+		"width": 1024,
+		"height": 1024,
+		"maxLevel": 1
+	},
+	"reckoning/t3-dark-aether-elements-vault-2": {
+		"version": "a1ae6ecb4c",
+		"width": 1024,
+		"height": 1024,
+		"maxLevel": 1
+	},
+	"reckoning/t3-rooftop": {
+		"version": "23b67ebdfd",
+		"width": 1024,
+		"height": 1024,
+		"maxLevel": 1
+	},
+	"rex-infernus/rex-infernus-main-layer": {
+		"version": "ff55324615",
+		"width": 1024,
+		"height": 1024,
+		"maxLevel": 2
+	},
+	"shattered-veil/shattered-veil-boss-layer": {
+		"version": "ffcfcd1eaf",
+		"width": 1024,
+		"height": 1024,
+		"maxLevel": 1
+	},
+	"shattered-veil/shattered-veil-layer": {
+		"version": "81da6f9653",
+		"width": 1024,
+		"height": 1024,
+		"maxLevel": 1
+	},
+	"shattered-veil/shattered-veil-underground-layer": {
+		"version": "956312c6ff",
+		"width": 1024,
+		"height": 1024,
+		"maxLevel": 1
+	},
+	"terminus/terminus-layer": {
+		"version": "0eaa82ace8",
+		"width": 1024,
+		"height": 1024,
+		"maxLevel": 1
+	},
+	"terminus/terminus-underground-layer": {
+		"version": "bfe3a2b4ba",
+		"width": 1024,
+		"height": 1024,
+		"maxLevel": 1
+	},
+	"the-tomb/the-tomb-dark-aether-nexus-layer": {
+		"version": "0511cbea5f",
+		"width": 1024,
+		"height": 1024,
+		"maxLevel": 1
+	},
+	"the-tomb/the-tomb-layer": {
+		"version": "77e469f0e3",
+		"width": 1024,
+		"height": 1024,
+		"maxLevel": 1
+	},
+	"totenreich/totenreich-boss-fight-arena-layer": {
+		"version": "8ebf15d85e",
+		"width": 1024,
+		"height": 1024,
+		"maxLevel": 2
+	},
+	"totenreich/totenreich-eidskallen-layer": {
+		"version": "273ad30856",
+		"width": 1024,
+		"height": 1024,
+		"maxLevel": 2
+	}
+}

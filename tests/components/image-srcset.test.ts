@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vite-plus/test"
-import { generateImgAttrs, getGuideImageVariants, getImageVariants } from "@/lib/generate-img-attrs"
+import {
+	generateImgAttrs,
+	getGuideImageVariants,
+	getImageVariants,
+} from "@/utils/images/generate-img-attrs"
 
 const imageVariants = {
 	"/maps/big.webp": { sourceWidth: 1917, widths: [384, 1200] },

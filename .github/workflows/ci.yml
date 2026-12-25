@@ -1,15 +1,65 @@
 name: CI
 
+# A pull request runs the tests its changes can affect, as `scripts/changed-tests.ts` picks them.
+# A push to master runs every test.
 on:
   pull_request:
   push:
     branches:
       - master
 
+# A new push to a pull request replaces the run of the last one. Every commit on master finishes.
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+# CI may take 5 minutes at most. A job that reaches its timeout needs to be made faster, not given longer.
+# A run has 10 jobs, so two fit in the 20 that GitHub's Free plan runs at once.
+# No job caches dependencies: installing them afresh is faster than restoring the cache.
 jobs:
   quality:
     name: Check, Test
     runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+        with:
+          # GitHub tests a pull request merged into its base, so HEAD^1 is the base.
+          fetch-depth: 2
+
+      - name: Setup Vite+
+        uses: voidzero-dev/setup-vp@v1.22.0
+        with:
+          node-version: "24"
+
+      - name: Check
+        run: vp run check
+
+      - name: Pick Tests
+        id: tests
+        if: github.event_name == 'pull_request'
+        # Sets `pipefail`, so the step fails when the script does.
+        shell: bash
+        run: bun scripts/changed-tests.ts HEAD^1 | tee -a "$GITHUB_OUTPUT"
+
+      # For the `.browser.test.ts` files.
+      - name: Install Chromium
+        if: steps.tests.outputs.unit != 'none'
+        run: vp exec playwright install --with-deps --only-shell chromium
+
+      - name: Unit Tests
+        if: steps.tests.outputs.unit != 'none'
+        run: vp test --run ${{ steps.tests.outputs.unit == 'changed' && '--changed HEAD^1' || '' }}
+
+  build:
+    name: Build, Bundle Check
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
 
     steps:
       - name: Checkout repository
@@ -19,16 +69,87 @@ jobs:
         uses: voidzero-dev/setup-vp@v1.22.0
         with:
           node-version: "24"
-          cache: true
 
-      - name: Check
-        run: vp run check
+      # vite.config.ts fails the build on any Rolldown warning, such as INEFFECTIVE_DYNAMIC_IMPORT.
+      - name: Build
+        run: vp build
 
-      - name: Install Playwright Browsers
-        run: vp exec playwright install --with-deps chromium
+      - name: Bundle Check
+        run: vp run check:bundle
 
-      - name: Unit Tests
-        run: vp test
+  e2e:
+    name: E2E (${{ matrix.browser }} ${{ matrix.shard }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    strategy:
+      fail-fast: false
+      # `weights` is how many tests each shard gets, in Playwright's order, so that all take as long.
+      # The carousel and map tests, which come early, are slowest. Stale weights only cost time.
+      matrix:
+        include:
+          - { browser: webkit, shard: 1/4, weights: "8:22:29:56" }
+          - { browser: webkit, shard: 2/4, weights: "8:22:29:56" }
+          - { browser: webkit, shard: 3/4, weights: "8:22:29:56" }
+          - { browser: webkit, shard: 4/4, weights: "8:22:29:56" }
+          - { browser: firefox, shard: 1/2, weights: "43:72" }
+          - { browser: firefox, shard: 2/2, weights: "43:72" }
+          - { browser: chromium, shard: 1/2, weights: "34:81", install: --only-shell }
+          - { browser: chromium, shard: 2/2, weights: "34:81", install: --only-shell }
 
+    steps:
+      # Takes 20 to 45s, mostly system packages, so it runs behind the steps up to the tests.
+      - name: Start Installing Playwright Browser
+        working-directory: ${{ runner.temp }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=$(gh api "repos/$GITHUB_REPOSITORY/contents/package.json?ref=$GITHUB_SHA" \
+            -H "Accept: application/vnd.github.raw" --jq '.devDependencies["@playwright/test"]')
+          {
+            status=0
+            npx --yes "playwright@$version" install --with-deps ${{ matrix.install }} ${{ matrix.browser }} || status=$?
+            echo "$status" > browser.status
+          } > browser.log 2>&1 &
+
+      - name: Checkout repository
+        uses: actions/checkout@v6
+        with:
+          fetch-depth: 2
+
+      - name: Setup Vite+
+        uses: voidzero-dev/setup-vp@v1.22.0
+        with:
+          node-version: "24"
+
+      - name: Pick Tests
+        id: tests
+        if: github.event_name == 'pull_request'
+        # Sets `pipefail`, so the step fails when the script does.
+        shell: bash
+        run: bun scripts/changed-tests.ts HEAD^1 | tee -a "$GITHUB_OUTPUT"
+
+      # Building here takes about 20s, less than moving the 841 MB `.cloudflare/output` between jobs.
+      - name: Build
+        if: steps.tests.outputs.e2e != 'none'
+        env:
+          E2E_MOCK_EMAIL: success
+        run: vp build
+
+      - name: Wait for Playwright Browser
+        if: steps.tests.outputs.e2e != 'none'
+        working-directory: ${{ runner.temp }}
+        run: |
+          until [ -s browser.status ]; do sleep 0.5; done
+          cat browser.log
+          exit "$(cat browser.status)"
+
+      # Tests the built site on `vp preview`, as deployed.
+      # Without `--`: `vp run` passes one on, and Playwright then ignores `--project` and runs every browser.
+      # A shard may get none of the few tests a pull request needs.
       - name: E2E Tests
-        run: vp run test:e2e
+        if: steps.tests.outputs.e2e != 'none'
+        env:
+          PLAYWRIGHT_PREBUILT: "true"
+          PWTEST_SHARD_WEIGHTS: ${{ matrix.weights }}
+          SPECS: ${{ steps.tests.outputs.e2e != 'all' && steps.tests.outputs.e2e || '' }}
+        run: vp run test:e2e $SPECS --project=${{ matrix.browser }} --shard=${{ matrix.shard }} --pass-with-no-tests

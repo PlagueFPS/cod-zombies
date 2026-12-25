@@ -4,6 +4,7 @@ import { layer as BunServicesLayer } from "@effect/platform-bun/BunServices"
 import {
 	DateTime,
 	Effect,
+	Equal,
 	FileSystem,
 	MutableHashMap,
 	MutableHashSet,
@@ -17,12 +18,12 @@ import {
 	pipe,
 } from "effect"
 import { DATE_OPTIONS } from "@/utils/constants"
-import { nowDate } from "@/utils/system-time"
 import {
+	decodeLastModifiedData,
 	encodeLastModifiedData,
 	type FileMetadata,
 	type LastModifiedData,
-} from "@/utils/validation-schemas"
+} from "@/utils/manifest-schemas"
 
 export class DuplicateFilenameError extends Schema.TaggedError<
 	DuplicateFilenameError,
@@ -37,6 +38,9 @@ const stripSrcContentPrefix = Str.replace(/^src\/content\//, "")
 
 const stripContentPrefix = Str.replace(/^content\//, "")
 
+/** Guides were MDX once, so their older history is under `.mdx`. */
+const stripExtension = Str.replace(/\.mdx?$/, "")
+
 export const populateFilePaths = (
 	allFiles: MutableHashSet.MutableHashSet<string>,
 	repoRoot: string,
@@ -50,14 +54,15 @@ export const populateFilePaths = (
 			"",
 		)(toPosixPath(filePath))
 
-		MutableHashSet.add(filePaths, relativePath)
+		MutableHashSet.add(filePaths, stripExtension(relativePath))
 	}
 
 	return filePaths
 }
 
+/** A guide's name, such as `relics/haunting`, whatever its file's extension was at the time. */
 const normalizeContentPath = (path: string) =>
-	pipe(path, toPosixPath, stripSrcContentPrefix, stripContentPrefix)
+	pipe(path, toPosixPath, stripSrcContentPrefix, stripContentPrefix, stripExtension)
 
 /**
  * Commits with this in their subject don't change the last-modified date of the files they edit.
@@ -107,12 +112,16 @@ export const parseGitBatchOutput = Effect.fn("parseGitBatchOutput")(function* (
 	repoRoot: string,
 ) {
 	const lines = pipe(output, Str.trim, Str.split("\n"))
-	const currentDate = yield* DateTime.make(nowDate()).pipe(Effect.fromOption)
+	const currentDate = yield* DateTime.now
 	const currentTimestamp = yield* Ref.make(Option.none<DateTime.Utc>())
 	const skipsDates = yield* Ref.make(false)
 	const gitHistory = MutableHashSet.empty<string>()
 	const filePaths = populateFilePaths(allFiles, repoRoot)
 	const result: Record<string, FileMetadata> = {}
+
+	// Dates for guides a skipped commit added or renamed, used when they have no older history.
+	const fallbackHistory = MutableHashSet.empty<string>()
+	const fallback: Record<string, FileMetadata> = {}
 
 	for (const line of lines) {
 		const [seconds, subject = ""] = Str.split(line, "\t")
@@ -132,8 +141,9 @@ export const parseGitBatchOutput = Effect.fn("parseGitBatchOutput")(function* (
 			Effect.option,
 		)
 
-		// Only edits are skipped. An added or renamed file has no older date under its current path.
-		if (Str.startsWith("M\t")(line) && (yield* Ref.get(skipsDates))) continue
+		const skipped = yield* Ref.get(skipsDates)
+
+		if (skipped && Str.startsWith("M\t")(line)) continue
 
 		yield* Option.match(record, {
 			onNone: () => Effect.void,
@@ -144,8 +154,8 @@ export const parseGitBatchOutput = Effect.fn("parseGitBatchOutput")(function* (
 					normalizeContentPath(relativePath),
 					currentTimestamp,
 					filePaths,
-					gitHistory,
-					result,
+					skipped ? fallbackHistory : gitHistory,
+					skipped ? fallback : result,
 				)
 			},
 		})
@@ -154,7 +164,7 @@ export const parseGitBatchOutput = Effect.fn("parseGitBatchOutput")(function* (
 	// For files not found in git, use current date
 	for (const path of filePaths) {
 		if (!MutableHashSet.has(gitHistory, path)) {
-			result[path] = {
+			result[path] = fallback[path] ?? {
 				lastModified: DateTime.toEpochMillis(currentDate),
 				lastModifiedFormatted: DateTime.formatLocal(currentDate, DATE_OPTIONS),
 			}
@@ -177,9 +187,9 @@ export const getAllContentFiles = Effect.fn("getAllContentFiles")(function* (dir
 			Effect.gen(function* () {
 				const subDirPath = path.join(dir, subDir)
 				const subFiles = yield* fs.readDirectory(subDirPath)
-				const mdxFiles = Arr.filter(subFiles, file => Str.endsWith(".mdx")(file))
+				const guides = Arr.filter(subFiles, Str.endsWith(".md"))
 
-				for (const file of mdxFiles) {
+				for (const file of guides) {
 					const fullPath = path.join(dir, subDir, file)
 					MutableHashSet.add(files, fullPath)
 
@@ -214,11 +224,37 @@ export const getAllContentFiles = Effect.fn("getAllContentFiles")(function* (dir
 	return files
 })
 
+/**
+ * Leaves the file alone when no guide's date changed. A new `generated` time alone would make the
+ * workflow push a commit, and CI doesn't run on the workflow's commits.
+ */
+export const writeLastModified = Effect.fn("writeLastModified")(function* (
+	outputPath: string,
+	data: LastModifiedData,
+) {
+	const fs = yield* FileSystem.FileSystem
+
+	const current = yield* fs
+		.readFileString(outputPath)
+		.pipe(Effect.flatMap(decodeLastModifiedData), Effect.option)
+
+	if (
+		Option.isSome(current) &&
+		current.value.version === data.version &&
+		Equal.equals(current.value.files, data.files)
+	) {
+		return yield* Effect.log("No dates changed, so the file was left alone")
+	}
+
+	const encodedData = yield* encodeLastModifiedData(data)
+	yield* fs.writeFileString(outputPath, encodedData)
+	yield* Effect.log(`Data written to: ${outputPath}`)
+})
+
 /** @param cwd - Workspace root (must contain `src/content/` and `src/data/` when run). */
 export const generateLastModified = (cwd: string = process.cwd()) =>
 	Effect.gen(function* () {
 		const path = yield* Path.Path
-		const fs = yield* FileSystem.FileSystem
 		const contentDir = path.join(cwd, "src/content")
 		const outputPath = path.join(cwd, `src/data/last-modified.json`)
 
@@ -244,16 +280,16 @@ export const generateLastModified = (cwd: string = process.cwd()) =>
 
 		const fileMetadata = yield* parseGitBatchOutput(gitOutput, allFiles, cwd)
 
+		const now = yield* DateTime.now
+
 		const lastModifiedData: LastModifiedData = {
 			version: "1.0",
-			generated: nowDate().toISOString(),
+			generated: DateTime.formatIso(now),
 			files: fileMetadata,
 		}
 
 		yield* Effect.log(`Generated last modified dates for ${Rec.keys(fileMetadata).length} files`)
-		const encodedData = yield* encodeLastModifiedData(lastModifiedData)
-		yield* fs.writeFileString(outputPath, encodedData)
-		yield* Effect.log(`Data written to: ${outputPath}`)
+		yield* writeLastModified(outputPath, lastModifiedData)
 	}).pipe(Effect.withLogSpan("generate_last_modified"), Effect.provide(BunServicesLayer))
 
 if (import.meta.main) {

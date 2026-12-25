@@ -10,10 +10,10 @@ import {
 	Array as Arr,
 	String as Str,
 } from "effect"
-import { toPascalCase } from "@/utils/shared-functions"
+import { toPascalCase } from "@/utils/format"
 import { nowDate } from "@/utils/system-time"
 
-const CONTENT_EXTENSIONS = HashSet.make(".mdx")
+const CONTENT_EXTENSIONS = HashSet.make(".md")
 
 function formatContentPath(path: Path.Path, contentDir: string, filePath: string) {
 	const relative = path.relative(contentDir, filePath)
@@ -53,7 +53,7 @@ const collectContentFiles = Effect.fn("collectContentFiles")(function* (
 ) {
 	const fs = yield* FileSystem.FileSystem
 	const path = yield* Path.Path
-	const matches = yield* fs.glob("**/*.[mM][dD][xX]", { root: dir })
+	const matches = yield* fs.glob("**/*.[mM][dD]", { root: dir })
 
 	const files = yield* Effect.filter(
 		matches,

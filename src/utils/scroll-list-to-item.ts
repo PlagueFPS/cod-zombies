@@ -1,15 +1,18 @@
-import { Predicate } from "effect"
+import { Effect, Predicate } from "effect"
+import { HtmlSubscription } from "effect/ui/html"
+import { REDUCED_MOTION } from "@/utils/constants"
 
 /**
  * Centers `item` in the nearest box around it that actually scrolls, looking no further
  * out than `boundary`, so only the list moves, never the page. With `onlyIfHidden`, a
  * fully visible item is left where it is.
  */
-export function scrollListToItem(
+export const scrollListToItem = Effect.fnUntraced(function* (
 	item: HTMLElement,
 	boundary: HTMLElement | null,
 	{ onlyIfHidden = false, smooth = false }: { onlyIfHidden?: boolean; smooth?: boolean } = {},
 ) {
+	const media = yield* HtmlSubscription.MediaQueries
 	let scroller: HTMLElement | null = item.parentElement
 
 	while (
@@ -29,7 +32,6 @@ export function scrollListToItem(
 
 	scroller.scrollTo({
 		top: scroller.scrollTop + itemBox.top - box.top - box.height / 2 + itemBox.height / 2,
-		behavior:
-			smooth && !window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "smooth" : "auto",
+		behavior: smooth && media.matches(REDUCED_MOTION) !== true ? "smooth" : "auto",
 	})
-}
+})
