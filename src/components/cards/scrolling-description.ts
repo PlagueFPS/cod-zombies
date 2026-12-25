@@ -3,6 +3,7 @@ import type { Html } from "effect/ui/html"
 import { cn } from "cn"
 import { Array as Arr, Effect } from "effect"
 import { Mount } from "effect/ui"
+import { atRest, ScrollEvent, step } from "@/components/cards/scroll-state"
 import { classTable } from "@/utils/class-table"
 
 /** Wait before scrolling, so a cursor passing over the card doesn't set the text moving. */
@@ -36,8 +37,7 @@ const CLAMP = classTable({
 } as const)
 
 const scrollWhileActive = (viewport: HTMLElement, text: HTMLElement, trigger: HTMLElement) => {
-	let hovered = false
-	let focused = false
+	let state = atRest
 	let startTimer: number | undefined
 	let loop: Animation | undefined
 	let edges: Animation | undefined
@@ -46,8 +46,6 @@ const scrollWhileActive = (viewport: HTMLElement, text: HTMLElement, trigger: HT
 	let resizes: ResizeObserver | undefined
 	/** Where the loop starts and ends: the resting position, nudged onto whole device pixels. */
 	let home = "none"
-	/** Bumped on every stop, so a start still waiting for the card's lift knows it's stale. */
-	let generation = 0
 
 	const reset = () => {
 		text.removeAttribute("data-scrolling")
@@ -84,8 +82,7 @@ const scrollWhileActive = (viewport: HTMLElement, text: HTMLElement, trigger: HT
 			if (viewport.clientWidth === width) return
 
 			width = viewport.clientWidth
-			clearLoop()
-			start()
+			send(ScrollEvent.Resized())
 		})
 		resizes.observe(viewport)
 	}
@@ -97,15 +94,16 @@ const scrollWhileActive = (viewport: HTMLElement, text: HTMLElement, trigger: HT
 		return (Math.round(to * dpr) - from * dpr) / dpr
 	}
 
-	const start = () => {
-		if (loop !== undefined) return
-
+	const restartScroll = () => {
+		window.clearTimeout(startTimer)
+		clearLoop()
 		clearSettle()
 		watchSize()
 
 		// Reduced motion can be switched on during the delay.
 		if (reducedMotion()) {
 			reset()
+			send(ScrollEvent.CannotScroll())
 
 			return
 		}
@@ -116,6 +114,7 @@ const scrollWhileActive = (viewport: HTMLElement, text: HTMLElement, trigger: HT
 
 		if (distance <= 1) {
 			reset()
+			send(ScrollEvent.CannotScroll())
 
 			return
 		}
@@ -167,19 +166,12 @@ const scrollWhileActive = (viewport: HTMLElement, text: HTMLElement, trigger: HT
 			a => a instanceof CSSTransition && a.transitionProperty === "translate",
 		)
 
-	const startAfterLift = () => {
+	const awaitLift = () => {
 		const lift = cardLift()
+		const ended = ScrollEvent.LiftEnded({ lift: state.latestLift })
 
-		if (lift.length === 0) {
-			start()
-
-			return
-		}
-
-		const current = generation
-		void Promise.allSettled(Arr.map(lift, a => a.finished)).then(() => {
-			if (current === generation && (hovered || focused)) start()
-		})
+		if (lift.length === 0) send(ended)
+		else void Promise.allSettled(Arr.map(lift, a => a.finished)).then(() => send(ended))
 	}
 
 	/** True when the loop is resting at the top, so there's nothing to ease back from. */
@@ -196,8 +188,6 @@ const scrollWhileActive = (viewport: HTMLElement, text: HTMLElement, trigger: HT
 
 	const stop = () => {
 		window.clearTimeout(startTimer)
-		startTimer = undefined
-		generation++
 		unwatchSize()
 
 		if (loop === undefined) {
@@ -242,45 +232,37 @@ const scrollWhileActive = (viewport: HTMLElement, text: HTMLElement, trigger: HT
 		}
 	}
 
-	const sync = () => {
-		const active = hovered || focused
+	const delay = () => {
+		if (reducedMotion()) send(ScrollEvent.CannotScroll())
+		else startTimer = window.setTimeout(() => send(ScrollEvent.DelayEnded()), START_DELAY_MS)
+	}
 
-		if (active && loop === undefined && startTimer === undefined) {
-			if (reducedMotion()) return
-			startTimer = window.setTimeout(() => {
-				startTimer = undefined
-				startAfterLift()
-			}, START_DELAY_MS)
-		} else if (!active) {
-			stop()
-		}
+	const run = {
+		None: () => {},
+		Delay: delay,
+		AwaitLift: awaitLift,
+		RestartScroll: restartScroll,
+		Stop: stop,
+	}
+
+	const send = (event: ScrollEvent) => {
+		const [next, command] = step(state, event)
+		state = next
+		run[command]()
 	}
 
 	const onEnter = () => {
 		// A tap on a touch screen fires mouseenter too; only a real hover should scroll.
 		if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches) return
-		hovered = true
 
-		sync()
+		send(ScrollEvent.Hovered({ on: true }))
 	}
 
-	const onLeave = () => {
-		hovered = false
+	const onLeave = () => send(ScrollEvent.Hovered({ on: false }))
 
-		sync()
-	}
+	const onFocus = () => send(ScrollEvent.Focused({ on: trigger.matches(":focus-visible") }))
 
-	const onFocus = () => {
-		focused = trigger.matches(":focus-visible")
-
-		sync()
-	}
-
-	const onBlur = () => {
-		focused = false
-
-		sync()
-	}
+	const onBlur = () => send(ScrollEvent.Focused({ on: false }))
 
 	trigger.addEventListener("mouseenter", onEnter)
 	trigger.addEventListener("mouseleave", onLeave)
@@ -293,7 +275,7 @@ const scrollWhileActive = (viewport: HTMLElement, text: HTMLElement, trigger: HT
 		trigger.removeEventListener("focus", onFocus)
 		trigger.removeEventListener("blur", onBlur)
 		window.clearTimeout(startTimer)
-		generation++
+		state = atRest
 		unwatchSize()
 		clearLoop()
 		clearSettle()
